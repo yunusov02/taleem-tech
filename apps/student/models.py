@@ -1,0 +1,53 @@
+import uuid
+from datetime import datetime
+from sqlmodel import Field, SQLModel, Relationship
+
+from apps.db.basemodel import SoftDelete
+from apps.branch.models import Branch
+from apps.types import PhoneNumberType, StudentType, GenderType
+
+class Student(SoftDelete, table=True):        
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    
+    first_name: str = Field(min_length=2, max_length=100, nullable=False, index=True)
+    last_name: str = Field(min_length=2, max_length=100, nullable=False, index=True)
+    
+    phone_number: PhoneNumberType
+
+    branch_id: uuid.UUID = Field(foreign_key="branch.id", nullable=False)
+    branch: Branch = Relationship(sa_relationship_kwargs={'lazy': 'selectin'})
+
+    status: str = Field(
+        default=StudentType.ACTIVE,
+        nullable=False,
+        index=True
+    )
+
+    info: "StudentInfo" = Relationship(back_populates="student")
+
+    def __repr__(self) -> str:
+        return f"<Student {self.first_name} {self.last_name}>"
+
+
+class StudentInfo(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    
+    student_id: uuid.UUID = Field(foreign_key="student.id", nullable=False)
+    student: Student = Relationship(back_populates="info")
+
+    #address
+    address: str | None = None
+    longitude: float | None = None
+    latitude: float | None = None
+    
+    # Additional info
+    birthday: datetime | None = None
+    gender: str | None = None
+    guardian_name: str | None = None
+    guardian_phone: PhoneNumberType | None = None
+    notes: str | None = None
+
+    def __repr__(self) -> str:
+        return f"<StudentInfo {self.student_id}>"
+
+

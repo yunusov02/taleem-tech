@@ -1,0 +1,28 @@
+import asyncio
+
+from .base_data import (
+    generate_fake_centre,
+    generate_fake_branch,
+    generate_fake_room,
+    generate_fake_course
+)
+
+from .students import generate_fake_students
+from .users import generate_fake_users
+
+
+async def main():
+
+    print("\n\nGenerating fake data...\n\n")
+    await generate_fake_centre()
+    await generate_fake_branch()
+    await generate_fake_room()
+    await generate_fake_course()
+    await generate_fake_students()
+    await generate_fake_users()
+    print("\n\nFake data generated successfully!\n\n")
+    
+
+if __name__ == "__main__":
+    asyncio.run(main())
+
