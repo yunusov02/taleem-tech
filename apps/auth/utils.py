@@ -1,7 +1,14 @@
-import uuid
 import jwt
+import uuid
+from jwt.exceptions import InvalidTokenError
+from fastapi import Depends, HTTPException, status
+from typing import Annotated
 from datetime import datetime, timedelta, timezone
-from apps.settings import settings, jwt_settings, pwd_context
+from apps.settings import settings, jwt_settings, pwd_context, oauth2_scheme
+
+from apps.dependencies import SessionDependency
+from apps.users.service import UserService
+from apps.users.models import Users
 
 
 def get_password_hash(password: str) -> str:
@@ -14,49 +21,83 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return pwd_context.verify(plain_password, hashed_password)
 
 
-def hash_token(token: str) -> str:
-    """Hash a token (e.g., for password reset or email verification)."""
-    return pwd_context.hash(token)
+async def authenticate_user(
+    session: SessionDependency,
+    username: str,
+    password: str
+):
+    user = await UserService.get_user_by_username(username, session)
+
+    if user is None:
+        return False
+    
+    if not verify_password(plain_password=password, hashed_password=user.password_hash):
+        return False
+    
+    return True
 
 
-def verify_token(plain_token: str, hashed_token: str) -> bool:
-    """Verify a plaintext token against a hashed token."""
-    return pwd_context.verify(plain_token, hashed_token)
+def create_access_token(
+    data: dict, 
+    expires_delta: timedelta | None = None
+):
+    to_encode = data.copy()
 
+    if expires_delta:
+        expire = datetime.now(timezone.utc) + expires_delta
+    else:
+        expire = datetime.now(timezone.utc) + timedelta(minutes=15)    
 
-def create_access_token(user_data: dict, expires_delta: timedelta = None, refresh: bool = False) -> str:
-    """Create a JWT access token."""
+    to_encode.update({"exp": expire})
 
-    expire = (
-        datetime.now(timezone.utc) + expires_delta
-        if expires_delta
-        else datetime.now(timezone.utc) + timedelta(minutes=int(jwt_settings.ACCESS_TOKEN_EXPIRES_MINUTES))
-    )
-
-    payload = {
-        "user": user_data,
-        "exp": expire,
-        "jti": str(uuid.uuid4()),
-        "refresh": refresh
-    }
-
-    token = jwt.encode(
-        payload=payload,
-        key=jwt_settings.SECRET_KEY,
+    encoded_jwt = jwt.encode(
+        to_encode, 
+        jwt_settings.SECRET_KEY, 
         algorithm=jwt_settings.ALGORITHM
     )
 
-    return token
+    return encoded_jwt
 
 
-def decode_token(token: str) -> dict:
+async def get_current_user(
+    token: Annotated[str, Depends(oauth2_scheme)],
+    session: SessionDependency
+):
+    creditional_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate creditionals",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
     try:
-        return jwt.decode(
+        payload = jwt.decode(
             token,
-            key=jwt_settings.SECRET_KEY,
+            jwt_settings.SECRET_KEY,
             algorithms=[jwt_settings.ALGORITHM]
         )
-    except jwt.ExpiredSignatureError:
-        return None
 
+        username = payload.get("username")
+
+    except InvalidTokenError:
+        raise creditional_exception
+    
+    user = await UserService.get_user_by_username(username, session)
+
+    if user is None:
+        raise creditional_exception
+    
+    return user
+
+
+async def get_current_active_user(
+    current_user: Annotated[Users, Depends(get_current_user)],
+):
+    if not current_user.is_active:
+        
+        raise HTTPException(
+            status_code=400, 
+            detail="Inactive user"
+        )
+    
+    return current_user
 

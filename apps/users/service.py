@@ -2,8 +2,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from apps.db.commands import custom_select, custom_update, custom_delete
 from apps.dependencies import SessionDependency, CommonParametersDependency
-from apps.auth import utils
-
+from apps.settings import pwd_context
 from .models import Users
 from .schemas import UserCreateSchema, UserUpdateSchema, UserReadSchema
 
@@ -94,7 +93,7 @@ class UserService:
         if "password" not in user_data_dict:
             return None
 
-        hashed_password = utils.get_password_hash(user_data_dict.pop("password"))
+        hashed_password = cls.get_password_hash(user_data_dict.pop("password"))
         user = Users(**user_data_dict, password_hash=hashed_password)
 
         try:
@@ -150,5 +149,7 @@ class UserService:
         custom_delete(user_to_delete)
         await session.commit()
         return True
-        
-
+    
+    @classmethod
+    def get_password_hash(cls, password: str) -> str:
+        return pwd_context.hash(password)

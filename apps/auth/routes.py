@@ -1,99 +1,54 @@
-from datetime import timedelta, datetime, timezone
-from fastapi import APIRouter, HTTPException, status
-from fastapi.responses import JSONResponse
+from datetime import timedelta, datetime
+from typing import Annotated
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 
 from apps.dependencies import SessionDependency
+from apps.settings import settings, jwt_settings
 from apps.users.service import UserService
-from apps.settings import jwt_settings
+from apps.users.models import Users
 
-from apps.db.redis import add_jti_to_blocklist
+from .schemas import Token, TokenData
+from .utils import authenticate_user, create_access_token, get_current_active_user
 
-from .schemas import UserLoginSchema
-from .utils import verify_password, create_access_token
-from .dependencies import RefreshTokenBearerDependency, AccessTokenBearerDependency
 
 router = APIRouter()
 
 
-@router.post("/login")
-async def login_users(login_data: UserLoginSchema, session: SessionDependency):
+@router.post("/token")
+async def login_for_access_token(
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+    session: SessionDependency
+) -> Token:
     
-    username = login_data.username
-    password = login_data.password
+    username = form_data.username
+    password= form_data.password
+    
+    auth_user = await authenticate_user(username=username, password=password, session=session)
 
-
-    user = await UserService.get_user_by_username(username=username, session=session)
-
-    if user is None:
+    if not auth_user:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Invalid username or password"
-        )
-    
-    if verify_password(password, user.password_hash):
-
-        access_token = create_access_token(
-            user_data={
-                "username": username,
-                "user_uid": str(user.id)
-            }
-        )
-
-        refresh_token = create_access_token(
-            user_data={
-                "username": username,
-                    "user_uid": str(user.id)
-            },
-            expires_delta=timedelta(minutes=jwt_settings.ACCESS_TOKEN_EXPIRES_MINUTES),
-            refresh=True
-        )
-
-        return JSONResponse(
-            status_code=status.HTTP_200_OK,
-            content={
-                "message": "Login successful",
-                "access_token": access_token,
-                "refresh_token": refresh_token,
-                "user": {
-                    "username": user.username, 
-                    "uid": str(user.id)
-                }
-            },
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"}
         )
     
+    user = await UserService.get_user_by_username(username, session)
 
-@router.post("/refresh_token")
-async def get_new_access_token(token_details: RefreshTokenBearerDependency):
-    exp_timestamp = token_details.get("exp")
-    if exp_timestamp is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Token missing expiration claim"
-        )
-
-    expire_time = datetime.fromtimestamp(exp_timestamp, tz=timezone.utc)
-    if expire_time < datetime.now(tz=timezone.utc):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid or expired refresh token"
-        )
-
-    new_access_token = create_access_token(user_data=token_details["user"])
-
-    return JSONResponse(
-        status_code=status.HTTP_200_OK,
-        content={"access_token": new_access_token}
+    access_token_expires = timedelta(minutes=jwt_settings.ACCESS_TOKEN_EXPIRES_MINUTES)
+    access_token = create_access_token(
+        data={
+            "username": user.username,
+            "centre_id": str(user.centre_id)
+        },
+        expires_delta=access_token_expires
     )
 
+    return Token(access_token=access_token, token_type="bearer")
 
-@router.get("/logout")
-async def revoke_token(token_data: AccessTokenBearerDependency):
-    jti = token_data["jti"]
-    await add_jti_to_blocklist(jti)
 
-    return JSONResponse(
-        status_code=status.HTTP_200_OK,
-        content={"message": "Logged out successfully"}
-    )
+@router.get("/protected", response_model=Users)
+async def protected(current_user: Annotated[Users, Depends(get_current_active_user)]):
+    return current_user
 
 
