@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import Enum, IntEnum
 from typing import Annotated, Union
 from dataclasses import dataclass
 import phonenumbers
@@ -32,6 +32,21 @@ class UserTypes(str, Enum):
     CEO = "ceo"
 
 
+class Days(str, Enum):
+    ALL_DAYS = "all_days"
+    ODD_DAYS = "odd_days"
+    EVEN_DAYS = "even_days"
+    CUSTOM = "custom"
+
+
+class WeekDays(IntEnum):
+    MONDAY = 1
+    TUESDAY = 2
+    WEDNESDAY = 3
+    THURSDAY = 4
+    FRIDAY = 5
+    SATURDAY = 6
+    SUNDAY = 7
 
 
 # MyNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator() ] 
