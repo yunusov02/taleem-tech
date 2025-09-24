@@ -17,6 +17,16 @@ async def get_all_users(
     users = await UserService.get_all_users(session, commons)
     return users
 
+@router.get("/ceos", response_model=list[UserReadSchema])
+async def get_all_ceos(
+    session: SessionDependency,
+    commons: CommonParametersDependency
+) -> list[UserReadSchema] | None:
+    
+    ceos = await UserService.get_all_ceos(session, commons)
+
+    return ceos
+
 
 @router.get("/{user_id}", response_model=UserReadSchema)
 async def get_user_by_id(

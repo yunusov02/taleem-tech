@@ -5,6 +5,7 @@ from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.settings import pwd_context
 from .models import Users
 from .schemas import UserCreateSchema, UserUpdateSchema, UserReadSchema
+from apps.types import UserTypes
 
 
 
@@ -82,6 +83,37 @@ class UserService:
     
 
     @classmethod
+    async def get_all_ceos(
+        cls, 
+        session: SessionDependency,
+        commons: CommonParametersDependency
+    ) -> list[Users] | None:
+    
+        statement = custom_select(Users, commons, Users.title == UserTypes.CEO)
+        ceos = await session.exec(statement)
+        return ceos.all()
+    
+    
+    @classmethod
+    async def get_ceo_by_centre(
+        cls, 
+        centre_id: str, 
+        session: SessionDependency
+    ) -> Users | None:
+
+        statement = custom_select(
+            Users, 
+            None, 
+            Users.centre_id == centre_id, 
+            Users.title == UserTypes.CEO
+        )
+
+        ceo = await session.exec(statement)
+
+        return ceo.first()
+    
+
+    @classmethod
     async def create_user(
         cls, 
         user_data: UserCreateSchema, 
@@ -109,7 +141,7 @@ class UserService:
 
         return user    
     
-    
+
     @classmethod
     async def update_user(
         cls, 
