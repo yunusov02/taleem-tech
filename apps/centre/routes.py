@@ -176,3 +176,19 @@ async def get_centre_users(
 
     return users
 
+
+@router.get("/{centre_id}/ceo", response_model=UserReadSchema)
+async def get_centre_ceo(
+    centre_id: str,
+    session: SessionDependency,
+) -> UserReadSchema | None:
+    
+    ceo = await UserService.get_ceo_by_centre(centre_id, session)
+
+    if ceo is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Centre not found"
+        )
+    
+    return ceo
