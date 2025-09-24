@@ -106,7 +106,7 @@ async def delete_centre(centre_id: str, session: SessionDependency):
     # return res # because it returns an empty dict
 
 
-@router.get("/{centre_id}/branchs", response_model=List[CentreReadSchema])
+@router.get("/{centre_id}/branchs", response_model=List[BranchReadSchema])
 async def get_centre_branchs(
     centre_id: str, 
     session: SessionDependency, 
@@ -114,7 +114,6 @@ async def get_centre_branchs(
 ) -> List[BranchReadSchema]:
 
     branchs = await BranchService.get_all_branchs_by_centre(centre_id, session, commons)
-
     if branchs is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
