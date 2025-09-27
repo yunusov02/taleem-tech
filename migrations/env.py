@@ -31,6 +31,7 @@ from apps.room.models import Room
 from apps.course.models import Course
 from apps.users.models import Users
 from apps.student.models import Student, StudentInfo
+from apps.group.models import Group, GroupTimes
 
 target_metadata = SQLModel.metadata
 
