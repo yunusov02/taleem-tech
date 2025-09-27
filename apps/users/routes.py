@@ -14,7 +14,7 @@ async def get_all_users(
     session: SessionDependency, 
     commons: CommonParametersDependency
 ) -> list[UserReadSchema] | None:
-    users = await UserService.get_all_users(session, commons)
+    users = await UserService.get_all(session, commons)
     return users
 
 @router.get("/ceos", response_model=list[UserReadSchema])
@@ -33,7 +33,7 @@ async def get_user_by_id(
     user_id: str, 
     session: SessionDependency
 ) -> UserReadSchema | None:
-    user = await UserService.get_user_by_id(user_id, session)
+    user = await UserService.get_by_id(user_id, session)
 
     if user is None:
         raise HTTPException(
@@ -50,7 +50,7 @@ async def update_user(
     user_data: UserUpdateSchema, 
     session: SessionDependency
 ) -> UserReadSchema | None:
-    user = await UserService.update_user(user_id, user_data, session)
+    user = await UserService.update(user_id, user_data, session)
 
     if user is None:
         raise HTTPException(
@@ -59,6 +59,7 @@ async def update_user(
         )
 
     return user
+
 
 @router.post(
     "/", 
@@ -70,7 +71,7 @@ async def create_user(
     session: SessionDependency
 ) -> UserReadSchema | dict:
     
-    user = await UserService.create_user(user_data, session)
+    user = await UserService.create(user_data, session)
 
     if user is None:
         raise HTTPException(

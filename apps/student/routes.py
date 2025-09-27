@@ -2,7 +2,6 @@ from fastapi import APIRouter, HTTPException, status
 
 from apps.dependencies import SessionDependency
 
-from .models import Student, StudentInfo
 from .schemas import *
 from .service import StudentService, StudentInfoService
 
@@ -16,7 +15,7 @@ async def get_student_by_id(
     session: SessionDependency
 ) -> StudentReadSchema | None:
     
-    student = await StudentService.get_student_by_id(student_id, session)
+    student = await StudentService.get_by_id(student_id, session)
 
     if student is None:
         raise HTTPException(
@@ -32,7 +31,7 @@ async def create_student(
     session: SessionDependency
 ) -> StudentReadSchema | None:
 
-    new_student = await StudentService.create_student(student_data, session)
+    new_student = await StudentService.create(student_data, session)
     return new_student
 
 @studentrouter.put("/{student_id}", response_model=StudentReadSchema)
@@ -42,7 +41,7 @@ async def update_student(
     session: SessionDependency
 ) -> StudentReadSchema | None:
 
-    student_to_update = await StudentService.update_student(student_id, student_data, session)
+    student_to_update = await StudentService.update(student_id, student_data, session)
 
     if student_to_update is None:
         raise HTTPException(
@@ -58,7 +57,7 @@ async def delete_student(
     session: SessionDependency
 ) -> None:
 
-    student_to_delete = await StudentService.delete_student(student_id, session)
+    student_to_delete = await StudentService.delete(student_id, session)
 
     if student_to_delete is None:
         raise HTTPException(
@@ -78,7 +77,7 @@ async def get_student_info(
     session: SessionDependency
 ) -> StudentInfoReadSchema | None:
     
-    student_info = await StudentInfoService.get_student_info_by_id(student_info_id, session)
+    student_info = await StudentInfoService.get_by_id(student_info_id, session)
     
     if not student_info:
         raise HTTPException(
@@ -99,7 +98,7 @@ async def create_student_info(
     session: SessionDependency
 ) -> StudentInfoReadSchema | None:
     
-    return await StudentInfoService.create_student(student_info_data, session)
+    return await StudentInfoService.create(student_info_data, session)
 
 
 @studentInfoRouter.put("/{student_info_id}", response_model=StudentInfoReadSchema)
@@ -109,7 +108,7 @@ async def update_student_info(
     session: SessionDependency
 ) -> StudentInfoReadSchema | None:
     
-    updated = await StudentInfoService.update_student_info(student_info_id, student_info_data, session)
+    updated = await StudentInfoService.update(student_info_id, student_info_data, session)
     
     if not updated:
         raise HTTPException(

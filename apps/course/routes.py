@@ -1,9 +1,7 @@
-from typing import Annotated
-from fastapi import APIRouter, Form, HTTPException, status
+from fastapi import APIRouter, HTTPException, status
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
 
-from .models import Course
 from .service import CourseService
 from .schemas import (
     CourseCreateSchema,
@@ -19,7 +17,7 @@ async def get_all_courses(
     session: SessionDependency, 
     commons: CommonParametersDependency
 ) -> list[CourseReadSchema] | None:
-    courses = await CourseService.get_all_courses(session, commons)
+    courses = await CourseService.get_all(session, commons)
     return courses
 
 
@@ -29,7 +27,7 @@ async def get_course_by_id(
     session: SessionDependency
 ) -> CourseReadSchema | dict:
     
-    course = await CourseService.get_course_by_id(course_id, session)
+    course = await CourseService.get_by_id(course_id, session)
     
     if course is None:
         HTTPException(
@@ -60,7 +58,7 @@ async def create_course(
     course_data: CourseCreateSchema, 
     session: SessionDependency
 ) -> CourseReadSchema | None:
-    new_course = await CourseService.create_course(course_data, session)
+    new_course = await CourseService.create(course_data, session)
 
     return new_course
 
@@ -72,7 +70,7 @@ async def update_course(
     session: SessionDependency
 ) -> CourseReadSchema | None:
 
-    course_to_update = await CourseService.update_course(course_id, course_data, session)
+    course_to_update = await CourseService.update(course_id, course_data, session)
 
     if course_to_update is None:
         HTTPException(
@@ -86,7 +84,7 @@ async def update_course(
 @router.delete('/{course_id}', status_code=status.HTTP_204_NO_CONTENT)
 async def delete_course(course_id: str, session: SessionDependency) -> None:
 
-    course_to_delete = await CourseService.delete_course(course_id, session)
+    course_to_delete = await CourseService.delete(course_id, session)
 
     if course_to_delete is None:
         HTTPException(
