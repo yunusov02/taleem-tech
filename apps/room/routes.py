@@ -20,7 +20,7 @@ async def get_all_rooms(
     commons: CommonParametersDependency
 ) -> list[RoomReadSchema] | None:
     
-    rooms = await RoomService.get_all_rooms(session, commons)
+    rooms = await RoomService.get_all(session, commons)
     return rooms
 
 
@@ -30,11 +30,11 @@ async def get_room_by_id(
     session: SessionDependency
 ) -> RoomReadSchema | None:
     
-    room = await RoomService.get_room_by_id(room_id, session)
+    room = await RoomService.get_by_id(room_id, session)
 
     if room is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, 
+            status_code=status.HTTP_404_NOT_FOUND,
             detail="The Room not found"
         )
 
@@ -51,7 +51,7 @@ async def create_room(
     session: SessionDependency
 ) -> RoomReadSchema | None:
 
-    room = await RoomService.create_room(room_data, session)
+    room = await RoomService.create(room_data, session)
 
     return room
 
@@ -67,7 +67,7 @@ async def update_room(
     session: SessionDependency
 ) -> RoomReadSchema | None:
     
-    room_to_update = await RoomService.update_room(room_id, room_data, session)
+    room_to_update = await RoomService.update(room_id, room_data, session)
 
     if room_to_update is None:
         raise HTTPException(
@@ -84,7 +84,7 @@ async def delete_room(
     session: SessionDependency
 ) -> None:
 
-    room_to_delete = await RoomService.delete_room(room_id, session)
+    room_to_delete = await RoomService.delete(room_id, session)
 
     if room_to_delete is None:
         raise HTTPException(

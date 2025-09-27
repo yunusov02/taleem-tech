@@ -27,7 +27,7 @@ async def get_all_branches(
     commons: CommonParametersDependency
 ) -> List[BranchReadSchema] | None:
 
-    branchs = await BranchService.get_all_branchs(session, commons)
+    branchs = await BranchService.get_all(session, commons)
 
     return branchs
 
@@ -38,7 +38,7 @@ async def get_branch_by_id(
     session: SessionDependency
 ) -> BranchReadSchema | dict:
 
-    branch = await BranchService.get_branch_by_id(branch_id, session)
+    branch = await BranchService.get_by_id(branch_id, session)
 
     if branch is None:
         raise HTTPException(
@@ -59,7 +59,7 @@ async def create_branch(
     session: SessionDependency
 ) -> BranchReadSchema | dict:
 
-    new_branch = await BranchService.create_branch(branch_data, session)
+    new_branch = await BranchService.create(branch_data, session)
     
     return new_branch
 
@@ -71,7 +71,7 @@ async def update_branch(
     session: SessionDependency
 ) -> BranchReadSchema | dict:
 
-    updated_branch = await BranchService.update_branch(branch_id, branch_data, session)
+    updated_branch = await BranchService.update(branch_id, branch_data, session)
 
     if updated_branch is None:
         raise HTTPException(
@@ -84,7 +84,7 @@ async def update_branch(
 
 @router.delete("/{branch_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_branch(branch_id: str, session: SessionDependency):
-    branch_to_delete = await BranchService.delete_branch(branch_id, session)
+    branch_to_delete = await BranchService.delete(branch_id, session)
 
     if branch_to_delete is None:
         raise HTTPException(

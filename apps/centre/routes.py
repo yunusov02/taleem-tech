@@ -33,7 +33,7 @@ async def get_all_centres(
     commons: CommonParametersDependency
 ) -> List[CentreReadSchema]:
 
-    centres = await CentreService.get_all_centres(session, commons)
+    centres = await CentreService.get_all(session, commons)
 
     return centres
 
@@ -44,7 +44,7 @@ async def get_centre_by_id(
     session: SessionDependency
 ) -> CentreReadSchema | None:
 
-    centre = await CentreService.get_centre_by_id(centre_id, session)
+    centre = await CentreService.get_by_id(centre_id, session)
 
     if not centre:
         raise HTTPException(
@@ -65,7 +65,7 @@ async def create_centre(
     session: SessionDependency
 ) -> CentreReadSchema:
 
-    created_centre = await CentreService.create_centre(centre_data, session)
+    created_centre = await CentreService.create(centre_data, session)
 
     return created_centre
 
@@ -81,7 +81,7 @@ async def update_centre(
     session: SessionDependency
 ) -> CentreReadSchema | None:
 
-    updated_centre = await CentreService.update_centre(centre_id, centre_data, session)
+    updated_centre = await CentreService.update(centre_id, centre_data, session)
 
     if not updated_centre:
         raise HTTPException(
@@ -95,7 +95,7 @@ async def update_centre(
 @router.delete("/{centre_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_centre(centre_id: str, session: SessionDependency):
 
-    res = await CentreService.delete_centre(centre_id, session)
+    res = await CentreService.delete(centre_id, session)
 
     if res is None:
         raise HTTPException(
