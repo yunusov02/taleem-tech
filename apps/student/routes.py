@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from apps.dependencies import SessionDependency
+from apps.errors import ResourceNotFound
 
 from .schemas import *
 from .service import StudentService, StudentInfoService
@@ -17,9 +18,7 @@ async def get_student_by_id(
     student = await StudentService.get_by_id(student_id, session)
 
     if student is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Student not found"
-        )
+        raise ResourceNotFound("Student")
 
     return student
 
@@ -43,9 +42,7 @@ async def update_student(
     student_to_update = await StudentService.update(student_id, student_data, session)
 
     if student_to_update is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Student not found"
-        )
+        raise ResourceNotFound("Student")
 
     return student_to_update
 
@@ -56,9 +53,7 @@ async def delete_student(student_id, session: SessionDependency) -> None:
     student_to_delete = await StudentService.delete(student_id, session)
 
     if student_to_delete is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Student not found"
-        )
+        raise ResourceNotFound("Student")
 
 
 # ==============================Student INFO ================================================ #
@@ -72,9 +67,7 @@ async def get_student_info(
     student_info = await StudentInfoService.get_by_id(student_info_id, session)
 
     if not student_info:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Student info not found"
-        )
+        raise ResourceNotFound("Student")
 
     return student_info
 
@@ -101,8 +94,6 @@ async def update_student_info(
     )
 
     if not updated:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Student info not found"
-        )
+        raise ResourceNotFound("Student")
 
     return updated

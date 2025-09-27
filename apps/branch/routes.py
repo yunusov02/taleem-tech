@@ -1,5 +1,5 @@
 from typing import List
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
 
@@ -13,6 +13,8 @@ from apps.room.service import RoomService
 
 from apps.student.schemas import StudentReadSchema
 from apps.student.service import StudentService
+
+from apps.errors import ResourceNotFound
 
 router = APIRouter()
 
@@ -35,10 +37,8 @@ async def get_branch_by_id(
     branch = await BranchService.get_by_id(branch_id, session)
 
     if branch is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="The branch not found"
-        )
-
+        raise ResourceNotFound("Branch")
+    
     return branch
 
 
@@ -60,9 +60,7 @@ async def update_branch(
     updated_branch = await BranchService.update(branch_id, branch_data, session)
 
     if updated_branch is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="The branch not found"
-        )
+        raise ResourceNotFound("Branch")
 
     return updated_branch
 
@@ -72,10 +70,7 @@ async def delete_branch(branch_id: str, session: SessionDependency):
     branch_to_delete = await BranchService.delete(branch_id, session)
 
     if branch_to_delete is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="The branch not found"
-        )
-
+        raise ResourceNotFound("Branch")
 
 @router.get("/{branch_id}/rooms", response_model=List[RoomReadSchema])
 async def get_branch_rooms(

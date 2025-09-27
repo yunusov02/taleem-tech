@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
+from apps.errors import ResourceNotFound
 
 from .models import Room
 from .service import RoomService
@@ -27,10 +28,8 @@ async def get_room_by_id(
     room = await RoomService.get_by_id(room_id, session)
 
     if room is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="The Room not found"
-        )
-
+        raise ResourceNotFound("Room")
+    
     return room
 
 
@@ -52,9 +51,7 @@ async def update_room(
     room_to_update = await RoomService.update(room_id, room_data, session)
 
     if room_to_update is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="The Room not found"
-        )
+        raise ResourceNotFound("Room")
 
     return room_to_update
 
@@ -65,6 +62,4 @@ async def delete_room(room_id: str, session: SessionDependency) -> None:
     room_to_delete = await RoomService.delete(room_id, session)
 
     if room_to_delete is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="The Room not found"
-        )
+        raise ResourceNotFound("Room")

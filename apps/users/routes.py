@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
+from apps.errors import ResourceNotFound
 
 from .schemas import UserCreateSchema, UserUpdateSchema, UserReadSchema
 from .service import UserService
@@ -34,9 +35,7 @@ async def get_user_by_id(
     user = await UserService.get_by_id(user_id, session)
 
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
+        raise ResourceNotFound("User")
 
     return user
 
@@ -48,9 +47,8 @@ async def update_user(
     user = await UserService.update(user_id, user_data, session)
 
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
+        raise ResourceNotFound("User")
+
 
     return user
 
