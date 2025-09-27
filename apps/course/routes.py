@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
+from apps.errors import ResourceNotFound
 
 from .service import CourseService
 from .schemas import CourseCreateSchema, CourseReadSchema, CourseUpdateSchema
@@ -24,9 +25,7 @@ async def get_course_by_id(
     course = await CourseService.get_by_id(course_id, session)
 
     if course is None:
-        HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="The Course not found"
-        )
+        raise ResourceNotFound("Course")
 
     return course
 
@@ -57,9 +56,7 @@ async def update_course(
     course_to_update = await CourseService.update(course_id, course_data, session)
 
     if course_to_update is None:
-        HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="The Course not found"
-        )
+        raise ResourceNotFound("Course")
 
     return course_to_update
 
@@ -70,6 +67,5 @@ async def delete_course(course_id: str, session: SessionDependency) -> None:
     course_to_delete = await CourseService.delete(course_id, session)
 
     if course_to_delete is None:
-        HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="The Course not found"
-        )
+        raise ResourceNotFound("Course")
+

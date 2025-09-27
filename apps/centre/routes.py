@@ -28,6 +28,7 @@ from apps.users.service import UserService
 from apps.auth.dependencies import RoleChecker
 from apps.auth.utils import verify_centre
 from apps.types import UserTypes
+from apps.errors import ResourceNotFound
 
 
 router = APIRouter()
@@ -65,9 +66,7 @@ async def get_centre_by_id(
     centre = await CentreService.get_by_id(centre_id, session)
 
     if not centre:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Centre not found"
-        )
+        raise ResourceNotFound("Centre")
 
     return centre
 
@@ -87,9 +86,7 @@ async def update_centre(
     updated_centre = await CentreService.update(centre_id, centre_data, session)
 
     if not updated_centre:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Centre not found"
-        )
+        raise ResourceNotFound("Centre")
 
     return updated_centre
 
@@ -104,9 +101,7 @@ async def delete_centre(centre_id: str, session: SessionDependency):
     res = await CentreService.delete(centre_id, session)
 
     if res is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Centre not found"
-        )
+        raise ResourceNotFound("Centre")
 
     # return res # because it returns an empty dict
 
@@ -120,9 +115,7 @@ async def get_centre_branchs(
 
     branchs = await BranchService.get_all_branchs_by_centre(centre_id, session, commons)
     if branchs is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Centre not found"
-        )
+        raise ResourceNotFound("Centre")
 
     return branchs
 
@@ -137,9 +130,7 @@ async def get_centre_courses(
     courses = await CourseService.get_courses_by_centre(centre_id, session, commons)
 
     if courses is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Centre not found"
-        )
+        raise ResourceNotFound("Centre")
 
     return courses
 
@@ -160,9 +151,7 @@ async def get_centre_students(
     students = await StudentService.get_students_by_centre(centre_id, session, commons)
 
     if students is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Centre not found"
-        )
+        raise ResourceNotFound("Centre")
 
     return students
 
@@ -183,9 +172,7 @@ async def get_centre_users(
     users = await UserService.get_users_by_centre(centre_id, session, commons)
 
     if users is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Centre not found"
-        )
+        raise ResourceNotFound("Centre")
 
     return users
 
@@ -199,8 +186,6 @@ async def get_centre_ceo(
     ceo = await UserService.get_ceo_by_centre(centre_id, session)
 
     if ceo is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Centre not found"
-        )
+        raise ResourceNotFound("Centre")
 
     return ceo
