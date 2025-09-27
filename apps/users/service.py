@@ -14,6 +14,35 @@ class UserService(BaseService[Users, UserCreateSchema, UserUpdateSchema]):
     model = Users
 
     @classmethod
+    async def create(
+        cls, 
+        user_data: UserCreateSchema, 
+        session: SessionDependency
+    ) -> Users | None:
+        
+        user_data_dict = user_data.model_dump()
+
+        if "password" not in user_data_dict:
+            return None
+
+        hashed_password = cls.get_password_hash(user_data_dict.pop("password"))
+        user = Users(**user_data_dict, password_hash=hashed_password)
+
+        try:
+            session.add(user)
+            await session.commit()
+            await session.refresh(user)
+        except IntegrityError as e:
+            await session.rollback() 
+            HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, 
+                detail=f"Threre are already a user with same username{e}"
+            )
+
+        return user
+
+
+    @classmethod
     async def get_users_by_centre(
         cls,
         centre_id: str,
