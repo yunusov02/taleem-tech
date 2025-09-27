@@ -1,9 +1,1 @@
 Generic single-database configuration with an async dbapi.
-
-
-```
-
-alembic init -t async alembic
-
-
-```
