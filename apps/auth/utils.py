@@ -14,54 +14,44 @@ from apps.users.models import Users
 def get_password_hash(password: str) -> str:
     """Hash a plaintext password."""
     return pwd_context.hash(password)
-    
+
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a plaintext password against a hashed password."""
     return pwd_context.verify(plain_password, hashed_password)
 
 
-async def authenticate_user(
-    session: SessionDependency,
-    username: str,
-    password: str
-):
+async def authenticate_user(session: SessionDependency, username: str, password: str):
     user = await UserService.get_user_by_username(username, session)
 
     if user is None:
         return False
-    
+
     if not verify_password(plain_password=password, hashed_password=user.password_hash):
         return False
-    
+
     return True
 
 
-def create_access_token(
-    data: dict, 
-    expires_delta: timedelta | None = None
-):
+def create_access_token(data: dict, expires_delta: timedelta | None = None):
     to_encode = data.copy()
 
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
     else:
-        expire = datetime.now(timezone.utc) + timedelta(minutes=15)    
+        expire = datetime.now(timezone.utc) + timedelta(minutes=15)
 
     to_encode.update({"exp": expire})
 
     encoded_jwt = jwt.encode(
-        to_encode, 
-        jwt_settings.SECRET_KEY, 
-        algorithm=jwt_settings.ALGORITHM
+        to_encode, jwt_settings.SECRET_KEY, algorithm=jwt_settings.ALGORITHM
     )
 
     return encoded_jwt
 
 
 async def get_current_user(
-    token: Annotated[str, Depends(oauth2_scheme)],
-    session: SessionDependency
+    token: Annotated[str, Depends(oauth2_scheme)], session: SessionDependency
 ):
     creditional_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -71,21 +61,19 @@ async def get_current_user(
 
     try:
         payload = jwt.decode(
-            token,
-            jwt_settings.SECRET_KEY,
-            algorithms=[jwt_settings.ALGORITHM]
+            token, jwt_settings.SECRET_KEY, algorithms=[jwt_settings.ALGORITHM]
         )
 
         username = payload.get("username")
 
     except InvalidTokenError:
         raise creditional_exception
-    
+
     user = await UserService.get_user_by_username(username, session)
 
     if user is None:
         raise creditional_exception
-    
+
     return user
 
 
@@ -93,11 +81,7 @@ async def get_current_active_user(
     current_user: Annotated[Users, Depends(get_current_user)],
 ):
     if not current_user.is_active:
-        
-        raise HTTPException(
-            status_code=400, 
-            detail="Inactive user"
-        )
-    
-    return current_user
 
+        raise HTTPException(status_code=400, detail="Inactive user")
+
+    return current_user

@@ -13,14 +13,11 @@ load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 
-engine = create_async_engine(url=settings.database_url,
-                             echo=True)
+engine = create_async_engine(url=settings.database_url, echo=True)
 
 
 AsyncSessionLocal = async_sessionmaker(
-    engine, 
-    expire_on_commit=False,
-    class_=AsyncSession
+    engine, expire_on_commit=False, class_=AsyncSession
 )
 
 
@@ -41,4 +38,3 @@ async def create_db_and_tables():
         await conn.run_sync(SQLModel.metadata.create_all)
 
     print("Ending to create database")
-

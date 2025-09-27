@@ -17,7 +17,7 @@ class BaseService(Generic[ModelType, CreateSchema, UpdateSchema]):
     async def get_all(
         cls,
         session: SessionDependency,
-        commons: Optional[CommonParametersDependency] = None
+        commons: Optional[CommonParametersDependency] = None,
     ) -> list[ModelType]:
         statement = custom_select(cls.model, commons)
         result = await session.exec(statement)
@@ -25,9 +25,7 @@ class BaseService(Generic[ModelType, CreateSchema, UpdateSchema]):
 
     @classmethod
     async def get_by_id(
-        cls,
-        obj_id: Any,
-        session: SessionDependency
+        cls, obj_id: Any, session: SessionDependency
     ) -> Optional[ModelType]:
         statement = select(cls.model).where(cls.model.id == obj_id)
         result = await session.exec(statement)
@@ -35,9 +33,7 @@ class BaseService(Generic[ModelType, CreateSchema, UpdateSchema]):
 
     @classmethod
     async def create(
-        cls,
-        obj_in: CreateSchema,
-        session: SessionDependency
+        cls, obj_in: CreateSchema, session: SessionDependency
     ) -> ModelType:
         new_obj = cls.model(**obj_in.model_dump())
         try:
@@ -47,16 +43,13 @@ class BaseService(Generic[ModelType, CreateSchema, UpdateSchema]):
         except IntegrityError:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"{cls.model.__name__} violates unique constraint"
+                detail=f"{cls.model.__name__} violates unique constraint",
             )
         return new_obj
 
     @classmethod
     async def update(
-        cls,
-        obj_id: Any,
-        obj_in: UpdateSchema,
-        session: SessionDependency
+        cls, obj_id: Any, obj_in: UpdateSchema, session: SessionDependency
     ) -> Optional[ModelType]:
         db_obj = await cls.get_by_id(obj_id, session)
         if not db_obj:
@@ -72,11 +65,7 @@ class BaseService(Generic[ModelType, CreateSchema, UpdateSchema]):
         return db_obj
 
     @classmethod
-    async def delete(
-        cls,
-        obj_id: Any,
-        session: SessionDependency
-    ) -> bool:
+    async def delete(cls, obj_id: Any, session: SessionDependency) -> bool:
         db_obj = await cls.get_by_id(obj_id, session)
         if not db_obj:
             return False

@@ -8,14 +8,14 @@ from fastapi.security import OAuth2PasswordBearer
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+
 class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
-        env_file= os.path.join(BASE_DIR, ".env"), 
+        env_file=os.path.join(BASE_DIR, ".env"),
         env_file_encoding="utf-8",
-        extra="ignore"
+        extra="ignore",
     )
-
 
     DB_USER: str
     DB_PASSWORD: str
@@ -23,25 +23,22 @@ class Settings(BaseSettings):
     DB_PORT: str
     DB_NAME: str
 
-
-
     @property
     def database_url(self):
         password = urllib.parse.quote_plus(self.DB_PASSWORD)
-        
+
         return (
             f"postgresql+asyncpg://{self.DB_USER}:{password}"
             f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
         )
 
 
-
 class JWTSettings(BaseSettings):
 
     model_config = SettingsConfigDict(
-        env_file= os.path.join(BASE_DIR, ".env"), 
+        env_file=os.path.join(BASE_DIR, ".env"),
         env_file_encoding="utf-8",
-        extra="ignore"
+        extra="ignore",
     )
 
     ALGORITHM: str = "HS256"
@@ -58,12 +55,9 @@ class JWTSettings(BaseSettings):
     REDIS_PORT: str
 
 
-
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
 
 
-
 settings = Settings()
 jwt_settings = JWTSettings()
-

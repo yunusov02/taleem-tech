@@ -6,11 +6,7 @@ from apps.dependencies import SessionDependency, CommonParametersDependency
 from .models import Branch
 from .service import BranchService
 
-from .schemas import (
-    BranchCreateSchema,
-    BranchReadSchema,
-    BranchUpdateSchema
-)
+from .schemas import BranchCreateSchema, BranchReadSchema, BranchUpdateSchema
 
 from apps.room.schemas import RoomReadSchema
 from apps.room.service import RoomService
@@ -23,8 +19,7 @@ router = APIRouter()
 
 @router.get("/", response_model=List[BranchReadSchema])
 async def get_all_branches(
-    session: SessionDependency, 
-    commons: CommonParametersDependency
+    session: SessionDependency, commons: CommonParametersDependency
 ) -> List[BranchReadSchema] | None:
 
     branchs = await BranchService.get_all(session, commons)
@@ -34,49 +29,39 @@ async def get_all_branches(
 
 @router.get("/{branch_id}", response_model=BranchReadSchema)
 async def get_branch_by_id(
-    branch_id: str, 
-    session: SessionDependency
+    branch_id: str, session: SessionDependency
 ) -> BranchReadSchema | dict:
 
     branch = await BranchService.get_by_id(branch_id, session)
 
     if branch is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, 
-            detail="The branch not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="The branch not found"
         )
 
     return branch
 
 
-@router.post(
-    "/", 
-    response_model=BranchReadSchema, 
-    status_code=status.HTTP_201_CREATED
-)
+@router.post("/", response_model=BranchReadSchema, status_code=status.HTTP_201_CREATED)
 async def create_branch(
-    branch_data: BranchCreateSchema, 
-    session: SessionDependency
+    branch_data: BranchCreateSchema, session: SessionDependency
 ) -> BranchReadSchema | dict:
 
     new_branch = await BranchService.create(branch_data, session)
-    
+
     return new_branch
 
 
 @router.put("/{branch_id}", response_model=BranchReadSchema)
 async def update_branch(
-    branch_id: str, 
-    branch_data: BranchUpdateSchema, 
-    session: SessionDependency
+    branch_id: str, branch_data: BranchUpdateSchema, session: SessionDependency
 ) -> BranchReadSchema | dict:
 
     updated_branch = await BranchService.update(branch_id, branch_data, session)
 
     if updated_branch is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, 
-            detail="The branch not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="The branch not found"
         )
 
     return updated_branch
@@ -88,17 +73,13 @@ async def delete_branch(branch_id: str, session: SessionDependency):
 
     if branch_to_delete is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, 
-            detail="The branch not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="The branch not found"
         )
-
 
 
 @router.get("/{branch_id}/rooms", response_model=List[RoomReadSchema])
 async def get_branch_rooms(
-    branch_id: str, 
-    session: SessionDependency, 
-    commons: CommonParametersDependency
+    branch_id: str, session: SessionDependency, commons: CommonParametersDependency
 ) -> List[RoomReadSchema] | None:
 
     rooms = await RoomService.get_rooms_by_branch(branch_id, session, commons)
@@ -107,11 +88,8 @@ async def get_branch_rooms(
 
 @router.get("/{branch_id}/students", response_model=List[StudentReadSchema])
 async def get_branch_students(
-    branch_id: str, 
-    session: SessionDependency, 
-    commons: CommonParametersDependency
+    branch_id: str, session: SessionDependency, commons: CommonParametersDependency
 ) -> List[StudentReadSchema] | None:
 
     students = await StudentService.get_students_by_branch(branch_id, session, commons)
     return students
-

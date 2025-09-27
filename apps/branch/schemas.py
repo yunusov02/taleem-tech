@@ -20,4 +20,3 @@ class BranchReadSchema(BaseModel):
     name: str
     location: Optional[str] = None
     centre_id: uuid.UUID
-

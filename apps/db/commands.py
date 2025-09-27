@@ -8,15 +8,13 @@ from apps.dependencies import CommonParametersDependency
 
 
 def custom_select(
-    model: SoftDelete,
-    commons: CommonParametersDependency | None,
-    *extra_filters
+    model: SoftDelete, commons: CommonParametersDependency | None, *extra_filters
 ) -> Select:
-    
+
     statement = select(model).where(model.deleted_at.is_(None), *extra_filters)
 
     if commons:
-        
+
         if commons.q:
             condition = []
 
@@ -37,6 +35,7 @@ def custom_select(
 
 def custom_delete(model: SoftDelete):
     model.deleted_at = datetime.now()
+
 
 def custom_update(model: SoftDelete):
     model.updated_at = datetime.now()

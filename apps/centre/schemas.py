@@ -20,4 +20,3 @@ class CentreReadSchema(BaseModel):
     name: str
     phone: Optional[str] = None
     description: Optional[str] = None
-

@@ -12,10 +12,8 @@ class Course(SoftDelete, table=True):
 
     parent_id: uuid.UUID | None = Field(default=None, foreign_key="course.id")
 
-    centre_id: uuid.UUID = Field(foreign_key='centre.id')
-    centre: Centre = Relationship(sa_relationship_kwargs={'lazy': 'selectin'})
+    centre_id: uuid.UUID = Field(foreign_key="centre.id")
+    centre: Centre = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
 
     def __repr__(self):
         return f"<Course: {self.name}>"
-
-

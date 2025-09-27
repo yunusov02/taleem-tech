@@ -5,17 +5,17 @@ from typing import Annotated
 from .settings import oauth2_scheme
 from .db.engine import AsyncSessionLocal
 
-async def get_session() -> AsyncSession: #type: ignore
+
+async def get_session() -> AsyncSession:  # type: ignore
     async with AsyncSessionLocal() as session:
         yield session
-
 
 
 SessionDependency = Annotated[AsyncSession, Depends(get_session)]
 
 
 class _CommonParameters:
-    
+
     def __init__(
         self,
         q: str | None = Query(None, description="Search Query"),

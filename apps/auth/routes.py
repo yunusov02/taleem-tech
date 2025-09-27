@@ -18,30 +18,29 @@ router = APIRouter()
 @router.post("/token")
 async def login_for_access_token(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
-    session: SessionDependency
+    session: SessionDependency,
 ) -> Token:
-    
+
     username = form_data.username
-    password= form_data.password
-    
-    auth_user = await authenticate_user(username=username, password=password, session=session)
+    password = form_data.password
+
+    auth_user = await authenticate_user(
+        username=username, password=password, session=session
+    )
 
     if not auth_user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",
-            headers={"WWW-Authenticate": "Bearer"}
+            headers={"WWW-Authenticate": "Bearer"},
         )
-    
+
     user = await UserService.get_user_by_username(username, session)
 
     access_token_expires = timedelta(minutes=jwt_settings.ACCESS_TOKEN_EXPIRES_MINUTES)
     access_token = create_access_token(
-        data={
-            "username": user.username,
-            "centre_id": str(user.centre_id)
-        },
-        expires_delta=access_token_expires
+        data={"username": user.username, "centre_id": str(user.centre_id)},
+        expires_delta=access_token_expires,
     )
 
     return Token(access_token=access_token, token_type="bearer")
@@ -50,5 +49,3 @@ async def login_for_access_token(
 @router.get("/protected", response_model=Users)
 async def protected(current_user: Annotated[Users, Depends(get_current_active_user)]):
     return current_user
-
-

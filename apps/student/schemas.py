@@ -15,11 +15,11 @@ class StudentBase(BaseModel):
 
 class StudentCreateSchema(StudentBase):
     pass
-    
+
 
 class StudentUpdateSchema(StudentBase):
     pass
-    
+
 
 class StudentReadSchema(StudentBase):
     id: uuid.UUID
@@ -32,11 +32,10 @@ class StudentInfoBase(BaseModel):
     guardian_name: str | None = None
     guardian_phone: PhoneNumberType | None = None
     notes: str | None = None
-    
+
 
 class StudentInfoCreateSchema(StudentInfoBase):
     student_id: uuid.UUID
-    
 
 
 class StudentInfoUpdateSchema(StudentInfoBase):
@@ -46,4 +45,3 @@ class StudentInfoUpdateSchema(StudentInfoBase):
 class StudentInfoReadSchema(StudentInfoBase):
     id: uuid.UUID
     student_id: uuid.UUID
-

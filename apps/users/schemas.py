@@ -22,5 +22,6 @@ class UserCreateSchema(UserBaseSchema):
 class UserUpdateSchema(UserBaseSchema):
     pass
 
+
 class UserReadSchema(UserBaseSchema):
     id: uuid.UUID

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from collections.abc import Sequence
 from typing import Optional
 
+
 @dataclass
 class PhoneNumberValidator:
 

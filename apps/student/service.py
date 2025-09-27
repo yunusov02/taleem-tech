@@ -9,14 +9,14 @@ from apps.service import BaseService
 
 from .models import Student, StudentInfo
 from .schemas import (
-    StudentCreateSchema, 
-    StudentUpdateSchema, 
+    StudentCreateSchema,
+    StudentUpdateSchema,
     StudentReadSchema,
-    
     StudentInfoCreateSchema,
     StudentInfoUpdateSchema,
-    StudentInfoReadSchema
+    StudentInfoReadSchema,
 )
+
 
 class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSchema]):
 
@@ -24,30 +24,34 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
 
     @classmethod
     async def get_students_by_branch(
-        cls, 
-        branch_id: str, 
-        session: SessionDependency, 
-        commons: CommonParametersDependency
+        cls,
+        branch_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency,
     ) -> list[Student] | None:
-        
+
         statement = custom_select(Student, commons, Student.branch_id == branch_id)
         students = await session.exec(statement)
         return students.all()
-    
+
     @classmethod
     async def get_students_by_centre(
-        cls, 
-        centre: str, 
-        session: SessionDependency, 
-        commons: CommonParametersDependency
+        cls,
+        centre: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency,
     ) -> list[Student] | None:
-        
-        statement = custom_select(Student, commons).join(Branch).where(Branch.centre_id == centre)
+
+        statement = (
+            custom_select(Student, commons)
+            .join(Branch)
+            .where(Branch.centre_id == centre)
+        )
         students = await session.exec(statement)
         return students.all()
 
 
-
-class StudentInfoService(BaseService[StudentInfo, StudentInfoCreateSchema, StudentInfoUpdateSchema]):
+class StudentInfoService(
+    BaseService[StudentInfo, StudentInfoCreateSchema, StudentInfoUpdateSchema]
+):
     model = StudentInfo
-

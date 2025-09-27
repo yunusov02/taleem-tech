@@ -21,18 +21,16 @@ class Group(SoftDelete, table=True):
     author: uuid.UUID = Field(foreign_key="users.id")
     teacher: uuid.UUID = Field(foreign_key="users.id")
 
-    course: Course = Relationship(sa_relationship_kwargs={'lazy': 'selectin'})
-    room: Room = Relationship(sa_relationship_kwargs={'lazy': 'selectin'})
-    branch: Branch = Relationship(sa_relationship_kwargs={'lazy': 'selectin'})
-    author: Users = Relationship(sa_relationship_kwargs={'lazy': 'selectin'})
-    teacher: Users = Relationship(sa_relationship_kwargs={'lazy': 'selectin'})
-
+    course: Course = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    room: Room = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    author: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    teacher: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
 
     started_date: datetime | None = None
     end_date: datetime | None = None
 
     times: List["GroupTimes"] = Relationship(back_populates="group")
-
 
 
 class GroupTimes(SQLModel, table=True):
@@ -44,4 +42,3 @@ class GroupTimes(SQLModel, table=True):
     start_time: datetime | None = None
     end_time: datetime | None = None
     week_days: int = Field(nullable=False)
-

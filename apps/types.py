@@ -8,6 +8,7 @@ from apps.validator import uz_phone_validator
 
 PhoneNumberType = Annotated[str, BeforeValidator(uz_phone_validator)]
 
+
 class GenderType(str, Enum):
     FEMALE = "female"
     MALE = "male"
@@ -49,10 +50,9 @@ class WeekDays(IntEnum):
     SUNDAY = 7
 
 
-# MyNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator() ] 
+# MyNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator() ]
 # USNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator(supported_regions=['US'], default_region='US') ]
 
-# class SomeModel(BaseModel): 
-#     phone_number: MyNumberType 
+# class SomeModel(BaseModel):
+#     phone_number: MyNumberType
 #     us_number: USNumberType
-

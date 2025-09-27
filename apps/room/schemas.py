@@ -19,4 +19,3 @@ class RoomReadSchema(BaseModel):
     name: str
     capacity: Optional[int] = None
     branch_id: uuid.UUID
-

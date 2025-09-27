@@ -10,7 +10,7 @@ from typing import List, Optional
 
 class Centre(SoftDelete, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    
+
     name: str = Field(nullable=False, unique=True, min_length=2, max_length=20)
     phone: Optional[str] = Field(default=None)
     description: Optional[str] = Field(default=None)
@@ -20,4 +20,3 @@ class Centre(SoftDelete, table=True):
 
     def __repr__(self):
         return f"<Centre: {self.name}>"
-
