@@ -39,7 +39,11 @@ async def login_for_access_token(
 
     access_token_expires = timedelta(minutes=jwt_settings.ACCESS_TOKEN_EXPIRES_MINUTES)
     access_token = create_access_token(
-        data={"username": user.username, "centre_id": str(user.centre_id)},
+        data={
+            "username": user.username, 
+            "centre_id": str(user.centre_id),
+            "role": user.title
+        },
         expires_delta=access_token_expires,
     )
 

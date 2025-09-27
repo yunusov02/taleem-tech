@@ -1,7 +1,7 @@
 import jwt
 import uuid
 from jwt.exceptions import InvalidTokenError
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Path, status
 from typing import Annotated
 from datetime import datetime, timedelta, timezone
 from apps.settings import settings, jwt_settings, pwd_context, oauth2_scheme
@@ -79,9 +79,23 @@ async def get_current_user(
 
 async def get_current_active_user(
     current_user: Annotated[Users, Depends(get_current_user)],
-):
+) -> Users | None:
     if not current_user.is_active:
 
         raise HTTPException(status_code=400, detail="Inactive user")
 
     return current_user
+
+
+async def verify_centre(
+    centre_id: Annotated[str, Path(...)],
+    current_user: Annotated[Users, Depends(get_current_active_user)]
+):
+    if str(current_user.centre_id) != centre_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not allowed to access another centre"
+        )
+    
+    return centre_id
+

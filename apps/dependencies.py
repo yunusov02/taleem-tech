@@ -1,4 +1,4 @@
-from fastapi import Depends, Query
+from fastapi import Depends, HTTPException, Path, Query, status
 from sqlmodel.ext.asyncio.session import AsyncSession
 from typing import Annotated
 
@@ -31,3 +31,7 @@ CommonParametersDependency = Annotated[_CommonParameters, Depends()]
 
 
 OAuth2PasswordBearerDependency = Annotated[str, Depends(oauth2_scheme)]
+
+
+
+
