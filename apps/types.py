@@ -57,7 +57,10 @@ class GroupPaymentTypes(str, Enum):
     PER_LESSON = "per_lesson"
 
 
-    
+class AttendanceTypes(str, Enum):
+    HERE = "here"
+    NOT_HERE = "not_here"
+    BONUS = "bonus"
 
 
 # MyNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator() ]
