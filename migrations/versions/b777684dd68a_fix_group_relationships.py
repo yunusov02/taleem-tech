@@ -1,8 +1,8 @@
-"""Group Table
+"""fix group relationships
 
-Revision ID: d51c991c704a
-Revises: 92e21a9bf46b
-Create Date: 2025-09-27 13:01:09.880746
+Revision ID: b777684dd68a
+Revises: 9350f483b1ec
+Create Date: 2025-09-28 13:52:06.879619
 
 """
 from typing import Sequence, Union
@@ -12,8 +12,8 @@ import sqlalchemy as sa
 import sqlmodel
 
 # revision identifiers, used by Alembic.
-revision: str = 'd51c991c704a'
-down_revision: Union[str, Sequence[str], None] = '92e21a9bf46b'
+revision: str = 'b777684dd68a'
+down_revision: Union[str, Sequence[str], None] = '9350f483b1ec'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

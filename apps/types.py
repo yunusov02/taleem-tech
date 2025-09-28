@@ -50,6 +50,16 @@ class WeekDays(IntEnum):
     SUNDAY = 7
 
 
+class GroupPaymentTypes(str, Enum):
+    FREE = "free",
+    ONE_TIME = "one_time",
+    MONTHLY = "monthly",
+    PER_LESSON = "per_lesson"
+
+
+    
+
+
 # MyNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator() ]
 # USNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator(supported_regions=['US'], default_region='US') ]
 

@@ -8,7 +8,10 @@ from apps.student.routes import studentrouter as StudentRouter
 from apps.student.routes import studentInfoRouter as StundentInfoRouter
 from apps.users.routes import router as UserRouter
 from apps.auth.routes import router as AuthRouter
-
+from apps.group.routes.groups import (
+    groups as GroupRouter,
+    group_times as GroupTimeRouter
+)
 
 
 VERSION = "v1"
@@ -31,3 +34,5 @@ api_router.include_router(StundentInfoRouter, prefix=f"{API_PREFIX}/studentinfo"
 api_router.include_router(UserRouter, prefix=f"{API_PREFIX}/users", tags=["Users"])
 api_router.include_router(AuthRouter, prefix=f"{API_PREFIX}/auth", tags=["Auth"])
 
+api_router.include_router(GroupRouter, prefix=f"{API_PREFIX}/groups", tags=["Groups"])
+api_router.include_router(GroupTimeRouter, prefix=f"{API_PREFIX}/grouptimes", tags=["GroupTimes"])

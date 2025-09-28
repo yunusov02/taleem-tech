@@ -9,6 +9,7 @@ from .base_data import (
 
 from .students import generate_fake_students
 from .users import generate_fake_users
+from fake_data.groups import generate_fake_groups
 
 
 async def main():
@@ -20,6 +21,7 @@ async def main():
     await generate_fake_course()
     await generate_fake_students()
     await generate_fake_users()
+    await generate_fake_groups()
     print("\n\nFake data generated successfully!\n\n")
     
 
