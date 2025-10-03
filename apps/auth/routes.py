@@ -42,7 +42,8 @@ async def login_for_access_token(
         data={
             "username": user.username, 
             "centre_id": str(user.centre_id),
-            "role": user.title
+            "role": user.title,
+            "is_superuser": user.is_superuser
         },
         expires_delta=access_token_expires,
     )

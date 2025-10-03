@@ -10,7 +10,7 @@ class UserBaseSchema(BaseModel):
     email: EmailStr | None = None
     phone_number: PhoneNumberType
     centre_id: uuid.UUID
-    title: UserTypes
+    title: UserTypes | None
     is_active: bool = True
     is_verified: bool = False
 
