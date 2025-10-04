@@ -7,6 +7,7 @@ from apps.dependencies import SessionDependency
 from apps.settings import settings, jwt_settings
 from apps.users.service import UserService
 from apps.users.models import Users
+from apps.users.schemas import UserReadSchema
 
 from .schemas import Token, TokenData
 from .utils import authenticate_user, create_access_token, get_current_active_user
@@ -51,6 +52,6 @@ async def login_for_access_token(
     return Token(access_token=access_token, token_type="bearer")
 
 
-@router.get("/protected", response_model=Users)
-async def protected(current_user: Annotated[Users, Depends(get_current_active_user)]):
+@router.get("/me", response_model=UserReadSchema)
+async def me(current_user: Annotated[Users, Depends(get_current_active_user)]) -> UserReadSchema | None:
     return current_user

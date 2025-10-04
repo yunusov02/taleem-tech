@@ -13,6 +13,10 @@ from apps.group.routes.groups import (
     group_times as GroupTimeRouter
 )
 
+from apps.group.routes.studentgroup import (
+    studentgroups as StudentGroupRouter
+)
+
 
 VERSION = "v1"
 
@@ -36,3 +40,6 @@ api_router.include_router(AuthRouter, prefix=f"{API_PREFIX}/auth", tags=["Auth"]
 
 api_router.include_router(GroupRouter, prefix=f"{API_PREFIX}/groups", tags=["Groups"])
 api_router.include_router(GroupTimeRouter, prefix=f"{API_PREFIX}/grouptimes", tags=["GroupTimes"])
+api_router.include_router(StudentGroupRouter, prefix=f"{API_PREFIX}/studentgroup", tags=["Studentgroups"])
+
+

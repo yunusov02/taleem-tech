@@ -4,16 +4,24 @@ import uuid
 from sqlmodel import Field, Relationship
 from apps.db.basemodel import SoftDelete
 
+from apps.student.models import Student
+from apps.group.models.groups import Group
+from apps.users.models import Users
+
 
 class StudentGroup(SoftDelete, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True, nullable=False, index=True)
     
-    student_id: uuid.UUID = Field(foreign_key="students.id", nullable=False)
+    student_id: uuid.UUID = Field(foreign_key="student.id", nullable=False)
     group_id: uuid.UUID = Field(foreign_key="group.id", nullable=False)
 
     active: bool = Field(default=True, nullable=False)
 
     author_id: uuid.UUID = Field(foreign_key="users.id") 
+
+    student: Student = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    group: Group = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    author: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
 
 
 
@@ -26,7 +34,7 @@ class DiscountStudentGroup(SoftDelete, table=True):
     studentgroup_id: uuid.UUID = Field(foreign_key="studentgroup.id")
     
     studentgroup: StudentGroup = Relationship(
-        sa_relationship_kwargs= {"lazy": "selection"}
+        sa_relationship_kwargs= {"lazy": "selectin"}
     )
     
     amount: int = Field(default=0)
