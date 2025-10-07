@@ -1,6 +1,3 @@
-
-
-
 import uuid
 from sqlmodel import Field
 from apps.db.basemodel import SoftDelete
@@ -17,7 +14,6 @@ class Lessons(SoftDelete, table=True):
 
     gived_teacher: bool = Field(default=False, nullable=False)
     bonus: bool
-
 
 
 class Attendance(SoftDelete, table=True):

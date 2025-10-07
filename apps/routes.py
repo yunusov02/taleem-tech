@@ -17,6 +17,7 @@ from apps.group.routes.studentgroup import (
     studentgroups as StudentGroupRouter
 )
 
+from apps.lessons.routes import lessonrouter as LessonRouter
 
 VERSION = "v1"
 
@@ -41,5 +42,7 @@ api_router.include_router(AuthRouter, prefix=f"{API_PREFIX}/auth", tags=["Auth"]
 api_router.include_router(GroupRouter, prefix=f"{API_PREFIX}/groups", tags=["Groups"])
 api_router.include_router(GroupTimeRouter, prefix=f"{API_PREFIX}/grouptimes", tags=["GroupTimes"])
 api_router.include_router(StudentGroupRouter, prefix=f"{API_PREFIX}/studentgroup", tags=["Studentgroups"])
+api_router.include_router(LessonRouter, prefix=f"{API_PREFIX}/lessons", tags=["Lessons"])
+
 
 
