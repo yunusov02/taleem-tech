@@ -63,12 +63,17 @@ class AttendanceTypes(str, Enum):
     BONUS = "bonus"
 
 
+
 class PaymentTypes(str, Enum):
     CASH = 'cash'
     TERMINAL = 'terminal'
     PAYME = 'payme'
     CLICK = 'click'
-    
+
+
+class PaymentStatus(str, Enum):
+    APPROVED = 'approved'
+    CANCELED = 'canceled'
     
 
 # MyNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator() ]
