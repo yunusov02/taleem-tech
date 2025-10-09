@@ -1,0 +1,34 @@
+from fastapi import APIRouter, Request
+from fastapi.responses import HTMLResponse
+
+from apps.student.service import StudentService
+from apps.dependencies import SessionDependency, CommonParametersDependency
+
+from .config import templates
+
+students = APIRouter()
+
+
+from wtforms import Form, BooleanField, StringField, validators
+
+class RegisterForm(Form):
+    username = StringField()
+
+
+@students.get("/studentlist", response_class=HTMLResponse)
+async def get_all_students(
+    request: Request,
+    session: SessionDependency, 
+    commons: CommonParametersDependency
+):
+
+    student_data = await StudentService.get_all(session, commons)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="admins/students/list_student.html",
+        context= {
+            "students": student_data
+        }
+    )
+

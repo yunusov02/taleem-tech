@@ -1,0 +1,15 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: sans-serif;
+}
+
+
+body, .wrapper, .main, .sidebar-nav, .sidebar-item, .sidebar-link, .sidebar-header, .sidebar-logo, .navbar {
+    color: #212529 !important; /* Bootstrap dark text */
+}
+
+.main {
+  color: #000 !important;
+}

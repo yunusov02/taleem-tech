@@ -1,0 +1,66 @@
+{% extends 'admins/base.html' %}
+
+{% block content %}
+
+<table>
+    <div class="container-fluid my-4 student-list">
+        <!-- Search bar -->
+        <div class="input-group mb-3">
+            <input type="search" class="form-control" placeholder="Search students" />
+            <button class="btn btn-primary" type="button">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+
+        <!-- Add Student button -->
+        <div class="mb-3 text-end">
+            <button class="btn btn-primary" @click="openCreateForm">
+                + Add Student
+            </button>
+        </div>
+
+        <!-- Student table -->
+        <div class="overflow-auto mt-3 mb-3">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Full Name</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Detail</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ student.first_name }} {{ student.last_name }}</td>
+                        <td>{{ student.phone_number }} </td>
+                        <td>
+                            <span class="badge {{
+                                'badge-success' if student.status == 'active' 
+                                else 'badge-warning' if student.status == 'graduated' 
+                                else 'badge-freeze'
+                            }}">
+                                {{ student.status }}
+                            </span>
+                        </td>
+
+                        <td><a href="">More</a></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center">No students found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% include 'pagination.html' %}
+        </div>
+
+        <!-- Sliding student creation form -->
+    </div>
+</table>
+
+{% endblock %}

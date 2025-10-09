@@ -1,9 +1,11 @@
+import os
 from fastapi import FastAPI
-
+from fastapi.staticfiles import StaticFiles
+from apps.settings import BASE_DIR
 from apps.db.engine import create_db_and_tables
 from apps.routes import api_router, API_PREFIX
 from apps.middleware import register_middleware
-
+from views.main import views
 
 
 app = FastAPI(
@@ -14,5 +16,14 @@ app = FastAPI(
 )
 
 register_middleware(app)
+
+
 app.include_router(api_router)
+
+# views
+app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, 'static')), name="static")
+
+app.include_router(views)
+
+
 
