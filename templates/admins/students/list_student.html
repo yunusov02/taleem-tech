@@ -8,20 +8,20 @@
         <div class="input-group mb-3">
             <input type="search" class="form-control" placeholder="Search students" />
             <button class="btn btn-primary" type="button">
-                <i class="bi bi-search"></i>
+                <i class="fa-solid fa-magnifying-glass"></i>
             </button>
         </div>
 
         <!-- Add Student button -->
         <div class="mb-3 text-end">
-            <button class="btn btn-primary" @click="openCreateForm">
+            <button class="btn btn-primary">
                 + Add Student
             </button>
         </div>
 
         <!-- Student table -->
-        <div class="overflow-auto mt-3 mb-3">
-            <table class="table">
+        <div class="overflow-scroll">
+        <table class="table">
                 <thead>
                     <tr>
                         <th>#</th>
@@ -39,12 +39,13 @@
                         <td>{{ student.phone_number }} </td>
                         <td>
                             <span class="badge {{
-                                'badge-success' if student.status == 'active' 
-                                else 'badge-warning' if student.status == 'graduated' 
-                                else 'badge-freeze'
+                                'bg-success' if student.status == 'active'
+                                else 'bg-warning' if student.status == 'graduated'
+                                else 'bg-primary'
                             }}">
                                 {{ student.status }}
                             </span>
+
                         </td>
 
                         <td><a href="">More</a></td>
