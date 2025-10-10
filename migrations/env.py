@@ -33,7 +33,7 @@ from apps.users.models import Users
 from apps.student.models import Student, StudentInfo
 from apps.group.models.groups import Group, GroupTimes
 from apps.group.models.studentgroup import StudentGroup, DiscountStudentGroup
-from apps.lessons.models import Lessons, Attendance
+from apps.lessons.models import Lessons, LessonStudents
 
 target_metadata = SQLModel.metadata
 

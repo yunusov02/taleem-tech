@@ -5,15 +5,16 @@ from apps.errors import ResourceNotFound
 
 from .service import LessonsService, AttendanceService
 
-from .models import Attendance, Lessons
+from .models import LessonStudents, Lessons
 
 from .schemas import (
     LessonCreateSchema,
     LessonUpdateSchema,
     LessonReadSchema,
-    AttendanceCreateSchema,
-    AttendanceUpdateSchema,
-    AttendanceReadSchema,
+
+    LessonStudentsCreateSchema,
+    LessonStudentsReadSchema,
+    LessonStudentsUpdateSchema
 )
 
 

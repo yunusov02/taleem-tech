@@ -1,5 +1,5 @@
 import uuid
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class LessonBaseSchema(BaseModel):
@@ -22,7 +22,7 @@ class LessonReadSchema(LessonBaseSchema):
     id: uuid.UUID
 
 
-class AttendanceBaseSchema(BaseModel):
+class LessonStudentBaseSchema(BaseModel):
     lesson_id: uuid.UUID
     student_id: uuid.UUID
     here: str
@@ -30,13 +30,13 @@ class AttendanceBaseSchema(BaseModel):
     paid: bool
 
 
-class AttendanceCreateSchema(AttendanceBaseSchema):
+class LessonStudentsCreateSchema(LessonStudentBaseSchema):
     pass
 
 
-class AttendanceUpdateSchema(AttendanceBaseSchema):
+class LessonStudentsUpdateSchema(LessonStudentBaseSchema):
     pass
 
 
-class AttendanceReadSchema(AttendanceBaseSchema):
+class LessonStudentsReadSchema(LessonStudentBaseSchema):
     id: uuid.UUID

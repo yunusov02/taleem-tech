@@ -4,20 +4,32 @@ from .schemas import (
     LessonCreateSchema,
     LessonReadSchema,
     LessonUpdateSchema,
-    AttendanceCreateSchema,
-    AttendanceReadSchema,
-    AttendanceUpdateSchema,
+
+    LessonStudentsCreateSchema,
+    LessonStudentsUpdateSchema,
+    LessonStudentsReadSchema
 )
 
 
-from .models import Attendance, Lessons
+from .models import LessonStudents, Lessons
 
 
-class LessonsService(BaseService[Lessons, LessonCreateSchema, LessonUpdateSchema]):
+class LessonsService(
+    BaseService[
+        Lessons, 
+        LessonCreateSchema, 
+        LessonUpdateSchema
+    ]
+):
     model = Lessons
 
 
 class AttendanceService(
-    BaseService[Attendance, AttendanceCreateSchema, AttendanceUpdateSchema]
+    BaseService[
+        LessonStudents, 
+        LessonStudentsCreateSchema, 
+        LessonStudentsUpdateSchema
+    ]
 ):
-    model = Attendance
+    model = LessonStudents
+

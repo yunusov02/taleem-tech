@@ -16,7 +16,7 @@ class Lessons(SoftDelete, table=True):
     bonus: bool
 
 
-class Attendance(SoftDelete, table=True):
+class LessonStudents(SoftDelete, table=True):
     id: uuid.UUID = Field(
         default_factory=uuid.uuid4, primary_key=True, nullable=False, index=True
     )
