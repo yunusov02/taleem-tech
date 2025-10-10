@@ -13,16 +13,20 @@
         </div>
 
         <!-- Add Student button -->
-        <div class="mb-3 text-end">
-            <button class="btn btn-primary">
-                + Add Student
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <button class="btn btn-primary shadow-sm">
+                <i class="fa-solid fa-user-plus me-2"></i>
+                Add Student
             </button>
+
+            {% include 'pagination.html' %}
         </div>
+
 
         <!-- Student table -->
         <div class="overflow-scroll">
-        <table class="table">
-                <thead>
+            <table class="table table-hover">
+                <thead class="thead-secondary">
                     <tr>
                         <th>#</th>
                         <th>Full Name</th>
@@ -38,17 +42,18 @@
                         <td>{{ student.first_name }} {{ student.last_name }}</td>
                         <td>{{ student.phone_number }} </td>
                         <td>
-                            <span class="badge {{
-                                'bg-success' if student.status == 'active'
-                                else 'bg-warning' if student.status == 'graduated'
-                                else 'bg-primary'
-                            }}">
-                                {{ student.status }}
-                            </span>
-
+                            <p>
+                                {% if student.status == 'active' %}
+                                <span class="badge badge-outline-success ">{{ student.status }}</span>
+                                {% elif student.status == 'freeze' %}
+                                <span class="badge badge-outline-primary">{{ student.status }}</span>
+                                {% else %}
+                                <span class="badge badge-outline-warning">{{ student.status }}</span>
+                                {% endif %}
+                            </p>
                         </td>
 
-                        <td><a href="">More</a></td>
+                        <td><a href="{{ url_for('student_detail', student_id=student.id) }}">More</a></td>
                     </tr>
                     {% else %}
                     <tr>
@@ -57,7 +62,6 @@
                     {% endfor %}
                 </tbody>
             </table>
-            {% include 'pagination.html' %}
         </div>
 
         <!-- Sliding student creation form -->

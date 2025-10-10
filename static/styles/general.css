@@ -6,10 +6,13 @@
 }
 
 
-body, .wrapper, .main, .sidebar-nav, .sidebar-item, .sidebar-link, .sidebar-header, .sidebar-logo, .navbar {
-    color: #212529 !important; /* Bootstrap dark text */
+/* body, .wrapper, .main, .sidebar-nav, .sidebar-item, .sidebar-link, .sidebar-header, .sidebar-logo, .navbar {
+    color: #212529 !important;
 }
 
 .main {
   color: #000 !important;
-}
+} */
+
+
+

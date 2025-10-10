@@ -1,0 +1,139 @@
+{% extends 'admins/base.html' %}
+
+
+{% block content %}
+
+
+
+<div class="container py-4">
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <!-- Header Section -->
+        <div class="card-header py-4">
+            <div class="d-flex align-items-center justify-content-between flex-wrap">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="fa-regular fa-user fa-4x"></i>
+                    <div>
+                        <h4 class="mb-0">{{ student.first_name }} {{ student.last_name }}</h4>
+                        <p class="">
+                            {% if student.status == 'active' %}
+                            <span class="badge badge-outline-success">
+                                {{ student.status|capitalize }}
+                            </span>
+                            {% else %}
+                            <span class="badge badge-outline-primary">
+                                {{ student.status|capitalize }}
+                            </span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-3 mt-sm-0">
+                    <button class="btn btn-outline-warning btn-sm me-2">
+                        <i class="fa fa-edit"></i> Edit
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm">
+                        <i class="fa fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Body Section -->
+        <div class="card-body p-4">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h6 class="text-uppercase text-muted mb-3">Personal Information</h6>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <strong>ID</strong>
+                            <span> AB1234556 </span>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <strong>Branch</strong>
+                            <!-- <span>{{ student.branch or '—' }}</span> -->
+                        </li>
+
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <strong>Phone Number</strong>
+                            <span>{{ student.phone_number or '—' }}</span>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <strong>Balance</strong>
+                            <span>0</span>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <strong>Created at</strong>
+                            <span>{{ student.created_at.strftime("%d %B %Y, %H:%M") }}</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-md-6">
+                    <h6 class="text-uppercase text-muted mb-3">Additional Information</h6>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <strong>Guardian Name</strong>
+                            <span>{{ student.guardian_name or '—' }}</span>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <strong>Guardian Phone</strong>
+                            <span>{{ student.guardian_phone or '—' }}</span>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <strong>Birthday</strong>
+                            <span>{{ student.birthday or '—' }}</span>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <strong>Gender</strong>
+                            <span>{{ student.gender or '—' }}</span>
+                        </li>
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <strong>Address</strong>
+                            <span>{{ student.address or '—' }}</span>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <!-- Notes -->
+                <div class="col-12">
+                    <h6 class="text-uppercase text-muted mb-3">Notes</h6>
+                    <div class="p-3 bg-light rounded">
+                        <p class="mb-0">{{ student.notes or 'No notes available.' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <hr class="my-4">
+            <ul class="nav nav-pills mb-3" id="studentTabs" role="tablist">
+                <li class="nav-item me-2" role="presentation">
+                    <button class="nav-link active" id="payments-tab" data-bs-toggle="tab" data-bs-target="#payments"
+                        type="button">Payments</button>
+                </li>
+                <li class="nav-item me-2" role="presentation">
+                    <button class="nav-link" id="groups-tab" data-bs-toggle="tab" data-bs-target="#groups"
+                        type="button">Groups</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="attendance-tab" data-bs-toggle="tab" data-bs-target="#attendance"
+                        type="button">Attendance</button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="payments" role="tabpanel">
+                    <p class="text-muted">Payment history will appear here...</p>
+                </div>
+                <div class="tab-pane fade" id="groups" role="tabpanel">
+                    <p class="text-muted">Assigned groups will appear here...</p>
+                </div>
+                <div class="tab-pane fade" id="attendance" role="tabpanel">
+                    <p class="text-muted">Attendance records will appear here...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

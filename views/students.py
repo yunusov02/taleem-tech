@@ -32,3 +32,21 @@ async def get_all_students(
         }
     )
 
+
+
+@students.get('/student/{student_id}', response_class=HTMLResponse)
+async def student_detail(
+    student_id: str,
+    request: Request,
+    session: SessionDependency
+):
+    student = await StudentService.get_by_id(student_id, session)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="admins/students/student_detail.html",
+        context={
+            "student": student
+        }
+)
+
