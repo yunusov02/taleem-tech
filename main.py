@@ -23,7 +23,7 @@ app.include_router(api_router)
 # views
 app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, 'static')), name="static")
 
-app.include_router(views)
+app.include_router(views, include_in_schema=False)
 
 
 

@@ -1,0 +1,42 @@
+from datetime import datetime
+import uuid
+from sqlmodel import Field, Relationship
+
+from apps.db.basemodel import SoftDelete
+from apps.types import AttendanceType, SalaryTypes, WeekDays
+from apps.branch.models import Branch
+from apps.users.models import Users
+
+
+class BranchEmployees(SoftDelete, table=True):    
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+
+    employee_id: uuid.UUID = Field(foreign_key='users.id')
+    employee: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+
+    salary_type: str = Field(default=SalaryTypes.FIXED)
+    base_salary: int = Field(default=0)
+    percentage: int = Field(default=0)
+
+    branch_id: uuid.UUID = Field(foreign_key="branch.id")
+    branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+
+
+class WorkDays(SoftDelete, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)    
+    day: str = Field(default=WeekDays.MONDAY, nullable=False)
+    start_time: datetime
+    end_time: datetime
+
+    branchemployee_id: uuid.UUID = Field(foreign_key="branchemployees.id")
+    branchemployee: BranchEmployees = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+
+
+class Attendance(SoftDelete, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    here: str = Field(default=AttendanceType.HERE, nullable=False)
+    
+    work_day_id: uuid.UUID = Field(foreign_key="workdays.id")
+    work_day: WorkDays = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+
+

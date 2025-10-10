@@ -19,6 +19,8 @@ from apps.group.routes.studentgroup import (
 
 from apps.lessons.routes import lessonrouter as LessonRouter
 
+from apps.marketing.routes import leads as LeadRouter
+
 VERSION = "v1"
 
 API_PREFIX = f"/api/{VERSION}"
@@ -43,6 +45,6 @@ api_router.include_router(GroupRouter, prefix=f"{API_PREFIX}/groups", tags=["Gro
 api_router.include_router(GroupTimeRouter, prefix=f"{API_PREFIX}/grouptimes", tags=["GroupTimes"])
 api_router.include_router(StudentGroupRouter, prefix=f"{API_PREFIX}/studentgroup", tags=["Studentgroups"])
 api_router.include_router(LessonRouter, prefix=f"{API_PREFIX}/lessons", tags=["Lessons"])
-
+api_router.include_router(LeadRouter, prefix=f"{API_PREFIX}/leads", tags=['Leads'])
 
 

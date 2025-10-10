@@ -76,6 +76,65 @@ class PaymentStatus(str, Enum):
     CANCELED = 'canceled'
     
 
+class SalaryTypes(str, Enum):
+    FIXED = 'fixed'
+    PERCENTAGE = 'percentage'
+
+
+class AttendanceType(str, Enum):
+    HERE = 'here'
+    NOT_HERE = 'not_here'
+    LATE = 'late'
+
+
+class InvoiceTypes(str, Enum):
+    INCOME = 'income'
+    OUTCOME = 'outcome'
+
+
+class InvoiceCategory(str, Enum):
+    STUDENT = 'student'
+    TAX = 'tax'
+    UTILITY = 'utility'
+    SALARY = 'salary'
+    RENT = 'rent'
+    BOOKS = 'books'
+    EXAM = 'exam'
+    CONSULTING = 'consulting'
+    EVENT = 'event'
+    MARKETING = 'marketing'
+    SOFTWARE = 'software'
+    TRAINING = 'training'
+    AMORTIZATION = 'amortization'
+    BONUS = 'bonus'
+    REINVEST = 'reinvest'
+    OTHER = "other"
+
+
+class LeadStatus(str, Enum):
+    NEW = "new"
+    CONTACTED = "contacted"
+    TRIAL_BOOKED = "trial_booked"
+    TRIAL_ATTENDED = "trial_attended"
+    CONVERTED = "converted"
+    LOST = "lost"
+    ON_HOLD = "on_hold"
+
+
+class LeadSource(str, Enum):
+    INSTAGRAM = "instagram"
+    FACEBOOK = "facebook"
+    WEBSITE = "website"
+    REFERRAL = "referral"
+    WALK_IN = "walk_in"
+    PHONE_CALL = "phone_call"
+    TELEGRAM = "telegram"
+    EVENT = "event"
+    EMAIL_SMS = "email_sms"
+    GOOGLE = "google"
+
+
+
 # MyNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator() ]
 # USNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator(supported_regions=['US'], default_region='US') ]
 

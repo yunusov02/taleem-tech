@@ -34,6 +34,9 @@ from apps.student.models import Student, StudentInfo
 from apps.group.models.groups import Group, GroupTimes
 from apps.group.models.studentgroup import StudentGroup, DiscountStudentGroup
 from apps.lessons.models import Lessons, LessonStudents
+from apps.hr.models import BranchEmployees, WorkDays, Attendance
+from apps.finance.models import Invoice, Salary
+from apps.marketing.models import Leads
 
 target_metadata = SQLModel.metadata
 

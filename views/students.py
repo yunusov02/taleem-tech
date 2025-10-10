@@ -15,7 +15,7 @@ class RegisterForm(Form):
     username = StringField()
 
 
-@students.get("/studentlist", response_class=HTMLResponse)
+@students.get("/studentlist", response_class=HTMLResponse) # delete studentlist
 async def get_all_students(
     request: Request,
     session: SessionDependency, 
@@ -34,7 +34,7 @@ async def get_all_students(
 
 
 
-@students.get('/student/{student_id}', response_class=HTMLResponse)
+@students.get('/student/{student_id}', response_class=HTMLResponse) # delete student
 async def student_detail(
     student_id: str,
     request: Request,

@@ -6,6 +6,7 @@ from sqlmodel import Field, Relationship
 from apps.db.basemodel import SoftDelete
 
 from apps.centre.models import Centre
+from apps.users.models import Users
 
 
 class Branch(SoftDelete, table=True):
@@ -18,6 +19,9 @@ class Branch(SoftDelete, table=True):
 
     centre_id: uuid.UUID = Field(foreign_key="centre.id")
     centre: Centre = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+
+    manager_id: uuid.UUID = Field(foreign_key='users.id')
+    manager: Users = Relationship(sa_relationship_kwargs={'lazy': "selectin"})
 
     # rooms: list["Room"] = Relationship(back_populates="rooms")
 
