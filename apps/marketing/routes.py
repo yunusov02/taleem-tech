@@ -69,14 +69,14 @@ async def update_lead(
     return lead
 
 @leads.delete('/{lead_id}', status_code=status.HTTP_204_NO_CONTENT)
-async def update_lead(
+async def delete_lead(
     lead_id: str,
     session: SessionDependency
 ):
     
     lead = await LeadService.delete(lead_id, session)
 
-    if lead is None:
+    if lead:
         ResourceNotFound("Lead")
 
 

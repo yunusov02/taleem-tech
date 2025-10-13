@@ -1,8 +1,8 @@
-"""new init
+"""db init
 
-Revision ID: ea25aa59aa9f
+Revision ID: 38c0f64de7e3
 Revises: 
-Create Date: 2025-10-10 15:21:53.355123
+Create Date: 2025-10-13 11:25:23.013808
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 import sqlmodel
 
 # revision identifiers, used by Alembic.
-revision: str = 'ea25aa59aa9f'
+revision: str = '38c0f64de7e3'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -45,18 +45,6 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_lessonstudents_id'), 'lessonstudents', ['id'], unique=False)
-    op.create_table('branch',
-    sa.Column('created_at', sa.DateTime(), nullable=False),
-    sa.Column('updated_at', sa.DateTime(), nullable=True),
-    sa.Column('deleted_at', sa.DateTime(), nullable=True),
-    sa.Column('id', sa.Uuid(), nullable=False),
-    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=30), nullable=False),
-    sa.Column('location', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
-    sa.Column('centre_id', sa.Uuid(), nullable=False),
-    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], ),
-    sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('name')
-    )
     op.create_table('course',
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=True),
@@ -91,6 +79,67 @@ def upgrade() -> None:
     op.create_index(op.f('ix_users_is_active'), 'users', ['is_active'], unique=False)
     op.create_index(op.f('ix_users_is_verified'), 'users', ['is_verified'], unique=False)
     op.create_index(op.f('ix_users_username'), 'users', ['username'], unique=True)
+    op.create_table('branch',
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(), nullable=True),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=30), nullable=False),
+    sa.Column('location', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('manager_id', sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], ),
+    sa.ForeignKeyConstraint(['manager_id'], ['users.id'], ),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('name')
+    )
+    op.create_table('branchemployees',
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(), nullable=True),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('employee_id', sa.Uuid(), nullable=False),
+    sa.Column('salary_type', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('base_salary', sa.Integer(), nullable=False),
+    sa.Column('percentage', sa.Integer(), nullable=False),
+    sa.Column('branch_id', sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(['branch_id'], ['branch.id'], ),
+    sa.ForeignKeyConstraint(['employee_id'], ['users.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_table('invoice',
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(), nullable=True),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('manager_id', sa.Uuid(), nullable=False),
+    sa.Column('approved', sa.Boolean(), nullable=False),
+    sa.Column('amount', sa.Integer(), nullable=False),
+    sa.Column('type', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('category', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('description', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('branch_id', sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(['branch_id'], ['branch.id'], ),
+    sa.ForeignKeyConstraint(['manager_id'], ['users.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_table('leads',
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(), nullable=True),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('course_id', sa.Uuid(), nullable=False),
+    sa.Column('branch_id', sa.Uuid(), nullable=False),
+    sa.Column('status', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('source', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('phone_number', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('notes', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('author_id', sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(['author_id'], ['users.id'], ),
+    sa.ForeignKeyConstraint(['branch_id'], ['branch.id'], ),
+    sa.ForeignKeyConstraint(['course_id'], ['course.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
     op.create_table('room',
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=True),
@@ -100,6 +149,22 @@ def upgrade() -> None:
     sa.Column('capacity', sa.Integer(), nullable=True),
     sa.Column('branch_id', sa.Uuid(), nullable=False),
     sa.ForeignKeyConstraint(['branch_id'], ['branch.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_table('salary',
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(), nullable=True),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('employee_id', sa.Uuid(), nullable=False),
+    sa.Column('appr_emp', sa.Boolean(), nullable=False),
+    sa.Column('appr_man', sa.Boolean(), nullable=False),
+    sa.Column('amount', sa.Integer(), nullable=False),
+    sa.Column('manager_id', sa.Uuid(), nullable=False),
+    sa.Column('branch_id', sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(['branch_id'], ['branch.id'], ),
+    sa.ForeignKeyConstraint(['employee_id'], ['users.id'], ),
+    sa.ForeignKeyConstraint(['manager_id'], ['users.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('student',
@@ -118,6 +183,19 @@ def upgrade() -> None:
     op.create_index(op.f('ix_student_first_name'), 'student', ['first_name'], unique=False)
     op.create_index(op.f('ix_student_last_name'), 'student', ['last_name'], unique=False)
     op.create_index(op.f('ix_student_status'), 'student', ['status'], unique=False)
+    op.create_table('attendance',
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(), nullable=True),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('here', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('day', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('start_time', sa.DateTime(), nullable=False),
+    sa.Column('end_time', sa.DateTime(), nullable=False),
+    sa.Column('branchemployee_id', sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(['branchemployee_id'], ['branchemployees.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
     op.create_table('group',
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=True),
@@ -154,6 +232,18 @@ def upgrade() -> None:
     sa.Column('guardian_phone', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('notes', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.ForeignKeyConstraint(['student_id'], ['student.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_table('workdays',
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(), nullable=True),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('day', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('start_time', sa.DateTime(), nullable=False),
+    sa.Column('end_time', sa.DateTime(), nullable=False),
+    sa.Column('branchemployee_id', sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(['branchemployee_id'], ['branchemployees.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('grouptimes',
@@ -222,21 +312,27 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_lessons_id'), table_name='lessons')
     op.drop_table('lessons')
     op.drop_table('grouptimes')
+    op.drop_table('workdays')
     op.drop_table('studentinfo')
     op.drop_index(op.f('ix_group_name'), table_name='group')
     op.drop_index(op.f('ix_group_id'), table_name='group')
     op.drop_table('group')
+    op.drop_table('attendance')
     op.drop_index(op.f('ix_student_status'), table_name='student')
     op.drop_index(op.f('ix_student_last_name'), table_name='student')
     op.drop_index(op.f('ix_student_first_name'), table_name='student')
     op.drop_table('student')
+    op.drop_table('salary')
     op.drop_table('room')
+    op.drop_table('leads')
+    op.drop_table('invoice')
+    op.drop_table('branchemployees')
+    op.drop_table('branch')
     op.drop_index(op.f('ix_users_username'), table_name='users')
     op.drop_index(op.f('ix_users_is_verified'), table_name='users')
     op.drop_index(op.f('ix_users_is_active'), table_name='users')
     op.drop_table('users')
     op.drop_table('course')
-    op.drop_table('branch')
     op.drop_index(op.f('ix_lessonstudents_id'), table_name='lessonstudents')
     op.drop_table('lessonstudents')
     op.drop_table('centre')

@@ -28,15 +28,17 @@ class WorkDays(SoftDelete, table=True):
     start_time: datetime
     end_time: datetime
 
-    branchemployee_id: uuid.UUID = Field(foreign_key="branchemployees.id")
+    branchemployee_id: uuid.UUID = Field(foreign_key="b`ranchemployees.id")
     branchemployee: BranchEmployees = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
 
 
 class Attendance(SoftDelete, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     here: str = Field(default=AttendanceType.HERE, nullable=False)
-    
-    work_day_id: uuid.UUID = Field(foreign_key="workdays.id")
-    work_day: WorkDays = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
 
+    day: str = Field(default=WeekDays.MONDAY, nullable=False)
+    start_time: datetime
+    end_time: datetime
 
+    branchemployee_id: uuid.UUID = Field(foreign_key="branchemployees.id")
+    branchemployee: BranchEmployees = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
