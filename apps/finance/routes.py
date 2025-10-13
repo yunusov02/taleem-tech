@@ -48,7 +48,7 @@ async def get_invoice_by_id(
 
 
 @invoices.post("/", response_model=InvoiceReadSchema, status_code=status.HTTP_201_CREATED)
-async def cretae_invoice(invoice_data: InvoiceCreateSchema, session: SessionDependency) -> InvoiceReadSchema:
+async def create_invoice(invoice_data: InvoiceCreateSchema, session: SessionDependency) -> InvoiceReadSchema:
 
     invoice_to_create = await InvoiceService.create(invoice_data, session)
 
@@ -72,8 +72,8 @@ async def update_invoice(
 
 
 
-@invoices.put("/{invoice_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def update_invoice(
+@invoices.delete("/{invoice_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_invoice(
     invoice_id: str,
     session: SessionDependency
 ) -> None:

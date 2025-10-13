@@ -17,11 +17,13 @@ async def main():
 
     print("\n\nGenerating fake data...\n\n")
     await generate_fake_centre()
+    await generate_fake_users()
+
     await generate_fake_branch()
+
     await generate_fake_room()
     await generate_fake_course()
     await generate_fake_students()
-    await generate_fake_users()
     await generate_fake_groups()
     await generate_fake_student_groups()
     print("\n\nFake data generated successfully!\n\n")

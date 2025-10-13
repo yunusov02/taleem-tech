@@ -28,7 +28,7 @@ class WorkDays(SoftDelete, table=True):
     start_time: datetime
     end_time: datetime
 
-    branchemployee_id: uuid.UUID = Field(foreign_key="b`ranchemployees.id")
+    branchemployee_id: uuid.UUID = Field(foreign_key="branchemployees.id")
     branchemployee: BranchEmployees = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
 
 

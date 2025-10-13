@@ -29,7 +29,7 @@ class Salary(SoftDelete, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
 
     employee_id: uuid.UUID = Field(foreign_key='users.id')
-    employee: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    employee: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Salary.employee_id"})
     
     appr_emp: bool = False # approved by employee
     appr_man: bool = False # approved by manager
@@ -37,7 +37,7 @@ class Salary(SoftDelete, table=True):
     amount: int = 0
 
     manager_id: uuid.UUID = Field(foreign_key='users.id')
-    manager: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    manager: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Salary.manager_id"})
 
 
     branch_id: uuid.UUID = Field(foreign_key='branch.id')
