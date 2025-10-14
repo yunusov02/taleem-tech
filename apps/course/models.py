@@ -8,7 +8,7 @@ from sqlmodel import Field, Relationship
 
 class Course(SoftDelete, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    name: str = Field(nullable=False, min_length=2, max_length=50)
+    name: str = Field(nullable=False, min_length=1, max_length=50)
 
     parent_id: uuid.UUID | None = Field(default=None, foreign_key="course.id")
 

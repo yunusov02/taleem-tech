@@ -1,22 +1,53 @@
 import uuid
-from pydantic import BaseModel, Field
+from pydantic import (
+    BaseModel, 
+    ConfigDict, 
+    Field, 
+    computed_field, 
+    field_validator, 
+    model_validator
+)
+
 from typing import Optional
 
 
-class CentreCreateSchema(BaseModel):
-    name: str = Field(min_length=2, max_length=20)
-    phone: Optional[str] = None
-    description: Optional[str] = None
-
-
-class CentreUpdateSchema(BaseModel):
-    name: str = Field(min_length=2, max_length=20)
-    phone: Optional[str] = None
-    description: Optional[str] = None
-
-
-class CentreReadSchema(BaseModel):
-    id: uuid.UUID
+class CentreBaseSchema(BaseModel):
     name: str
     phone: Optional[str] = None
     description: Optional[str] = None
+
+    # @field_validator('name', mode="before")
+    # @classmethod
+    # def check_name(self, value):
+    #     if value == "taleem":
+    #         raise ValueError("The name of centre not should be taleem")
+    #     return value
+    
+    # @computed_field
+    # def full_name(self)-> str:
+    #     return f"{self.name} {self.phone}"
+
+    # @model_validator(mode='after')
+    # def set_default_name(self):
+    #     if self.name.strip() == '':
+    #         self.name = f"User_{self.id}"
+    #     return self
+
+    model_config = ConfigDict(from_attributes=True)
+
+    # Usage
+    """
+    test = CentreReadSchema.model_validate(orm_instance)
+    """
+
+
+class CentreCreateSchema(CentreBaseSchema):
+    pass
+
+class CentreUpdateSchema(CentreBaseSchema):
+    pass
+
+class CentreReadSchema(CentreBaseSchema):
+    id: uuid.UUID
+
+

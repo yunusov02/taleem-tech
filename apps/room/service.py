@@ -11,6 +11,8 @@ from .schemas import RoomCreateSchema, RoomReadSchema, RoomUpdateSchema
 
 class RoomService(BaseService[Room, RoomCreateSchema, RoomUpdateSchema]):
 
+    model = Room
+
     @classmethod
     async def get_rooms_by_branch(
         cls,

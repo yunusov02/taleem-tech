@@ -4,20 +4,26 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from apps.centre.schemas import CentreReadSchema
 
-class CourseCreateSchema(BaseModel):
-    name: str = Field(min_length=2, max_length=50)
+
+
+class CourseBaseSchema(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
     parent_id: uuid.UUID | None = None
+
+class CourseCreateSchema(CourseBaseSchema):
     centre_id: uuid.UUID
 
+class CourseUpdateSchema(CourseBaseSchema):
+    pass
 
-class CourseUpdateSchema(BaseModel):
-    name: str = Field(min_length=2, max_length=50)
-    parent_id: Optional[uuid.UUID] = None
-
-
-class CourseReadSchema(BaseModel):
+class CourseReadSchema(CourseBaseSchema):
     id: uuid.UUID
-    name: str
-    parent_id: uuid.UUID | None = None
-    centre_id: uuid.UUID
+    centre: CentreReadSchema
+
+
+class CentreCourses(BaseModel):
+    id: uuid.UUID
+    name: str = Field(min_length=1, max_length=50)
+    child_courses: list[CourseReadSchema] = []
