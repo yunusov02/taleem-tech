@@ -8,7 +8,7 @@ from .service import BranchService
 
 from .schemas import BranchCreateSchema, BranchReadSchema, BranchUpdateSchema
 
-from apps.room.schemas import RoomReadSchema
+from apps.room.schemas import RoomOnlyReadSchema, RoomReadSchema
 from apps.room.service import RoomService
 
 from apps.student.schemas import StudentReadSchema
@@ -72,10 +72,10 @@ async def delete_branch(branch_id: str, session: SessionDependency):
     if branch_to_delete is None:
         raise ResourceNotFound("Branch")
 
-@router.get("/{branch_id}/rooms", response_model=List[RoomReadSchema])
+@router.get("/{branch_id}/rooms", response_model=List[RoomOnlyReadSchema])
 async def get_branch_rooms(
     branch_id: str, session: SessionDependency, commons: CommonParametersDependency
-) -> List[RoomReadSchema] | None:
+) -> List[RoomOnlyReadSchema] | None:
 
     rooms = await RoomService.get_rooms_by_branch(branch_id, session, commons)
     return rooms

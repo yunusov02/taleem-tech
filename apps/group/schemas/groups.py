@@ -1,8 +1,12 @@
 import uuid
 from datetime import datetime, time
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
+from apps.branch.schemas import BranchOnlyReadSchema
+from apps.course.schemas import ChildReadOnlyReadSchema, CourseReadSchema
+from apps.room.schemas import RoomOnlyReadSchema
 from apps.types import WeekDays, GroupPaymentTypes
+from apps.users.schemas import UserReadOnlySchema
 
 
 class GroupBaseSchema(BaseModel):
@@ -19,17 +23,21 @@ class GroupBaseSchema(BaseModel):
     payment_type: GroupPaymentTypes
 
 
-class GroupReadSchema(GroupBaseSchema):
-    id: uuid.UUID
-    branch_id: uuid.UUID
-
-
 class GroupCreateSchema(GroupBaseSchema):
     branch_id: uuid.UUID
 
 
 class GroupUpdateSchema(GroupBaseSchema):
     pass
+
+
+class GroupReadSchema(BaseModel):
+    id: uuid.UUID
+    name: str = Field(min_length=3, max_length=30)
+    started_date: datetime | None
+    end_date: datetime | None
+    amount: int
+    payment_type: GroupPaymentTypes
 
 
 class GroupTimesBaseSchema(BaseModel):
@@ -43,6 +51,8 @@ class GroupTimesReadSchema(GroupTimesBaseSchema):
     id: uuid.UUID
     group_id: uuid.UUID
 
+    model_config = ConfigDict(from_attributes=True)
+
 
 class GroupTimesCreateSchema(GroupTimesBaseSchema):
     group_id: uuid.UUID
@@ -50,3 +60,18 @@ class GroupTimesCreateSchema(GroupTimesBaseSchema):
 
 class GroupTimesUpdateSchema(GroupTimesBaseSchema):
     pass
+
+# ==============
+# Group Detail
+# ===============
+
+class GroupDetailSchema(GroupReadSchema):
+    course: ChildReadOnlyReadSchema
+    room: RoomOnlyReadSchema
+    branch: BranchOnlyReadSchema
+    author: UserReadOnlySchema
+    teacher: UserReadOnlySchema
+    group_times:list[GroupTimesReadSchema]
+
+    model_config = ConfigDict(from_attributes=True)
+

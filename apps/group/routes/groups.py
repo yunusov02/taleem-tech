@@ -7,6 +7,7 @@ from apps.errors import ResourceNotFound
 from apps.group.models.groups import Group, GroupTimes
 from apps.group.service.groups import GroupService, GroupTimesService
 from apps.group.schemas.groups import (
+    GroupDetailSchema,
     GroupReadSchema,
     GroupCreateSchema,
     GroupUpdateSchema,
@@ -31,19 +32,29 @@ async def get_all_groups(
     return groups
 
 
-@groups.get("/{group_id}", response_model=GroupReadSchema)
+@groups.get("/{group_id}", response_model=GroupDetailSchema)
 async def get_group_by_id(
     group_id: str,
     session: SessionDependency,
-) -> GroupReadSchema | None:
+) -> GroupDetailSchema | None:
 
     group = await GroupService.get_by_id(group_id, session)
 
     if group is None:
         raise ResourceNotFound("Group")
 
-    return group
-
+    times = await GroupTimesService.get_group_times(group.id, session)
+    response: GroupDetailSchema
+    response = GroupDetailSchema(
+        **GroupReadSchema.model_dump(group),
+        course=group.course,
+        room=group.room,
+        branch=group.branch,
+        author=group.author,
+        teacher=group.teacher,
+        group_times=[GroupTimesReadSchema.model_validate(time) for time in times]
+    )
+    return response
 
 @groups.get("/{group_id}/times", response_model=list[GroupTimesReadSchema])
 async def get_group_times(group_id, session: SessionDependency) -> list[GroupTimesReadSchema] | None:

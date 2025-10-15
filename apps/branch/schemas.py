@@ -35,3 +35,5 @@ class BranchReadSchema(BranchBaseSchema):
 
 class BranchOnlyReadSchema(BranchBaseSchema):
     id: uuid.UUID
+
+    model_config = ConfigDict(from_attributes=True)

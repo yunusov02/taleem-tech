@@ -1,5 +1,5 @@
 import uuid
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 
 from apps.branch.schemas import BranchOnlyReadSchema
@@ -25,3 +25,5 @@ class RoomReadSchema(RoomBaseSchema):
 
 class RoomOnlyReadSchema(RoomBaseSchema):
     id: uuid.UUID
+
+    model_config = ConfigDict(from_attributes=True)

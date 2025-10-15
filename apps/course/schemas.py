@@ -2,7 +2,7 @@ import uuid
 
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from apps.centre.schemas import CentreReadSchema
 
@@ -23,7 +23,19 @@ class CourseReadSchema(CourseBaseSchema):
     centre: CentreReadSchema
 
 
+class ChildReadOnlyReadSchema(BaseModel):
+    id: uuid.UUID
+    name: str = Field(min_length=1, max_length=50)
+    
+    model_config = ConfigDict(from_attributes=True)
+
+
+
 class CentreCourses(BaseModel):
     id: uuid.UUID
     name: str = Field(min_length=1, max_length=50)
-    child_courses: list[CourseReadSchema] = []
+    centre: CentreReadSchema
+    childs: list[ChildReadOnlyReadSchema]
+
+    model_config = ConfigDict(from_attributes=True)
+

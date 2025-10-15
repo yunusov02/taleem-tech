@@ -6,7 +6,7 @@ from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.db.commands import custom_select, custom_update, custom_delete
 from apps.service import BaseService
 from .models import Course
-from .schemas import CentreCourses, CourseReadSchema, CourseUpdateSchema, CourseCreateSchema
+from .schemas import CentreCourses, ChildReadOnlyReadSchema, CourseReadSchema, CourseUpdateSchema, CourseCreateSchema
 
 
 class CourseService(BaseService[Course, CourseCreateSchema, CourseUpdateSchema]):
@@ -45,19 +45,8 @@ class CourseService(BaseService[Course, CourseCreateSchema, CourseUpdateSchema])
             centre_obj = CentreCourses(
                 id=parent.id,
                 name=parent.name,
-                child_courses=[
-                    CourseReadSchema(
-                        id=child.id,
-                        name=child.name,
-                        parent_id=child.parent_id,
-                        centre=CentreReadSchema(
-                            id=child.centre.id,
-                            name=child.centre.name,
-                            phone=child.centre.phone,
-                            description=child.centre.description
-                        )
-                    ) for child in children
-                ]
+                centre=parent.centre,
+                childs=[ChildReadOnlyReadSchema.model_validate(child) for child in children]
             )
 
             response.append(centre_obj)
