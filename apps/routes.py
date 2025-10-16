@@ -7,9 +7,9 @@ from apps.course.routes import router as CourseRouter
 from apps.student.routes import studentrouter as StudentRouter
 from apps.users.routes import router as UserRouter
 from apps.auth.routes import router as AuthRouter
-from apps.group.routes.groups import groups as GroupRouter
+from apps.group.groups.routes import groups as GroupRouter
 
-from apps.group.routes.studentgroup import (
+from apps.group.studentgroup.routes import (
     studentgroups as StudentGroupRouter
 )
 

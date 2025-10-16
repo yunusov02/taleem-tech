@@ -4,10 +4,10 @@ from apps.dependencies import SessionDependency, CommonParametersDependency
 
 
 from apps.errors import ResourceNotFound
-from apps.group.models.groups import Group, GroupTimes
-from apps.group.schemas.studentgroup import StudentGroupOnlyReadSchema
-from apps.group.service.groups import GroupService, GroupTimesService
-from apps.group.schemas.groups import (
+from apps.group.groups.models import Group, GroupTimes
+from apps.group.studentgroup.schemas import StudentGroupOnlyReadSchema
+from apps.group.groups.service import GroupService, GroupTimesService
+from apps.group.groups.schemas import (
     GroupDetailSchema,
     GroupReadSchema,
     GroupCreateSchema,
@@ -16,7 +16,7 @@ from apps.group.schemas.groups import (
     GroupTimesCreateSchema,
     GroupTimesUpdateSchema,
 )
-from apps.group.service.studentgroup import StudentGroupService
+from apps.group.studentgroup.service import StudentGroupService
 
 
 groups = APIRouter()

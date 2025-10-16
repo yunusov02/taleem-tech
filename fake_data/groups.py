@@ -9,7 +9,7 @@ from apps.course.models import Course
 from apps.db.engine import engine
 
 from apps.branch.models import Branch
-from apps.group.models.groups import Group, GroupTimes
+from apps.group.groups.models import Group, GroupTimes
 from apps.room.models import Room
 from apps.users.models import Users
 

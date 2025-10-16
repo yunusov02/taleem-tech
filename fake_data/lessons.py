@@ -8,8 +8,8 @@ from apps.centre.models import Centre
 from apps.course.models import Course
 from apps.db.engine import engine
 
-from apps.group.models.groups import Group
-from apps.group.models.studentgroup import StudentGroup
+from apps.group.groups.models import Group
+from apps.group.studentgroup.models import StudentGroup
 
 faker = Faker()
 

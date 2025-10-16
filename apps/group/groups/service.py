@@ -2,8 +2,8 @@ from sqlmodel import select
 from apps.service import BaseService
 from apps.dependencies import SessionDependency, CommonParametersDependency
 
-from apps.group.models.groups import Group, GroupTimes
-from apps.group.schemas.groups import (
+from apps.group.groups.models import Group, GroupTimes
+from apps.group.groups.schemas import (
     GroupReadSchema,
     GroupUpdateSchema,
     GroupCreateSchema,

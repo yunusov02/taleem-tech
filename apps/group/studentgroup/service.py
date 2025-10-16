@@ -2,12 +2,12 @@ from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.service import BaseService
 
-from apps.group.models.studentgroup import (
+from apps.group.studentgroup.models import (
     StudentGroup, 
     DiscountStudentGroup
 )
 
-from apps.group.schemas.studentgroup import (
+from apps.group.studentgroup.schemas import (
     StudentGroupCreateSchema,
     StudentGroupReadSchema,
     StudentGroupUpdateSchema,

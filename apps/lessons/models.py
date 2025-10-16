@@ -2,7 +2,7 @@ import uuid
 from sqlmodel import Field, Relationship
 from apps.db.basemodel import SoftDelete
 
-from apps.group.models.groups import Group
+from apps.group.groups.models import Group
 from apps.student.models import Student
 from apps.users.models import Users
 

@@ -1,7 +1,7 @@
 import uuid
 from pydantic import BaseModel, ConfigDict
 
-from apps.group.schemas.groups import GroupReadSchema
+from apps.group.groups.schemas import GroupReadSchema
 from apps.student.schemas import StudentReadSchema
 from apps.users.schemas import UserReadOnlySchema
 

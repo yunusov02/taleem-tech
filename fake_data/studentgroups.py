@@ -7,11 +7,11 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from apps.branch.models import Branch
 from apps.centre.models import Centre
 from apps.course.models import Course
-from apps.group.models.groups import Group
+from apps.group.groups.models import Group
 from apps.student.models import Student
 from apps.db.engine import engine
 
-from apps.group.models.studentgroup import StudentGroup, DiscountStudentGroup
+from apps.group.studentgroup.models import StudentGroup, DiscountStudentGroup
 from apps.room.models import Room
 from apps.types import UserTypes
 from apps.users.models import Users
