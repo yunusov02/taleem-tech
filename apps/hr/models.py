@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, time
 import uuid
 from sqlmodel import Field, Relationship
 
@@ -25,8 +25,8 @@ class BranchEmployees(SoftDelete, table=True):
 class WorkDays(SoftDelete, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)    
     day: str = Field(default=WeekDays.MONDAY, nullable=False)
-    start_time: datetime
-    end_time: datetime
+    start_time: time
+    end_time: time
 
     branchemployee_id: uuid.UUID = Field(foreign_key="branchemployees.id")
     branchemployee: BranchEmployees = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
@@ -37,8 +37,8 @@ class Attendance(SoftDelete, table=True):
     here: str = Field(default=AttendanceType.HERE, nullable=False)
 
     day: str = Field(default=WeekDays.MONDAY, nullable=False)
-    start_time: datetime
-    end_time: datetime
+    start_time: time | None = None
+    end_time: time | None = None
 
     branchemployee_id: uuid.UUID = Field(foreign_key="branchemployees.id")
     branchemployee: BranchEmployees = Relationship(sa_relationship_kwargs={"lazy": "selectin"})

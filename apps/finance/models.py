@@ -35,6 +35,7 @@ class Salary(SoftDelete, table=True):
     appr_man: bool = False # approved by manager
 
     amount: int = 0
+    bonus: int = 0
 
     manager_id: uuid.UUID = Field(foreign_key='users.id')
     manager: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Salary.manager_id"})

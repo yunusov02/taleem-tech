@@ -25,7 +25,5 @@ class Leads(SoftDelete, table=True):
     phone_number: str
     notes: str
 
-    author_id: uuid.UUID = Field(foreign_key="users.id")
-    author: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-
-
+    author_id: uuid.UUID | None = Field(default=None, foreign_key="users.id", nullable=True)
+    author: Users | None = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
