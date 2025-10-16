@@ -13,6 +13,7 @@ studentgroups = APIRouter()
 # discountstudentgroup = APIRouter()
 
 
+# This feature will be removed in production mode
 @studentgroups.get("/", response_model=list[StudentGroupReadSchema])
 async def get_all_studentgroups(
     session: SessionDependency,

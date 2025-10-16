@@ -1,5 +1,9 @@
 import uuid
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
+
+from apps.group.schemas.groups import GroupReadSchema
+from apps.student.schemas import StudentReadSchema
+from apps.users.schemas import UserReadOnlySchema
 
 
 class LessonBaseSchema(BaseModel):
@@ -40,3 +44,28 @@ class LessonStudentsUpdateSchema(LessonStudentBaseSchema):
 
 class LessonStudentsReadSchema(LessonStudentBaseSchema):
     id: uuid.UUID
+
+
+class LessonStudentDetailSchema(BaseModel):
+
+    id: uuid.UUID
+    student: StudentReadSchema
+    here: str
+    amount: int
+    paid: bool
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class LessonDetailSchema(BaseModel):
+    id: uuid.UUID
+    group: GroupReadSchema
+    teacher: UserReadOnlySchema
+    author: UserReadOnlySchema
+    gived_teacher: bool
+    bonus: bool
+    lesson_students: list[LessonStudentDetailSchema] = []
+
+    model_config = ConfigDict(from_attributes=True)
+
+

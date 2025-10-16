@@ -3,12 +3,14 @@ from fastapi import APIRouter, HTTPException, status
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.errors import ResourceNotFound
 
-from .service import LessonsService, AttendanceService
+from .service import LessonsService, LessonStudentService
 
 from .models import LessonStudents, Lessons
 
 from .schemas import (
     LessonCreateSchema,
+    LessonDetailSchema,
+    LessonStudentDetailSchema,
     LessonUpdateSchema,
     LessonReadSchema,
 
@@ -29,16 +31,31 @@ async def get_all_lessons(
     return lessons
 
 
-@lessonrouter.get("/{lesson_id}", response_model=LessonReadSchema)
+@lessonrouter.get("/{lesson_id}", response_model=LessonDetailSchema)
 async def get_lesson_by_id(
-    lesson_id: str, session: SessionDependency
-) -> LessonReadSchema | None:
+    lesson_id: str, 
+    session: SessionDependency,
+    commons: CommonParametersDependency
+) -> LessonDetailSchema | None:
+    
     lesson = await LessonsService.get_by_id(lesson_id, session)
-
+    
     if lesson is None:
         raise ResourceNotFound("Lesson")
+    
+    lesson_students = await LessonStudentService.get_lesson_students(lesson_id, session, commons)
 
-    return lesson
+    response: LessonDetailSchema = LessonDetailSchema(
+        id=lesson.id,
+        group=lesson.group,
+        teacher=lesson.teacher,
+        author=lesson.author,
+        gived_teacher=lesson.gived_teacher,
+        bonus=lesson.bonus,
+        lesson_students=[LessonStudentDetailSchema.model_validate(ls) for ls in lesson_students] if lesson_students else []
+    )
+
+    return response
 
 
 @lessonrouter.post(

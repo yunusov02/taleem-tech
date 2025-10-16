@@ -5,6 +5,7 @@ from apps.dependencies import SessionDependency, CommonParametersDependency
 
 from apps.errors import ResourceNotFound
 from apps.group.models.groups import Group, GroupTimes
+from apps.group.schemas.studentgroup import StudentGroupOnlyReadSchema
 from apps.group.service.groups import GroupService, GroupTimesService
 from apps.group.schemas.groups import (
     GroupDetailSchema,
@@ -15,11 +16,10 @@ from apps.group.schemas.groups import (
     GroupTimesCreateSchema,
     GroupTimesUpdateSchema,
 )
+from apps.group.service.studentgroup import StudentGroupService
 
 
 groups = APIRouter()
-group_times = APIRouter()
-
 
 # Will be removed in production mode
 @groups.get("/", response_model=list[GroupReadSchema])
@@ -55,6 +55,35 @@ async def get_group_by_id(
         group_times=[GroupTimesReadSchema.model_validate(time) for time in times]
     )
     return response
+
+
+@groups.get('/{group_id}/attendance', status_code=status.HTTP_200_OK)
+async def get_group_attendance(
+    group_id: str,
+    session: SessionDependency,
+    commons: CommonParametersDependency
+) -> dict:
+    
+    attendance = {"message": "This feature is coming soon."}
+
+    return attendance
+
+
+@groups.get("/{group_id}/students", response_model=list[StudentGroupOnlyReadSchema])
+async def get_group_students(
+    group_id: str,
+    session: SessionDependency,
+    commons: CommonParametersDependency
+) -> list[StudentGroupOnlyReadSchema] | None:
+
+    studentgroups = await StudentGroupService.get_group_students(group_id, session, commons)
+
+    if not studentgroups:
+        raise ResourceNotFound("StudentGroups")
+
+    return [StudentGroupOnlyReadSchema.model_validate(sg) for sg in studentgroups]
+
+
 
 @groups.get("/{group_id}/times", response_model=list[GroupTimesReadSchema])
 async def get_group_times(group_id, session: SessionDependency) -> list[GroupTimesReadSchema] | None:
@@ -102,22 +131,8 @@ async def delete_group(group_id: str, session: SessionDependency):
 ###   GroupTimes ###
 
 
-@group_times.get("/{group_times_id}", response_model=GroupTimesReadSchema)
-async def get_group_times_by_id(
-    group_times_id: str,
-    session: SessionDependency,
-) -> GroupTimesReadSchema | None:
-
-    group_time = await GroupTimesService.get_by_id(group_times_id, session)
-
-    if group_time is None:
-        raise ResourceNotFound("GroupTimes")
-
-    return group_time
-
-
-@group_times.post(
-    "/", response_model=GroupTimesReadSchema, status_code=status.HTTP_201_CREATED
+@groups.post(
+    "/times", response_model=GroupTimesReadSchema, status_code=status.HTTP_201_CREATED
 )
 async def create_group_times(
     group_times_data: GroupTimesCreateSchema, session: SessionDependency
@@ -128,8 +143,8 @@ async def create_group_times(
     return grouptime
 
 
-@group_times.put(
-    "/{group_times_id}",
+@groups.put(
+    "/times/{group_times_id}",
     response_model=GroupTimesUpdateSchema,
     status_code=status.HTTP_200_OK,
 )
@@ -147,8 +162,8 @@ async def update_group_times(
     return group_times_to_update
 
 
-@group_times.delete("/{group_times_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_group(group_times_id: str, session: SessionDependency):
+@groups.delete("/times/{group_times_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_group_times(group_times_id: str, session: SessionDependency):
 
     group_times_to_delete = await GroupTimesService.delete(group_times_id, session)
 
@@ -156,3 +171,4 @@ async def delete_group(group_times_id: str, session: SessionDependency):
         return ResourceNotFound("GroupTimes")
 
     return group_times_to_delete
+
