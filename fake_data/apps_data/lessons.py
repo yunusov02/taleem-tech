@@ -25,5 +25,5 @@ async def generate_fake_lessons():
             st = select(StudentGroup).where(StudentGroup)
 
             
-        session.commit()
+        await session.commit()
 

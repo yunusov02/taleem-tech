@@ -1,0 +1,34 @@
+from decimal import Decimal
+import uuid
+
+from pydantic import BaseModel
+
+from apps.branch.schemas import BranchOnlyReadSchema
+from apps.student.schemas import StudentReadSchema
+from apps.users.schemas import UserReadOnlySchema
+
+
+class PaymentBaseSchema(BaseModel):
+    amount: Decimal
+    type: str
+    status: str
+    student_id: str
+
+
+class PaymentCreateSchema(PaymentBaseSchema):
+    pass
+
+
+class PaymentUpdateSchema(PaymentBaseSchema):
+    pass
+
+
+class PaymentReadSchema(BaseModel):
+    id: uuid.UUID
+    amount: Decimal
+    type: str
+    status: str
+    student: StudentReadSchema
+    author: UserReadOnlySchema
+    branch: BranchOnlyReadSchema
+
