@@ -3,10 +3,9 @@ from .schemas import (
     InvoiceCreateSchema,
     InvoiceReadSchema,
     InvoiceUpdateSchema,
-
     SalaryCreateSchema,
     SalaryReadSchema,
-    SalaryUpdateSchema
+    SalaryUpdateSchema,
 )
 
 
@@ -17,8 +16,5 @@ class InvoiceService(BaseService[Invoice, InvoiceCreateSchema, InvoiceUpdateSche
     model = Invoice
 
 
-
 class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema]):
     model = Salary
-
-

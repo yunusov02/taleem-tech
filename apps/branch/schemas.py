@@ -12,8 +12,6 @@ class BranchBaseSchema(BaseModel):
     location: Optional[str] = None
 
 
-
-
 class BranchCreateSchema(BranchBaseSchema):
     centre_id: uuid.UUID
     manager_id: uuid.UUID
@@ -23,10 +21,9 @@ class BranchUpdateSchema(BranchBaseSchema):
     manager_id: uuid.UUID
 
 
-
 class BranchReadSchema(BranchBaseSchema):
     id: uuid.UUID
-    
+
     centre: CentreReadSchema
     manager: UserReadOnlySchema
 

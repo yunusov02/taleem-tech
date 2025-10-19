@@ -13,10 +13,9 @@ from .schemas import (
     LessonStudentDetailSchema,
     LessonUpdateSchema,
     LessonReadSchema,
-
     LessonStudentsCreateSchema,
     LessonStudentsReadSchema,
-    LessonStudentsUpdateSchema
+    LessonStudentsUpdateSchema,
 )
 
 
@@ -33,17 +32,17 @@ async def get_all_lessons(
 
 @lessonrouter.get("/{lesson_id}", response_model=LessonDetailSchema)
 async def get_lesson_by_id(
-    lesson_id: str, 
-    session: SessionDependency,
-    commons: CommonParametersDependency
+    lesson_id: str, session: SessionDependency, commons: CommonParametersDependency
 ) -> LessonDetailSchema | None:
-    
+
     lesson = await LessonsService.get_by_id(lesson_id, session)
-    
+
     if lesson is None:
         raise ResourceNotFound("Lesson")
-    
-    lesson_students = await LessonStudentService.get_lesson_students(lesson_id, session, commons)
+
+    lesson_students = await LessonStudentService.get_lesson_students(
+        lesson_id, session, commons
+    )
 
     response: LessonDetailSchema = LessonDetailSchema(
         id=lesson.id,
@@ -52,7 +51,11 @@ async def get_lesson_by_id(
         author=lesson.author,
         gived_teacher=lesson.gived_teacher,
         bonus=lesson.bonus,
-        lesson_students=[LessonStudentDetailSchema.model_validate(ls) for ls in lesson_students] if lesson_students else []
+        lesson_students=(
+            [LessonStudentDetailSchema.model_validate(ls) for ls in lesson_students]
+            if lesson_students
+            else []
+        ),
     )
 
     return response

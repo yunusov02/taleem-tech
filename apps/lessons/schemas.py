@@ -67,5 +67,3 @@ class LessonDetailSchema(BaseModel):
     lesson_students: list[LessonStudentDetailSchema] = []
 
     model_config = ConfigDict(from_attributes=True)
-
-

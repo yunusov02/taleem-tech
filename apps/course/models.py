@@ -25,7 +25,5 @@ class Curriculum(SQLModel, table=True):
     name: str
     description: str
 
-    course_id: uuid.UUID = Field(foreign_key='course.id')
+    course_id: uuid.UUID = Field(foreign_key="course.id")
     course: Course = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-
-

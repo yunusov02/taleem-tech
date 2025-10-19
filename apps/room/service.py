@@ -6,7 +6,12 @@ from apps.db.commands import custom_select, custom_delete, custom_update
 from apps.service import BaseService
 
 from .models import Room
-from .schemas import RoomCreateSchema, RoomOnlyReadSchema, RoomReadSchema, RoomUpdateSchema
+from .schemas import (
+    RoomCreateSchema,
+    RoomOnlyReadSchema,
+    RoomReadSchema,
+    RoomUpdateSchema,
+)
 
 
 class RoomService(BaseService[Room, RoomCreateSchema, RoomUpdateSchema]):

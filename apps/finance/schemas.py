@@ -35,7 +35,7 @@ class SalaryBaseSchema(BaseModel):
     amount: int
 
 
-class  SalaryCreateSchema(SalaryBaseSchema):
+class SalaryCreateSchema(SalaryBaseSchema):
     pass
 
 
@@ -49,4 +49,3 @@ class SalaryReadSchema(SalaryBaseSchema):
 class SalaryUpdateSchema(SalaryBaseSchema):
 
     pass
-

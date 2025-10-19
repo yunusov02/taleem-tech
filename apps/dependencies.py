@@ -31,7 +31,3 @@ CommonParametersDependency = Annotated[_CommonParameters, Depends()]
 
 
 OAuth2PasswordBearerDependency = Annotated[str, Depends(oauth2_scheme)]
-
-
-
-

@@ -9,17 +9,16 @@ from apps.types import PhoneNumberType, StudentType, GenderType
 
 
 class Student(SoftDelete, table=True):
-    
-    
+
     # add field to generate UNIQUE Student Identifier
-    
+
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
 
     first_name: str = Field(min_length=2, max_length=100, nullable=False, index=True)
     last_name: str = Field(min_length=2, max_length=100, nullable=False, index=True)
 
     phone_number: PhoneNumberType
-    
+
     # balance: Decimal = Field(default=0)
 
     branch_id: uuid.UUID = Field(foreign_key="branch.id", nullable=False)

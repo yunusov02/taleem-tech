@@ -5,7 +5,6 @@ from typing import Optional
 from apps.branch.schemas import BranchOnlyReadSchema
 
 
-
 class RoomBaseSchema(BaseModel):
     name: str = Field(min_length=2, max_length=30)
     capacity: int | None = None
@@ -13,10 +12,11 @@ class RoomBaseSchema(BaseModel):
 
 class RoomCreateSchema(RoomBaseSchema):
     branch_id: uuid.UUID
-    
+
 
 class RoomUpdateSchema(RoomBaseSchema):
     pass
+
 
 class RoomReadSchema(RoomBaseSchema):
     id: uuid.UUID

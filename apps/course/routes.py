@@ -68,4 +68,3 @@ async def delete_course(course_id: str, session: SessionDependency) -> None:
 
     if course_to_delete is None:
         raise ResourceNotFound("Course")
-

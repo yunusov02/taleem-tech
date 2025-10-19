@@ -49,10 +49,11 @@ class WeekDays(str, Enum):
     SATURDAY = "saturday"
     SUNDAY = "sunday"
 
+
 class GroupPaymentTypes(str, Enum):
-    FREE = "free",
-    ONE_TIME = "one_time",
-    MONTHLY = "monthly",
+    FREE = ("free",)
+    ONE_TIME = ("one_time",)
+    MONTHLY = ("monthly",)
     PER_LESSON = "per_lesson"
 
 
@@ -62,51 +63,50 @@ class AttendanceTypes(str, Enum):
     BONUS = "bonus"
 
 
-
 class PaymentTypes(str, Enum):
-    CASH = 'cash'
-    TERMINAL = 'terminal'
-    PAYME = 'payme'
-    CLICK = 'click'
+    CASH = "cash"
+    TERMINAL = "terminal"
+    PAYME = "payme"
+    CLICK = "click"
 
 
 class PaymentStatus(str, Enum):
-    APPROVED = 'approved'
-    CANCELED = 'canceled'
-    
+    APPROVED = "approved"
+    CANCELED = "canceled"
+
 
 class SalaryTypes(str, Enum):
-    FIXED = 'fixed'
-    PERCENTAGE = 'percentage'
+    FIXED = "fixed"
+    PERCENTAGE = "percentage"
 
 
 class AttendanceType(str, Enum):
-    HERE = 'here'
-    NOT_HERE = 'not_here'
-    LATE = 'late'
+    HERE = "here"
+    NOT_HERE = "not_here"
+    LATE = "late"
 
 
 class InvoiceTypes(str, Enum):
-    INCOME = 'income'
-    OUTCOME = 'outcome'
+    INCOME = "income"
+    OUTCOME = "outcome"
 
 
 class InvoiceCategory(str, Enum):
-    STUDENT = 'student'
-    TAX = 'tax'
-    UTILITY = 'utility'
-    SALARY = 'salary'
-    RENT = 'rent'
-    BOOKS = 'books'
-    EXAM = 'exam'
-    CONSULTING = 'consulting'
-    EVENT = 'event'
-    MARKETING = 'marketing'
-    SOFTWARE = 'software'
-    TRAINING = 'training'
-    AMORTIZATION = 'amortization'
-    BONUS = 'bonus'
-    REINVEST = 'reinvest'
+    STUDENT = "student"
+    TAX = "tax"
+    UTILITY = "utility"
+    SALARY = "salary"
+    RENT = "rent"
+    BOOKS = "books"
+    EXAM = "exam"
+    CONSULTING = "consulting"
+    EVENT = "event"
+    MARKETING = "marketing"
+    SOFTWARE = "software"
+    TRAINING = "training"
+    AMORTIZATION = "amortization"
+    BONUS = "bonus"
+    REINVEST = "reinvest"
     OTHER = "other"
 
 
@@ -131,7 +131,6 @@ class LeadSource(str, Enum):
     EVENT = "event"
     EMAIL_SMS = "email_sms"
     GOOGLE = "google"
-
 
 
 # MyNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator() ]

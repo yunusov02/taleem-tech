@@ -56,12 +56,9 @@ class StudentInfoService(
 ):
     model = StudentInfo
 
-
     @classmethod
     async def get_student_info(
-        cls,
-        student_id: str,
-        session: SessionDependency
+        cls, student_id: str, session: SessionDependency
     ) -> StudentInfo | None:
 
         statement = select(StudentInfo).where(StudentInfo.student_id == student_id)

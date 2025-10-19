@@ -24,8 +24,5 @@ class LeadCreateSchema(LeadBaseSchema):
     branch_id: uuid.UUID
 
 
-
 class LeadUpdateSchema(LeadBaseSchema):
     pass
-
-

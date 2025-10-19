@@ -25,7 +25,6 @@ class BranchEmployeeReadSchema(BranchEmployeeBaseSchema):
     branch_id: uuid.UUID
 
 
-
 class WorkDaysBaseSchema(BaseModel):
     day: WeekDays
     start_time: datetime
@@ -52,9 +51,9 @@ class AttendanceBaseSchema(BaseModel):
     end_time: datetime
 
 
-
 class AttendanceCreateSchema(BaseModel):
     pass
+
 
 class AttendanceUpdateSchema(BaseModel):
     pass

@@ -50,12 +50,9 @@ class StudentInfoReadSchema(StudentInfoBase):
     student_id: uuid.UUID
 
 
-
 class StudentDetailSchema(StudentReadSchema):
     branch_id: uuid.UUID | None = Field(default=None, exclude=True)
     branch: BranchOnlyReadSchema
     info: StudentInfoReadSchema | None = None
 
-
     model_config = ConfigDict(from_attributes=True)
-

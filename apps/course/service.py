@@ -6,7 +6,13 @@ from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.db.commands import custom_select, custom_update, custom_delete
 from apps.service import BaseService
 from .models import Course
-from .schemas import CentreCourses, ChildReadOnlyReadSchema, CourseReadSchema, CourseUpdateSchema, CourseCreateSchema
+from .schemas import (
+    CentreCourses,
+    ChildReadOnlyReadSchema,
+    CourseReadSchema,
+    CourseUpdateSchema,
+    CourseCreateSchema,
+)
 
 
 class CourseService(BaseService[Course, CourseCreateSchema, CourseUpdateSchema]):
@@ -46,13 +52,14 @@ class CourseService(BaseService[Course, CourseCreateSchema, CourseUpdateSchema])
                 id=parent.id,
                 name=parent.name,
                 centre=parent.centre,
-                childs=[ChildReadOnlyReadSchema.model_validate(child) for child in children]
+                childs=[
+                    ChildReadOnlyReadSchema.model_validate(child) for child in children
+                ],
             )
 
             response.append(centre_obj)
 
         return response
-
 
     @classmethod
     async def get_courses_by_parent(

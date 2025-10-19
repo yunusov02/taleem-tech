@@ -7,7 +7,6 @@ from .schemas import *
 from .service import StudentService, StudentInfoService
 
 
-
 studentrouter = APIRouter()
 
 
@@ -20,7 +19,7 @@ async def get_student_by_id(
 
     if student is None:
         raise ResourceNotFound("Student")
-    
+
     studentinfo = await StudentInfoService.get_student_info(student.id, session)
 
     response = StudentDetailSchema(
@@ -87,6 +86,6 @@ async def update_student_info(
     )
 
     if not updated:
-        raise ResourceNotFound("Student")   
+        raise ResourceNotFound("Student")
 
     return updated

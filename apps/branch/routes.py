@@ -38,7 +38,7 @@ async def get_branch_by_id(
 
     if branch is None:
         raise ResourceNotFound("Branch")
-    
+
     return branch
 
 
@@ -71,6 +71,7 @@ async def delete_branch(branch_id: str, session: SessionDependency):
 
     if branch_to_delete is None:
         raise ResourceNotFound("Branch")
+
 
 @router.get("/{branch_id}/rooms", response_model=List[RoomOnlyReadSchema])
 async def get_branch_rooms(

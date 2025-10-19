@@ -1,11 +1,11 @@
 import uuid
 from pydantic import (
-    BaseModel, 
-    ConfigDict, 
-    Field, 
-    computed_field, 
-    field_validator, 
-    model_validator
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    field_validator,
+    model_validator,
 )
 
 from typing import Optional
@@ -22,7 +22,7 @@ class CentreBaseSchema(BaseModel):
     #     if value == "taleem":
     #         raise ValueError("The name of centre not should be taleem")
     #     return value
-    
+
     # @computed_field
     # def full_name(self)-> str:
     #     return f"{self.name} {self.phone}"
@@ -44,10 +44,10 @@ class CentreBaseSchema(BaseModel):
 class CentreCreateSchema(CentreBaseSchema):
     pass
 
+
 class CentreUpdateSchema(CentreBaseSchema):
     pass
 
+
 class CentreReadSchema(CentreBaseSchema):
     id: uuid.UUID
-
-
