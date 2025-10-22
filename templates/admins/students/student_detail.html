@@ -46,11 +46,11 @@
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item px-0 d-flex justify-content-between">
                             <strong>ID</strong>
-                            <span> AB1234556 </span>
+                            <span>{{ student.sui }}</span>
                         </li>
                         <li class="list-group-item px-0 d-flex justify-content-between">
                             <strong>Branch</strong>
-                            <!-- <span>{{ student.branch or '—' }}</span> -->
+                            <span>{{ student.branch.name or '—' }}</span>
                         </li>
 
                         <li class="list-group-item px-0 d-flex justify-content-between">
@@ -59,11 +59,11 @@
                         </li>
                         <li class="list-group-item px-0 d-flex justify-content-between">
                             <strong>Balance</strong>
-                            <span>0</span>
+                            <span>{{ student.balance }}</span>
                         </li>
                         <li class="list-group-item px-0 d-flex justify-content-between">
                             <strong>Created at</strong>
-                            <span>{{ student.created_at.strftime("%d %B %Y, %H:%M") }}</span>
+                            <span>{{ created_at.strftime("%d %B %Y, %H:%M") }}</span>
                         </li>
                     </ul>
                 </div>
@@ -73,23 +73,23 @@
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item px-0 d-flex justify-content-between">
                             <strong>Guardian Name</strong>
-                            <span>{{ student.guardian_name or '—' }}</span>
+                            <span>{{ student.info.guardian_name or '—' }}</span>
                         </li>
                         <li class="list-group-item px-0 d-flex justify-content-between">
                             <strong>Guardian Phone</strong>
-                            <span>{{ student.guardian_phone or '—' }}</span>
+                            <span>{{ student.info.guardian_phone or '—' }}</span>
                         </li>
                         <li class="list-group-item px-0 d-flex justify-content-between">
                             <strong>Birthday</strong>
-                            <span>{{ student.birthday or '—' }}</span>
+                            <span>{{ student.info.birthday or '—' }}</span>
                         </li>
                         <li class="list-group-item px-0 d-flex justify-content-between">
                             <strong>Gender</strong>
-                            <span>{{ student.gender or '—' }}</span>
+                            <span>{{ student.info.gender or '—' }}</span>
                         </li>
                         <li class="list-group-item px-0 d-flex justify-content-between">
                             <strong>Address</strong>
-                            <span>{{ student.address or '—' }}</span>
+                            <span>{{ student.info.address or '—' }}</span>
                         </li>
 
                     </ul>
@@ -99,7 +99,7 @@
                 <div class="col-12">
                     <h6 class="text-uppercase text-muted mb-3">Notes</h6>
                     <div class="p-3 bg-light rounded">
-                        <p class="mb-0">{{ student.notes or 'No notes available.' }}</p>
+                        <p class="mb-0">{{ student.info.notes or 'No notes available.' }}</p>
                     </div>
                 </div>
             </div>

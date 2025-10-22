@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 
-from apps.student.service import StudentService
+from apps.student.schemas import StudentDetailSchema, StudentInfoReadSchema, StudentReadSchema
+from apps.student.service import StudentInfoService, StudentService
 from apps.dependencies import SessionDependency, CommonParametersDependency
 
 from .config import templates
@@ -40,13 +41,23 @@ async def student_detail(
     request: Request,
     session: SessionDependency
 ):
+
     student = await StudentService.get_by_id(student_id, session)
+    created_at = student.created_at
+    studentinfo = await StudentInfoService.get_student_info(student.id, session)
+
+    student = StudentDetailSchema(
+        **StudentReadSchema.model_dump(student),
+        branch=student.branch,
+        info=StudentInfoReadSchema.model_dump(studentinfo) if studentinfo else None
+    )
 
     return templates.TemplateResponse(
         request=request,
         name="admins/students/student_detail.html",
         context={
-            "student": student
+            "student": student,
+            "created_at": created_at
         }
-)
+    )
 

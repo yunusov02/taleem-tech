@@ -1,3 +1,4 @@
+from decimal import Decimal
 import uuid
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
@@ -24,7 +25,8 @@ class StudentUpdateSchema(StudentBase):
 
 class StudentReadSchema(StudentBase):
     id: uuid.UUID
-
+    sui: str
+    balance: Decimal
     model_config = ConfigDict(from_attributes=True)
 
 
