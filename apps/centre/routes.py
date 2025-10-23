@@ -122,8 +122,8 @@ async def get_centre_branchs(
 
 @router.get("/{centre_id}/courses", response_model=List[CentreCourses])
 async def get_centre_courses(
-    centre_id: str,
-    # centre_id: Annotated[str, Depends(verify_centre)],
+    # centre_id: str,
+    centre_id: Annotated[str, Depends(verify_centre)],
     session: SessionDependency,
     commons: CommonParametersDependency,
 ) -> List[CentreCourses]:

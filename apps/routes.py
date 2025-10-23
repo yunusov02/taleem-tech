@@ -61,13 +61,13 @@ api_router.include_router(
 api_router.include_router(LeadRouter, prefix=f"{API_PREFIX}/leads", tags=["Leads"])
 
 api_router.include_router(
-    InvoiceRouter, prefix=f"{API_PREFIX}/invoices", tags=["Invoices"]
+    InvoiceRouter, prefix=f"{API_PREFIX}/invoices", tags=["Invoices", "Finance"]
 )
 api_router.include_router(
-    SalaryRouter, prefix=f"{API_PREFIX}/salaries", tags=["Salaries"]
+    SalaryRouter, prefix=f"{API_PREFIX}/salaries", tags=["Salaries", "Finance"]
 )
 api_router.include_router(
-    BranchEmployeesRouter, prefix=f"{API_PREFIX}/employees", tags=["Employees"]
+    BranchEmployeesRouter, prefix=f"{API_PREFIX}/employees", tags=["Branch Employees"]
 )
 api_router.include_router(
     WorkDaysRouter, prefix=f"{API_PREFIX}/workdays", tags=["Workdays"]

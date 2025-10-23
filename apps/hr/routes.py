@@ -4,12 +4,15 @@ from apps.errors import ResourceNotFound
 from .service import BranchEmployeesService, WorkDaysService, AttendancService
 
 from .schemas import (
+    BranchEmployeeDetailSchema,
     BranchEmployeeReadSchema,
     BranchEmployeeCreateSchema,
     BranchEmployeeUpdateSchema,
+
     WorkDaysCreateSchema,
     WorkDaysReadSchema,
     WorkDaysUpdateSchema,
+    
     AttendanceCreateSchema,
     AttendanceReadSchema,
     AttendanceUpdateSchema,
@@ -19,31 +22,6 @@ from .schemas import (
 branchemployees = APIRouter()
 workdays = APIRouter()
 attendances = APIRouter()
-
-
-@branchemployees.get("/", response_model=list[BranchEmployeeReadSchema])
-async def get_all_branch_employees(
-    session: SessionDependency, commons: CommonParametersDependency
-) -> list[BranchEmployeeReadSchema] | None:
-
-    branch_emplpyees = await BranchEmployeesService.get_all(session, commons)
-
-    return branch_emplpyees
-
-
-@branchemployees.get("/{branch_employee_id}", response_model=BranchEmployeeReadSchema)
-async def get_branch_employee_by_id(
-    branch_employee_id: str, session: SessionDependency
-) -> BranchEmployeeReadSchema | None:
-
-    branch_employee = await BranchEmployeesService.get_by_id(
-        branch_employee_id, session
-    )
-
-    if branch_employee is None:
-        ResourceNotFound("Branch Employee")
-
-    return branch_employee
 
 
 @branchemployees.post(
@@ -93,19 +71,64 @@ async def delete_branch_employee(
         ResourceNotFound("Branch Employee")
 
 
+@branchemployees.get("/{branch_employee_id}", response_model=BranchEmployeeDetailSchema)
+async def get_branch_employee_by_id(
+    branch_employee_id: str, session: SessionDependency
+) -> BranchEmployeeDetailSchema | None:
+
+    branch_employee = await BranchEmployeesService.get_by_id(branch_employee_id, session)
+
+    if branch_employee is None:
+        ResourceNotFound("Branch Employee")
+
+    # work_days = await WorkDaysService.employee_work_days(branch_employee_id, session)
+
+    response: BranchEmployeeDetailSchema = BranchEmployeeDetailSchema(
+        **branch_employee.model_dump(),
+        employee=branch_employee.employee,
+        branch=branch_employee.branch,
+        # workdays=[WorkDaysReadSchema.model_validate(work) for work in work_days]
+    )
+
+    return response
+
+
+@branchemployees.get('/{branch_employee_id}/work_days', response_model=list[WorkDaysReadSchema])
+async def get_employee_work_days(
+    branch_employee_id: str,
+    session: SessionDependency
+) -> list[WorkDaysReadSchema] | None:
+    
+    work_days = await WorkDaysService.employee_work_days(branch_employee_id, session)
+
+    return work_days
+
+@branchemployees.get('/{branch_employee_id}/attendance', response_model=list[AttendanceReadSchema])
+async def get_employee_attendance(
+    branch_employee_id: str,
+    session: SessionDependency
+) -> list[AttendanceReadSchema] | None:
+    
+    attendances = await AttendancService.employee_attendance(branch_employee_id, session)
+
+    return attendances
+
+
+
+
 # ===========================================================
 # Work Days
 # ===========================================================
 
 
-@workdays.get("/", response_model=list[WorkDaysReadSchema])
-async def get_all_work_days(
-    session: SessionDependency, commons: CommonParametersDependency
-) -> list[WorkDaysReadSchema] | None:
+# @workdays.get("/", response_model=list[WorkDaysReadSchema])
+# async def get_all_work_days(
+#     session: SessionDependency, commons: CommonParametersDependency
+# ) -> list[WorkDaysReadSchema] | None:
 
-    work_days = await WorkDaysService.get_all(session, commons)
+#     work_days = await WorkDaysService.get_all(session, commons)
 
-    return work_days
+#     return work_days
 
 
 @workdays.get("/{work_day_id}", response_model=WorkDaysReadSchema)
@@ -165,14 +188,14 @@ async def delete_work_day(work_day_id: str, session: SessionDependency) -> None:
 # ==================================================================
 
 
-@attendances.get("/", response_model=list[AttendanceReadSchema])
-async def get_all_attendance(
-    session: SessionDependency, commons: CommonParametersDependency
-) -> list[AttendanceReadSchema] | None:
+# @attendances.get("/", response_model=list[AttendanceReadSchema])
+# async def get_all_attendance(
+#     session: SessionDependency, commons: CommonParametersDependency
+# ) -> list[AttendanceReadSchema] | None:
 
-    all_attendances = await AttendancService.get_all(session, commons)
+#     all_attendances = await AttendancService.get_all(session, commons)
 
-    return all_attendances
+#     return all_attendances
 
 
 @attendances.get("/{attendance_id}", response_model=AttendanceReadSchema)

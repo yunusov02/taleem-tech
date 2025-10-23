@@ -1,4 +1,7 @@
+from apps.db.commands import custom_select
+from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.service import BaseService
+from sqlalchemy.orm import selectinload
 
 from .models import BranchEmployees, WorkDays, Attendance
 
@@ -6,6 +9,8 @@ from .schemas import (
     BranchEmployeeCreateSchema,
     BranchEmployeeReadSchema,
     BranchEmployeeUpdateSchema,
+    BranchEmployeeDetailSchema,
+
     WorkDaysCreateSchema,
     WorkDaysUpdateSchema,
     WorkDaysReadSchema,
@@ -20,6 +25,19 @@ class BranchEmployeesService(
 ):
     model = BranchEmployees
 
+    @classmethod
+    async def get_employees_by_branch(
+        cls, 
+        branch_id: str, 
+        session: SessionDependency, 
+        commons: CommonParametersDependency
+    ) -> list[BranchEmployeeReadSchema]:
+        
+        statement = custom_select(BranchEmployees, commons, BranchEmployees.branch_id == branch_id)
+        branch_employees = await session.exec(statement)
+
+        return branch_employees.all()
+
 
 class WorkDaysService(
     BaseService[WorkDays, WorkDaysCreateSchema, WorkDaysUpdateSchema]
@@ -27,7 +45,34 @@ class WorkDaysService(
     model = WorkDays
 
 
+    @classmethod
+    async def employee_work_days(
+        cls, 
+        branchemployee_id: str,
+        session: SessionDependency
+    ) -> list[WorkDaysReadSchema]:
+        
+        statement = custom_select(WorkDays, None, WorkDays.branchemployee_id == branchemployee_id)
+
+        workdays = await session.exec(statement)
+
+        return workdays.all()
+
 class AttendancService(
     BaseService[Attendance, AttendanceCreateSchema, AttendanceUpdateSchema]
 ):
     model = Attendance
+
+
+    @classmethod
+    async def employee_attendance(
+        cls,
+        branch_employee_id: str,
+        session: SessionDependency
+    ) -> list[AttendanceReadSchema]:
+        
+        statement = custom_select(Attendance, None, Attendance.branchemployee_id == branch_employee_id)
+
+        attendances = await session.exec(statement)
+        
+        return attendances.all()
