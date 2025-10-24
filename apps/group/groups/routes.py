@@ -69,19 +69,19 @@ async def get_group_attendance(
     return attendance
 
 
-@groups.get("/{group_id}/students", response_model=list[StudentGroupOnlyReadSchema])
+@groups.get("/{group_id}/students", response_model=list[GroupReadSchema])
 async def get_group_students(
     group_id: str,
     session: SessionDependency,
     commons: CommonParametersDependency
-) -> list[StudentGroupOnlyReadSchema] | None:
+) -> list[GroupReadSchema] | None:
 
     studentgroups = await StudentGroupService.get_group_students(group_id, session, commons)
 
     if not studentgroups:
         raise ResourceNotFound("StudentGroups")
 
-    return [StudentGroupOnlyReadSchema.model_validate(sg) for sg in studentgroups]
+    return [GroupReadSchema.model_validate(sg) for sg in studentgroups]
 
 
 

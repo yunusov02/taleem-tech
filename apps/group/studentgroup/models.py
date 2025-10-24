@@ -22,6 +22,11 @@ class StudentGroup(SoftDelete, table=True):
     student: Student = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
     group: Group = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
     author: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    
+    discount: "DiscountStudentGroup" = Relationship(
+        back_populates="studentgroup",
+        sa_relationship_kwargs={"lazy": "selectin"}
+    )
 
 
 

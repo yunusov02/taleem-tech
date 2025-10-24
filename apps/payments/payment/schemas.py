@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from apps.branch.schemas import BranchOnlyReadSchema
 from apps.student.schemas import StudentReadSchema
+from apps.types import PaymentStatus, PaymentTypes
 from apps.users.schemas import UserReadOnlySchema
 
 
@@ -26,9 +27,8 @@ class PaymentUpdateSchema(PaymentBaseSchema):
 class PaymentReadSchema(BaseModel):
     id: uuid.UUID
     amount: Decimal
-    type: str
-    status: str
+    type: PaymentTypes
+    status: PaymentStatus
     student: StudentReadSchema
     author: UserReadOnlySchema
-    branch: BranchOnlyReadSchema
 

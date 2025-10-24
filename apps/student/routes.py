@@ -1,32 +1,20 @@
 from fastapi import APIRouter, HTTPException, status
 
-from apps.dependencies import SessionDependency
+from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.errors import ResourceNotFound
+from apps.group.groups.schemas import GroupReadSchema
+from apps.group.studentgroup.service import StudentGroupService
+from apps.lessons.models import LessonStudents
+from apps.lessons.schemas import LessonStudentsReadSchema
+from apps.lessons.service import LessonStudentService
+from apps.payments.payment.schemas import PaymentReadSchema
+from apps.payments.payment.service import PaymentService
 
 from .schemas import *
 from .service import StudentService, StudentInfoService
 
 
 studentrouter = APIRouter()
-
-
-@studentrouter.get("/{student_id}", response_model=StudentDetailSchema)
-async def get_student_by_id(
-    student_id: str, session: SessionDependency
-) -> StudentDetailSchema | None:
-
-    student = await StudentService.get_by_id(student_id, session)
-
-    if student is None:
-        raise ResourceNotFound("Student")
-
-    response = StudentDetailSchema(
-        **StudentReadSchema.model_dump(student),
-        branch=student.branch,
-        info=StudentInfoReadSchema.model_dump(student.info)
-    )
-
-    return response
 
 
 @studentrouter.post(
@@ -60,6 +48,68 @@ async def delete_student(student_id, session: SessionDependency) -> None:
 
     if student_to_delete is None:
         raise ResourceNotFound("Student")
+    
+
+
+@studentrouter.get("/{student_id}", response_model=StudentDetailSchema)
+async def get_student_by_id(
+    student_id: str, session: SessionDependency
+) -> StudentDetailSchema | None:
+
+    student = await StudentService.get_by_id(student_id, session)
+
+    if student is None:
+        raise ResourceNotFound("Student")
+
+    response = StudentDetailSchema(
+        **StudentReadSchema.model_dump(student),
+        branch=student.branch,
+        info=StudentInfoReadSchema.model_dump(student.info)
+    )
+
+    return response
+
+
+@studentrouter.get("/{student_id}/payments", response_model=list[PaymentReadSchema])
+async def get_student_payments(
+    student_id: str,
+    session: SessionDependency,
+    commons: CommonParametersDependency
+):
+    
+    payments = await PaymentService.get_payments_by_student(student_id, session, commons)
+
+    return payments
+
+
+@studentrouter.get('{student_id}/groups', response_model=list[GroupReadSchema])
+async def get_student_groups(
+    student_id: str,
+    session: SessionDependency,
+    commons: CommonParametersDependency
+) -> list[GroupReadSchema] | None:
+    
+    studentgroups = await StudentGroupService.get_student_groups(student_id, session, commons)
+
+    if studentgroups is None:
+        raise ResourceNotFound("StudentGroups")
+    
+    return [GroupReadSchema.model_dump(st.group) for st in studentgroups]
+
+
+
+@studentrouter.get('{student_id}/attendances', response_model=list[LessonStudentsReadSchema])
+async def get_student_attendances(
+    student_id: str,
+    session: SessionDependency,
+    commons: CommonParametersDependency
+) -> list[LessonStudentsReadSchema] | None:
+    
+    attendances = await LessonStudentService.get_student_attendances(student_id, session, commons)
+
+    return attendances
+
+
 
 
 @studentrouter.post(

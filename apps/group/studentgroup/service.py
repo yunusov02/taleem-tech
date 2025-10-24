@@ -40,6 +40,20 @@ class StudentGroupService(
         statement = custom_select(StudentGroup, commons, StudentGroup.group_id == group_id)
         studentgroups = await session.exec(statement)
         return studentgroups.all()
+    
+
+    @classmethod
+    async def get_student_groups(
+        cls,
+        student_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency
+    ) -> list[StudentGroup]:
+        
+        statement = custom_select(StudentGroup, commons, StudentGroup.student_id == student_id)
+        studentgroups = await session.exec(statement)
+        
+        return studentgroups.all()
         
         
 

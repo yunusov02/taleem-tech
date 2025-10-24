@@ -36,3 +36,19 @@ class LessonStudentService(
 
         results = await session.exec(statement)
         return results.all()
+    
+
+    @classmethod
+    async def get_student_attendances(
+        cls,
+        student_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency
+    ) -> list[LessonStudents] | None:
+        
+        statement = custom_select(cls.model, commons, cls.model.student_id == student_id)
+
+        results = await session.exec(statement)
+        return results.all()
+    
+    
