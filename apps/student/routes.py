@@ -20,12 +20,10 @@ async def get_student_by_id(
     if student is None:
         raise ResourceNotFound("Student")
 
-    studentinfo = await StudentInfoService.get_student_info(student.id, session)
-
     response = StudentDetailSchema(
         **StudentReadSchema.model_dump(student),
         branch=student.branch,
-        info=StudentInfoReadSchema.model_dump(studentinfo) if studentinfo else None
+        info=StudentInfoReadSchema.model_dump(student.info)
     )
 
     return response

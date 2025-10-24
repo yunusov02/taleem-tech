@@ -26,7 +26,10 @@ class Student(SoftDelete, table=True):
 
     status: str = Field(default=StudentType.ACTIVE, nullable=False, index=True)
 
-    info: "StudentInfo" = Relationship(back_populates="student")
+    info: "StudentInfo" = Relationship(
+        back_populates="student", 
+        sa_relationship_kwargs={"lazy": "selectin"}
+    )
 
     def __repr__(self) -> str:
         return f"<Student {self.first_name} {self.last_name}>"
