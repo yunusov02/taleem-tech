@@ -2,6 +2,8 @@ from typing import List
 from fastapi import APIRouter, status
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
+from apps.finance.schemas import InvoiceReadSchema
+from apps.finance.service import InvoiceService
 from apps.group.groups.schemas import GroupReadSchema
 from apps.group.groups.service import GroupService
 from apps.hr.schemas import BranchEmployeeReadSchema
@@ -117,3 +119,15 @@ async def get_branch_employees(
     branch_employees = await BranchEmployeesService.get_employees_by_branch(branch_id, session, commons)
 
     return branch_employees
+
+
+@router.get('/{branch_id}/invoices', response_model=list[InvoiceReadSchema])
+async def get_branch_invoices(
+    branch_id: str,
+    session: SessionDependency,
+    commons: CommonParametersDependency
+) -> list[InvoiceReadSchema] | None:
+
+    invoices = await InvoiceService.get_branch_invoices(branch_id, session, commons)
+
+    return invoices

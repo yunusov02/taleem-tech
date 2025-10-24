@@ -7,7 +7,7 @@ from apps.users.schemas import UserReadOnlySchema
 
 
 class InvoiceBaseSchema(BaseModel):
-    manager_id: uuid.UUID
+    manager: UserReadOnlySchema
     approved: bool = False
     amount: int = 0
     type: InvoiceTypes
@@ -21,7 +21,6 @@ class InvoiceCreateSchema(InvoiceBaseSchema):
 
 class InvoiceReadSchema(InvoiceBaseSchema):
     id: uuid.UUID
-    branch_id: uuid.UUID
 
 
 class InvoiceUpdateSchema(InvoiceBaseSchema):

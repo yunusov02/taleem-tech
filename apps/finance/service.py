@@ -1,6 +1,6 @@
 from sqlmodel import select
 from apps.db.commands import custom_select
-from apps.dependencies import SessionDependency
+from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.hr.models import BranchEmployees
 from apps.service import BaseService
 from .schemas import (
@@ -19,6 +19,22 @@ from .models import Invoice, Salary
 
 class InvoiceService(BaseService[Invoice, InvoiceCreateSchema, InvoiceUpdateSchema]):
     model = Invoice
+
+    @classmethod
+    async def get_branch_invoices(
+        cls,
+        branch_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency
+    ) -> list[InvoiceReadSchema] | None:
+        
+        statement = custom_select(Invoice, commons, Invoice.branch_id == branch_id)
+
+        invoices = await session.exec(statement)
+
+        return invoices.all()
+
+
 
 
 class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema]):
