@@ -4,10 +4,11 @@ from fastapi import APIRouter, status
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.finance.schemas import InvoiceReadSchema
 from apps.finance.service import InvoiceService
-from apps.group.groups.schemas import GroupReadSchema
+from apps.group.groups.schemas import GroupDetailSchema, GroupReadSchema, GroupTimeTableSchema
 from apps.group.groups.service import GroupService
 from apps.hr.schemas import BranchEmployeeReadSchema
 from apps.hr.service import BranchEmployeesService
+from apps.types import WeekDays
 
 from .models import Branch
 from .service import BranchService
@@ -131,3 +132,30 @@ async def get_branch_invoices(
     invoices = await InvoiceService.get_branch_invoices(branch_id, session, commons)
 
     return invoices
+
+
+@router.get("/{branch_id}/", response_model=list[GroupTimeTableSchema])
+async def get_branch_timetable(
+    branch_id: str,
+    day: WeekDays,
+    session: SessionDependency
+) -> list[GroupTimeTableSchema] | None: 
+    
+    groups = await GroupService.get_timetable(branch_id, day, session)
+
+    timetable = [
+        GroupTimeTableSchema.model_validate(
+            {
+                'name': group.name,
+                'teacher': group.teacher,
+                'start_time': time.start_time,
+                'end_time': time.end_time
+            }
+        ) 
+        for group in groups
+        for time in group.times
+        if time.week_days == day.number
+    ]
+
+    return timetable
+

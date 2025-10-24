@@ -44,7 +44,7 @@ class Group(SoftDelete, table=True):
         sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Group.teacher_id"}
     )
 
-    times: List["GroupTimes"] = Relationship(back_populates="group")
+    times: List["GroupTimes"] = Relationship(back_populates="group", sa_relationship_kwargs={"lazy": "selectin"})
 
 
 class GroupTimes(SQLModel, table=True):

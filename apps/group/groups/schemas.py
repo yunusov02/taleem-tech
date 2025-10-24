@@ -75,3 +75,11 @@ class GroupDetailSchema(GroupReadSchema):
 
     model_config = ConfigDict(from_attributes=True)
 
+
+class GroupTimeTableSchema(BaseModel):
+    name: str
+    teacher: UserReadOnlySchema
+    start_time: time | None
+    end_time: time | None
+
+    model_config = ConfigDict(from_attributes=True)

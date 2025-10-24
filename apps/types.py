@@ -49,6 +49,24 @@ class WeekDays(str, Enum):
     SATURDAY = "saturday"
     SUNDAY = "sunday"
 
+    @property
+    def number(self) -> int:
+        mapping = {
+            WeekDays.MONDAY: 1,
+            WeekDays.TUESDAY: 2,
+            WeekDays.WEDNESDAY: 3,
+            WeekDays.THURSDAY: 4,
+            WeekDays.FRIDAY: 5,
+            WeekDays.SATURDAY: 6,
+            WeekDays.SUNDAY: 7,
+        }
+        return mapping[self]
+
+
+    # @property
+    # def number(self) -> int:
+    #     return list(WeekDays).index(self) + 1
+
 
 class GroupPaymentTypes(str, Enum):
     FREE = ("free",)

@@ -13,6 +13,7 @@ from apps.group.groups.schemas import (
     GroupTimesCreateSchema,
     GroupTimesUpdateSchema,
 )
+from apps.types import WeekDays
 
 
 class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
@@ -32,6 +33,28 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
         groups = await session.exec(statement)
         
         return groups.all()
+    
+
+    @classmethod
+    async def get_timetable(
+        cls,
+        branch_id: str,
+        day: WeekDays,
+        session: SessionDependency,
+    ) -> list[Group]:
+        
+        print(day, day.value)
+        
+        statement = (
+            custom_select(Group, None, Group.branch_id == branch_id)
+            .join(GroupTimes, GroupTimes.group_id == Group.id)
+            .where(GroupTimes.week_days == day.number)
+        )
+
+        groups = await session.exec(statement)
+        return groups.all()
+        
+
 
 
 class GroupTimesService(
