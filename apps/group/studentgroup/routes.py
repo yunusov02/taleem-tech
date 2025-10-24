@@ -3,9 +3,9 @@ from fastapi import APIRouter, HTTPException, status
 from apps.dependencies import SessionDependency, CommonParametersDependency
 
 from apps.errors import ResourceNotFound
-from apps.group.models.studentgroup import StudentGroup, DiscountStudentGroup
-from apps.group.schemas.studentgroup import StudentGroupReadSchema
-from apps.group.service.studentgroup import StudentGroupService, DiscountStudentGroupService
+from apps.group.studentgroup.models import StudentGroup, DiscountStudentGroup
+from apps.group.studentgroup.schemas import StudentGroupReadSchema
+from apps.group.studentgroup.service import StudentGroupService, DiscountStudentGroupService
 
 
 
@@ -13,6 +13,7 @@ studentgroups = APIRouter()
 # discountstudentgroup = APIRouter()
 
 
+# This feature will be removed in production mode
 @studentgroups.get("/", response_model=list[StudentGroupReadSchema])
 async def get_all_studentgroups(
     session: SessionDependency,

@@ -12,7 +12,7 @@ from apps.users.models import Users
 class Invoice(SoftDelete, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
 
-    manager_id: uuid.UUID = Field(foreign_key='users.id')
+    manager_id: uuid.UUID = Field(foreign_key="users.id")
     manager: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
 
     approved: bool = False
@@ -21,26 +21,31 @@ class Invoice(SoftDelete, table=True):
     category: str = Field(default=InvoiceCategory.STUDENT, nullable=False)
     description: str
 
-    branch_id: uuid.UUID = Field(foreign_key='branch.id')
+    branch_id: uuid.UUID = Field(foreign_key="branch.id")
     branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
 
 
 class Salary(SoftDelete, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
 
-    employee_id: uuid.UUID = Field(foreign_key='users.id')
-    employee: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Salary.employee_id"})
-    
-    appr_emp: bool = False # approved by employee
-    appr_man: bool = False # approved by manager
+    employee_id: uuid.UUID = Field(foreign_key="users.id")
+    employee: Users = Relationship(
+        sa_relationship_kwargs={
+            "lazy": "selectin",
+            "foreign_keys": "Salary.employee_id",
+        }
+    )
+
+    appr_emp: bool = False  # approved by employee
+    appr_man: bool = False  # approved by manager
 
     amount: int = 0
+    bonus: int = 0
 
-    manager_id: uuid.UUID = Field(foreign_key='users.id')
-    manager: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Salary.manager_id"})
+    manager_id: uuid.UUID = Field(foreign_key="users.id")
+    manager: Users = Relationship(
+        sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Salary.manager_id"}
+    )
 
-
-    branch_id: uuid.UUID = Field(foreign_key='branch.id')
+    branch_id: uuid.UUID = Field(foreign_key="branch.id")
     branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-
-

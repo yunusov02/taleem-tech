@@ -2,22 +2,40 @@ import uuid
 
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+from apps.centre.schemas import CentreReadSchema
 
 
-class CourseCreateSchema(BaseModel):
-    name: str = Field(min_length=2, max_length=50)
+class CourseBaseSchema(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
     parent_id: uuid.UUID | None = None
+
+
+class CourseCreateSchema(CourseBaseSchema):
     centre_id: uuid.UUID
 
 
-class CourseUpdateSchema(BaseModel):
-    name: str = Field(min_length=2, max_length=50)
-    parent_id: Optional[uuid.UUID] = None
+class CourseUpdateSchema(CourseBaseSchema):
+    pass
 
 
-class CourseReadSchema(BaseModel):
+class CourseReadSchema(CourseBaseSchema):
     id: uuid.UUID
-    name: str
-    parent_id: uuid.UUID | None = None
-    centre_id: uuid.UUID
+    centre: CentreReadSchema
+
+
+class ChildReadOnlyReadSchema(BaseModel):
+    id: uuid.UUID
+    name: str = Field(min_length=1, max_length=50)
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CentreCourses(BaseModel):
+    id: uuid.UUID
+    name: str = Field(min_length=1, max_length=50)
+    centre: CentreReadSchema
+    childs: list[ChildReadOnlyReadSchema]
+
+    model_config = ConfigDict(from_attributes=True)

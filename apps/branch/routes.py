@@ -2,13 +2,17 @@ from typing import List
 from fastapi import APIRouter, status
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
+from apps.group.groups.schemas import GroupReadSchema
+from apps.group.groups.service import GroupService
+from apps.hr.schemas import BranchEmployeeReadSchema
+from apps.hr.service import BranchEmployeesService
 
 from .models import Branch
 from .service import BranchService
 
 from .schemas import BranchCreateSchema, BranchReadSchema, BranchUpdateSchema
 
-from apps.room.schemas import RoomReadSchema
+from apps.room.schemas import RoomOnlyReadSchema, RoomReadSchema
 from apps.room.service import RoomService
 
 from apps.student.schemas import StudentReadSchema
@@ -38,7 +42,7 @@ async def get_branch_by_id(
 
     if branch is None:
         raise ResourceNotFound("Branch")
-    
+
     return branch
 
 
@@ -72,10 +76,11 @@ async def delete_branch(branch_id: str, session: SessionDependency):
     if branch_to_delete is None:
         raise ResourceNotFound("Branch")
 
-@router.get("/{branch_id}/rooms", response_model=List[RoomReadSchema])
+
+@router.get("/{branch_id}/rooms", response_model=List[RoomOnlyReadSchema])
 async def get_branch_rooms(
     branch_id: str, session: SessionDependency, commons: CommonParametersDependency
-) -> List[RoomReadSchema] | None:
+) -> List[RoomOnlyReadSchema] | None:
 
     rooms = await RoomService.get_rooms_by_branch(branch_id, session, commons)
     return rooms
@@ -88,3 +93,27 @@ async def get_branch_students(
 
     students = await StudentService.get_students_by_branch(branch_id, session, commons)
     return students
+
+
+@router.get('/{branch_id}/groups', response_model=list[GroupReadSchema])
+async def get_branch_groups(
+    branch_id: str,
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+) -> List[GroupReadSchema] | None:
+    
+    groups = await GroupService.get_groups_by_branch(branch_id, session, commons)
+
+    return groups
+
+
+@router.get("/{branch_id}/employees", response_model=list[BranchEmployeeReadSchema])
+async def get_branch_employees(
+    branch_id: str,
+    session: SessionDependency,
+    commons: CommonParametersDependency
+) -> list[BranchEmployeeReadSchema]:
+    
+    branch_employees = await BranchEmployeesService.get_employees_by_branch(branch_id, session, commons)
+
+    return branch_employees

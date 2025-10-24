@@ -3,12 +3,12 @@ import uuid
 from apps.db.basemodel import SoftDelete
 from apps.centre.models import Centre
 
-from sqlmodel import Field, Relationship
+from sqlmodel import Field, Relationship, SQLModel
 
 
 class Course(SoftDelete, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    name: str = Field(nullable=False, min_length=2, max_length=50)
+    name: str = Field(nullable=False, min_length=1, max_length=50)
 
     parent_id: uuid.UUID | None = Field(default=None, foreign_key="course.id")
 
@@ -17,3 +17,13 @@ class Course(SoftDelete, table=True):
 
     def __repr__(self):
         return f"<Course: {self.name}>"
+
+
+class Curriculum(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+
+    name: str
+    description: str
+
+    course_id: uuid.UUID = Field(foreign_key="course.id")
+    course: Course = Relationship(sa_relationship_kwargs={"lazy": "selectin"})

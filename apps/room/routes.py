@@ -11,6 +11,7 @@ from .schemas import RoomCreateSchema, RoomUpdateSchema, RoomReadSchema
 router = APIRouter()
 
 
+# This will be removed in production mode
 @router.get("/", response_model=list[RoomReadSchema])
 async def get_all_rooms(
     session: SessionDependency, commons: CommonParametersDependency
@@ -29,7 +30,7 @@ async def get_room_by_id(
 
     if room is None:
         raise ResourceNotFound("Room")
-    
+
     return room
 
 

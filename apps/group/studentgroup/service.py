@@ -1,14 +1,18 @@
+from apps.db.commands import custom_select
+from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.service import BaseService
 
-from apps.group.models.studentgroup import (
+from apps.group.studentgroup.models import (
     StudentGroup, 
     DiscountStudentGroup
 )
 
-from apps.group.schemas.studentgroup import (
+from apps.group.studentgroup.schemas import (
     StudentGroupCreateSchema,
     StudentGroupReadSchema,
     StudentGroupUpdateSchema,
+
+    StudentGroupOnlyReadSchema,
 
     DiscountStudentGroupCreateSchema,
     DiscountStudentGroupReadSchema,
@@ -23,6 +27,21 @@ class StudentGroupService(
     ]
 ):
     model = StudentGroup
+
+
+    @classmethod
+    async def get_group_students(
+        cls,
+        group_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency
+    ) -> list[StudentGroup]:
+        
+        statement = custom_select(StudentGroup, commons, StudentGroup.group_id == group_id)
+        studentgroups = await session.exec(statement)
+        return studentgroups.all()
+        
+        
 
 
 class DiscountStudentGroupService(

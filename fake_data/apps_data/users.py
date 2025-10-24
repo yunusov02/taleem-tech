@@ -8,6 +8,7 @@ from apps.db.engine import engine
 
 from apps.centre.models import Centre
 from apps.users.models import Users
+from apps.auth.utils import get_password_hash
 from apps.types import UserTypes
 
 faker = Faker()
@@ -36,13 +37,7 @@ async def generate_fake_users():
                             first_name=faker.first_name(),
                             last_name=faker.last_name(),
                             username=faker.unique.user_name(),
-                            password_hash=faker.password(
-                                length=10,
-                                special_chars=True,
-                                digits=True,
-                                upper_case=True,
-                                lower_case=True
-                            ),
+                            password_hash=get_password_hash("password"),
                             email=faker.email(),
                             phone_number=_fake_uzb_phone(faker),
                             centre=centre,
@@ -57,6 +52,5 @@ async def generate_fake_users():
                         await session.rollback()
                         print(f"⚠️ Skipped user due to error: {e}")
                         continue 
-
 
 

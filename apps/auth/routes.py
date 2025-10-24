@@ -41,10 +41,10 @@ async def login_for_access_token(
     access_token_expires = timedelta(minutes=jwt_settings.ACCESS_TOKEN_EXPIRES_MINUTES)
     access_token = create_access_token(
         data={
-            "username": user.username, 
+            "username": user.username,
             "centre_id": str(user.centre_id),
             "role": user.title,
-            "is_superuser": user.is_superuser
+            "is_superuser": user.is_superuser,
         },
         expires_delta=access_token_expires,
     )
@@ -53,5 +53,7 @@ async def login_for_access_token(
 
 
 @router.get("/me", response_model=UserReadSchema)
-async def me(current_user: Annotated[Users, Depends(get_current_active_user)]) -> UserReadSchema | None:
+async def me(
+    current_user: Annotated[Users, Depends(get_current_active_user)],
+) -> UserReadSchema | None:
     return current_user

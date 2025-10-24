@@ -16,7 +16,7 @@ from apps.dependencies import (
 from apps.branch.schemas import BranchReadSchema
 from apps.branch.service import BranchService
 
-from apps.course.schemas import CourseReadSchema
+from apps.course.schemas import CentreCourses, CourseReadSchema
 from apps.course.service import CourseService
 
 from apps.student.schemas import StudentReadSchema
@@ -120,12 +120,13 @@ async def get_centre_branchs(
     return branchs
 
 
-@router.get("/{centre_id}/courses", response_model=List[CourseReadSchema])
+@router.get("/{centre_id}/courses", response_model=List[CentreCourses])
 async def get_centre_courses(
+    # centre_id: str,
     centre_id: Annotated[str, Depends(verify_centre)],
     session: SessionDependency,
     commons: CommonParametersDependency,
-) -> List[CourseReadSchema]:
+) -> List[CentreCourses]:
 
     courses = await CourseService.get_courses_by_centre(centre_id, session, commons)
 

@@ -1,9 +1,10 @@
 import uuid
 from datetime import datetime
 
-from pydantic import Field, BaseModel
+from pydantic import ConfigDict, Field, BaseModel
 
 from apps.db.basemodel import SoftDelete
+from apps.student.schemas import StudentReadSchema
 
 
 class StudentGroupBaseSchema(BaseModel):
@@ -23,6 +24,16 @@ class StudentGroupReadSchema(StudentGroupBaseSchema):
 
 class StudentGroupUpdateSchema(StudentGroupBaseSchema):
     pass
+
+
+class StudentGroupOnlyReadSchema(BaseModel):
+    id: uuid.UUID
+    student: StudentReadSchema
+    active: bool
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
 
 
 class DiscountStudentGroupBaseSchema(BaseModel):

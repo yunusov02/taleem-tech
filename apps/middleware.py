@@ -23,7 +23,7 @@ def register_middleware(app: FastAPI):
 
         print(message)
         return response
-    
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
@@ -32,8 +32,4 @@ def register_middleware(app: FastAPI):
         allow_credentials=True,
     )
 
-    app.add_middleware(
-        TrustedHostMiddleware,
-        allowed_hosts=["localhost", "127.0.0.1"]
-    )
-
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])

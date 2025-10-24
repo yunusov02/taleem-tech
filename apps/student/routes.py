@@ -6,21 +6,27 @@ from apps.errors import ResourceNotFound
 from .schemas import *
 from .service import StudentService, StudentInfoService
 
+
 studentrouter = APIRouter()
-studentInfoRouter = APIRouter()
 
 
-@studentrouter.get("/{student_id}", response_model=StudentReadSchema)
+@studentrouter.get("/{student_id}", response_model=StudentDetailSchema)
 async def get_student_by_id(
     student_id: str, session: SessionDependency
-) -> StudentReadSchema | None:
+) -> StudentDetailSchema | None:
 
     student = await StudentService.get_by_id(student_id, session)
 
     if student is None:
         raise ResourceNotFound("Student")
 
-    return student
+    response = StudentDetailSchema(
+        **StudentReadSchema.model_dump(student),
+        branch=student.branch,
+        info=StudentInfoReadSchema.model_dump(student.info)
+    )
+
+    return response
 
 
 @studentrouter.post(
@@ -56,24 +62,8 @@ async def delete_student(student_id, session: SessionDependency) -> None:
         raise ResourceNotFound("Student")
 
 
-# ==============================Student INFO ================================================ #
-
-
-@studentInfoRouter.get("/{student_info_id}", response_model=StudentInfoReadSchema)
-async def get_student_info(
-    student_info_id: str, session: SessionDependency
-) -> StudentInfoReadSchema | None:
-
-    student_info = await StudentInfoService.get_by_id(student_info_id, session)
-
-    if not student_info:
-        raise ResourceNotFound("Student")
-
-    return student_info
-
-
-@studentInfoRouter.post(
-    "/", response_model=StudentInfoReadSchema, status_code=status.HTTP_201_CREATED
+@studentrouter.post(
+    "/info/", response_model=StudentInfoReadSchema, status_code=status.HTTP_201_CREATED
 )
 async def create_student_info(
     student_info_data: StudentInfoCreateSchema, session: SessionDependency
@@ -82,7 +72,7 @@ async def create_student_info(
     return await StudentInfoService.create(student_info_data, session)
 
 
-@studentInfoRouter.put("/{student_info_id}", response_model=StudentInfoReadSchema)
+@studentrouter.put("/info/{student_info_id}", response_model=StudentInfoReadSchema)
 async def update_student_info(
     student_info_id: str,
     student_info_data: StudentInfoUpdateSchema,

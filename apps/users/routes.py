@@ -49,7 +49,6 @@ async def update_user(
     if user is None:
         raise ResourceNotFound("User")
 
-
     return user
 
 

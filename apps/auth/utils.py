@@ -89,13 +89,12 @@ async def get_current_active_user(
 
 async def verify_centre(
     centre_id: Annotated[str, Path(...)],
-    current_user: Annotated[Users, Depends(get_current_active_user)]
+    current_user: Annotated[Users, Depends(get_current_active_user)],
 ):
     if str(current_user.centre_id) != centre_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="You are not allowed to access another centre"
+            detail="You are not allowed to access another centre",
         )
-    
-    return centre_id
 
+    return centre_id

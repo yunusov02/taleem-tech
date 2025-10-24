@@ -28,15 +28,16 @@ if config.config_file_name is not None:
 from apps.centre.models import Centre
 from apps.branch.models import Branch
 from apps.room.models import Room
-from apps.course.models import Course
+from apps.course.models import Course, Curriculum
 from apps.users.models import Users
 from apps.student.models import Student, StudentInfo
-from apps.group.models.groups import Group, GroupTimes
-from apps.group.models.studentgroup import StudentGroup, DiscountStudentGroup
+from apps.group.groups.models import Group, GroupTimes
+from apps.group.studentgroup.models import StudentGroup, DiscountStudentGroup
 from apps.lessons.models import Lessons, LessonStudents
 from apps.hr.models import BranchEmployees, WorkDays, Attendance
 from apps.finance.models import Invoice, Salary
 from apps.marketing.models import Leads
+from apps.payments.payment.models import Payment
 
 target_metadata = SQLModel.metadata
 

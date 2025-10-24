@@ -1,7 +1,9 @@
+from decimal import Decimal
 import uuid
 from datetime import datetime
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
+from apps.branch.schemas import BranchOnlyReadSchema
 from apps.types import PhoneNumberType, StudentType, GenderType
 
 
@@ -23,6 +25,9 @@ class StudentUpdateSchema(StudentBase):
 
 class StudentReadSchema(StudentBase):
     id: uuid.UUID
+    sui: str
+    balance: Decimal
+    model_config = ConfigDict(from_attributes=True)
 
 
 class StudentInfoBase(BaseModel):
@@ -45,3 +50,11 @@ class StudentInfoUpdateSchema(StudentInfoBase):
 class StudentInfoReadSchema(StudentInfoBase):
     id: uuid.UUID
     student_id: uuid.UUID
+
+
+class StudentDetailSchema(StudentReadSchema):
+    branch_id: uuid.UUID | None = Field(default=None, exclude=True)
+    branch: BranchOnlyReadSchema
+    info: StudentInfoReadSchema | None = None
+
+    model_config = ConfigDict(from_attributes=True)
