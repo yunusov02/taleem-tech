@@ -1,9 +1,14 @@
+from sqlmodel import select
+from apps.db.commands import custom_select
+from apps.dependencies import SessionDependency
+from apps.hr.models import BranchEmployees
 from apps.service import BaseService
 from .schemas import (
     InvoiceCreateSchema,
     InvoiceReadSchema,
     InvoiceUpdateSchema,
     SalaryCreateSchema,
+    SalaryDetailSchema,
     SalaryReadSchema,
     SalaryUpdateSchema,
 )
@@ -18,3 +23,27 @@ class InvoiceService(BaseService[Invoice, InvoiceCreateSchema, InvoiceUpdateSche
 
 class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema]):
     model = Salary
+
+
+    @classmethod
+    async def get_salaries_by_branch_employee(
+        cls,
+        branch_employee_id: str,
+        session: SessionDependency
+    ) -> list[SalaryDetailSchema]:
+        
+        statement = (
+            custom_select(Salary, None)
+            .join(BranchEmployees, BranchEmployees.employee_id == Salary.employee_id)
+            .where(BranchEmployees.id == branch_employee_id)
+        )
+
+        salaries = await session.exec(statement)
+
+        return salaries.all()
+
+
+
+
+
+

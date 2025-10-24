@@ -1,6 +1,8 @@
 from fastapi import APIRouter, HTTPException, status
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.errors import ResourceNotFound
+from apps.finance.schemas import SalaryDetailSchema
+from apps.finance.service import SalaryService
 from .service import BranchEmployeesService, WorkDaysService, AttendancService
 
 from .schemas import (
@@ -114,7 +116,15 @@ async def get_employee_attendance(
     return attendances
 
 
+@branchemployees.get('/{branch_employee_id}/salaries')
+async def get_employee_salary(
+    branch_employee_id: str,
+    session: SessionDependency
+) -> list[SalaryDetailSchema] | None:
+    
+    salaries = await SalaryService.get_salaries_by_branch_employee(branch_employee_id, session)
 
+    return salaries
 
 # ===========================================================
 # Work Days

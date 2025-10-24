@@ -1,7 +1,9 @@
+from datetime import datetime
 import uuid
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from apps.types import InvoiceCategory, InvoiceTypes
+from apps.users.schemas import UserReadOnlySchema
 
 
 class InvoiceBaseSchema(BaseModel):
@@ -49,3 +51,19 @@ class SalaryReadSchema(SalaryBaseSchema):
 class SalaryUpdateSchema(SalaryBaseSchema):
 
     pass
+
+
+class SalaryDetailSchema(BaseModel):
+    id: uuid.UUID
+    employee: UserReadOnlySchema
+    manager: UserReadOnlySchema
+
+    appr_emp: bool = False
+    appr_man: bool = False
+
+    amount: int
+    bonus: int
+
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
