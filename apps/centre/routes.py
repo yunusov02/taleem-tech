@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Form, HTTPException, status
 from typing import Annotated, List
 
 from apps.users.models import Users
@@ -48,7 +48,7 @@ async def get_all_centres(
 # Will be removed in Production Mode
 @router.post("/", response_model=CentreReadSchema, status_code=status.HTTP_201_CREATED)
 async def create_centre(
-    centre_data: CentreCreateSchema, session: SessionDependency
+    centre_data: Annotated[CentreCreateSchema, Form()], session: SessionDependency
 ) -> CentreReadSchema:
 
     created_centre = await CentreService.create(centre_data, session)
