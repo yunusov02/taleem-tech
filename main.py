@@ -5,8 +5,7 @@ from apps.settings import BASE_DIR
 from apps.db.engine import create_db_and_tables
 from apps.routes import api_router, API_PREFIX
 from apps.middleware import register_middleware
-from views.main import views
-
+from apps.frontend.main import views
 
 app = FastAPI(
     title="The Taleem ERP",
@@ -20,9 +19,8 @@ register_middleware(app)
 
 app.include_router(api_router)
 
-# views
-app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, 'static')), name="static")
-
+# frontend
+app.mount("/static", StaticFiles(directory="apps/frontend/static"), name="static")
 app.include_router(views, include_in_schema=False)
 
 

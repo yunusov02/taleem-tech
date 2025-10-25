@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Taleem-tech</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+  <body class="bg-gray-50 text-gray-800">
+
+    <!-- Navbar -->
+    <nav class="flex justify-between items-center p-6 bg-white shadow-sm">
+      <h1 class="text-2xl font-bold">
+        <i class="fa-brands fa-facebook"></i>
+        taleem-tech
+        </h1>
+      <a href="{{ url_for('login_page') }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+        Login
+      </a>
+    </nav>
+
+    <!-- Hero -->
+    <section class="text-center py-20">
+      <h2 class="text-4xl md:text-5xl font-bold mb-4">
+        Build better products, faster.
+      </h2>
+      <p class="max-w-xl mx-auto text-gray-600 mb-6">
+        Our platform helps you design, test, and launch beautiful digital experiences with ease.
+      </p>
+      <button class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+        Try for Free
+      </button>
+    </section>
+
+    <!-- Features -->
+    <section class="grid md:grid-cols-3 gap-8 px-8 py-16 max-w-6xl mx-auto">
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-xl font-semibold mb-2">Fast Setup</h3>
+        <p>Start working in minutes with our easy onboarding system.</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-xl font-semibold mb-2">Beautiful Design</h3>
+        <p>Tailored UI components that make your site stand out.</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-xl font-semibold mb-2">24/7 Support</h3>
+        <p>Our friendly team is here whenever you need help.</p>
+      </div>
+    </section>
+
+
+    <footer class="text-center py-8 bg-gray-100 mt-auto">
+      <p>&copy; 2025 MyStartup. All rights reserved.</p>
+    </footer>
+
+  </body>
+</html>
