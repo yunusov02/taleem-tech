@@ -1,7 +1,8 @@
+from jose import JWTError
 import jwt
 import uuid
 from jwt.exceptions import InvalidTokenError
-from fastapi import Depends, HTTPException, Path, status
+from fastapi import Depends, HTTPException, Path, Request, status
 from typing import Annotated
 from datetime import datetime, timedelta, timezone
 from apps.settings import settings, jwt_settings, pwd_context, oauth2_scheme
@@ -48,6 +49,12 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
     )
 
     return encoded_jwt
+
+def decode_access_token(token: str):
+    try:
+        return jwt.decode(token, jwt_settings.SECRET_KEY, algorithms=[jwt_settings.ALGORITHM])
+    except JWTError:
+        return None
 
 
 async def get_current_user(
@@ -98,3 +105,19 @@ async def verify_centre(
         )
 
     return centre_id
+
+
+
+async def get_current_user_jinja(request: Request):
+    
+    token = request.cookies.get("access_token")
+    if not token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+    
+    payload = decode_access_token(token)
+    if not payload:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+    
+    return payload.get("sub")
+
+
