@@ -118,6 +118,21 @@ async def get_current_user_jinja(request: Request):
     if not payload:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
     
-    return payload.get("sub")
+    try:
+        username: str = payload.get('username')
+        centre: str = payload.get('centre')
+        role: str = payload.get('role')
+
+        if username is None:
+            raise HTTPException(status_code=401, detail="Invalid Token")
+
+        return {
+            "username": username,
+            "centre": centre,
+            "role": role
+        }
+
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Invalid Token or expired token") 
 
 

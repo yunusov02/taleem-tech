@@ -31,7 +31,15 @@ async def login_submit(request: Request, session: SessionDependency):
 
     if user and verify_password(password, user.password_hash):
 
-        token = create_access_token({"sub": username}, timedelta(minutes=60 * 8))
+        token = create_access_token(
+            data={
+                "username": user.username,
+                "centre": user.centre.name,
+                "role": user.title
+            },
+            expires_delta=timedelta(minutes=60 * 8)            
+        )
+
         response = RedirectResponse(url="/home", status_code=303)
         response.set_cookie("access_token", token, httponly=True, secure=False)
         return response

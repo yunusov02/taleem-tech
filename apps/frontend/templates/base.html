@@ -18,11 +18,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
         integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
-
 </head>
-
-
-<!-- <a href="{{ url_for('logout') }}">LogOut</a> -->
 
 <body class="bg-gray-50 flex flex-col min-h-screen lg:flex-row">
 
@@ -36,13 +32,14 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
             </button>
-            <span class="font-semibold text-lg text-gray-800">Taleem ERP</span>
+            <span class="font-semibold text-lg text-gray-800">taleem-tech</span>
         </div>
     </header>
 
     <!-- Sidebar -->
- <aside id="sidebar"
-         class="fixed top-0 left-0 z-40 w-64 h-screen bg-[#f7f7f8] py-6 px-4 transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:h-auto border-r border-gray-200 shadow-sm">        <div class="relative">
+    <aside id="sidebar"
+        class="fixed top-0 left-0 z-40 w-64 h-screen bg-[#f7f7f8] py-6 px-4 transform -translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:h-auto border-r border-gray-200 shadow-sm">
+        <div class="relative">
             <a href="javascript:void(0)"
                 class="flex items-center gap-2 text-xl font-bold text-gray-800 hover:text-gray-900 transition-colors duration-300">
                 <i class="fa-brands fa-facebook text-gray-700 hover:text-blue-600 transition-colors duration-300"></i>
@@ -62,11 +59,105 @@
                 <li>
                     <a href="#"
                         class="flex items-center gap-3 px-4 py-2 text-[18px] font-medium text-slate-800 rounded-lg hover:bg-gray-200 hover:text-slate-900 transition-all duration-300">
+                        <i class="fa-solid fa-house text-gray-500 group-hover:text-[#007bff]"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+
+                <br>
+
+                <li>
+                    <a href="#"
+                        class="flex items-center gap-3 px-4 py-2 text-[18px] font-medium text-slate-800 rounded-lg hover:bg-gray-200 hover:text-slate-900 transition-all duration-300">
                         <i class="fa-solid fa-diagram-predecessor text-gray-500 group-hover:text-[#007bff]"></i>
                         <span>Leads</span>
                     </a>
                 </li>
-                
+
+                <li>
+                    <a href="#"
+                        class="flex items-center gap-3 px-4 py-2 text-[18px] font-medium text-slate-800 rounded-lg hover:bg-gray-200 hover:text-slate-900 transition-all duration-300">
+                        <i class="fa-solid fa-table text-gray-500 group-hover:text-[#007bff]"></i>
+                        <span>TimeTable</span>
+                    </a>
+                </li>
+
+                <br>
+
+                <li>
+                    <a href="#"
+                        class="flex items-center gap-3 px-4 py-2 text-[18px] font-medium text-slate-800 rounded-lg hover:bg-gray-200 hover:text-slate-900 transition-all duration-300">
+                        <i class="fa-solid fa-graduation-cap text-gray-500 group-hover:text-[#007bff]"></i>
+                        <span>Students</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#"
+                        class="flex items-center gap-3 px-4 py-2 text-[18px] font-medium text-slate-800 rounded-lg hover:bg-gray-200 hover:text-slate-900 transition-all duration-300">
+                        <i class="fa-solid fa-layer-group text-gray-500 group-hover:text-[#007bff]"></i>
+                        <span>Groups</span>
+                    </a>
+                </li>
+
+                <br>
+
+                <li>
+                    <a href="#"
+                        class="flex items-center gap-3 px-4 py-2 text-[18px] font-medium text-slate-800 rounded-lg hover:bg-gray-200 hover:text-slate-900 transition-all duration-300">
+                        <i class="fa-solid fa-money-check-dollar text-gray-500 group-hover:text-[#007bff]"></i>
+                        <span>Payments</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#"
+                        class="flex items-center gap-3 px-4 py-2 text-[18px] font-medium text-slate-800 rounded-lg hover:bg-gray-200 hover:text-slate-900 transition-all duration-300">
+                        <i class="fa-solid fa-money-bill-transfer text-gray-500 group-hover:text-[#007bff]"></i>
+                        <span>Debtors</span>
+                    </a>
+                </li>
+
+                <br>
+
+                {% if user.role == 'ceo' or user.role == 'manager' %}
+
+                <li>
+                    <a href="#"
+                        class="flex items-center gap-3 px-4 py-2 text-[18px] font-medium text-slate-800 rounded-lg hover:bg-gray-200 hover:text-slate-900 transition-all duration-300">
+                        <i class="fa-solid fa-users-line text-gray-500 group-hover:text-[#007bff]"></i>
+                        <span>Employees</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#"
+                        class="flex items-center gap-3 px-4 py-2 text-[18px] font-medium text-slate-800 rounded-lg hover:bg-gray-200 hover:text-slate-900 transition-all duration-300">
+                        <i class="fa-solid fa-gear text-gray-500 group-hover:text-[#007bff]"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+
+                {% endif %}
+
+                <br>
+
+                <li>
+                    <a href="#"
+                        class="flex items-center gap-3 px-4 py-2 text-[18px] font-medium text-slate-800 rounded-lg hover:bg-gray-200 hover:text-slate-900 transition-all duration-300">
+                        <i class="fa-solid fa-user text-gray-500 group-hover:text-[#007bff]"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('logout') }}"
+                        class="flex items-center gap-3 px-4 py-2 text-[18px] font-medium text-slate-800 rounded-lg hover:bg-gray-200 hover:text-slate-900 transition-all duration-300">
+                        <i class="fa-solid fa-right-from-bracket text-gray-500 group-hover:text-[#007bff]"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+
 
                 <!-- add more links -->
             </ul>
@@ -77,11 +168,11 @@
     <div id="overlay" class="fixed inset-0 bg-black bg-opacity-40 hidden z-30 lg:hidden"></div>
 
     <!-- Main content -->
-  <main class="flex-1 p-6">
-    <div class="container mx-auto max-w-full">
-        {% block content %}{% endblock %}
-    </div>
-  </main>
+    <main class="flex-1 p-6">
+        <div class="container mx-auto max-w-full">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
 
     <!-- Simple JS toggle -->
     <script>

@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 
+from apps.auth.utils import get_current_user_jinja
 from apps.student.schemas import StudentDetailSchema, StudentInfoReadSchema, StudentReadSchema
 from apps.student.service import StudentInfoService, StudentService
 from apps.dependencies import SessionDependency, CommonParametersDependency
@@ -20,7 +21,8 @@ class RegisterForm(Form):
 async def get_all_students(
     request: Request,
     session: SessionDependency, 
-    commons: CommonParametersDependency
+    commons: CommonParametersDependency,
+    user: str = Depends(get_current_user_jinja)
 ):
 
     student_data = await StudentService.get_all(session, commons)
@@ -32,7 +34,6 @@ async def get_all_students(
             "students": student_data
         }
     )
-
 
 
 @students.get('/student/{student_id}', response_class=HTMLResponse) # delete student

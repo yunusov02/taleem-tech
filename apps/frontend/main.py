@@ -24,6 +24,8 @@ async def base(request: Request):
 @views.get("/home", response_class=HTMLResponse)
 async def home(request: Request, user: str = Depends(get_current_user_jinja)):
 
+    print(user)
+
     return templates.TemplateResponse(
         request=request,
         name="base.html", 
