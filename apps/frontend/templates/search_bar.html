@@ -1,0 +1,29 @@
+<!-- Full-width Search Bar -->
+<div class="w-full bg-white p-4 mb-4">
+  <form method="get" action="" class="flex items-center w-full">
+    <div class="relative flex-grow">
+      <span class="absolute inset-y-0 left-3 flex items-center text-gray-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-4.35-4.35m1.85-4.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </span>
+      <input
+        type="search"
+        name="q"
+        value="{{ request.query_params.get('q', '') }}"
+        placeholder="Search anything..."
+        class="w-full pl-10 pr-4 py-2 text-gray-700 border border-gray-300 rounded-lg
+               focus:ring-2 focus:ring-blue-500 focus:border-blue-500 placeholder-gray-400"
+      />
+    </div>
+    <button
+      type="submit"
+      class="ml-3 px-5 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700
+             rounded-lg focus:ring-2 focus:ring-blue-500">
+      Search
+    </button>
+  </form>
+</div>
+<!-- End Full-width Search Bar -->

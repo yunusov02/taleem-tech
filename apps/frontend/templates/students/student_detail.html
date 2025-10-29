@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+
+{% block content %}
+
+<div class="max-w-5xl mx-auto py-8 px-4">
+  <div class="bg-white shadow-md rounded-2xl overflow-hidden">
+    <!-- Header Section -->
+    <div class="flex flex-col sm:flex-row justify-between items-center border-b p-6">
+      <div class="flex items-center gap-4">
+        <div class="flex items-center justify-center w-16 h-16 bg-blue-50 text-blue-600 rounded-full">
+          <i class="fa-regular fa-user fa-2x"></i>
+        </div>
+        <div>
+          <h2 class="text-2xl font-semibold text-gray-800">
+            {{ student.first_name }} {{ student.last_name }}
+          </h2>
+          <p class="mt-1">
+            {% if student.status == 'active' %}
+              <span class="px-3 py-1 text-sm font-medium font-semibold text-green-700 bg-green-100 rounded-full">
+                {{ student.status|capitalize }}
+              </span>
+            {% else %}
+              <span class="px-3 py-1 text-sm font-medium font-semibold text-blue-700 bg-blue-100 rounded-full">
+                {{ student.status|capitalize }}
+              </span>
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex gap-3 mt-4 sm:mt-0">
+        <button class="px-4 py-2 text-sm font-medium text-yellow-700 border border-yellow-400 rounded-lg hover:bg-yellow-50 transition">
+          <i class="fa fa-edit mr-1"></i> Edit
+        </button>
+        <button class="px-4 py-2 text-sm font-medium text-red-700 border border-red-400 rounded-lg hover:bg-red-50 transition">
+          <i class="fa fa-trash mr-1"></i> Delete
+        </button>
+      </div>
+    </div>
+
+    <!-- Body Section -->
+    <div class="p-6">
+      <div class="grid md:grid-cols-2 gap-8">
+        <!-- Personal Info -->
+        <div>
+          <h6 class="text-sm font-semibold text-gray-500 uppercase mb-3">Personal Information</h6>
+          <ul class="space-y-2">
+            <li class="flex justify-between text-gray-700">
+              <span class="font-medium font-semibold">ID</span>
+              <span>{{ student.sui }}</span>
+            </li>
+            <li class="flex justify-between text-gray-700">
+              <span class="font-medium font-semibold">Branch</span>
+              <span>{{ student.branch.name or '—' }}</span>
+            </li>
+            <li class="flex justify-between text-gray-700">
+              <span class="font-medium font-semibold">Phone Number</span>
+              <span>{{ student.phone_number or '—' }}</span>
+            </li>
+            <li class="flex justify-between text-gray-700">
+              <span class="font-medium font-semibold">Balance</span>
+              <span>{{ student.balance }}</span>
+            </li>
+            <li class="flex justify-between text-gray-700">
+              <span class="font-medium font-semibold">Created At</span>
+              <span>{{ created_at.strftime("%d %B %Y, %H:%M") }}</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Additional Info -->
+        <div>
+          <h6 class="text-sm font-semibold text-gray-500 uppercase mb-3">Additional Information</h6>
+          <ul class="space-y-2">
+            <li class="flex justify-between text-gray-700">
+              <span class="font-medium font-semibold">Guardian Name</span>
+              <span>{{ student.info.guardian_name or '—' }}</span>
+            </li>
+            <li class="flex justify-between text-gray-700">
+              <span class="font-medium font-semibold">Guardian Phone</span>
+              <span>{{ student.info.guardian_phone or '—' }}</span>
+            </li>
+            <li class="flex justify-between text-gray-700">
+              <span class="font-medium font-semibold">Birthday</span>
+              <span>{{ student.info.birthday or '—' }}</span>
+            </li>
+            <li class="flex justify-between text-gray-700">
+              <span class="font-medium font-semibold">Gender</span>
+              <span>{{ student.info.gender or '—' }}</span>
+            </li>
+            <li class="flex justify-between text-gray-700">
+              <span class="font-medium font-semibold">Address</span>
+              <span>{{ student.info.address or '—' }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="mt-8">
+        <h6 class="text-sm font-semibold text-gray-500 uppercase mb-3">Notes</h6>
+        <div class="p-4 bg-gray-50 border rounded-lg text-gray-700">
+          {{ student.info.notes or 'No notes available.' }}
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="mt-8">
+        <div class="border-b mb-4 flex gap-6">
+          <button class="pb-2 text-sm font-medium font-semibold border-b-2 border-blue-600 text-blue-600 focus:outline-none" data-tab="payments">
+            Payments
+          </button>
+          <button class="pb-2 text-sm font-medium font-semibold text-gray-600 hover:text-blue-600" data-tab="groups">
+            Groups
+          </button>
+          <button class="pb-2 text-sm font-medium font-semibold text-gray-600 hover:text-blue-600" data-tab="attendance">
+            Attendance
+          </button>
+        </div>
+
+        <div id="tab-content" class="text-gray-600">
+          <div id="payments" class="tab-pane">Payment history will appear here...</div>
+          <div id="groups" class="tab-pane hidden">Assigned groups will appear here...</div>
+          <div id="attendance" class="tab-pane hidden">Attendance records will appear here...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('[data-tab]');
+  const panes = document.querySelectorAll('.tab-pane');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('border-blue-600', 'text-blue-600'));
+      panes.forEach(p => p.classList.add('hidden'));
+
+      tab.classList.add('border-blue-600', 'text-blue-600');
+      document.getElementById(tab.dataset.tab).classList.remove('hidden');
+    });
+  });
+</script>
+
+
+{% endblock %}

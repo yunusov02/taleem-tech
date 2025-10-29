@@ -28,9 +28,16 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
         branch_id: str,
         session: SessionDependency,
         commons: CommonParametersDependency,
+        status: str | None = 'all'
     ) -> list[Student] | None:
 
-        statement = custom_select(Student, commons, Student.branch_id == branch_id)
+        statement = custom_select(
+            Student, 
+            commons, 
+            Student.branch_id == branch_id,
+            Student.status == status if status != 'all' else True
+        )
+
         students = await session.exec(statement)
         return students.all()
 
@@ -40,13 +47,19 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
         centre: str,
         session: SessionDependency,
         commons: CommonParametersDependency,
+        status: str | None = 'all'
     ) -> list[Student] | None:
-
+        
+        if status is None:
+            status = 'all'
+        
         statement = (
             custom_select(Student, commons)
             .join(Branch)
             .where(Branch.centre_id == centre)
+            .where(Student.status == status if status != 'all' else True) 
         )
+
         students = await session.exec(statement)
         return students.all()
 

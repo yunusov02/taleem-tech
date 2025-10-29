@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from apps.settings import settings, jwt_settings, pwd_context, oauth2_scheme
 
 from apps.dependencies import SessionDependency
+from apps.users.schemas import UserReadSchema
 from apps.users.service import UserService
 from apps.users.models import Users
 
@@ -114,23 +115,19 @@ async def get_current_user_jinja(request: Request):
     if not token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
     
-    payload = decode_access_token(token)
+    payload: dict = decode_access_token(token)
+
     if not payload:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
     
     try:
         username: str = payload.get('username')
-        centre: str = payload.get('centre')
-        role: str = payload.get('role')
 
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid Token")
-
-        return {
-            "username": username,
-            "centre": centre,
-            "role": role
-        }
+        
+        user_data = UserReadSchema.model_validate(payload)
+        return user_data.model_dump()
 
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid Token or expired token") 

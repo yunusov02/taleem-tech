@@ -3,6 +3,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
+from apps.users.schemas import UserReadSchema
 from apps.users.service import UserService
 from apps.auth.utils import create_access_token, verify_password
 from .config import templates
@@ -31,12 +32,10 @@ async def login_submit(request: Request, session: SessionDependency):
 
     if user and verify_password(password, user.password_hash):
 
+        user_data = UserReadSchema.model_validate(user.model_dump()).model_dump(mode="json")
+
         token = create_access_token(
-            data={
-                "username": user.username,
-                "centre": user.centre.name,
-                "role": user.title
-            },
+            data= user_data,
             expires_delta=timedelta(minutes=60 * 8)            
         )
 
