@@ -33,7 +33,8 @@ async def get_all_students(
         name="students/student_list.html",
         context= {
             "students": students,
-            "user": user
+            "user": user,
+            "item": "Student"
         }
     )
 

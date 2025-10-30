@@ -11,7 +11,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     <link rel="stylesheet" href="https://unpkg.com/preline/dist/preline.css" />
-    <script defer src="https://unpkg.com/preline/dist/preline.js"></script>
+    <!-- <script defer src="https://unpkg.com/preline/dist/preline.js"></script> -->
 
 
     <link href="{{ url_for('static', path='styles/general.css') }}" rel="stylesheet">
@@ -168,14 +168,16 @@
     <div id="overlay" class="fixed inset-0 bg-black bg-opacity-40 hidden z-30 lg:hidden"></div>
 
     <!-- Main content -->
-    <main class="flex-1 p-6">
+    <div class="flex-1 p-6">
         <div class="mx-auto max-w-full">           
             {% block content %}{% endblock %}
         </div>
-    </main>
+    </div>
+
 
     <!-- Simple JS toggle -->
-    <script src="https://cdn.jsdelivr.net/npm/preline/dist/preline.js"></script>
+    <!-- <script src="https://cdn.jsdelivr.net/npm/preline/dist/preline.js"></script> -->
+    <script src="https://cdn.jsdelivr.net/npm/preline@2.3.0/dist/preline.js"></script>
 
     <script>
         const sidebar = document.getElementById('sidebar');
