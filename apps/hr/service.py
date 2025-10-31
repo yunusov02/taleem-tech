@@ -37,6 +37,19 @@ class BranchEmployeesService(
         branch_employees = await session.exec(statement)
 
         return branch_employees.all()
+    
+
+    @classmethod
+    async def get_employee_by_user_id(
+        cls,
+        user_id: str,
+        session: SessionDependency
+    ) -> BranchEmployees:
+        
+        statement = custom_select(BranchEmployees, None, BranchEmployees.employee_id == user_id)
+        br_em = await session.exec(statement)
+        
+        return br_em.first()
 
 
 class WorkDaysService(
