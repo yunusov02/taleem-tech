@@ -3,6 +3,7 @@ from fastapi.responses import HTMLResponse
 from .config import templates
 from .routes import views_router
 from apps.auth.utils import get_current_user_jinja
+from .utils import require_login
 
 views = APIRouter()
 
@@ -21,8 +22,9 @@ async def base(request: Request):
 
 
 
-@views.get("/home", response_class=HTMLResponse)
-async def home(request: Request, user: str = Depends(get_current_user_jinja)):
+@views.get("/home", response_class=HTMLResponse, name="home")
+@require_login
+async def home(request: Request, user: dict = None):
 
     return templates.TemplateResponse(
         request=request,

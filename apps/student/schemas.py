@@ -1,6 +1,6 @@
 from decimal import Decimal
 import uuid
-from datetime import datetime
+from datetime import date
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 from apps.branch.schemas import BranchOnlyReadSchema
@@ -32,7 +32,7 @@ class StudentReadSchema(StudentBase):
 
 class StudentInfoBase(BaseModel):
     address: Optional[str] = None
-    birthday: datetime | None = None
+    birthday: date | None = None
     gender: GenderType | None = None
     guardian_name: str | None = None
     guardian_phone: PhoneNumberType | None = None

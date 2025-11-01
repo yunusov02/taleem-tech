@@ -1,18 +1,21 @@
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
+from apps.hr.service import BranchEmployeesService
 from apps.users.schemas import UserReadSchema
 from apps.users.service import UserService
 from apps.auth.utils import create_access_token, verify_password
-from .config import templates
+from apps.settings import jwt_settings
 
+from ..config import templates
 
 auth = APIRouter()
 
 @auth.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
+
     return templates.TemplateResponse(
         request=request,
         name="auth/login.html",
@@ -29,18 +32,36 @@ async def login_submit(request: Request, session: SessionDependency):
     password = form_data.get("password")
 
     user = await UserService.get_user_by_username(username, session)
+    br_em = await BranchEmployeesService.get_employee_by_user_id(user.id, session)
 
     if user and verify_password(password, user.password_hash):
 
-        user_data = UserReadSchema.model_validate(user.model_dump()).model_dump(mode="json")
+        user_data = {
+            "id": str(user.id),
+            "username": user.username,
+            "title": user.title,
+            "centre_id": str(user.centre_id),
+        }
+
+        if br_em and br_em.branch_id is not None:
+            user_data["branch_id"] = str(br_em.branch_id)
+
 
         token = create_access_token(
             data= user_data,
-            expires_delta=timedelta(minutes=60 * 8)            
+            expires_delta=timedelta(minutes=jwt_settings.ACCESS_TOKEN_EXPIRES_MINUTES)            
         )
 
         response = RedirectResponse(url="/home", status_code=303)
-        response.set_cookie("access_token", token, httponly=True, secure=False)
+        response.set_cookie(
+            key="access_token", 
+            value=token, 
+            httponly=True, 
+            secure=False, 
+            max_age=60 * jwt_settings.ACCESS_TOKEN_EXPIRES_MINUTES, 
+            expires=datetime.now(timezone.utc) + timedelta(hours=8)
+        )
+
         return response
 
     message = "Incorrect password." if user else "User not found."

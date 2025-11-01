@@ -3,39 +3,50 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi import Query
 
 from apps.auth.utils import get_current_user_jinja
-from apps.hr.service import BranchEmployeesService
 from apps.student.schemas import StudentCreateSchema, StudentDetailSchema, StudentInfoCreateSchema, StudentInfoReadSchema, StudentReadSchema
 from apps.student.service import StudentInfoService, StudentService
 from apps.dependencies import SessionDependency, CommonParametersDependency
 
 from ..config import templates
-from .forms import StudentCreateForm
+from ..forms.students import StudentCreateForm
+from ..utils import require_login, set_flash_message, get_flashed_messages
 
 students = APIRouter()
 
 
 @students.get("/studentlist", response_class=HTMLResponse, name="students:student-list")
+@require_login
 async def get_all_students(
     request: Request,
-    session: SessionDependency, 
+    session: SessionDependency,
     commons: CommonParametersDependency,
-    user: str = Depends(get_current_user_jinja),
-    status: str | None = Query('all')
+    status: str | None = Query('all'),
+    user: dict = None,  # user will be injected by decorator
 ):
-
-    students = await StudentService.get_students_by_centre(
-        centre=user['centre_id'],
-        session=session,
-        commons=commons,
-        status=status
-    )
+    
+    if user.get('branch_id') is not None:
+        students = await StudentService.get_students_by_branch(
+            branch_id=user['branch_id'],
+            session=session,
+            commons=commons,
+            status=status
+        )
+    else:
+        students = await StudentService.get_students_by_centre(
+            centre=user['centre_id'],
+            session=session,
+            commons=commons,
+            status=status
+        )
 
     form = StudentCreateForm()
 
+    set_flash_message(request, "This is message", "error")
     return templates.TemplateResponse(
         request=request,
         name="students/student_list.html",
         context= {
+            "messages": get_flashed_messages(request),
             "students": students,
             "user": user,
             "item": "Student",
@@ -48,26 +59,25 @@ async def get_all_students(
 async def create_student_view(
     request: Request,
     session: SessionDependency,
-    user: str = Depends(get_current_user_jinja)
+    user: dict = Depends(get_current_user_jinja)
 ):
+    
+    if isinstance(user, RedirectResponse):
+        return user
+    
+    if user.get('branch_id') is None:
+        set_flash_message(request, "You can't create students", category="error")
+    
     form = StudentCreateForm(await request.form())
 
-    if form.validate():
-
-        userbranch = await BranchEmployeesService.get_employee_by_user_id(
-            user_id=user['id'],
-            session=session
-        )
-
-        if userbranch is None:
-            raise HTTPException(status_code=404, detail="Branch Employee Not found")
+    if form.validate() and user.get('branch_id') is not None:
 
         student_data = StudentCreateSchema.model_validate({
             "first_name": form.first_name.data,
             "last_name": form.last_name.data,
             "phone_number": form.phone_number.data,
             "status": form.status.data,
-            "branch_id": userbranch.branch_id
+            "branch_id": user['branch_id']
         })
         student = await StudentService.create(student_data, session)
         
@@ -95,43 +105,13 @@ async def create_student_view(
     )
 
 
-@students.get('/student/{student_id}', response_class=HTMLResponse, name="students:student-detail") # delete student
+@students.get('/student/{student_id}', response_class=HTMLResponse, name="students:student-detail")
+@require_login
 async def student_detail(
-    student_id: str,
     request: Request,
     session: SessionDependency,
-    user: str = Depends(get_current_user_jinja)
-):
-
-    student = await StudentService.get_by_id(student_id, session)
-
-    if student is None:
-        return HTMLResponse(content="Student not found", status_code=404)
-
-    student_data = StudentDetailSchema(
-        **StudentReadSchema.model_dump(student),
-        branch=student.branch,
-        info=StudentInfoReadSchema.model_dump(student.info) if student.info is not None else None
-    )
-
-
-    return templates.TemplateResponse(
-        request=request,
-        name="students/student_detail.html",
-        context = {
-            "student": student_data.model_dump(),
-            "created_at": student.created_at,
-            "user": user
-        }
-    )
-
-
-@students.post('/student/{student_id}/update', response_class=HTMLResponse, name="students:student-update") # delete student
-async def student_detail(
     student_id: str,
-    request: Request,
-    session: SessionDependency,
-    user: str = Depends(get_current_user_jinja)
+    user: dict = None
 ):
 
     student = await StudentService.get_by_id(student_id, session)

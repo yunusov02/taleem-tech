@@ -1,6 +1,6 @@
 from decimal import Decimal
 import uuid
-from datetime import datetime
+from datetime import datetime, date
 from sqlmodel import Field, SQLModel, Relationship
 
 from apps.db.basemodel import SoftDelete
@@ -47,7 +47,7 @@ class StudentInfo(SQLModel, table=True):
     latitude: float | None = None
 
     # Additional info
-    birthday: datetime | None = None
+    birthday: date | None = None
     gender: str | None = None
     guardian_name: str | None = None
     guardian_phone: PhoneNumberType | None = None

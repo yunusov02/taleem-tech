@@ -1,7 +1,6 @@
 import os
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from apps.settings import BASE_DIR
 from apps.db.engine import create_db_and_tables
 from apps.routes import api_router, API_PREFIX
 from apps.middleware import register_middleware

@@ -27,7 +27,7 @@ class StudentCreateForm(Form):
 
     # Student Additional Information
     address = StringField("Address", validators=[Optional(), Length(max=200)])
-    birthday =  DateField('Birthday', format='%Y-%m-%d', validators=[])
+    birthday =  DateField('Birthday', format='%Y-%m-%d', validators=[Optional()])
     gender = RadioField("Gender", choices=[(gender.value, gender.name) for gender in GenderType], validators=[Optional()])
     guardian_name = StringField("Guardian Name", validators=[Optional()])
     guardian_phone = StringField("Guardian Phone", validators=[Optional()])

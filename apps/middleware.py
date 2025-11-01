@@ -4,6 +4,9 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
+#starlette
+from starlette.middleware.sessions import SessionMiddleware
+from .settings import jwt_settings
 
 """To see only Log info """
 # logger = logging.getLogger("uvicorn.access")
@@ -33,3 +36,5 @@ def register_middleware(app: FastAPI):
     )
 
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
+    app.add_middleware(SessionMiddleware, secret_key=jwt_settings.SECRET_KEY)

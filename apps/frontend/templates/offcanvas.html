@@ -32,7 +32,7 @@
   <script>
     const offcanvas = document.getElementById('offcanvasForm');
     const backdrop = document.getElementById('backdrop');
-    const openBtn = document.getElementById('openForm');
+    const openBtnOffcanvas = document.getElementById('openForm');
     const closeBtnOffcanvas = document.getElementById('closeForm');
     const cancelBtnOffcanvas = document.getElementById('cancelBtn');
 
@@ -46,7 +46,7 @@
       backdrop.classList.add('hidden');
     }
 
-    openBtn.addEventListener('click', openForm);
+    openBtnOffcanvas.addEventListener('click', openForm);
     closeBtnOffcanvas.addEventListener('click', closeForm);
     cancelBtnOffcanvas.addEventListener('click', closeForm);
     backdrop.addEventListener('click', closeForm);

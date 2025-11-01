@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date
 from random import randint, choice
 from faker import Faker
 from sqlmodel import select
@@ -45,8 +45,8 @@ async def generate_fake_students():
                     longitude=faker.longitude(),
                     latitude=faker.latitude(),
                     birthday=faker.date_between_dates(
-                        date_start=datetime(2007, 1, 1),
-                        date_end=datetime(2015, 1, 1),
+                        date_start=date(2007, 1, 1),
+                        date_end=date(2015, 1, 1),
                     ),
                     gender=faker.random_element([GenderType.FEMALE, GenderType.MALE]),
                     guardian_name=faker.name(),

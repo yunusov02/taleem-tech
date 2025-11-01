@@ -1,7 +1,8 @@
+from fastapi.responses import RedirectResponse
 from jose import JWTError
 import jwt
 import uuid
-from jwt.exceptions import InvalidTokenError
+from jwt.exceptions import InvalidTokenError, ExpiredSignatureError
 from fastapi import Depends, HTTPException, Path, Request, status
 from typing import Annotated
 from datetime import datetime, timedelta, timezone
@@ -110,26 +111,37 @@ async def verify_centre(
 
 
 async def get_current_user_jinja(request: Request):
-    
     token = request.cookies.get("access_token")
+
     if not token:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
-    
-    payload: dict = decode_access_token(token)
+        # No token at all → redirect to login
+        return RedirectResponse(url="/login", status_code=303)
 
-    if not payload:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
-    
     try:
-        username: str = payload.get('username')
+        payload: dict = decode_access_token(token)
 
-        if username is None:
-            raise HTTPException(status_code=401, detail="Invalid Token")
-        
-        user_data = UserReadSchema.model_validate(payload)
-        return user_data.model_dump()
+    except ExpiredSignatureError:
+        # Token expired → redirect + delete cookie
+        response = RedirectResponse(url="/login?expired=1", status_code=303)
+        response.delete_cookie("access_token")
+        return response
 
     except JWTError:
-        raise HTTPException(status_code=401, detail="Invalid Token or expired token") 
+        # Invalid or corrupted token
+        response = RedirectResponse(url="/login", status_code=303)
+        response.delete_cookie("access_token")
+        return response
 
+    # Build user data
+    user_data = {
+        "id": payload.get("id"),
+        "username": payload.get("username"),
+        "title": payload.get("title"),
+        "centre_id": payload.get("centre_id"),
+        "branch_id": payload.get("branch_id"),
+    }
 
+    if not user_data["username"]:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+    return user_data
