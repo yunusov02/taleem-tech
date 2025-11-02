@@ -41,7 +41,6 @@ async def get_all_students(
 
     form = StudentCreateForm()
 
-    set_flash_message(request, "This is message", "error")
     return templates.TemplateResponse(
         request=request,
         name="students/student_list.html",

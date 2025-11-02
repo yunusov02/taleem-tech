@@ -19,6 +19,7 @@ from apps.types import WeekDays
 class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
     model = Group
 
+
     @classmethod
     async def get_groups_by_branch(
         cls, 
@@ -33,6 +34,26 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
         groups = await session.exec(statement)
         
         return groups.all()
+
+    
+    @classmethod
+    async def get_groups_by_centre(
+        cls,
+        centre_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency,
+    ) -> list[GroupReadSchema] | None:
+        
+        statement = (
+            custom_select(Group, commons)
+            .join(Branch)
+            .where(Branch.centre_id == centre_id)
+        )
+
+        groups = await session.exec(statement)
+
+        return groups.all()
+
     
 
     @classmethod

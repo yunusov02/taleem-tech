@@ -1,3 +1,4 @@
+from datetime import datetime
 from decimal import Decimal
 import uuid
 
@@ -31,4 +32,5 @@ class PaymentReadSchema(BaseModel):
     status: PaymentStatus
     student: StudentReadSchema
     author: UserReadOnlySchema
+    created_at: datetime
 

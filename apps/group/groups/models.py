@@ -1,6 +1,6 @@
 import uuid
 from typing import List, Optional
-from datetime import datetime, time
+from datetime import datetime, time, date
 from sqlmodel import Field, Relationship, SQLModel
 from apps.db.basemodel import SoftDelete
 
@@ -26,8 +26,8 @@ class Group(SoftDelete, table=True):
     author_id: uuid.UUID = Field(foreign_key="users.id", nullable=False)
     teacher_id: uuid.UUID = Field(foreign_key="users.id", nullable=False)
 
-    started_date: datetime | None = None
-    end_date: datetime | None = None
+    started_date: date | None = None
+    end_date: date | None = None
 
     payment_type: str = Field(default=GroupPaymentTypes.FREE, nullable=False)
     amount: int = Field(default=0)

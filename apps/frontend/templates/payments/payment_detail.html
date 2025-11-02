@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-3xl mx-auto mt-10 bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between border-b pb-4 mb-6">
+        <h1 class="text-2xl font-semibold text-gray-800">Invoice #</h1>
+        <span class="text-sm text-gray-500">{{ payment.created_at.strftime("%d %b %Y") }}</span>
+    </div>
+
+    <!-- Payment Details Table -->
+  <div class="overflow-x-auto mb-10">
+        <table class="min-w-full border border-gray-200 rounded-xl overflow-hidden">
+            <tbody class="divide-y divide-gray-200 text-gray-700">
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-gray-600 w-1/3">Student</td>
+                    <td class="px-6 py-4">{{ payment.student.first_name }} {{ payment.student.last_name }}</td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-gray-600">Amount</td>
+                    <td class="px-6 py-4 text-blue-600 font-semibold">{{ payment.amount }} UZS</td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-gray-600">Type</td>
+                    <td class="px-6 py-4 capitalize">{{ payment.type }}</td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-gray-600">Status</td>
+                    <td class="px-6 py-4">
+                        {% if payment.status == "approved" %}
+                            <span class="bg-green-100 text-green-700 text-sm font-medium px-3 py-1 rounded-full">Paid</span>
+                        {% elif payment.status == "canceled" %}
+                            <span class="bg-red-100 text-red-700 text-sm font-medium px-3 py-1 rounded-full">Pending</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-gray-600">Author</td>
+                    <td class="px-6 py-4">{{ payment.author.first_name }} {{ payment.author.last_name }}</td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-gray-600">Created</td>
+                    <td class="px-6 py-4">{{ payment.created_at.strftime("%d %B %Y, %H:%M") }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer / Actions -->
+    <div class="flex justify-end gap-3">
+        <a href="{{ url_for('payment:payment-list') }}"
+            class="px-4 py-2 text-gray-600 border rounded-lg hover:bg-gray-50 transition">Back</a>
+        <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Download PDF</button>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -32,3 +32,14 @@ async def home(request: Request, user: dict = None):
         context={"user": user}
     )
 
+
+@views.get('/settings', response_class=HTMLResponse, name="settings")
+@require_login
+async def settings(request: Request, user: dict = None):
+
+    return templates.TemplateResponse(
+        request=request,
+        name="settings.html",
+        context={"user": user}
+    )
+

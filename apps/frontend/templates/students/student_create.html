@@ -16,7 +16,18 @@
                 <span class="text-gray-700 text-sm">{{ subfield.label.text }}</span>
             </label>
             {% endfor %}
-        </div> 
+        </div>
+
+        {% elif field.type == 'SelectField' %}
+
+        <div class="mt-2">
+            {{ field(
+                class="block w-full rounded-lg border-gray-300 text-gray-700 shadow-sm
+                       focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 text-sm",
+                id=field.id
+            ) }}
+        </div>
+
         {% else %}
         {{ field(class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200
         focus:border-indigo-500") }}
