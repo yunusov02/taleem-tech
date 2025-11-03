@@ -1,0 +1,122 @@
+{% extends 'settings.html' %}
+
+{% block settings %}
+<div class="max-w-4xl mx-auto px-6 py-10">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <h1 class="text-2xl font-bold text-gray-900">User Information</h1>
+        <a href="{{ url_for('user:user-list') }}"
+            class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg">
+            ← Back
+        </a>
+    </div>
+
+    <!-- Card -->
+    <div class="bg-white shadow-md rounded-2xl p-6">
+        <div class="flex items-center space-x-6 border-b pb-6 mb-6">
+            <!-- Avatar -->
+            <div class="flex-shrink-0">
+            </div>
+
+            <!-- Name and role -->
+            <div>
+                <h2 class="text-xl font-semibold text-gray-900">{{ user_detail.first_name }} {{ user_detail.last_name }}
+                </h2>
+                <p class="text-gray-500 text-sm">{{ user_detail.email }}</p>
+
+                {% if user_detail.title == "teacher" %}
+                <span class="px-2 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">Teacher</span>
+
+                {% elif user_detail.title == "admin" %}
+                <span class="px-2 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Admin</span>
+
+                {% elif user_detail.title == "manager" %}
+                <span class="px-2 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Manager</span>
+
+                {% elif user_detail.title == "hr" %}
+                <span class="px-2 py-1 text-xs font-semibold text-pink-700 bg-pink-100 rounded-full">HR</span>
+
+                {% elif user_detail.title == "finance" %}
+                <span class="px-2 py-1 text-xs font-semibold text-yellow-700 bg-yellow-100 rounded-full">Finance</span>
+
+                {% elif user_detail.title == "marketing" %}
+                <span
+                    class="px-2 py-1 text-xs font-semibold text-purple-700 bg-purple-100 rounded-full">Marketing</span>
+
+                {% elif user_detail.title == "tech_staff" %}
+                <span class="px-2 py-1 text-xs font-semibold text-indigo-700 bg-indigo-100 rounded-full">Tech
+                    Staff</span>
+
+                {% elif user_detail.title == "ceo" %}
+                <span class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-200 rounded-full">CEO</span>
+
+                {% else %}
+                <span class="px-2 py-1 text-xs font-semibold text-gray-700 bg-gray-100 rounded-full">{{ u.title
+                    }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+                <h3 class="text-sm text-gray-500">Username</h3>
+                <p class="text-base text-gray-900 font-medium">{{ user_detail.username }}</p>
+            </div>
+
+            <div>
+                <h3 class="text-sm text-gray-500">Phone</h3>
+                <p class="text-base text-gray-900 font-medium">{{ user_detail.phone_number }}</p>
+            </div>
+
+            <div>
+                <h3 class="text-sm text-gray-500">Created At</h3>
+                <p class="text-base text-gray-900 font-medium">{{ user_detail.created_at.strftime("%d %B %Y, %H:%M") }}
+                </p>
+            </div>
+
+            <div>
+                <h3 class="text-sm text-gray-500">Active</h3>
+                {% if user_detail.is_active %}
+                <span class="px-2 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">
+                    Active
+                </span>
+                {% else %}
+                <span class="px-2 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">
+                    Inactive
+                </span>
+                {% endif %}
+            </div>
+
+            <div>
+                <h3 class="text-sm text-gray-500">Verified</h3>
+                {% if user_detail.is_verified %}
+                <span class="px-2 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">
+                    Verified
+                </span>
+                {% else %}
+                <span class="px-2 py-1 text-xs font-semibold text-gray-700 bg-gray-100 rounded-full">
+                    Not Verified
+                </span>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex justify-end gap-3 mt-8">
+            <a href="#"
+                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+                Edit
+            </a>
+            <form action="#" method="post"
+                onsubmit="return confirm('Are you sure you want to delete this user?');">
+                <button type="submit"
+                    class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg">
+                    Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

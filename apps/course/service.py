@@ -73,3 +73,18 @@ class CourseService(BaseService[Course, CourseCreateSchema, CourseUpdateSchema])
         courses = await session.exec(statement)
 
         return courses.all()
+    
+
+    @classmethod
+    async def get_course_by_centre_mixed(
+        cls,
+        centre_id: str,
+        session: SessionDependency
+    ) -> list[Course] | None:
+        
+        statement = custom_select(Course, None, Course.centre_id == centre_id)
+
+        courses = await session.exec(statement)
+        return courses.all()
+    
+

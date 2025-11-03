@@ -7,15 +7,27 @@
   <nav class="max-w-7xl mx-auto px-6 py-3 flex items-center overflow-x-auto space-x-8 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
     {% if user.title == 'ceo' %}
       <a href="#" class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">Dashboard</a>
-      <a href="#" class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">Branches</a>
-      <a href="#" class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">Users</a>
+      <a href="{{ url_for('branch:branch-list') }}" 
+        class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">
+        Branches
+      </a>
+      <a href="{{ url_for('user:user-list') }}" 
+        class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">
+        Users
+      </a>
       <a href="#" class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">HR</a>
       <a href="#" class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">Finance</a>
       <a href="#" class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">Marketing</a>
     {% elif user.title == 'manager' %}
       <a href="#" class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">Dashboard</a>
-      <a href="#" class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">Rooms</a>
-      <a href="#" class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">Courses</a>
+      <a href="{{ url_for('room:room-list') }}" 
+        class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">
+        Rooms
+      </a>
+      <a href="{{ url_for('course:course-list') }}" 
+        class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">
+        Courses
+      </a>
       <a href="#" class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">Leads</a>
       <a href="#" class="whitespace-nowrap text-gray-700 hover:text-indigo-600 font-medium transition">Invoices</a>
     {% endif %}
@@ -23,7 +35,7 @@
 </header>
 
 <!-- Content -->
-<main class="max-w-7xl mx-auto p-6">
+<main class="p-4">
   {% block settings %}
   {% endblock %}
 </main>

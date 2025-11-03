@@ -1,0 +1,40 @@
+{% extends 'settings.html' %}
+
+
+{% block settings %}
+
+<div class="overflow-x-auto bg-white shadow-md rounded-lg pb-4">
+
+    {% include 'core/branch_create.html' %}
+
+    {% include 'search_bar.html' %}
+
+    <table class="min-w-full border-collapse text-sm text-left text-gray-700">
+        <thead class="bg-gray-100 text-gray-900 uppercase text-xs font-semibold">
+            <tr>
+                <th class="px-6 py-3 border-b">Name</th>
+                <th class="px-6 py-3 border-b">location</th>
+                <th class="px-6 py-3 border-b">Manager</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for branch in branchs %}
+            <tr class="hover:bg-gray-50 transition">
+                <td class="px-6 py-4 font-medium text-gray-900">{{ branch.name }}</td>
+                <td class="px-6 py-4 font-medium text-gray-900">{{ branch.location }}</td>
+                <td class="px-6 py-4 font-medium text-gray-900">{{ branch.manager.first_name }} {{ branch.manager.last_name }}</td>
+            </tr>
+            {% endfor %}
+
+            {% if branchs|length == 0 %}
+            <tr>
+                <td colspan="5" class="px-6 py-6 text-center text-gray-500 italic">No centre found.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+</div>
+
+
+{% endblock %}

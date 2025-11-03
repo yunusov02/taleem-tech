@@ -45,9 +45,16 @@ class UserService(BaseService[Users, UserCreateSchema, UserUpdateSchema]):
         centre_id: str,
         session: SessionDependency,
         commons: CommonParametersDependency,
+        title: UserTypes | None = None
     ) -> list[Users]:
 
-        statement = custom_select(Users, commons, Users.centre_id == centre_id)
+        statement = custom_select(
+            Users, 
+            commons, 
+            Users.centre_id == centre_id,
+            Users.title == title if title is not None else True
+        )
+
         users = await session.exec(statement)
         return users.all()
 

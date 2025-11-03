@@ -87,7 +87,11 @@
             </li>
             <li class="flex justify-between text-gray-700">
               <span class="font-medium font-semibold">Gender</span>
-              <span>{{ student.info.gender.value or '—' }}</span>
+              {% if student.info.gender %}
+                <span>{{ student.info.gender.value }}</span>
+              {% else %}
+                <span>—</span>
+              {% endif %}
             </li>
             <li class="flex justify-between text-gray-700">
               <span class="font-medium font-semibold">Address</span>

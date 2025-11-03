@@ -1,4 +1,4 @@
-from random import randint
+from random import randint, choice
 
 from faker import Faker
 from sqlmodel import select
@@ -22,21 +22,25 @@ async def generate_fake_branch():
         centres = await session.exec(statement)
         centres = centres.all()
 
-        statement = select(Users).where(Users.title == UserTypes.MANAGER)
-        manager = await session.exec(statement)
-        manager = manager.first()
-
         for centre in centres:
 
             count_of_branches = randint(1, 3)
 
             for _ in range(count_of_branches):
 
+                statement = (
+                    select(Users)
+                    .where(Users.centre_id == centre.id)
+                    .where(Users.title == UserTypes.MANAGER)
+                )
+                managers = await session.exec(statement)
+                managers = managers.all()
+
                 branch = Branch(
                     name= f"{centre.name} - {fake.city()}"[:30],
                     location=fake.address(),
                     centre_id=centre.id,
-                    manager=manager
+                    manager=choice(managers)
                 )
 
                 session.add(branch)

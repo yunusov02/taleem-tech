@@ -1,4 +1,6 @@
 import uuid
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field, EmailStr
 from apps.types import PhoneNumberType, UserTypes
 
@@ -26,6 +28,8 @@ class UserUpdateSchema(UserBaseSchema):
 
 class UserReadSchema(UserBaseSchema):
     id: uuid.UUID
+    created_at: datetime
+
 
 
 class UserReadOnlySchema(BaseModel):
@@ -34,5 +38,7 @@ class UserReadOnlySchema(BaseModel):
     username: str = Field(min_length=2, max_length=50)
     phone_number: PhoneNumberType
     title: UserTypes | None
+    created_at: datetime
+
 
     model_config = ConfigDict(from_attributes=True)

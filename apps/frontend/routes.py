@@ -4,7 +4,8 @@ from .views.auth import auth as auth_router
 from .views.groups import groups as group_router
 from .views.students import students as students_router
 from .views.payments import payments as payment_router
-
+from .views.core import core as core_router
+from .views.users import users as user_router
 
 views_router = APIRouter()
 
@@ -13,6 +14,7 @@ views_router.include_router(auth_router)
 views_router.include_router(students_router)
 views_router.include_router(group_router)
 views_router.include_router(payment_router)
-
+views_router.include_router(core_router)
+views_router.include_router(user_router)
 
 
