@@ -13,7 +13,7 @@ from apps.group.groups.models import Group, GroupTimes
 from apps.room.models import Room
 from apps.users.models import Users
 
-from apps.types import UserTypes, GroupPaymentTypes, Days
+from apps.types import UserTypes, GroupPaymentTypes, Days, WeekDays
 
 faker = Faker()
 
@@ -85,11 +85,4 @@ async def generate_fake_groups():
                         await session.flush()
 
         await session.commit()
-
-
-                
-
-
-
-
 

@@ -1,8 +1,8 @@
-"""newinit
+"""new-init
 
-Revision ID: c18edf42a25f
+Revision ID: e444e51ca9d3
 Revises: 
-Create Date: 2025-10-16 15:26:18.110686
+Create Date: 2025-11-03 18:37:20.552778
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 import sqlmodel
 
 # revision identifiers, used by Alembic.
-revision: str = 'c18edf42a25f'
+revision: str = 'e444e51ca9d3'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -80,6 +80,14 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('name')
     )
+    op.create_table('curriculum',
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('description', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('course_id', sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(['course_id'], ['course.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
     op.create_table('branchemployees',
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=True),
@@ -121,7 +129,7 @@ def upgrade() -> None:
     sa.Column('source', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
     sa.Column('phone_number', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
     sa.Column('notes', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
-    sa.Column('author_id', sa.Uuid(), nullable=False),
+    sa.Column('author_id', sa.Uuid(), nullable=True),
     sa.ForeignKeyConstraint(['author_id'], ['users.id'], ),
     sa.ForeignKeyConstraint(['branch_id'], ['branch.id'], ),
     sa.ForeignKeyConstraint(['course_id'], ['course.id'], ),
@@ -147,6 +155,7 @@ def upgrade() -> None:
     sa.Column('appr_emp', sa.Boolean(), nullable=False),
     sa.Column('appr_man', sa.Boolean(), nullable=False),
     sa.Column('amount', sa.Integer(), nullable=False),
+    sa.Column('bonus', sa.Integer(), nullable=False),
     sa.Column('manager_id', sa.Uuid(), nullable=False),
     sa.Column('branch_id', sa.Uuid(), nullable=False),
     sa.ForeignKeyConstraint(['branch_id'], ['branch.id'], ),
@@ -159,13 +168,16 @@ def upgrade() -> None:
     sa.Column('updated_at', sa.DateTime(), nullable=True),
     sa.Column('deleted_at', sa.DateTime(), nullable=True),
     sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('sui', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
     sa.Column('first_name', sqlmodel.sql.sqltypes.AutoString(length=100), nullable=False),
     sa.Column('last_name', sqlmodel.sql.sqltypes.AutoString(length=100), nullable=False),
     sa.Column('phone_number', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('balance', sa.Numeric(), nullable=False),
     sa.Column('branch_id', sa.Uuid(), nullable=False),
     sa.Column('status', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
     sa.ForeignKeyConstraint(['branch_id'], ['branch.id'], ),
-    sa.PrimaryKeyConstraint('id')
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('sui')
     )
     op.create_index(op.f('ix_student_first_name'), 'student', ['first_name'], unique=False)
     op.create_index(op.f('ix_student_last_name'), 'student', ['last_name'], unique=False)
@@ -194,8 +206,8 @@ def upgrade() -> None:
     sa.Column('branch_id', sa.Uuid(), nullable=False),
     sa.Column('author_id', sa.Uuid(), nullable=False),
     sa.Column('teacher_id', sa.Uuid(), nullable=False),
-    sa.Column('started_date', sa.DateTime(), nullable=True),
-    sa.Column('end_date', sa.DateTime(), nullable=True),
+    sa.Column('started_date', sa.Date(), nullable=True),
+    sa.Column('end_date', sa.Date(), nullable=True),
     sa.Column('payment_type', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
     sa.Column('amount', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['author_id'], ['users.id'], ),
@@ -207,13 +219,29 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_group_id'), 'group', ['id'], unique=False)
     op.create_index(op.f('ix_group_name'), 'group', ['name'], unique=False)
+    op.create_table('payment',
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(), nullable=True),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('amount', sa.Numeric(), nullable=False),
+    sa.Column('type', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('status', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('student_id', sa.Uuid(), nullable=False),
+    sa.Column('author_id', sa.Uuid(), nullable=False),
+    sa.Column('branch_id', sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(['author_id'], ['users.id'], ),
+    sa.ForeignKeyConstraint(['branch_id'], ['branch.id'], ),
+    sa.ForeignKeyConstraint(['student_id'], ['student.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
     op.create_table('studentinfo',
     sa.Column('id', sa.Uuid(), nullable=False),
     sa.Column('student_id', sa.Uuid(), nullable=False),
     sa.Column('address', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('longitude', sa.Float(), nullable=True),
     sa.Column('latitude', sa.Float(), nullable=True),
-    sa.Column('birthday', sa.DateTime(), nullable=True),
+    sa.Column('birthday', sa.Date(), nullable=True),
     sa.Column('gender', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('guardian_name', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('guardian_phone', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
@@ -250,9 +278,10 @@ def upgrade() -> None:
     sa.Column('group_id', sa.Uuid(), nullable=False),
     sa.Column('teacher_id', sa.Uuid(), nullable=False),
     sa.Column('author_id', sa.Uuid(), nullable=False),
-    sa.Column('gived_teacher', sa.Boolean(), nullable=False),
+    sa.Column('curriculum_id', sa.Uuid(), nullable=False),
     sa.Column('bonus', sa.Boolean(), nullable=False),
     sa.ForeignKeyConstraint(['author_id'], ['users.id'], ),
+    sa.ForeignKeyConstraint(['curriculum_id'], ['curriculum.id'], ),
     sa.ForeignKeyConstraint(['group_id'], ['group.id'], ),
     sa.ForeignKeyConstraint(['teacher_id'], ['users.id'], ),
     sa.PrimaryKeyConstraint('id')
@@ -296,6 +325,7 @@ def upgrade() -> None:
     sa.Column('here', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
     sa.Column('amount', sa.Integer(), nullable=False),
     sa.Column('paid', sa.Boolean(), nullable=False),
+    sa.Column('gived_teacher', sa.Boolean(), nullable=False),
     sa.ForeignKeyConstraint(['lesson_id'], ['lessons.id'], ),
     sa.ForeignKeyConstraint(['student_id'], ['student.id'], ),
     sa.PrimaryKeyConstraint('id')
@@ -318,6 +348,7 @@ def downgrade() -> None:
     op.drop_table('grouptimes')
     op.drop_table('workdays')
     op.drop_table('studentinfo')
+    op.drop_table('payment')
     op.drop_index(op.f('ix_group_name'), table_name='group')
     op.drop_index(op.f('ix_group_id'), table_name='group')
     op.drop_table('group')
@@ -331,6 +362,7 @@ def downgrade() -> None:
     op.drop_table('leads')
     op.drop_table('invoice')
     op.drop_table('branchemployees')
+    op.drop_table('curriculum')
     op.drop_table('branch')
     op.drop_index(op.f('ix_users_username'), table_name='users')
     op.drop_index(op.f('ix_users_is_verified'), table_name='users')

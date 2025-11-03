@@ -55,4 +55,4 @@ class GroupTimes(SQLModel, table=True):
 
     start_time: time | None = None
     end_time: time | None = None
-    week_days: int = Field(default=WeekDays.MONDAY, nullable=False)
+    week_days: str = Field(default=WeekDays.MONDAY, nullable=False)

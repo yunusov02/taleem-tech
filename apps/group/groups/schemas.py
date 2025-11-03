@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, time
+from datetime import datetime, time, date
 from pydantic import BaseModel, ConfigDict, Field
 
 from apps.branch.schemas import BranchOnlyReadSchema
@@ -16,8 +16,8 @@ class GroupBaseSchema(BaseModel):
     room_id: uuid.UUID
     teacher_id: uuid.UUID
 
-    started_date: datetime | None
-    end_date: datetime | None
+    started_date: date | None
+    end_date: date | None
 
     amount: int
     payment_type: GroupPaymentTypes
@@ -34,8 +34,8 @@ class GroupUpdateSchema(GroupBaseSchema):
 class GroupReadSchema(BaseModel):
     id: uuid.UUID
     name: str = Field(min_length=3, max_length=30)
-    started_date: datetime | None
-    end_date: datetime | None
+    started_date: date | None
+    end_date: date | None
     amount: int
     payment_type: GroupPaymentTypes
 
