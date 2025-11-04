@@ -3,6 +3,9 @@ from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.service import BaseService
 from sqlalchemy.orm import selectinload
 
+from apps.types import UserTypes
+from apps.users.models import Users
+
 from .models import BranchEmployees, WorkDays, Attendance
 
 from .schemas import (
@@ -30,10 +33,17 @@ class BranchEmployeesService(
         cls, 
         branch_id: str, 
         session: SessionDependency, 
-        commons: CommonParametersDependency
+        commons: CommonParametersDependency,
+        title: UserTypes | None
     ) -> list[BranchEmployeeReadSchema]:
-        
+
+        # Base query
         statement = custom_select(BranchEmployees, commons, BranchEmployees.branch_id == branch_id)
+
+        # Join the Employee table to filter by title
+        if title is not None:
+            statement = statement.join(BranchEmployees.employee).where(Users.title == title)
+
         branch_employees = await session.exec(statement)
 
         return branch_employees.all()

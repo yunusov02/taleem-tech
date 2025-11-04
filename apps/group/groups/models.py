@@ -53,6 +53,6 @@ class GroupTimes(SQLModel, table=True):
     group_id: uuid.UUID = Field(foreign_key="group.id")
     group: Group = Relationship(back_populates="times")
 
-    start_time: time | None = None
-    end_time: time | None = None
+    start_time: time
+    end_time: time
     week_days: str = Field(default=WeekDays.MONDAY, nullable=False)

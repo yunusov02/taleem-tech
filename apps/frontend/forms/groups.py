@@ -2,7 +2,11 @@ from wtforms import Form
 from wtforms import StringField, SelectField, DateField, DecimalField, TimeField
 from wtforms.validators import DataRequired, NumberRange, Length, Optional
 
-from apps.types import GroupPaymentTypes, Days
+from apps.course.service import CourseService
+from apps.dependencies import SessionDependency
+from apps.hr.service import BranchEmployeesService
+from apps.room.service import RoomService
+from apps.types import GroupPaymentTypes, Days, UserTypes
 
 
 class GroupCreateForm(Form):
@@ -28,15 +32,20 @@ class GroupCreateForm(Form):
 
     teacher = SelectField(label="Teacher", choices=None)
 
-    days = SelectField(
-        label="Days",
-        choices=[(day.value, day.name) for day in Days],
-        validators=[DataRequired()]
-    )
 
-    times = TimeField(label="Time")
+    @classmethod
+    async def create(cls, branch_id: str, centre_id: str, session: SessionDependency):
 
+        courses = await CourseService.get_course_by_centre_mixed(centre_id, session)
+        rooms = await RoomService.get_rooms_by_branch(branch_id, session, None)
+        teachers = await BranchEmployeesService.get_employees_by_branch(branch_id, session, None, UserTypes.TEACHER)
+        
+        form = cls()
 
+        form.course.choices = [(cr.id, cr.name) for cr in courses]
+        form.room.choices = [(r.id, r.name) for r in rooms]
+        form.teacher.choices = [(t.employee.id, f"{t.employee.first_name} {t.employee.last_name}") for t in teachers]
 
+        return form        
 
 

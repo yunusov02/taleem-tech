@@ -21,10 +21,10 @@ faker = Faker()
 async def generate_fake_groups():
 
     week_days_data = {
-        Days.ALL_DAYS: [1, 2, 3, 4, 5, 6, 7],
-        Days.ODD_DAYS: [1, 3, 5],
-        Days.EVEN_DAYS: [2, 4, 6],
-        Days.CUSTOM: [1, 2, 3, 4]
+        Days.ALL_DAYS: [WeekDays.MONDAY, WeekDays.TUESDAY, WeekDays.WEDNESDAY, WeekDays.THURSDAY, WeekDays.FRIDAY, WeekDays.SATURDAY, WeekDays.SUNDAY],
+        Days.ODD_DAYS: [WeekDays.MONDAY, WeekDays.WEDNESDAY, WeekDays.FRIDAY],
+        Days.EVEN_DAYS: [WeekDays.TUESDAY, WeekDays.THURSDAY, WeekDays.SATURDAY],
+        Days.CUSTOM: [WeekDays.MONDAY, WeekDays.TUESDAY, WeekDays.WEDNESDAY, WeekDays.THURSDAY, WeekDays.FRIDAY]
     }
 
 
@@ -78,7 +78,7 @@ async def generate_fake_groups():
                             group=group,
                             start_time=start_time,
                             end_time=end_time,
-                            week_days=day
+                            week_days=day.value
                         )
 
                         session.add(group_times)

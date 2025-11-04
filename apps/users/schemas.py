@@ -35,6 +35,7 @@ class UserReadSchema(UserBaseSchema):
 class UserReadOnlySchema(BaseModel):
     id: uuid.UUID
     first_name: str = Field(min_length=2, max_length=50)
+    last_name: str = Field(min_length=2, max_length=50)
     username: str = Field(min_length=2, max_length=50)
     phone_number: PhoneNumberType
     title: UserTypes | None
