@@ -17,23 +17,25 @@
           </h2>
           <p class="mt-1">
             {% if student.status == 'active' %}
-              <span class="px-3 py-1 text-sm font-medium font-semibold text-green-700 bg-green-100 rounded-full">
-                {{ student.status|capitalize }}
-              </span>
+            <span class="px-3 py-1 text-sm font-medium font-semibold text-green-700 bg-green-100 rounded-full">
+              {{ student.status|capitalize }}
+            </span>
             {% else %}
-              <span class="px-3 py-1 text-sm font-medium font-semibold text-blue-700 bg-blue-100 rounded-full">
-                {{ student.status|capitalize }}
-              </span>
+            <span class="px-3 py-1 text-sm font-medium font-semibold text-blue-700 bg-blue-100 rounded-full">
+              {{ student.status|capitalize }}
+            </span>
             {% endif %}
           </p>
         </div>
       </div>
 
       <div class="flex gap-3 mt-4 sm:mt-0">
-        <button class="px-4 py-2 text-sm font-medium text-yellow-700 border border-yellow-400 rounded-lg hover:bg-yellow-50 transition">
+        <button
+          class="px-4 py-2 text-sm font-medium text-yellow-700 border border-yellow-400 rounded-lg hover:bg-yellow-50 transition">
           <i class="fa fa-edit mr-1"></i> Edit
         </button>
-        <button class="px-4 py-2 text-sm font-medium text-red-700 border border-red-400 rounded-lg hover:bg-red-50 transition">
+        <button
+          class="px-4 py-2 text-sm font-medium text-red-700 border border-red-400 rounded-lg hover:bg-red-50 transition">
           <i class="fa fa-trash mr-1"></i> Delete
         </button>
       </div>
@@ -64,7 +66,7 @@
             </li>
             <li class="flex justify-between text-gray-700">
               <span class="font-medium font-semibold">Created At</span>
-              <span>{{ created_at.strftime("%d %B %Y, %H:%M") }}</span>
+              <span>{{ student.created_at.strftime("%d %B %Y, %H:%M") }}</span>
             </li>
           </ul>
         </div>
@@ -88,9 +90,9 @@
             <li class="flex justify-between text-gray-700">
               <span class="font-medium font-semibold">Gender</span>
               {% if student.info.gender %}
-                <span>{{ student.info.gender.value }}</span>
+              <span>{{ student.info.gender.value }}</span>
               {% else %}
-                <span>—</span>
+              <span>—</span>
               {% endif %}
             </li>
             <li class="flex justify-between text-gray-700">
@@ -112,21 +114,114 @@
       <!-- Tabs -->
       <div class="mt-8">
         <div class="border-b mb-4 flex gap-6">
-          <button class="pb-2 text-sm font-medium font-semibold border-b-2 border-blue-600 text-blue-600 focus:outline-none" data-tab="payments">
+          <button
+            class="pb-2 text-sm font-medium font-semibold text-gray-600 hover:text-blue-600" 
+            data-tab="payments">
             Payments
           </button>
-          <button class="pb-2 text-sm font-medium font-semibold text-gray-600 hover:text-blue-600" data-tab="groups">
+          <button 
+            class="pb-2 text-sm font-medium font-semibold text-gray-600 hover:text-blue-600" 
+            data-tab="groups">
             Groups
           </button>
-          <button class="pb-2 text-sm font-medium font-semibold text-gray-600 hover:text-blue-600" data-tab="attendance">
+          <button 
+            class="pb-2 text-sm font-medium font-semibold text-gray-600 hover:text-blue-600"
+            data-tab="attendance">
             Attendance
           </button>
         </div>
 
         <div id="tab-content" class="text-gray-600">
-          <div id="payments" class="tab-pane">Payment history will appear here...</div>
-          <div id="groups" class="tab-pane hidden">Assigned groups will appear here...</div>
-          <div id="attendance" class="tab-pane hidden">Attendance records will appear here...</div>
+          <div id="payments" class="tab-pane">
+
+            <div class="overflow-x-auto bg-white shadow-md rounded-lg pb-4">
+              <table class="min-w-full border-collapse text-sm text-left text-gray-700">
+                <thead class="bg-gray-100 text-gray-900 uppercase text-xs font-semibold">
+                  <tr>
+                    <th class="px-6 py-3 border-b">Type</th>
+                    <th class="px-6 py-3 border-b">Amount</th>
+                    <th class="px-6 py-3 border-b">Status</th>
+                    <th class="px-6 py-3 border-b">Author</th>
+                    <th class="px-6 py-3 border-b">Created</th>
+                    <th class="px-6 py-3 border-b">More</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                  {% for payment in payments %}
+                  <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-gray-900">{{ payment.type.value }}</td>
+                    <td class="px-6 py-4 font-medium text-gray-900">{{ payment.amount }}</td>
+                    <td class="px-6 py-4 font-medium text-gray-900">{{ payment.status.value }}</td>
+                    <td class="px-6 py-4 font-medium text-gray-900">{{ payment.author.first_name }} {{
+                      payment.author.last_name }}</td>
+                    <td class="px-6 py-4 font-medium text-gray-900">{{ payment.created_at.strftime("%d %B %Y, %H:%M") }}
+                    </td>
+                    <td class="px-6 py-4 font-medium text-gray-900">
+                      <a href="{{ url_for('payment:payment-detail', payment_id=payment.id) }}">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  {% endfor %}
+
+                  {% if payments|length == 0 %}
+                  <tr>
+                    <td colspan="5" class="px-6 py-6 text-center text-gray-500 italic">No payments found.</td>
+                  </tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+
+          <div id="groups" class="tab-pane hidden">
+
+            <div class="overflow-x-auto bg-white shadow-md rounded-lg pb-4">
+              <table class="min-w-full border-collapse text-sm text-left text-gray-700">
+                <thead class="bg-gray-100 text-gray-900 uppercase text-xs font-semibold">
+                  <tr>
+                    <th class="px-6 py-3 border-b">Group</th>
+                    <th class="px-6 py-3 border-b">Amount</th>
+                    <th class="px-6 py-3 border-b">Active</th>
+                    <th class="px-6 py-3 border-b">Created</th>
+                    <th class="px-6 py-3 border-b">Discount</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                  {% for group in groups %}
+                  <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-gray-900">
+                      <a href="{{ url_for('group:group-detail', group_id=group.group.id) }}"
+                        class="text-blue-600 hover:text-blue-800 hover:underline transition duration-150">
+                        {{ group.group.name }}
+                      </a>
+                    </td>
+                    <td class="px-6 py-4 font-medium text-gray-900">{{ group.group.amount }}</td>
+                    <td class="px-6 py-4 font-medium text-gray-900">{{ group.active }}</td>
+                    <td class="px-6 py-4 font-medium text-gray-900">{{ group.created_at.strftime("%d %B %Y, %H:%M") }}
+                    </td>
+                    <td class="px-6 py-4 font-medium text-gray-900">350000 UZS</td>
+                  </tr>
+                  {% endfor %}
+
+                  {% if groups|length == 0 %}
+                  <tr>
+                    <td colspan="5" class="px-6 py-6 text-center text-gray-500 italic">No group found.</td>
+                  </tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+
+          <div id="attendance" class="tab-pane hidden">
+
+
+          </div>
+
+
         </div>
       </div>
     </div>

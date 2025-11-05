@@ -62,6 +62,46 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
 
         students = await session.exec(statement)
         return students.all()
+    
+
+    @classmethod
+    async def get_debtor_students_by_branch(
+        cls,
+        branch_id,
+        session: SessionDependency,
+        commons: CommonParametersDependency
+    ) -> list[Student] | None:
+        
+        statement = custom_select(
+            Student,
+            commons, 
+            Student.balance <= 0,
+            Student.branch_id == branch_id
+        )
+
+        debtors = await session.exec(statement)
+        return debtors.all()
+    
+    
+    @classmethod
+    async def get_debtor_students_by_centre(
+        cls,
+        centre_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency
+    ) -> list[Student] | None:
+        
+        statement = (
+            custom_select(Student, commons)
+            .join(Branch)
+            .where(Branch.centre_id == centre_id)
+            .where(Student.balance <= 0) 
+        )
+
+        debtors = await session.exec(statement)
+
+        return debtors.all()
+
 
 
 class StudentInfoService(

@@ -1,0 +1,4 @@
+{% if form.days.data == "custom" %}
+  {{ form.week_days.label }}<br>
+  {{ form.week_days(class="border p-2", multiple=True) }}
+{% endif %}

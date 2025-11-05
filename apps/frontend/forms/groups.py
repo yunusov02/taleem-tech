@@ -1,4 +1,4 @@
-from wtforms import Form
+from wtforms import Form, SelectMultipleField, widgets
 from wtforms import StringField, SelectField, DateField, DecimalField, TimeField
 from wtforms.validators import DataRequired, NumberRange, Length, Optional
 
@@ -6,7 +6,7 @@ from apps.course.service import CourseService
 from apps.dependencies import SessionDependency
 from apps.hr.service import BranchEmployeesService
 from apps.room.service import RoomService
-from apps.types import GroupPaymentTypes, Days, UserTypes
+from apps.types import GroupPaymentTypes, Days, UserTypes, WeekDays
 
 
 class GroupCreateForm(Form):
@@ -49,3 +49,31 @@ class GroupCreateForm(Form):
         return form        
 
 
+
+class GroupTimeCreateForm(Form):
+
+    week_days = SelectMultipleField(
+        label="Select Days",
+        choices=[(d.value, d.name.title()) for d in WeekDays],
+        option_widget=widgets.CheckboxInput(),
+        widget=widgets.ListWidget(prefix_label=False)
+    )
+
+    start_time = TimeField(label="Start Time", validators=[DataRequired()])
+    end_time = TimeField(label="End Time", validators=[DataRequired()])
+
+
+    def validate(self, extra_validators = None):
+        rv = super().validate()
+
+        if not rv:
+            return False
+        
+
+        if self.start_time.data >= self.end_time.data:
+            self.end_time.errors.append("End Time must be later than start time")
+            return False
+        
+
+        return True
+    

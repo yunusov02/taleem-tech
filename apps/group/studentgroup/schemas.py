@@ -4,7 +4,9 @@ from datetime import datetime
 from pydantic import ConfigDict, Field, BaseModel
 
 from apps.db.basemodel import SoftDelete
+from apps.group.groups.schemas import GroupReadSchema
 from apps.student.schemas import StudentReadSchema
+from apps.users.schemas import UserReadOnlySchema
 
 
 class StudentGroupBaseSchema(BaseModel):
@@ -28,12 +30,20 @@ class StudentGroupUpdateSchema(StudentGroupBaseSchema):
 
 class StudentGroupOnlyReadSchema(BaseModel):
     id: uuid.UUID
-    student: StudentReadSchema
+    group: GroupReadSchema
     active: bool
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
+
+class GroupStudentsOnlyReadSchema(BaseModel):
+    id: uuid.UUID
+    student: StudentReadSchema
+    active: bool
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DiscountStudentGroupBaseSchema(BaseModel):

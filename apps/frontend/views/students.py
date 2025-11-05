@@ -3,6 +3,10 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi import Query
 
 from apps.auth.utils import get_current_user_jinja
+from apps.group.studentgroup.schemas import StudentGroupOnlyReadSchema
+from apps.group.studentgroup.service import StudentGroupService
+from apps.payments.payment.schemas import PaymentReadSchema
+from apps.payments.payment.service import PaymentService
 from apps.student.schemas import StudentCreateSchema, StudentDetailSchema, StudentInfoCreateSchema, StudentInfoReadSchema, StudentReadSchema
 from apps.student.service import StudentInfoService, StudentService
 from apps.dependencies import SessionDependency, CommonParametersDependency
@@ -124,13 +128,19 @@ async def student_detail(
         info=StudentInfoReadSchema.model_dump(student.info) if student.info is not None else None
     )
 
+    payments = await PaymentService.get_payments_by_student(student_id=student.id, session=session, commons=None)
+    payment_list = [PaymentReadSchema.model_validate(pay) for pay in payments]    
+
+    groups = await StudentGroupService.get_student_groups(student_id=student.id, session=session, commons=None)
+    group_list = [StudentGroupOnlyReadSchema.model_validate(gr) for gr in groups]
 
     return templates.TemplateResponse(
         request=request,
         name="students/student_detail.html",
         context = {
             "student": student_data.model_dump(),
-            "created_at": student.created_at,
+            "payments": payment_list,
+            "groups": group_list,
             "user": user
         }
     )

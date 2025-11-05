@@ -2,8 +2,8 @@
 <div>
     <label class="block text-sm font-medium text-gray-700">{{ field.label.text }}</label>
 
+    {# --- Radio buttons --- #}
     {% if field.type == 'RadioField' %}
-
     <div class="mt-2 space-y-2">
         {% for subfield in field %}
         <label class="flex items-center gap-3 cursor-pointer">
@@ -13,8 +13,19 @@
         {% endfor %}
     </div>
 
-    {% elif field.type == 'SelectField' %}
+    {# --- Checkboxes --- #}
+    {% elif field.type == 'SelectMultipleField' %}
+    <div class="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {% for subfield in form.week_days %}
+        <label class="flex items-center gap-2 cursor-pointer">
+            {{ subfield(class="h-4 w-4 text-indigo-600 border-gray-300 rounded") }}
+            <span>{{ subfield.label.text }}</span>
+        </label>
+        {% endfor %}
+    </div>
 
+    {# --- Select dropdown --- #}
+    {% elif field.type == 'SelectField' %}
     <div class="mt-2">
         {{ field(
         class="block w-full rounded-lg border-gray-300 text-gray-700 shadow-sm
@@ -23,31 +34,38 @@
         ) }}
     </div>
 
-    {% else %}
+    {# --- Time fields --- #}
+    {% elif field.type == 'TimeField' %}
+    <div class="mt-2 relative">
+        <input type="time" name="{{ field.name }}" id="{{ field.id }}" value="{{ field.data or '' }}" class="block w-full rounded-lg border-gray-300 text-gray-700 shadow-sm
+            focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 text-sm px-3 py-2" />
+        <svg xmlns="http://www.w3.org/2000/svg"
+            class="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 pointer-events-none" fill="none"
+            viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+    </div>
 
+    {# --- Default input fields --- #}
+    {% else %}
     {{ field(class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200
     focus:border-indigo-500") }}
-
     {% endif %}
 
+    {# --- Validation errors --- #}
     {% if field.errors %}
-
     <ul class="text-red-600 text-sm mt-1">
         {% for error in field.errors %}
         <li>{{ error }}</li>
         {% endfor %}
     </ul>
-
     {% endif %}
 </div>
 {% endfor %}
 
-
+{# --- Buttons --- #}
 <div class="flex justify-end gap-3 pt-2">
-    <button type="button" id="cancelBtn" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">
-        Cancel
-    </button>
-    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-        Save
-    </button>
+    <button type="button" id="cancelBtn" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300"> Cancel </button>
+    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"> Save </button>
 </div>

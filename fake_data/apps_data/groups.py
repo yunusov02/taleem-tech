@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from random import randint, choice
 from faker import Faker
 from sqlmodel import select
@@ -70,8 +70,23 @@ async def generate_fake_groups():
                     days = week_days_data[frequency]
 
                     base_dt = faker.date_time_this_year()
-                    start_time = base_dt.time()
-                    end_time   = (base_dt + timedelta(hours=1)).time()
+
+                    # Round nearest Hour
+                    hour = base_dt.hour
+                    minute = base_dt.minute
+
+                    if minute >= 30:
+                        hour += 1  # round up
+                    hour %= 24 
+
+                    start_time = base_dt.replace(hour=hour, minute=0, second=0, microsecond=0).time()
+
+                    dt_start = datetime.combine(datetime.today(), start_time)
+                    dt_end = dt_start + timedelta(hours=randint(2, 5))
+                    end_time = dt_end.time()
+
+                    if end_time > time(0, 0, 0):
+                        end_time = time(23, 0, 0)
                     
                     for day in days:
                         group_times = GroupTimes(

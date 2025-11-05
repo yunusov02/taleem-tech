@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+
+{% block content %}
+
+<div class="container">
+
+    <div class="flex items-center gap-3 px-6 mb-6 pt-9">
+       {% for d in week_days %}
+        <a href="{{ url_for('timetable') }}?day={{ d.value }}" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 
+            rounded-lg hover:bg-blue-100 hover:text-blue-700 
+            transition-colors duration-200">
+            {{ d.value|title }}
+        </a>
+        {% endfor %}
+    </div>
+
+
+    <div class="overflow-x-auto mt-3 mb-6 max-">
+        <h5 class="text-xl font-bold text-gray-800 mb-4">TimeTable</h5>
+
+        <table class="min-w-max border-collapse text-sm text-left text-gray-700 shadow rounded-lg overflow-hidden">
+            <thead class="bg-gray-100 text-gray-900 uppercase text-xs font-semibold">
+                <tr>
+                    <th class="px-6 py-3 border-b text-center min-w-[60px]"></th>
+                    {% for time in times %}
+                    <th class="px-6 py-3 border-b text-center min-w-[60px]">{{ time.strftime("%H:%M") }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for room, groups in schedule_day.items() %}
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">{{ room }}</td>
+                    {% for group in groups %}
+                    {% if group %}
+                    <td class="px-4 py-2 font-semibold text-white text-center rounded shadow whitespace-nowrap bg-{{group.color}}-700"
+                        colspan="{{ group.duration }}">
+                        <a href="" class="hover:underline truncate">
+                            {{ group.group.group_name }}
+                        </a>
+                    </td>
+                    {% else %}
+                    <td class="px-4 py-2 border border-gray-200"></td>
+                    {% endif %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+
+                {% if schedule_day|length == 0 %}
+                <tr>
+                    <td colspan="{{ times|length + 1 }}" class="px-6 py-6 text-center text-gray-500 italic">
+                        No timetable found for this day.
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+
+
+
+
+
+{% endblock %}

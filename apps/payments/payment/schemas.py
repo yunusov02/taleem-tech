@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 import uuid
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from apps.branch.schemas import BranchOnlyReadSchema
 from apps.student.schemas import StudentReadSchema
@@ -34,3 +34,4 @@ class PaymentReadSchema(BaseModel):
     author: UserReadOnlySchema
     created_at: datetime
 
+    model_config = ConfigDict(from_attributes=True)

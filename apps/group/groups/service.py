@@ -1,6 +1,7 @@
 from sqlmodel import select
 from apps.branch.models import Branch
 from apps.db.commands import custom_select
+from apps.room.models import Room
 from apps.service import BaseService
 from apps.dependencies import SessionDependency, CommonParametersDependency
 
@@ -60,22 +61,73 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
     async def get_timetable(
         cls,
         branch_id: str,
-        day: WeekDays,
+        day: str,
         session: SessionDependency,
-    ) -> list[Group]:
+    ) -> list[dict]:
         
-        print(day, day.value)
-        
+        # statement = (
+        #     custom_select(Group, None, Group.branch_id == branch_id)
+        #     .join(GroupTimes, GroupTimes.group_id == Group.id)
+        #     .where(GroupTimes.week_days == day)
+        # )
+
         statement = (
-            custom_select(Group, None, Group.branch_id == branch_id)
+            select(
+                Group.id.label("group_id"),
+                Group.name.label("group_name"),
+                Room.id.label("room_id"),
+                Room.name.label("room_name"),
+                GroupTimes.start_time.label("start_time"),
+                GroupTimes.end_time.label("end_time"),
+                GroupTimes.week_days.label("week_days"),
+            )
             .join(GroupTimes, GroupTimes.group_id == Group.id)
-            .where(GroupTimes.week_days == day.number)
+            .join(Room, Room.id == Group.room_id)
+            .where(GroupTimes.week_days == day)
+            .where(Group.branch_id == branch_id)
         )
 
-        groups = await session.exec(statement)
-        return groups.all()
+        rows = await session.exec(statement)
+        return rows.all()
+    
+    @classmethod
+    async def get_groups_by_room_and_day(
+        cls,
+        branch_id: str,
+        room_id: str,
+        day: str,
+        session: SessionDependency
+    ) -> list[dict]:
         
+        statement = (
+            select(
+                Group.name,
+                GroupTimes.start_time,
+                GroupTimes.end_time
+            )
+            .join(GroupTimes, GroupTimes.group_id == Group.id)
+            .join(Room, Room.id == Group.room_id)
+            .where(GroupTimes.week_days == day)
+            .where(Group.branch_id == branch_id)
+            .where(Room.id == room_id)
+        )
 
+        rows = await session.exec(statement)
+        return rows.all()
+    
+        
+"""
+select 
+    group.name, 
+    grouptimes.start_time, 
+    grouptimes.end_time, 
+    grouptimes.week_days
+from group
+join grouptimes on grouptimes.group_id = group.id
+where group.branch_id = '1234' and grouptimes.week_days = 'monday'
+
+
+"""
 
 
 class GroupTimesService(

@@ -6,6 +6,8 @@ from .views.students import students as students_router
 from .views.payments import payments as payment_router
 from .views.core import core as core_router
 from .views.users import users as user_router
+from .views.debtors import debtors_router
+from .views.timetable import timetable_router
 
 views_router = APIRouter()
 
@@ -16,5 +18,6 @@ views_router.include_router(group_router)
 views_router.include_router(payment_router)
 views_router.include_router(core_router)
 views_router.include_router(user_router)
-
+views_router.include_router(debtors_router)
+views_router.include_router(timetable_router)
 

@@ -1,6 +1,6 @@
 from decimal import Decimal
 import uuid
-from datetime import date
+from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 from apps.branch.schemas import BranchOnlyReadSchema
@@ -27,6 +27,7 @@ class StudentReadSchema(StudentBase):
     id: uuid.UUID
     sui: str
     balance: Decimal
+    created_at: datetime
     model_config = ConfigDict(from_attributes=True)
 
 

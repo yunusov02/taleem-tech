@@ -6,11 +6,15 @@
     <!-- Header -->
     <div class="flex items-center justify-between border-b pb-4 mb-6">
         <h1 class="text-2xl font-semibold text-gray-800">Invoice #</h1>
-        <span class="text-sm text-gray-500">{{ payment.created_at.strftime("%d %b %Y") }}</span>
+        <a href="#" class="inline-flex items-center justify-center px-4 py-2 bg-gray-200 text-gray-800 rounded-lg 
+          shadow-sm hover:bg-gray-300 hover:shadow-md transition duration-200">
+            <i class="fa-solid fa-eraser"></i>
+        </a>
+
     </div>
 
     <!-- Payment Details Table -->
-  <div class="overflow-x-auto mb-10">
+    <div class="overflow-x-auto mb-10">
         <table class="min-w-full border border-gray-200 rounded-xl overflow-hidden">
             <tbody class="divide-y divide-gray-200 text-gray-700">
                 <tr class="hover:bg-gray-50 transition-colors">
@@ -29,9 +33,9 @@
                     <td class="px-6 py-4 font-semibold text-gray-600">Status</td>
                     <td class="px-6 py-4">
                         {% if payment.status == "approved" %}
-                            <span class="bg-green-100 text-green-700 text-sm font-medium px-3 py-1 rounded-full">Paid</span>
+                        <span class="bg-green-100 text-green-700 text-sm font-medium px-3 py-1 rounded-full">Paid</span>
                         {% elif payment.status == "canceled" %}
-                            <span class="bg-red-100 text-red-700 text-sm font-medium px-3 py-1 rounded-full">Pending</span>
+                        <span class="bg-red-100 text-red-700 text-sm font-medium px-3 py-1 rounded-full">Pending</span>
                         {% endif %}
                     </td>
                 </tr>

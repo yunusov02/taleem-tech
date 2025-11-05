@@ -15,6 +15,7 @@ class GroupBaseSchema(BaseModel):
     course_id: uuid.UUID
     room_id: uuid.UUID
     teacher_id: uuid.UUID
+    author_id: uuid.UUID
 
     started_date: date | None
     end_date: date | None
@@ -38,6 +39,9 @@ class GroupReadSchema(BaseModel):
     end_date: date | None
     amount: int
     payment_type: GroupPaymentTypes
+
+    model_config = ConfigDict(from_attributes=True)
+
 
 
 class GroupTimesBaseSchema(BaseModel):
