@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+
+{% block content %}
+
+<div class="overflow-x-auto bg-white shadow-md rounded-lg pb-4">
+
+    {% include 'search_bar.html' %}
+    <!-- 
+    <div class="flex items-center gap-3 px-6 mb-6">
+        <a href="{{ url_for('students:student-list') }}?status=active" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 
+            rounded-lg hover:bg-blue-100 hover:text-blue-700 
+            transition-colors duration-200">
+            Active
+        </a>
+
+        <a href="{{ url_for('students:student-list') }}?status=freeze" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-50 
+            rounded-lg hover:bg-blue-100 hover:text-blue-700 
+            transition-colors duration-200">
+            Frozen
+        </a>
+
+        <a href="{{ url_for('students:student-list') }}?status=graduated" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-50 
+            rounded-lg hover:bg-blue-100 hover:text-blue-700 
+            transition-colors duration-200">
+            Graduated
+        </a>
+
+        <a href="{{ url_for('students:student-list') }}?status=all" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 
+            rounded-lg hover:bg-blue-100 hover:text-blue-700 
+            transition-colors duration-200">
+            All
+        </a>
+    </div> -->
+
+    <table class="min-w-full border-collapse text-sm text-left text-gray-700">
+        <thead class="bg-gray-100 text-gray-900 uppercase text-xs font-semibold">
+            <tr>
+                <th class="px-6 py-3 border-b">Full Name</th>
+                <th class="px-6 py-3 border-b">Username</th>
+                <th class="px-6 py-3 border-b">Phone Number</th>
+                <th class="px-6 py-3 border-b">Title</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for bre in branch_employees %}
+            <tr class="hover:bg-gray-50 transition">
+                <td class="px-6 py-4 font-medium text-gray-900">{{ bre.employee.first_name }} {{ bre.employee.last_name }}</td>
+                <td class="px-6 py-4 font-medium text-gray-900">{{ bre.employee.username }}</td>
+                <td class="px-6 py-4 font-medium text-gray-900">{{ bre.employee.phone_number }}</td>
+                <td class="px-6 py-4 font-medium text-gray-900">
+                    {% if bre.employee.title == "teacher" %}
+                    <span class="px-2 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full">Teacher</span>
+
+                    {% elif bre.employee.title == "admin" %}
+                    <span class="px-2 py-1 text-xs font-semibold text-red-700 bg-red-100 rounded-full">Admin</span>
+
+                    {% elif bre.employee.title == "manager" %}
+                    <span
+                        class="px-2 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">Manager</span>
+
+                    {% elif bre.employee.title == "hr" %}
+                    <span class="px-2 py-1 text-xs font-semibold text-pink-700 bg-pink-100 rounded-full">HR</span>
+
+                    {% elif bre.employee.title == "finance" %}
+                    <span
+                        class="px-2 py-1 text-xs font-semibold text-yellow-700 bg-yellow-100 rounded-full">Finance</span>
+
+                    {% elif bre.employee.title == "marketing" %}
+                    <span
+                        class="px-2 py-1 text-xs font-semibold text-purple-700 bg-purple-100 rounded-full">Marketing</span>
+
+                    {% elif bre.employee.title == "tech_staff" %}
+                    <span class="px-2 py-1 text-xs font-semibold text-indigo-700 bg-indigo-100 rounded-full">Tech
+                        Staff</span>
+
+                    {% elif bre.employee.title == "ceo" %}
+                    <span class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-200 rounded-full">CEO</span>
+
+                    {% else %}
+                    <span class="px-2 py-1 text-xs font-semibold text-gray-700 bg-gray-100 rounded-full">{{ bre.employee.title }}</span>
+                    {% endif %}
+                </td>
+
+            </tr>
+            {% endfor %}
+
+            {% if branch_employees|length == 0 %}
+            <tr>
+                <td colspan="5" class="px-6 py-6 text-center text-gray-500 italic">No Employees found.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    {% include 'pagination.html' %}
+
+</div>
+
+
+{% endblock %}

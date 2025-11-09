@@ -28,6 +28,23 @@ async def generate_fake_groups():
     }
 
 
+    def get_perfect_time():
+        base_dt = faker.date_time_this_year()
+
+        # Round nearest Hour
+        hour = base_dt.hour
+        minute = base_dt.minute
+
+        if minute >= 30:
+            hour += 1  # round up
+        hour %= 24
+
+        start_time = base_dt.replace(hour=hour, minute=0, second=0, microsecond=0).time()
+        end_time = base_dt.replace(hour=(hour+randint(2, 4)) % 24, minute=0, second=0, microsecond=0).time()
+
+        return start_time, end_time
+    
+
     async with AsyncSession(engine) as session:
 
         centres = await session.exec(select(Centre))
@@ -69,24 +86,7 @@ async def generate_fake_groups():
                     frequency = choice(list(Days))
                     days = week_days_data[frequency]
 
-                    base_dt = faker.date_time_this_year()
-
-                    # Round nearest Hour
-                    hour = base_dt.hour
-                    minute = base_dt.minute
-
-                    if minute >= 30:
-                        hour += 1  # round up
-                    hour %= 24 
-
-                    start_time = base_dt.replace(hour=hour, minute=0, second=0, microsecond=0).time()
-
-                    dt_start = datetime.combine(datetime.today(), start_time)
-                    dt_end = dt_start + timedelta(hours=randint(2, 5))
-                    end_time = dt_end.time()
-
-                    if end_time > time(0, 0, 0):
-                        end_time = time(23, 0, 0)
+                    start_time, end_time = get_perfect_time()
                     
                     for day in days:
                         group_times = GroupTimes(

@@ -15,17 +15,18 @@ from .settings import jwt_settings
 
 def register_middleware(app: FastAPI):
 
-    # @app.middleware("http")
-    # async def custom_logging(request: Request, call_next):
-    #     start_time = time.time()
+    @app.middleware("http")
+    async def custom_logging(request: Request, call_next):
+        start_time = time.time()
 
-    #     response = await call_next(request)
-    #     processing_time = time.time() - start_time
+        response = await call_next(request)
+        
+        processing_time = time.time() - start_time
 
-    #     message = f"{request.client.host}:{request.client.port} - {request.method} - {request.url.path} - {response.status_code} completed after {processing_time}s"
+        message = f"{request.client.host}:{request.client.port} - {request.method} - {request.url.path} - {response.status_code} completed after {processing_time}s"
 
-    #     print(message)
-    #     return response
+        print(message)
+        return response
 
     app.add_middleware(
         CORSMiddleware,
