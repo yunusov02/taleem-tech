@@ -11,7 +11,8 @@ from sqlmodel import select
 from faker import Faker
 
 from apps.marketing.models import Leads
-from apps.types import LeadSource, LeadStatus
+from apps.types import LeadSource, LeadStatus, UserTypes
+from apps.users.models import Users
 
 
 faker = Faker()
@@ -30,6 +31,8 @@ async def generate_fake_marketing_data():
             branches = await session.exec(select(Branch).where(Branch.centre_id == centre.id))
             branches = branches.all()
 
+            admin = await session.exec(select(Users).where(Users.centre_id == centre.id).where(Users.title == UserTypes.ADMIN))
+
             for _ in range(50):
                 
                 lead = Leads(
@@ -39,6 +42,7 @@ async def generate_fake_marketing_data():
                     source=random.choice(list(LeadSource)),
                     phone_number=faker.phone_number(),
                     notes=faker.text(max_nb_chars=15),
+                    author=admin
                 )
 
                 session.add(lead)

@@ -35,6 +35,9 @@ def set_flash_message(request: Request, message: str, category: str = 'info'):
 
 
 def get_flashed_messages(request: Request):
+    """
+    Retrieve and clear flash messages from the session
+    """
 
     messages = request.session.pop("flash_messages", [])
     return messages

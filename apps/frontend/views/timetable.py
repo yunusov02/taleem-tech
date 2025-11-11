@@ -87,8 +87,9 @@ async def time_table(
         day = today.strftime("%A").lower()
 
     schedule_day = await generate_time_table(branch_id=user["branch_id"], day=day, session=session)
-
     times = generate_times()
+    rooms = await RoomService.get_rooms_by_branch(branch_id=user["branch_id"], session=session, commons=None)
+    groups = await GroupService.get_timetable(user['branch_id'], day, session)
 
     return templates.TemplateResponse(
         "groups/timetable.html",
@@ -96,8 +97,11 @@ async def time_table(
             "request": request,
             "schedule_day": schedule_day,
             "times": times,
+            "rooms": rooms,
+            "groups": groups,
             "day": day,
             "user": user,
             "week_days": list(WeekDays)
         }
     )
+

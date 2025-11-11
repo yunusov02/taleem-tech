@@ -2,6 +2,7 @@ from apps.branch.models import Branch
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.service import BaseService
+from apps.types import PaymentTypes
 
 from .models import Payment
 from .schemas import (
@@ -35,14 +36,14 @@ class PaymentService(
         branch_id: str,
         session: SessionDependency,
         commons: CommonParametersDependency,
-        payment_type: str | None = 'all'
+        payment_type: PaymentTypes | None
     ) -> list[PaymentReadSchema]:
         
         statement = custom_select(
             Payment, 
             commons, 
             Payment.branch_id == branch_id, 
-            Payment.type == payment_type if payment_type != 'all' else True
+            Payment.type == payment_type if payment_type is not None else True
         )
 
         payments = await session.exec(statement)
@@ -56,11 +57,11 @@ class PaymentService(
         centre_id,
         session: SessionDependency,
         commons: CommonParametersDependency,
-        payment_type: str | None = 'all'
+        payment_type: PaymentTypes | None
     ) -> list[PaymentReadSchema]:
         
         statement = (
-            custom_select(Payment, commons, Payment.type == payment_type if payment_type != 'all' else True)
+            custom_select(Payment, commons, Payment.type == payment_type if payment_type is not None else True)
             .join(Branch)
             .where(Branch.centre_id == centre_id)
         )

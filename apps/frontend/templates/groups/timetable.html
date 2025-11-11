@@ -6,7 +6,7 @@
 <div class="container">
 
     <div class="flex items-center gap-3 px-6 mb-6 pt-9">
-       {% for d in week_days %}
+        {% for d in week_days %}
         <a href="{{ url_for('timetable') }}?day={{ d.value }}" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 
             rounded-lg hover:bg-blue-100 hover:text-blue-700 
             transition-colors duration-200">
@@ -17,7 +17,7 @@
 
 
     <div class="overflow-x-auto mt-3 mb-6 max-">
-        <h5 class="text-xl font-bold text-gray-800 mb-4">TimeTable</h5>
+        <h5 class="text-xl font-bold text-gray-800 mb-4">TimeTable - {{ day|title }}</h5>
 
         <table class="min-w-max border-collapse text-sm text-left text-gray-700 shadow rounded-lg overflow-hidden">
             <thead class="bg-gray-100 text-gray-900 uppercase text-xs font-semibold">
@@ -58,7 +58,6 @@
         </table>
     </div>
 
-</div>
 
 
 

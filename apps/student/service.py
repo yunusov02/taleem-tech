@@ -6,6 +6,7 @@ from apps.branch.models import Branch
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.db.commands import custom_select, custom_delete, custom_update
 from apps.service import BaseService
+from apps.types import StudentType
 
 from .models import Student, StudentInfo
 from .schemas import (
@@ -28,14 +29,14 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
         branch_id: str,
         session: SessionDependency,
         commons: CommonParametersDependency,
-        status: str | None = 'all'
+        status: StudentType | None
     ) -> list[Student] | None:
 
         statement = custom_select(
             Student, 
             commons, 
             Student.branch_id == branch_id,
-            Student.status == status if status != 'all' else True
+            Student.status == status if status is not None else True
         )
 
         students = await session.exec(statement)
@@ -47,17 +48,14 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
         centre: str,
         session: SessionDependency,
         commons: CommonParametersDependency,
-        status: str | None = 'all'
+        status: StudentType | None
     ) -> list[Student] | None:
-        
-        if status is None:
-            status = 'all'
-        
+                
         statement = (
             custom_select(Student, commons)
             .join(Branch)
             .where(Branch.centre_id == centre)
-            .where(Student.status == status if status != 'all' else True) 
+            .where(Student.status == status if status is not None else True) 
         )
 
         students = await session.exec(statement)

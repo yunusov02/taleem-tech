@@ -43,13 +43,26 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
         centre_id: str,
         session: SessionDependency,
         commons: CommonParametersDependency,
+        week_days: WeekDays | None = None
     ) -> list[GroupReadSchema] | None:
         
-        statement = (
-            custom_select(Group, commons)
-            .join(Branch)
-            .where(Branch.centre_id == centre_id)
-        )
+        if week_days is not None:
+            statement = (
+                custom_select(Group, commons)
+                .join(Branch)
+                .where(Branch.centre_id == centre_id)
+                .where(
+                    Group.id.in_(
+                        select(GroupTimes.group_id).where(GroupTimes.week_days == week_days)
+                    )
+                )
+            )
+        else:
+            statement = (
+                custom_select(Group, commons)
+                .join(Branch)
+                .where(Branch.centre_id == centre_id)
+            )
 
         groups = await session.exec(statement)
 

@@ -1,8 +1,10 @@
 from sqlmodel import select
+from apps.branch.models import Branch
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.hr.models import BranchEmployees
 from apps.service import BaseService
+from apps.types import InvoiceTypes
 from .schemas import (
     InvoiceCreateSchema,
     InvoiceReadSchema,
@@ -25,16 +27,41 @@ class InvoiceService(BaseService[Invoice, InvoiceCreateSchema, InvoiceUpdateSche
         cls,
         branch_id: str,
         session: SessionDependency,
-        commons: CommonParametersDependency
+        commons: CommonParametersDependency,
+        invoice_type: InvoiceTypes | None = None
     ) -> list[InvoiceReadSchema] | None:
         
-        statement = custom_select(Invoice, commons, Invoice.branch_id == branch_id)
+        statement = custom_select(
+            Invoice, 
+            commons, 
+            Invoice.branch_id == branch_id, 
+            Invoice.type == invoice_type if invoice_type is not None else True
+        )
 
         invoices = await session.exec(statement)
 
         return invoices.all()
+    
 
+    @classmethod
+    async def get_centre_invocies(
+        cls,
+        centre_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency,
+        invoice_type: InvoiceTypes | None = None
+    ) -> list[InvoiceReadSchema] | None:
+        
+        statement = (
+            custom_select(Invoice, commons)
+            .join(Branch)
+            .where(Branch.centre_id == centre_id)
+            .where(Invoice.type == invoice_type if invoice_type is not None else True)
+        )
 
+        invoices = await session.exec(statement)
+
+        return invoices.all()
 
 
 class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema]):

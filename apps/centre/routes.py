@@ -1,6 +1,12 @@
 from fastapi import APIRouter, Depends, Form, HTTPException, status
-from typing import Annotated, List
+from typing import Annotated, List, Optional
 
+from apps.finance.schemas import InvoiceReadSchema
+from apps.finance.service import InvoiceService
+from apps.marketing.schemas import LeadReadSchema
+from apps.marketing.service import LeadService
+from apps.payments.payment.schemas import PaymentReadSchema
+from apps.payments.payment.service import PaymentService
 from apps.users.models import Users
 
 from .models import Centre
@@ -22,12 +28,15 @@ from apps.course.service import CourseService
 from apps.student.schemas import StudentReadSchema
 from apps.student.service import StudentService
 
+from apps.group.groups.service import GroupService
+from apps.group.groups.schemas import GroupReadSchema
+
 from apps.users.schemas import UserReadSchema
 from apps.users.service import UserService
 
 from apps.auth.dependencies import RoleChecker
 from apps.auth.utils import verify_centre
-from apps.types import UserTypes
+from apps.types import InvoiceTypes, LeadStatus, PaymentTypes, StudentType, UserTypes, WeekDays
 from apps.errors import ResourceNotFound
 
 
@@ -147,14 +156,104 @@ async def get_centre_students(
     centre_id: Annotated[str, Depends(verify_centre)],
     session: SessionDependency,
     commons: CommonParametersDependency,
+    status: Optional[StudentType] = None
 ) -> List[StudentReadSchema]:
 
-    students = await StudentService.get_students_by_centre(centre_id, session, commons)
+    students = await StudentService.get_students_by_centre(centre_id, session, commons, status)
 
     if students is None:
         raise ResourceNotFound("Centre")
 
     return students
+
+
+@router.get(
+    "/{centre_id}/groups",
+    response_model=List[GroupReadSchema],
+    dependencies=[
+        Depends(RoleChecker([UserTypes.ADMIN, UserTypes.MANAGER, UserTypes.CEO]))
+    ],
+)
+async def get_centre_groups(
+    centre_id: Annotated[str, Depends(verify_centre)],
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+    week_days: Optional[WeekDays] = None
+) -> List[GroupReadSchema]:
+
+    groups = await GroupService.get_groups_by_centre(centre_id, session, commons, week_days)
+
+    if groups is None:
+        raise ResourceNotFound("Centre")
+
+    return groups
+
+
+@router.get(
+    "/{centre_id}/payments",
+    response_model=List[PaymentReadSchema],
+    dependencies=[
+        Depends(RoleChecker([UserTypes.CEO]))
+    ],
+)
+async def get_centre_payments(
+    centre_id: Annotated[str, Depends(verify_centre)],
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+    payment_type: Optional[PaymentTypes] = None
+) -> List[PaymentReadSchema]:
+    
+    payments = await PaymentService.get_payments_by_centre(centre_id, session, commons, payment_type)
+
+    if payments is None:
+        ResourceNotFound("Payment")
+
+    return payments
+
+
+@router.get(
+    "/{centre_id}/invoices",
+    response_model=List[InvoiceReadSchema],
+    dependencies=[
+        Depends(RoleChecker([UserTypes.CEO]))
+    ]
+)
+async def get_centre_invoices(
+    centre_id: Annotated[str, Depends(verify_centre)],
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+    invoice_type: Optional[InvoiceTypes] = None
+) -> List[InvoiceReadSchema]:
+
+    invoices = await InvoiceService.get_centre_invocies(centre_id, session, commons, invoice_type)
+
+    if invoices is None:
+        ResourceNotFound("Invoice")
+
+    return invoices
+
+
+@router.get(
+    "/{centre_id}/leads",
+    response_model=List[LeadReadSchema],
+    dependencies=[
+        Depends(RoleChecker([UserTypes.ADMIN, UserTypes.MANAGER, UserTypes.CEO]))
+    ],
+)
+async def get_centre_leads(
+    centre_id: Annotated[str, Depends(verify_centre)],
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+    lead_status: Optional[LeadStatus] = None
+) -> List[LeadReadSchema]:
+    
+    leads = await LeadService.get_centre_leads(centre_id, session, commons, lead_status)
+
+    if leads is None:
+        ResourceNotFound("Leads")
+
+    return leads
+
 
 
 @router.get(
@@ -168,12 +267,13 @@ async def get_centre_users(
     centre_id: Annotated[str, Depends(verify_centre)],
     session: SessionDependency,
     commons: CommonParametersDependency,
+    user_title: Optional[UserTypes] = None
 ) -> List[UserReadSchema]:
 
-    users = await UserService.get_users_by_centre(centre_id, session, commons)
+    users = await UserService.get_users_by_centre(centre_id, session, commons, user_title)
 
     if users is None:
-        raise ResourceNotFound("Centre")
+        raise ResourceNotFound("Users")
 
     return users
 
@@ -190,3 +290,5 @@ async def get_centre_ceo(
         raise ResourceNotFound("Centre")
 
     return ceo
+
+

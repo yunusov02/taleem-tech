@@ -1,7 +1,9 @@
 import uuid
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
+from apps.branch.schemas import BranchOnlyReadSchema
 from apps.types import LeadSource, LeadStatus
+from apps.users.schemas import UserReadOnlySchema
 
 
 class LeadBaseSchema(BaseModel):
@@ -15,8 +17,10 @@ class LeadBaseSchema(BaseModel):
 
 class LeadReadSchema(LeadBaseSchema):
     id: uuid.UUID
-    author_id: uuid.UUID
-    branch_id: uuid.UUID
+    author: UserReadOnlySchema | None
+    branch: BranchOnlyReadSchema
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class LeadCreateSchema(LeadBaseSchema):
