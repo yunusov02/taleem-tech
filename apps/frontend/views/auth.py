@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
@@ -51,8 +51,9 @@ async def login_submit(request: Request, session: SessionDependency):
             data= user_data,
             expires_delta=timedelta(minutes=jwt_settings.ACCESS_TOKEN_EXPIRES_MINUTES)            
         )
-
-        response = RedirectResponse(url="/home", status_code=303)
+        
+        response = RedirectResponse(url=request.url_for("home"), status_code=status.HTTP_303_SEE_OTHER)
+        
         response.set_cookie(
             key="access_token", 
             value=token, 

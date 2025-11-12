@@ -32,6 +32,7 @@ async def generate_fake_marketing_data():
             branches = branches.all()
 
             admin = await session.exec(select(Users).where(Users.centre_id == centre.id).where(Users.title == UserTypes.ADMIN))
+            admin = admin.all()
 
             for _ in range(50):
                 
@@ -42,7 +43,7 @@ async def generate_fake_marketing_data():
                     source=random.choice(list(LeadSource)),
                     phone_number=faker.phone_number(),
                     notes=faker.text(max_nb_chars=15),
-                    author=admin
+                    author=random.choice(admin)
                 )
 
                 session.add(lead)

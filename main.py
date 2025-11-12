@@ -1,10 +1,9 @@
-import os
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
-from apps.db.engine import create_db_and_tables
 from apps.routes import api_router, API_PREFIX
-from apps.middleware import register_middleware
-from apps.frontend.main import views
+
+from apps.middleware_setup import register_middleware
+from apps.frontend_setup import frontend_setup
+from apps.admin_setup import admin_setup
 
 app = FastAPI(
     title="The Taleem ERP",
@@ -13,14 +12,26 @@ app = FastAPI(
     openapi_url=f"{API_PREFIX}/openapi.json"
 )
 
+# middleware
 register_middleware(app)
 
-
+# api
 app.include_router(api_router)
 
 # frontend
-app.mount("/static", StaticFiles(directory="apps/frontend/static"), name="static")
-app.include_router(views, include_in_schema=False)
+frontend_setup(app)
+
+# admin setup
+admin_setup(app)
 
 
+if __name__ == "__main__":
+    import uvicorn
 
+    uvicorn.run(
+        "main:app",
+        host="localhost",
+        port=8000,
+        reload=True,
+        log_level="info",
+    )

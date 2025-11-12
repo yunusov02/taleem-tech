@@ -24,12 +24,12 @@ async def generate_fake_users():
         centres = await session.exec(statement)
 
         for centre in centres.all():
-            for type in UserTypes:
+            for ty in UserTypes:
 
-                if type == UserTypes.CEO:
+                if ty == UserTypes.CEO:
                     count_of_users = 1
                 else:
-                    count_of_users = randint(3, 7) if type == UserTypes.TEACHER else randint(1, 2)
+                    count_of_users = randint(3, 7) if ty == UserTypes.TEACHER else randint(1, 2)
 
                 for _ in range(count_of_users):
                     try:
@@ -41,7 +41,7 @@ async def generate_fake_users():
                             email=faker.email(),
                             phone_number=_fake_uzb_phone(faker),
                             centre=centre,
-                            title=type
+                            title=ty
                         )
 
                         session.add(user)

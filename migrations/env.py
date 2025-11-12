@@ -39,6 +39,8 @@ from apps.finance.models import Invoice, Salary
 from apps.marketing.models import Leads
 from apps.payments.payment.models import Payment
 
+from apps.admin.models import AdminUser
+
 target_metadata = SQLModel.metadata
 
 # other values from the config, defined by the needs of env.py,

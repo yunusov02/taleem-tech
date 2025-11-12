@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     DB_HOST: str
     DB_PORT: str
     DB_NAME: str
+    REDIS_HOST: str
+    REDIS_PORT: int
 
     @property
     def database_url(self):
@@ -31,6 +33,11 @@ class Settings(BaseSettings):
             f"postgresql+asyncpg://{self.DB_USER}:{password}"
             f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
         )
+    
+    @property
+    def redis_url(self):
+        # redis://localhost:6173
+        return f"redis://{self.REDIS_HOST}:{self.REDIS_PORT}"
 
 
 class JWTSettings(BaseSettings):

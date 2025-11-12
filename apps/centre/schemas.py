@@ -51,3 +51,19 @@ class CentreUpdateSchema(CentreBaseSchema):
 
 class CentreReadSchema(CentreBaseSchema):
     id: uuid.UUID
+
+
+
+class CentreReadWithCEO(CentreReadSchema):
+    centre_id: uuid.UUID
+    centre_name: str
+    centre_phone: Optional[str] = None
+    centre_description: Optional[str] = None
+
+    ceo_id: uuid.UUID
+    ceo_first_name: str
+    ceo_last_name: str
+    ceo_email: Optional[str] = None
+    ceo_phone_number: str
+
+    

@@ -24,12 +24,10 @@ class Users(SoftDelete, table=True):
     centre_id: uuid.UUID = Field(foreign_key="centre.id")
     centre: Centre = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
 
-    title: str | None
+    title: str = Field(default=UserTypes.TEACHER, nullable=False, index=True)
 
     is_active: bool = Field(default=True, nullable=False, index=True)
     is_verified: bool = Field(default=False, nullable=False, index=True)
-
-    is_superuser: bool = Field(default=False, nullable=False)
 
     def __repr__(self):
         return f"User: {self.username}"
