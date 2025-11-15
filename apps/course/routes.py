@@ -9,27 +9,6 @@ from .schemas import CourseCreateSchema, CourseReadSchema, CourseUpdateSchema
 router = APIRouter()
 
 
-@router.get("/", response_model=list[CourseReadSchema])
-async def get_all_courses(
-    session: SessionDependency, commons: CommonParametersDependency
-) -> list[CourseReadSchema] | None:
-    courses = await CourseService.get_all(session, commons)
-    return courses
-
-
-@router.get("/{course_id}", response_model=CourseReadSchema)
-async def get_course_by_id(
-    course_id: str, session: SessionDependency
-) -> CourseReadSchema | dict:
-
-    course = await CourseService.get_by_id(course_id, session)
-
-    if course is None:
-        raise ResourceNotFound("Course")
-
-    return course
-
-
 @router.get("/parent/{parent_id}", response_model=list[CourseReadSchema])
 async def get_parent_courses(
     parent_id: str, session: SessionDependency, commons: CommonParametersDependency

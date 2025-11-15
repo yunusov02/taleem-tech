@@ -87,3 +87,14 @@ class GroupTimeTableSchema(BaseModel):
     end_time: time | None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class TimeTableSchema(BaseModel):
+    group_id: uuid.UUID
+    group_name: str
+    room_id: uuid.UUID
+    room_name: str
+    start_time: time
+    end_time: time
+    week_days: WeekDays
+

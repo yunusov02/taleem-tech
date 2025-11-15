@@ -1,6 +1,5 @@
 import asyncio
 
-from .apps_data.admin_user import generate_fake_admin
 from .apps_data.centre import generate_fake_centre
 from .apps_data.branch import generate_fake_branch
 from .apps_data.course import generate_fake_course
@@ -21,9 +20,6 @@ async def main():
 
     print("\n\nGenerating fake data...\n\n")
     
-    await generate_fake_admin()
-    print("✅ Admin user created.")
-
     await generate_fake_centre()
     print("✅ Centres created.")
 

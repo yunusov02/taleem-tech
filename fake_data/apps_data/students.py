@@ -25,7 +25,7 @@ async def generate_fake_students():
 
         for branch in branches.all():
 
-            count_of_students = randint(8, 15)
+            count_of_students = randint(20, 30)
 
             for _ in range(count_of_students):
                 

@@ -29,18 +29,17 @@ async def generate_fake_groups():
 
 
     def get_perfect_time():
-        base_dt = faker.date_time_this_year()
 
-        # Round nearest Hour
-        hour = base_dt.hour
-        minute = base_dt.minute
+        start_time, end_time = None, None
 
-        if minute >= 30:
-            hour += 1  # round up
-        hour %= 24
+        while True:
+            start_hour = randint(6, 23)
+            end_hour = randint(6, 23)
 
-        start_time = base_dt.replace(hour=hour, minute=0, second=0, microsecond=0).time()
-        end_time = base_dt.replace(hour=(hour+randint(2, 4)) % 24, minute=0, second=0, microsecond=0).time()
+            if start_hour < end_hour:
+                start_time = time(start_hour, 0, 0, 0)
+                end_time = time(end_hour, 0, 0, 0)
+                break
 
         return start_time, end_time
     

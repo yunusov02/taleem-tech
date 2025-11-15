@@ -1,3 +1,4 @@
+from datetime import date
 from sqlmodel import select
 from apps.branch.models import Branch
 from apps.db.commands import custom_select
@@ -13,6 +14,7 @@ from apps.group.groups.schemas import (
     GroupTimesReadSchema,
     GroupTimesCreateSchema,
     GroupTimesUpdateSchema,
+    TimeTableSchema,
 )
 from apps.types import WeekDays
 
@@ -26,11 +28,23 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
         cls, 
         branch_id: str, 
         session: SessionDependency,
-        commons: CommonParametersDependency
+        commons: CommonParametersDependency,
+        week_days: WeekDays | None = None
     ) -> list[GroupReadSchema] | None:
         
 
-        statement = custom_select(Group, commons, Group.branch_id == branch_id)
+        if week_days is not None:
+            statement = (
+                custom_select(Group, commons, Group.branch_id == branch_id)
+                .where(
+                    Group.id.in_(
+                        select(GroupTimes.group_id).where(GroupTimes.week_days == week_days)
+                    )
+                )
+            )
+        else:
+            statement = custom_select(Group, commons, Group.branch_id == branch_id)
+
         
         groups = await session.exec(statement)
         
@@ -74,16 +88,16 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
     async def get_timetable(
         cls,
         branch_id: str,
-        day: str,
         session: SessionDependency,
-    ) -> list[dict]:
+        day: WeekDays | None = None,
+    ) -> list[TimeTableSchema]:
         
-        # statement = (
-        #     custom_select(Group, None, Group.branch_id == branch_id)
-        #     .join(GroupTimes, GroupTimes.group_id == Group.id)
-        #     .where(GroupTimes.week_days == day)
-        # )
-
+        if day is None:
+            today = date.today()
+            day = today.strftime("%A").lower()
+        else:
+            day = day.value
+        
         statement = (
             select(
                 Group.id.label("group_id"),
@@ -101,8 +115,10 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
         )
 
         rows = await session.exec(statement)
+
         return rows.all()
     
+
     @classmethod
     async def get_groups_by_room_and_day(
         cls,

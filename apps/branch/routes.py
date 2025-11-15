@@ -1,19 +1,31 @@
-from typing import List
+from datetime import date
+from typing import List, Optional
 from fastapi import APIRouter, status
 
-from apps.dependencies import SessionDependency, CommonParametersDependency
+from apps.dependencies import CommonParametersDependency, SessionDependency
+from apps.errors import ResourceNotFound
+from apps.types import InvoiceTypes, LeadStatus, PaymentTypes, WeekDays
+
+
 from apps.finance.schemas import InvoiceReadSchema
 from apps.finance.service import InvoiceService
-from apps.group.groups.schemas import GroupDetailSchema, GroupReadSchema, GroupTimeTableSchema
+
+from apps.group.groups.schemas import (
+    GroupDetailSchema, 
+    GroupReadSchema,
+    GroupTimeTableSchema,
+    TimeTableSchema
+)
 from apps.group.groups.service import GroupService
+
 from apps.hr.schemas import BranchEmployeeReadSchema
 from apps.hr.service import BranchEmployeesService
-from apps.types import WeekDays
 
-from .models import Branch
-from .service import BranchService
+from apps.marketing.schemas import LeadReadSchema
+from apps.marketing.service import LeadService
 
-from .schemas import BranchCreateSchema, BranchReadSchema, BranchUpdateSchema
+from apps.payments.payment.schemas import PaymentReadSchema
+from apps.payments.payment.service import PaymentService
 
 from apps.room.schemas import RoomOnlyReadSchema, RoomReadSchema
 from apps.room.service import RoomService
@@ -21,7 +33,9 @@ from apps.room.service import RoomService
 from apps.student.schemas import StudentReadSchema
 from apps.student.service import StudentService
 
-from apps.errors import ResourceNotFound
+from .models import Branch
+from .schemas import BranchCreateSchema, BranchReadSchema, BranchUpdateSchema
+from .service import BranchService
 
 router = APIRouter()
 
@@ -86,6 +100,10 @@ async def get_branch_rooms(
 ) -> List[RoomOnlyReadSchema] | None:
 
     rooms = await RoomService.get_rooms_by_branch(branch_id, session, commons)
+
+    if rooms is None:
+        ResourceNotFound("Room")
+
     return rooms
 
 
@@ -95,6 +113,10 @@ async def get_branch_students(
 ) -> List[StudentReadSchema] | None:
 
     students = await StudentService.get_students_by_branch(branch_id, session, commons)
+    
+    if students is None:
+        ResourceNotFound("Students")
+
     return students
 
 
@@ -103,9 +125,13 @@ async def get_branch_groups(
     branch_id: str,
     session: SessionDependency,
     commons: CommonParametersDependency,
+    week_days: Optional[WeekDays] = None
 ) -> List[GroupReadSchema] | None:
     
-    groups = await GroupService.get_groups_by_branch(branch_id, session, commons)
+    groups = await GroupService.get_groups_by_branch(branch_id, session, commons, week_days)
+
+    if groups is None:
+        ResourceNotFound("Groups")
 
     return groups
 
@@ -119,6 +145,9 @@ async def get_branch_employees(
     
     branch_employees = await BranchEmployeesService.get_employees_by_branch(branch_id, session, commons)
 
+    if branch_employees is None:
+        ResourceNotFound("Branch Employees")
+
     return branch_employees
 
 
@@ -126,36 +155,61 @@ async def get_branch_employees(
 async def get_branch_invoices(
     branch_id: str,
     session: SessionDependency,
-    commons: CommonParametersDependency
+    commons: CommonParametersDependency,
+    invoice_type: Optional[InvoiceTypes] = None
 ) -> list[InvoiceReadSchema] | None:
 
-    invoices = await InvoiceService.get_branch_invoices(branch_id, session, commons)
+    invoices = await InvoiceService.get_branch_invoices(branch_id, session, commons, invoice_type)
+
+    if invoices is None:
+        ResourceNotFound("Invoices")
 
     return invoices
 
 
-@router.get("/{branch_id}/", response_model=list[GroupTimeTableSchema])
+@router.get("/{centre_id}/payments", response_model=list[PaymentReadSchema])
+async def get_branch_payments(
+    branch_id: str,
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+    payment_type: Optional[PaymentTypes] = None
+) -> list[PaymentReadSchema] | None:
+    
+    payments = await PaymentService.get_payments_by_branch(branch_id, session, commons, payment_type)
+
+    if payments is None:
+        raise ResourceNotFound("Payments")
+    
+    return payments
+
+
+@router.get("{branch_id}/leads", response_model=list[LeadReadSchema])
+async def get_branch_leads(
+    branch_id: str,
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+    lead_status: Optional[LeadStatus] = None
+) -> list[LeadReadSchema] | None:
+    
+    leads = await LeadService.get_branch_leads(branch_id, session, commons, lead_status)
+
+    if leads is None:
+        raise ResourceNotFound("Leads")
+    
+    return leads
+
+
+@router.get("/{branch_id}/timetable", response_model=list[TimeTableSchema])
 async def get_branch_timetable(
     branch_id: str,
-    day: WeekDays,
-    session: SessionDependency
-) -> list[GroupTimeTableSchema] | None: 
-    
-    groups = await GroupService.get_timetable(branch_id, day, session)
+    session: SessionDependency,
+    day: Optional[WeekDays] = None
+) -> list[TimeTableSchema] | None: 
 
-    timetable = [
-        GroupTimeTableSchema.model_validate(
-            {
-                'name': group.name,
-                'teacher': group.teacher,
-                'start_time': time.start_time,
-                'end_time': time.end_time
-            }
-        ) 
-        for group in groups
-        for time in group.times
-        if time.week_days == day.number
-    ]
+    timetable = await GroupService.get_timetable(branch_id, session, day)
+
+    if timetable is None:
+        ResourceNotFound("TimeTable")
 
     return timetable
 
