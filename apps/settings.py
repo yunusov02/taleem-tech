@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     REDIS_HOST: str
     REDIS_PORT: int
 
+    ADMIN_USERNAME: str
+    ADMIN_PASSWORD: str
+
     @property
     def database_url(self):
         password = urllib.parse.quote_plus(self.DB_PASSWORD)
