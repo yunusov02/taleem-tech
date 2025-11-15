@@ -4,7 +4,7 @@ from fastapi import APIRouter, status
 
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.errors import ResourceNotFound
-from apps.types import InvoiceTypes, LeadStatus, PaymentTypes, WeekDays
+from apps.types import InvoiceTypes, LeadStatus, PaymentTypes, UserTypes, WeekDays
 
 
 from apps.finance.schemas import InvoiceReadSchema
@@ -140,10 +140,11 @@ async def get_branch_groups(
 async def get_branch_employees(
     branch_id: str,
     session: SessionDependency,
-    commons: CommonParametersDependency
+    commons: CommonParametersDependency,
+    title: Optional[UserTypes] = None
 ) -> list[BranchEmployeeReadSchema]:
     
-    branch_employees = await BranchEmployeesService.get_employees_by_branch(branch_id, session, commons)
+    branch_employees = await BranchEmployeesService.get_employees_by_branch(branch_id, session, commons, title)
 
     if branch_employees is None:
         ResourceNotFound("Branch Employees")

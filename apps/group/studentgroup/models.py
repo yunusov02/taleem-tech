@@ -1,7 +1,7 @@
 from datetime import datetime
 import uuid
 
-from sqlmodel import Field, Relationship
+from sqlmodel import Field, Relationship, UniqueConstraint
 from apps.db.basemodel import SoftDelete
 
 from apps.student.models import Student
@@ -27,6 +27,13 @@ class StudentGroup(SoftDelete, table=True):
         back_populates="studentgroup",
         sa_relationship_kwargs={"lazy": "selectin"}
     )
+
+    model_config = {
+        "table_args": (
+            UniqueConstraint("student_id", "group_id", name="uq_student_group"),
+        )
+    }
+
 
 
 

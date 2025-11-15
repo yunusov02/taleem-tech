@@ -34,15 +34,18 @@ class BranchEmployeesService(
         branch_id: str, 
         session: SessionDependency, 
         commons: CommonParametersDependency,
-        title: UserTypes | None
+        title: UserTypes | None = None
     ) -> list[BranchEmployeeReadSchema]:
 
         # Base query
-        statement = custom_select(BranchEmployees, commons, BranchEmployees.branch_id == branch_id)
-
-        # Join the Employee table to filter by title
-        if title is not None:
-            statement = statement.join(BranchEmployees.employee).where(Users.title == title)
+        if title is  None:
+            statement = custom_select(BranchEmployees, commons, BranchEmployees.branch_id == branch_id)
+        else:
+            statement = (
+                custom_select(BranchEmployees, commons, BranchEmployees.branch_id == branch_id)
+                .join(Users)
+                .where(Users.title == title)
+            )
 
         branch_employees = await session.exec(statement)
 

@@ -129,6 +129,21 @@ async def edit_branch(
 
         branch_to_update = await BranchService.update(branch.id, branch_data, session)
 
+        if branch_to_update is None:
+            set_flash_message(request, "Branch Not Found", category="error")
+            return RedirectResponse(
+                url=request.url_for("branch:branch-list"),
+                status_code=303
+            )
+        
+        set_flash_message(request, "Branch Successfully updated", category="sucess")
+
+        return templates.TemplateResponse(
+            request=request,
+            name=""
+        )
+
+
         
 
 
