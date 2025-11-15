@@ -1,3 +1,4 @@
+from typing import Optional
 from fastapi import APIRouter, HTTPException, Depends, Request, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
 
@@ -5,6 +6,7 @@ from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.frontend.utils import require_login
 from apps.payments.payment.service import PaymentService
 from apps.auth.utils import get_current_user_jinja
+from apps.types import PaymentTypes
 
 from ..config import templates
 
@@ -19,7 +21,7 @@ async def get_all_payments(
     session: SessionDependency,
     commons: CommonParametersDependency,
     user: dict = None,
-    payment_type: str | None = Query("all"),
+    payment_type: Optional[PaymentTypes] = Query(None)
 ):
 
     if user.get("branch_id") is not None:

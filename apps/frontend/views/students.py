@@ -1,3 +1,5 @@
+from ast import List
+from typing import Optional
 from fastapi import APIRouter, Depends, Request, HTTPException, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi import Query
@@ -10,6 +12,7 @@ from apps.payments.payment.service import PaymentService
 from apps.student.schemas import StudentCreateSchema, StudentDetailSchema, StudentInfoCreateSchema, StudentInfoReadSchema, StudentReadSchema
 from apps.student.service import StudentInfoService, StudentService
 from apps.dependencies import SessionDependency, CommonParametersDependency
+from apps.types import StudentType
 
 from ..config import templates
 from ..forms.students import StudentCreateForm
@@ -24,7 +27,7 @@ async def get_all_students(
     request: Request,
     session: SessionDependency,
     commons: CommonParametersDependency,
-    status: str | None = Query('all'),
+    status: Optional[StudentType] = Query(None),
     user: dict = None,  # user will be injected by decorator
 ):
     
