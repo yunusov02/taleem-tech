@@ -34,7 +34,6 @@ class BranchCreateForm(Form):
     
 
 class RoomCreateForm(Form):
-
     name = StringField(label="Name", validators=[DataRequired(), Length(2, 30)])
     capacity = IntegerField(label="Capacity", validators=[Optional(), NumberRange(min=1)])
 
@@ -46,18 +45,18 @@ class CourseCreateForm(Form):
 
     parent = SelectField(
         label="Parent Course",
-        choices=[],
+        choices=[("", "-")],
         validators=[Optional()]
     )
 
     @classmethod
-    async def create(cls, centre_id, session):
+    async def create(cls, centre_id: str, session: SessionDependency, obj=None, formdata=None):
 
         courses = await CourseService.get_course_by_centre_mixed(centre_id, session)
 
-        form = cls()
+        form = cls(obj=obj, formdata=formdata)
 
-        form.parent.choices = [
+        form.parent.choices += [
             (c.id, c.name) for c in courses
         ]
 

@@ -1,9 +1,11 @@
 import uuid
 
+from fastapi import HTTPException, status
 from sqlmodel import Sequence
 from apps.centre.schemas import CentreReadSchema
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.db.commands import custom_select, custom_update, custom_delete
+from apps.group.groups.service import GroupService
 from apps.service import BaseService
 from .models import Course
 from .schemas import (
@@ -87,4 +89,22 @@ class CourseService(BaseService[Course, CourseCreateSchema, CourseUpdateSchema])
         courses = await session.exec(statement)
         return courses.all()
     
+    @classmethod
+    async def delete(
+        cls,
+        course_id: str,
+        session: SessionDependency
+    ) -> bool:
+        
+        groups = await GroupService.get_groups_by_course(course_id, session, None)
+
+        if len(groups) > 0:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="This course has groups"
+            )
+        
+        return await super().delete(course_id, session)
+    
+
 

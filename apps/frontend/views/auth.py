@@ -1,12 +1,13 @@
+import asyncio
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Request, status
+from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.hr.service import BranchEmployeesService
 from apps.users.schemas import UserReadSchema
 from apps.users.service import UserService
-from apps.auth.utils import create_access_token, verify_password
+from apps.auth.utils import create_access_token, get_current_user_jinja, verify_password
 from apps.settings import jwt_settings
 
 from ..config import templates
@@ -14,7 +15,16 @@ from ..config import templates
 auth = APIRouter()
 
 @auth.get("/login", response_class=HTMLResponse)
-async def login_page(request: Request):
+async def login_page(
+    request: Request,
+):
+    user = await get_current_user_jinja(request)
+
+    if isinstance(user, dict):
+        return RedirectResponse(
+            url=request.url_for("home"),
+            status_code=status.HTTP_303_SEE_OTHER
+        )
 
     return templates.TemplateResponse(
         request=request,

@@ -1,9 +1,10 @@
 from functools import wraps
-from fastapi import Depends, Request
+from fastapi import Depends, Request, status
 from fastapi.responses import RedirectResponse
 
 from apps.auth.utils import get_current_user_jinja
 from apps.dependencies import SessionDependency
+from apps.types import UserTypes
 
 def require_login(view_func):
     @wraps(view_func)
@@ -41,3 +42,19 @@ def get_flashed_messages(request: Request):
 
     messages = request.session.pop("flash_messages", [])
     return messages
+
+
+
+
+def check_user(request: Request, user: dict | RedirectResponse, redirect_url: str, allowed_users: list[UserTypes]):
+    
+    if isinstance(user, RedirectResponse):
+        return user
+    
+    if user.get("title") not in allowed_users:
+        set_flash_message(request, "You are not allowed", "error")
+        
+        return RedirectResponse(
+            url=request.url_for(redirect_url),
+            status_code=status.HTTP_303_SEE_OTHER
+        )

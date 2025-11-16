@@ -5,9 +5,10 @@ from fastapi import Query
 from apps.auth.utils import get_current_user_jinja
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.frontend.forms.core import RoomCreateForm
-from apps.frontend.utils import require_login, set_flash_message, get_flashed_messages
+from apps.frontend.utils import check_user, require_login, set_flash_message, get_flashed_messages
 from apps.room.schemas import RoomCreateSchema
 from apps.room.service import RoomService
+from apps.types import UserTypes
 
 from ..config import templates
 
@@ -15,7 +16,7 @@ from ..config import templates
 room_router = APIRouter()
 
 
-@room_router.get("/rooms", response_class=HTMLResponse, name="room:room-list")
+@room_router.get("/", response_class=HTMLResponse, name="room:room-list")
 @require_login
 async def get_rooms(
     request: Request,
@@ -35,7 +36,7 @@ async def get_rooms(
 
     return templates.TemplateResponse(
         request=request,
-        name="core/room_list.html",
+        name="rooms/room_list.html",
         context={
             "rooms": rooms,
             "user": user,
@@ -46,7 +47,7 @@ async def get_rooms(
     )
 
 
-@room_router.post("/rooms/create", response_class=HTMLResponse, name="room:room-create")
+@room_router.post("/create", response_class=HTMLResponse, name="room:room-create")
 async def create_room(
     request: Request,
     session: SessionDependency,
@@ -82,4 +83,73 @@ async def create_room(
         url=request.url_for("room:room-list"),
         status_code=status.HTTP_303_SEE_OTHER
     )
+
+
+@room_router.get('/delete/{room_id}', response_class=HTMLResponse, name="room:room-delete")
+@require_login
+async def delete_room(
+    request: Request,
+    session: SessionDependency,
+    room_id: str,
+    user: dict = None
+):    
+    try:
+        room_to_delete = await RoomService.delete(room_id, session)
+
+        if room_to_delete:
+            set_flash_message(request, "Room successfully deleted", "success")
+    except HTTPException as ex:
+        set_flash_message(request, ex.detail, "error")
+    
+    return RedirectResponse(url=request.url_for("room:room-list"), status_code=303)
+
+
+
+@room_router.api_route("/edit/{room_id}", methods=["GET", "POST"], response_class=HTMLResponse, name="room:room-edit")
+async def edit_room(
+    request: Request,
+    session: SessionDependency,
+    room_id: str,
+    user: dict = Depends(get_current_user_jinja)
+):
+    check_user(request, user, "home", [UserTypes.MANAGER])
+
+    room = await RoomService.get_by_id(room_id, session)
+
+    if not room: 
+        set_flash_message(request, "Room not Found", "error")
+        return RedirectResponse(url=request.url_for("room:room-list"), status_code=303)
+
+    if request.method == "GET":
+        form = RoomCreateForm(obj=room)
+    else:
+        form = RoomCreateForm(await request.form())
+
+    if request.method == "POST" and form.validate():
+
+        try:
+            room_data = RoomCreateSchema.model_validate({
+                "name": form.name.data,
+                "capacity": form.capacity.data,
+                "branch_id": user['branch_id']
+            })
+
+            room_to_delete = await RoomService.update(room.id, room_data, session)
+            set_flash_message(request, "Room updated Successfully", "success")
+            return RedirectResponse(url=request.url_for("room:room-list"), status_code=303)
+        except HTTPException as ex:
+            set_flash_message(request, ex.detail, "error")
+    
+    return templates.TemplateResponse(
+        request=request,
+        name="rooms/room_edit.html",
+        context={
+            "form": form,
+            "user": user,
+            "item": "Room",
+            "room": room,
+            "messages": get_flashed_messages(request)
+        }
+    )
+    
 

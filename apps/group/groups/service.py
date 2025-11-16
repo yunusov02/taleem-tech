@@ -144,6 +144,32 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
         rows = await session.exec(statement)
         return rows.all()
     
+
+    @classmethod
+    async def get_groups_by_room(
+        cls,
+        room_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency
+    ):
+        
+        statement = custom_select(Group, commons, Group.room_id == room_id)
+        groups = await session.exec(statement)
+
+        return groups.all()
+    
+    @classmethod
+    async def get_groups_by_course(
+        cls,
+        course_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency,
+    ):
+        statement = custom_select(Group, commons, Group.course_id == course_id)
+        groups = await session.exec(statement)
+
+        return groups.all()
+    
         
 """
 select 

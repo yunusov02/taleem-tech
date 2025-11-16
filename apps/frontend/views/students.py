@@ -18,10 +18,10 @@ from ..config import templates
 from ..forms.students import StudentCreateForm
 from ..utils import require_login, set_flash_message, get_flashed_messages
 
-students = APIRouter()
+student_router = APIRouter()
 
 
-@students.get("/studentlist", response_class=HTMLResponse, name="students:student-list")
+@student_router.get("/studentlist", response_class=HTMLResponse, name="students:student-list")
 @require_login
 async def get_all_students(
     request: Request,
@@ -61,7 +61,7 @@ async def get_all_students(
     )
 
 
-@students.post('/student/create', response_class=HTMLResponse, name="students:student-create")
+@student_router.post('/student/create', response_class=HTMLResponse, name="students:student-create")
 async def create_student_view(
     request: Request,
     session: SessionDependency,
@@ -111,7 +111,7 @@ async def create_student_view(
     )
 
 
-@students.get('/student/{student_id}', response_class=HTMLResponse, name="students:student-detail")
+@student_router.get('/student/{student_id}', response_class=HTMLResponse, name="students:student-detail")
 @require_login
 async def student_detail(
     request: Request,
