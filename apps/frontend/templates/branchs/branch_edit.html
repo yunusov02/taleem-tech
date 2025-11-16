@@ -1,0 +1,14 @@
+{% extends 'settings.html' %}
+
+{% block content %}
+
+
+<div class="container bg-white rounded-2xl">
+    <form class="p-6 space-y-4" method="post" action="{{ url_for('branch:branch-edit', branch_id=branch.id) }}">
+        {% include 'form.html' %}
+    </form>
+</div>
+
+
+
+{% endblock %}

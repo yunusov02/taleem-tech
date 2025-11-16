@@ -14,7 +14,7 @@ class Branch(SoftDelete, table=True):
     # uuid.UUID - Universally Unique Identifier
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    name: str = Field(nullable=False, unique=True, min_length=2, max_length=30)
+    name: str = Field(nullable=False, min_length=2, max_length=30)
     location: Optional[str] = Field(default=None)
 
     centre_id: uuid.UUID = Field(foreign_key="centre.id")
