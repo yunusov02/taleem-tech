@@ -1,7 +1,11 @@
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+from fastapi import APIRouter, Depends, HTTPException, status
 
+from apps.auth.dependencies import RoleChecker
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.errors import ResourceNotFound
+from apps.room.utils import verify_room
+from apps.types import UserTypes
 
 from .models import Room
 from .service import RoomService
@@ -21,9 +25,16 @@ async def get_all_rooms(
     return rooms
 
 
-@router.get("/{room_id}", response_model=RoomReadSchema)
+@router.get(
+    "/{room_id}", 
+    response_model=RoomReadSchema,
+    dependencies=[
+        Depends(RoleChecker([UserTypes.CEO, UserTypes.MANAGER]))
+    ]    
+)
 async def get_room_by_id(
-    room_id: str, session: SessionDependency
+    room_id: Annotated[str, Depends(verify_room)], 
+    session: SessionDependency
 ) -> RoomReadSchema | None:
 
     room = await RoomService.get_by_id(room_id, session)
@@ -34,7 +45,14 @@ async def get_room_by_id(
     return room
 
 
-@router.post("/", response_model=RoomReadSchema, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=RoomReadSchema, 
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[
+        Depends(RoleChecker([UserTypes.CEO, UserTypes.MANAGER]))
+    ]    
+)
 async def create_room(
     room_data: RoomCreateSchema, session: SessionDependency
 ) -> RoomReadSchema | None:
@@ -44,9 +62,18 @@ async def create_room(
     return room
 
 
-@router.put("/{room_id}", response_model=RoomReadSchema, status_code=status.HTTP_200_OK)
+@router.put(
+    "/{room_id}", 
+    response_model=RoomReadSchema, 
+    status_code=status.HTTP_200_OK,    
+    dependencies=[
+        Depends(RoleChecker([UserTypes.CEO, UserTypes.MANAGER]))
+    ]    
+)
 async def update_room(
-    room_id: str, room_data: RoomUpdateSchema, session: SessionDependency
+    room_id: Annotated[str, Depends(verify_room)], 
+    room_data: RoomUpdateSchema, 
+    session: SessionDependency
 ) -> RoomReadSchema | None:
 
     room_to_update = await RoomService.update(room_id, room_data, session)
@@ -57,8 +84,17 @@ async def update_room(
     return room_to_update
 
 
-@router.delete("/{room_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_room(room_id: str, session: SessionDependency) -> None:
+@router.delete(
+    "/{room_id}", 
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[
+        Depends(RoleChecker([UserTypes.CEO, UserTypes.MANAGER]))
+    ]
+)
+async def delete_room(
+    room_id: Annotated[str, Depends(verify_room)], 
+    session: SessionDependency
+) -> None:
 
     room_to_delete = await RoomService.delete(room_id, session)
 

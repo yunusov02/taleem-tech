@@ -1,10 +1,12 @@
 from datetime import date
-from typing import List, Optional
-from fastapi import APIRouter, status
+from typing import Annotated, List, Optional
+from fastapi import APIRouter, Depends, Form, status
 
+from apps.auth.dependencies import RoleChecker
+from apps.branch.utils import verify_branch
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.errors import ResourceNotFound
-from apps.types import InvoiceTypes, LeadStatus, PaymentTypes, UserTypes, WeekDays
+from apps.types import InvoiceTypes, LeadStatus, PaymentTypes, StudentType, UserTypes, WeekDays
 
 
 from apps.finance.schemas import InvoiceReadSchema
@@ -42,7 +44,8 @@ router = APIRouter()
 
 @router.get("/", response_model=List[BranchReadSchema])
 async def get_all_branches(
-    session: SessionDependency, commons: CommonParametersDependency
+    session: SessionDependency, 
+    commons: CommonParametersDependency
 ) -> List[BranchReadSchema] | None:
 
     branchs = await BranchService.get_all(session, commons)
@@ -50,9 +53,15 @@ async def get_all_branches(
     return branchs
 
 
-@router.get("/{branch_id}", response_model=BranchReadSchema)
+@router.get(
+    "/{branch_id}", 
+    response_model=BranchReadSchema, 
+    dependencies=[Depends(RoleChecker(None))]
+)
 async def get_branch_by_id(
-    branch_id: str, session: SessionDependency
+    # branch_id: str,
+    branch_id: Annotated[str, Depends(verify_branch)], 
+    session: SessionDependency
 ) -> BranchReadSchema | dict:
 
     branch = await BranchService.get_by_id(branch_id, session)
@@ -63,9 +72,15 @@ async def get_branch_by_id(
     return branch
 
 
-@router.post("/", response_model=BranchReadSchema, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/", 
+    response_model=BranchReadSchema, 
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(RoleChecker([UserTypes.CEO]))]
+)
 async def create_branch(
-    branch_data: BranchCreateSchema, session: SessionDependency
+    branch_data: Annotated[BranchCreateSchema, Form()], 
+    session: SessionDependency
 ) -> BranchReadSchema | dict:
 
     new_branch = await BranchService.create(branch_data, session)
@@ -73,9 +88,16 @@ async def create_branch(
     return new_branch
 
 
-@router.put("/{branch_id}", response_model=BranchReadSchema)
+@router.put(
+    "/{branch_id}", 
+    response_model=BranchReadSchema,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(RoleChecker([UserTypes.ADMIN, UserTypes.CEO]))]
+)
 async def update_branch(
-    branch_id: str, branch_data: BranchUpdateSchema, session: SessionDependency
+    branch_id: Annotated[str, Depends(verify_branch)], 
+    branch_data: BranchUpdateSchema, 
+    session: SessionDependency
 ) -> BranchReadSchema | dict:
 
     updated_branch = await BranchService.update(branch_id, branch_data, session)
@@ -86,17 +108,30 @@ async def update_branch(
     return updated_branch
 
 
-@router.delete("/{branch_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_branch(branch_id: str, session: SessionDependency):
+@router.delete(
+    "/{branch_id}", 
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(RoleChecker([UserTypes.CEO]))]
+)
+async def delete_branch(
+    branch_id: Annotated[str, Depends(verify_branch)], 
+    session: SessionDependency
+):
     branch_to_delete = await BranchService.delete(branch_id, session)
 
     if branch_to_delete is None:
         raise ResourceNotFound("Branch")
 
 
-@router.get("/{branch_id}/rooms", response_model=List[RoomOnlyReadSchema])
+@router.get(
+    "/{branch_id}/rooms", 
+    response_model=List[RoomOnlyReadSchema], 
+    dependencies=[Depends(RoleChecker(None))]
+)
 async def get_branch_rooms(
-    branch_id: str, session: SessionDependency, commons: CommonParametersDependency
+    branch_id: Annotated[str, Depends(verify_branch)], 
+    session: SessionDependency, 
+    commons: CommonParametersDependency
 ) -> List[RoomOnlyReadSchema] | None:
 
     rooms = await RoomService.get_rooms_by_branch(branch_id, session, commons)
@@ -107,12 +142,21 @@ async def get_branch_rooms(
     return rooms
 
 
-@router.get("/{branch_id}/students", response_model=List[StudentReadSchema])
+@router.get(
+    "/{branch_id}/students", 
+    response_model=List[StudentReadSchema],
+    dependencies=[
+        Depends(RoleChecker([UserTypes.ADMIN, UserTypes.CEO, UserTypes.TEACHER, UserTypes.MANAGER]))
+    ]
+)
 async def get_branch_students(
-    branch_id: str, session: SessionDependency, commons: CommonParametersDependency
+    branch_id: Annotated[str, Depends(verify_branch)], 
+    session: SessionDependency, 
+    commons: CommonParametersDependency,
+    status: Optional[StudentType] = None
 ) -> List[StudentReadSchema] | None:
 
-    students = await StudentService.get_students_by_branch(branch_id, session, commons)
+    students = await StudentService.get_students_by_branch(branch_id, session, commons, status)
     
     if students is None:
         ResourceNotFound("Students")
@@ -120,9 +164,15 @@ async def get_branch_students(
     return students
 
 
-@router.get('/{branch_id}/groups', response_model=list[GroupReadSchema])
+@router.get(
+    '/{branch_id}/groups', 
+    response_model=list[GroupReadSchema],
+    dependencies=[
+        Depends(RoleChecker([UserTypes.ADMIN, UserTypes.CEO, UserTypes.TEACHER, UserTypes.MANAGER]))
+    ]
+)
 async def get_branch_groups(
-    branch_id: str,
+    branch_id: Annotated[str, Depends(verify_branch)],
     session: SessionDependency,
     commons: CommonParametersDependency,
     week_days: Optional[WeekDays] = None
@@ -136,15 +186,22 @@ async def get_branch_groups(
     return groups
 
 
-@router.get("/{branch_id}/employees", response_model=list[BranchEmployeeReadSchema])
+@router.get(
+    "/{branch_id}/employees", 
+    response_model=list[BranchEmployeeReadSchema],
+    dependencies=[
+        Depends(RoleChecker([UserTypes.CEO, UserTypes.MANAGER, UserTypes.HR, UserTypes.FINANCE]))
+    ]
+)
 async def get_branch_employees(
-    branch_id: str,
+    branch_id: Annotated[str, Depends(verify_branch)],
     session: SessionDependency,
     commons: CommonParametersDependency,
     title: Optional[UserTypes] = None
 ) -> list[BranchEmployeeReadSchema]:
     
-    branch_employees = await BranchEmployeesService.get_employees_by_branch(branch_id, session, commons, title)
+    branch_employees = await BranchEmployeesService.get_employees_by_branch(
+        branch_id, session, commons, title)
 
     if branch_employees is None:
         ResourceNotFound("Branch Employees")
@@ -152,9 +209,13 @@ async def get_branch_employees(
     return branch_employees
 
 
-@router.get('/{branch_id}/invoices', response_model=list[InvoiceReadSchema])
+@router.get(
+    '/{branch_id}/invoices', 
+    response_model=list[InvoiceReadSchema],
+    dependencies=[Depends(RoleChecker([UserTypes.MANAGER, UserTypes.CEO, UserTypes.FINANCE]))]
+)
 async def get_branch_invoices(
-    branch_id: str,
+    branch_id: Annotated[str, Depends(verify_branch)],
     session: SessionDependency,
     commons: CommonParametersDependency,
     invoice_type: Optional[InvoiceTypes] = None
@@ -168,9 +229,15 @@ async def get_branch_invoices(
     return invoices
 
 
-@router.get("/{centre_id}/payments", response_model=list[PaymentReadSchema])
+@router.get(
+    "/{branch_id}/payments", 
+    response_model=list[PaymentReadSchema],
+    dependencies=[
+        Depends(RoleChecker([UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER, UserTypes.FINANCE]))
+    ]
+)
 async def get_branch_payments(
-    branch_id: str,
+    branch_id: Annotated[str, Depends(verify_branch)],
     session: SessionDependency,
     commons: CommonParametersDependency,
     payment_type: Optional[PaymentTypes] = None
@@ -184,7 +251,13 @@ async def get_branch_payments(
     return payments
 
 
-@router.get("{branch_id}/leads", response_model=list[LeadReadSchema])
+@router.get(
+    "{branch_id}/leads", 
+    response_model=list[LeadReadSchema],
+    dependencies=[
+        Depends(RoleChecker([UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER, UserTypes.MARKETING]))
+    ]
+)
 async def get_branch_leads(
     branch_id: str,
     session: SessionDependency,
@@ -200,7 +273,11 @@ async def get_branch_leads(
     return leads
 
 
-@router.get("/{branch_id}/timetable", response_model=list[TimeTableSchema])
+@router.get(
+    "/{branch_id}/timetable", 
+    response_model=list[TimeTableSchema],
+    dependencies=[Depends(RoleChecker([UserTypes.ADMIN, UserTypes.CEO, UserTypes.MANAGER]))]
+)
 async def get_branch_timetable(
     branch_id: str,
     session: SessionDependency,

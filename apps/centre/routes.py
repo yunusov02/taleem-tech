@@ -35,7 +35,7 @@ from apps.users.schemas import UserReadSchema
 from apps.users.service import UserService
 
 from apps.auth.dependencies import RoleChecker
-from apps.auth.utils import verify_centre
+from .utils import verify_centre
 from apps.types import InvoiceTypes, LeadStatus, PaymentTypes, StudentType, UserTypes, WeekDays
 from apps.errors import ResourceNotFound
 
@@ -115,7 +115,7 @@ async def delete_centre(centre_id: str, session: SessionDependency):
     # return res # because it returns an empty dict
 
 
-@router.get("/{centre_id}/branchs", response_model=List[BranchReadSchema])
+@router.get("/{centre_id}/branchs", response_model=List[BranchReadSchema], dependencies=[])
 async def get_centre_branchs(
     centre_id: Annotated[str, Depends(verify_centre)],
     session: SessionDependency,
@@ -193,7 +193,7 @@ async def get_centre_groups(
     "/{centre_id}/payments",
     response_model=List[PaymentReadSchema],
     dependencies=[
-        Depends(RoleChecker([UserTypes.CEO]))
+        Depends(RoleChecker([UserTypes.CEO, UserTypes.FINANCE]))
     ],
 )
 async def get_centre_payments(
@@ -215,7 +215,7 @@ async def get_centre_payments(
     "/{centre_id}/invoices",
     response_model=List[InvoiceReadSchema],
     dependencies=[
-        Depends(RoleChecker([UserTypes.CEO]))
+        Depends(RoleChecker([UserTypes.CEO, UserTypes.FINANCE]))
     ]
 )
 async def get_centre_invoices(
@@ -237,7 +237,7 @@ async def get_centre_invoices(
     "/{centre_id}/leads",
     response_model=List[LeadReadSchema],
     dependencies=[
-        Depends(RoleChecker([UserTypes.ADMIN, UserTypes.MANAGER, UserTypes.CEO]))
+        Depends(RoleChecker([UserTypes.ADMIN, UserTypes.MANAGER, UserTypes.CEO, UserTypes.MARKETING]))
     ],
 )
 async def get_centre_leads(

@@ -53,5 +53,8 @@ class StudentInfo(SQLModel, table=True):
     guardian_phone: PhoneNumberType | None = None
     notes: str | None = None
 
+    left_reason: str | None = None
+    left_text: str | None = None
+
     def __repr__(self) -> str:
         return f"<StudentInfo {self.student_id}>"

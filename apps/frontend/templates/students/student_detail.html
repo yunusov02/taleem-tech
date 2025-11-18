@@ -30,14 +30,14 @@
       </div>
 
       <div class="flex gap-3 mt-4 sm:mt-0">
-        <button
+        <a href="{{ url_for('students:student-edit', student_id=student.id) }}"
           class="px-4 py-2 text-sm font-medium text-yellow-700 border border-yellow-400 rounded-lg hover:bg-yellow-50 transition">
           <i class="fa fa-edit mr-1"></i> Edit
-        </button>
-        <button
+        </a>
+        <a href="{{ url_for('students:student-delete', student_id=student.id) }}"
           class="px-4 py-2 text-sm font-medium text-red-700 border border-red-400 rounded-lg hover:bg-red-50 transition">
           <i class="fa fa-trash mr-1"></i> Delete
-        </button>
+        </a>
       </div>
     </div>
 

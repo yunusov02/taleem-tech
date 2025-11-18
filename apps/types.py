@@ -22,6 +22,20 @@ class StudentType(str, Enum):
     DROPPED_OUT = "dropped_out"
 
 
+class StudentLeftReason(str, Enum):
+    FINISHED_COURSE = "finished_course"
+    MOVED_TO_ANOTHER_CENTER = "moved_to_another_center"
+    PERSONAL_REASONS = "personal_reasons"
+    FINANCIAL_ISSUES = "financial_issues"
+    LACK_OF_TIME = "lack_of_time"
+    LOW_ATTENDANCE = "low_attendance"
+    LOW_MOTIVATION = "low_motivation"
+    HEALTH_ISSUES = "health_issues"
+    DID_NOT_LIKE_TEACHER = "did_not_like_teacher"
+    DID_NOT_LIKE_GROUP = "did_not_like_group"
+    UNKNOWN = "unknown"
+
+
 class UserTypes(str, Enum):
     TEACHER = "teacher"
     ADMIN = "admin"

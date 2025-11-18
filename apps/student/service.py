@@ -1,3 +1,4 @@
+from datetime import datetime
 from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
@@ -5,8 +6,10 @@ from sqlmodel import select
 from apps.branch.models import Branch
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.db.commands import custom_select, custom_delete, custom_update
+from apps.group.studentgroup.service import StudentGroupService
 from apps.service import BaseService
 from apps.types import StudentType
+from apps.errors import ResourceNotFound
 
 from .models import Student, StudentInfo
 from .schemas import (
@@ -99,6 +102,31 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
         debtors = await session.exec(statement)
 
         return debtors.all()
+    
+
+    @classmethod
+    async def delete(cls, student_id: str, session: SessionDependency):
+
+        student = await cls.get_by_id(student_id, session)
+
+        if not student:
+            raise ResourceNotFound("Student")
+        
+        studentgroups = await StudentGroupService.get_student_groups(student_id, session, None)
+
+        if studentgroups:
+
+            for sgr in studentgroups:
+                # custom_delete(sgr)
+                custom_delete(sgr)
+                session.add(sgr)
+            
+        custom_delete(student)
+        session.add(student)
+
+        await session.commit()
+
+        return True
 
 
 

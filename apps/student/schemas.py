@@ -38,6 +38,8 @@ class StudentInfoBase(BaseModel):
     guardian_name: str | None = None
     guardian_phone: PhoneNumberType | None = None
     notes: str | None = None
+    left_reason: str | None = None
+    left_text: str | None = None
 
 
 class StudentInfoCreateSchema(StudentInfoBase):
