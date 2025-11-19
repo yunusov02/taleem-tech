@@ -1,3 +1,4 @@
+from email.headerregistry import Group
 from wtforms import Form, SelectMultipleField, widgets
 from wtforms import StringField, SelectField, DateField, DecimalField, TimeField
 from wtforms.validators import DataRequired, NumberRange, Length, Optional
@@ -34,23 +35,30 @@ class GroupCreateForm(Form):
 
 
     @classmethod
-    async def create(cls, branch_id: str, centre_id: str, session: SessionDependency):
+    async def create(cls, branch_id: str, centre_id: str, session: SessionDependency, obj=None, formdata=None):
 
         courses = await CourseService.get_course_by_centre_mixed(centre_id, session)
         rooms = await RoomService.get_rooms_by_branch(branch_id, session, None)
         teachers = await BranchEmployeesService.get_employees_by_branch(branch_id, session, None, UserTypes.TEACHER)
         
-        form = cls()
+        form = cls(obj=obj, formdata=formdata)
 
         form.course.choices = [(cr.id, cr.name) for cr in courses]
         form.room.choices = [(r.id, r.name) for r in rooms]
         form.teacher.choices = [(t.employee.id, f"{t.employee.first_name} {t.employee.last_name}") for t in teachers]
 
-        return form        
+        if obj:
+            form.course.data = obj.course_id
+            form.room.data = obj.room_id
+            form.teacher.data = obj.teacher_id
+            # form.payment_type.data = obj.payment_type
+
+        return form
 
 
 
 class GroupTimeCreateForm(Form):
+
 
     week_days = SelectMultipleField(
         label="Select Days",

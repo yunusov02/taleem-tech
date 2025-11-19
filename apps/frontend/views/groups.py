@@ -6,8 +6,8 @@ from apps.auth.utils import get_current_user_jinja
 from apps.course.service import CourseService
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.errors import ResourceNotFound
-from apps.frontend.utils import get_flashed_messages, require_login, set_flash_message
-from apps.group.groups.schemas import GroupCreateSchema, GroupDetailSchema, GroupTimesCreateSchema, GroupTimesReadSchema
+from apps.frontend.utils import check_user, get_flashed_messages, require_login, set_flash_message
+from apps.group.groups.schemas import GroupCreateSchema, GroupDetailSchema, GroupTimesCreateSchema, GroupTimesReadSchema, GroupUpdateSchema
 from apps.group.groups.service import GroupService, GroupTimesService
 from apps.group.studentgroup.schemas import GroupStudentsOnlyReadSchema, StudentGroupOnlyReadSchema
 from apps.group.studentgroup.service import StudentGroupService
@@ -21,7 +21,7 @@ from ..forms.groups import GroupCreateForm, GroupTimeCreateForm
 groups = APIRouter()
 
 
-@groups.get("/groups", response_class=HTMLResponse, name="group:group-list")
+@groups.get("/", response_class=HTMLResponse, name="group:group-list")
 @require_login
 async def get_all_groups(
     request: Request,
@@ -51,7 +51,7 @@ async def get_all_groups(
 
 
 
-@groups.get('/groups/{group_id}', response_class=HTMLResponse, name="group:group-detail")
+@groups.get('/{group_id}', response_class=HTMLResponse, name="group:group-detail")
 @require_login
 async def get_group_detail(
     request: Request,
@@ -90,7 +90,7 @@ async def get_group_detail(
     )
 
 
-@groups.post("/groups/create", response_class=HTMLResponse, name="group:group-create")
+@groups.post("/create", response_class=HTMLResponse, name="group:group-create")
 async def create_group(
     request: Request,
     session: SessionDependency,
@@ -101,20 +101,18 @@ async def create_group(
         return user
     
     if user.get("branch_id") is None:
-        set_flash_message(request, "You can't create a student", "error")
+        set_flash_message(request, "You can't create a group", "error")
         return RedirectResponse(
             url=request.url_for("group:group-list"),
             status_code=status.HTTP_303_SEE_OTHER
         )
     
-    form = GroupCreateForm(await request.form())
-    courses = await CourseService.get_course_by_centre_mixed(user["centre_id"], session)
-    rooms = await RoomService.get_rooms_by_branch(user["branch_id"], session, None)
-    teachers = await BranchEmployeesService.get_employees_by_branch(user["branch_id"], session, None, UserTypes.TEACHER)
-    
-    form.course.choices = [(cr.id, cr.name) for cr in courses]
-    form.room.choices = [(r.id, r.name) for r in rooms]
-    form.teacher.choices = [(t.employee.id, f"{t.employee.first_name} {t.employee.last_name}") for t in teachers]
+    form = await GroupCreateForm.create(
+        user['branch_id'], 
+        user['centre_id'], 
+        session, 
+        formdata=await request.form()
+    )
 
     if not form.validate():
         set_flash_message(request, "Form not validated", "error")
@@ -153,17 +151,102 @@ async def create_group(
             url=request.url_for("group:group-list"),
             status_code=status.HTTP_303_SEE_OTHER
         )
+    
 
-
-@groups.post("/group/{group_id}/times/create", response_class=HTMLResponse, name="group:grouptime-create")
-async def creategroup_times(
+@groups.api_route("/edit/{group_id}", methods=["GET", "POST"], response_class=HTMLResponse, name="group:group-edit")
+async def group_edit(
     request: Request,
     session: SessionDependency,
     group_id: str,
     user: dict = Depends(get_current_user_jinja)
 ):
-    if isinstance(user, RedirectResponse):
-        return user
+    check_user(request, user, "group:group-list", [UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER])
+
+    group = await GroupService.get_by_id(group_id, session)
+
+    if not group:
+        set_flash_message(request, "Group Not found", "error")
+        return RedirectResponse(request.url_for("group:group-list"), 303)
+    
+    if user.get("branch_id") is None:
+        set_flash_message(request, "You can't create a group", "error")
+        return RedirectResponse(
+            url=request.url_for("group:group-list"),
+            status_code=status.HTTP_303_SEE_OTHER
+        )
+        
+    if request.method == "GET":
+        form = await GroupCreateForm.create(user['branch_id'], user['centre_id'], session, obj=group)
+    else:
+        form = await GroupCreateForm.create(user['branch_id'], user['centre_id'], session, formdata=await request.form())
+
+    if request.method == "POST" and form.validate():
+        
+        try:
+            group_to_update = GroupUpdateSchema.model_validate({
+                "name": form.name.data,
+                "payment_type": form.payment_type.data,
+                "amount": form.amount.data,
+                "started_date": form.started_date.data,
+                "end_date": form.end_date.data,
+                "course_id": form.course.data,
+                "room_id": form.room.data,
+                "teacher_id": form.teacher.data,
+                "author_id": user['id'],
+            })
+
+            group = await GroupService.update(group.id, group_to_update, session)
+
+            set_flash_message(request, "Group Successfully Edited", "success")
+            return RedirectResponse(request.url_for('group:group-detail', group_id=group_id), 303)
+
+        except HTTPException as ex:
+            set_flash_message(request, ex.detail, "error")
+
+    return templates.TemplateResponse(
+        request=request,
+        name='groups/group_edit.html',
+        context={
+            "item": "Group",
+            "user": user,
+            "form": form,
+            "group": group,
+            "messages": get_flashed_messages(request)
+        }
+    )
+
+
+@groups.get("/delete/{group_id}", response_class=HTMLResponse, name="group:group-delete")
+async def delete_group(
+    request: Request,
+    session: SessionDependency,
+    group_id: str,
+    user: dict = Depends(get_current_user_jinja)
+):
+    
+    check_user(request, user, "group:group-list", [UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER])
+
+    try:
+        group_to_delete = await GroupService.delete(group_id, session)
+
+        if group_to_delete:
+            set_flash_message(request, "Group Deleted Successfully", "error")
+            return RedirectResponse(request.url_for("group:group-list"), 303)
+        
+    except HTTPException as ex:
+        set_flash_message(request, ex.detail, "error")
+        return RedirectResponse(request.url_for("group:group-detail", group_id=group_id), 303)
+
+
+@groups.post("/grouptime/{group_id}/", response_class=HTMLResponse, name="group:grouptime-create")
+async def create_group_times(
+    request: Request,
+    session: SessionDependency,
+    group_id: str,
+    user: dict = Depends(get_current_user_jinja)
+):
+
+    check_user(request, user, "group:group-list", [UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER])
 
     form = GroupTimeCreateForm(await request.form())
 
@@ -198,3 +281,20 @@ async def creategroup_times(
         status_code=status.HTTP_303_SEE_OTHER
     )
 
+
+@groups.api_route("grouptime/edit/{grouptime_id}", response_class=HTMLResponse, name="group:grouptime-edit")
+async def edit_group_time(
+    request: Request,
+    session: SessionDependency,
+    grouptime_id: str,
+    user: dict = Depends(get_current_user_jinja)
+):
+    
+    check_user(request, user, "group:group-list", [UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER])
+
+    grouptime = await GroupTimesService.get_by_id(grouptime_id, session)
+    if not grouptime:
+        set_flash_message(request, "Group Time Not Found", "success")
+        return RedirectResponse(request.url_for('group:group-list'), 303)
+    
+    form = GroupTimeCreateForm()

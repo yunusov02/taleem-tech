@@ -22,7 +22,7 @@ views_router.include_router(course_router, prefix="/courses")
 views_router.include_router(room_router, prefix="/rooms")
 
 views_router.include_router(student_router, prefix="/students")
-views_router.include_router(group_router)
+views_router.include_router(group_router, prefix="/groups")
 views_router.include_router(payment_router)
 views_router.include_router(user_router)
 views_router.include_router(debtors_router)

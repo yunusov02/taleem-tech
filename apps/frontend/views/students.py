@@ -15,7 +15,8 @@ from apps.student.schemas import (
     StudentCreateSchema, 
     StudentDetailSchema, 
     StudentInfoCreateSchema, 
-    StudentInfoReadSchema, 
+    StudentInfoReadSchema,
+    StudentInfoUpdateSchema, 
     StudentReadSchema,
     StudentUpdateSchema
 )
@@ -161,7 +162,8 @@ async def student_detail(
             "student": student_data.model_dump(),
             "payments": payment_list,
             "groups": group_list,
-            "user": user
+            "user": user,
+            "messages": get_flashed_messages(request)
         }
     )
 
@@ -191,9 +193,48 @@ async def edit_student(
         form = StudentCreateForm(await request.form())
 
     if request.method == "POST" and form.validate():
-        print("\n\nForm Validated")
-        return RedirectResponse(request.url_for("students:student-detail", student_id=student_id), 303)
-    
+        try:
+            student_update = StudentUpdateSchema.model_validate({
+                "first_name": form.first_name.data,
+                "last_name": form.last_name.data,
+                "phone_number": form.phone_number.data,
+                "status": form.status.data,
+                "branch_id": student.branch_id
+            })
+
+            student = await StudentService.update(student.id, student_update, session)
+
+            info_data = {
+                "address": form.address.data or None,
+                "birthday": form.birthday.data or None,
+                "gender": form.gender.data or None,
+                "guardian_name": form.guardian_name.data or None,
+                "guardian_phone": form.guardian_phone.data or None,
+                "notes": form.notes.data or None,
+            }
+
+            student_info = await StudentInfoService.get_student_info(student_id, session)
+
+            if student_info:
+                info_update = StudentInfoUpdateSchema.model_validate(info_data)
+                student_info = await StudentInfoService.update(student_info.id, info_update, session)
+
+            else:
+                info_data["student_id"] = student.id
+                info_create = StudentInfoCreateSchema.model_validate(info_data)
+                student_info = await StudentInfoService.create(info_create, session)
+
+            set_flash_message(request, "The Student successfully updated", "success")
+            return RedirectResponse(request.url_for("students:student-detail", student_id=student_id), 303)
+
+        except HTTPException as ex:
+            set_flash_message(request, ex.detail, "error")
+        except ValidationError as ve:
+            set_flash_message(request, "We can't validate phone number", "error")
+        
+        return RedirectResponse(request.url_for("students:student-edit", student_id=student_id), 303)
+
+        
     return templates.TemplateResponse(
         request=request,
         name="students/student_edit.html",

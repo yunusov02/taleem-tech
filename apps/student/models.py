@@ -35,7 +35,7 @@ class Student(SoftDelete, table=True):
         return f"<Student {self.first_name} {self.last_name}>"
 
 
-class StudentInfo(SQLModel, table=True):
+class StudentInfo(SoftDelete, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
 
     student_id: uuid.UUID = Field(foreign_key="student.id", nullable=False)
