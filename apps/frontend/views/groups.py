@@ -7,7 +7,15 @@ from apps.course.service import CourseService
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.errors import ResourceNotFound
 from apps.frontend.utils import check_user, get_flashed_messages, require_login, set_flash_message
-from apps.group.groups.schemas import GroupCreateSchema, GroupDetailSchema, GroupTimesCreateSchema, GroupTimesReadSchema, GroupUpdateSchema
+
+from apps.group.groups.schemas import (
+    GroupCreateSchema, 
+    GroupDetailSchema, 
+    GroupTimesCreateSchema, 
+    GroupTimesReadSchema, 
+    GroupUpdateSchema
+)
+
 from apps.group.groups.service import GroupService, GroupTimesService
 from apps.group.studentgroup.schemas import GroupStudentsOnlyReadSchema, StudentGroupOnlyReadSchema
 from apps.group.studentgroup.service import StudentGroupService
@@ -297,4 +305,7 @@ async def edit_group_time(
         set_flash_message(request, "Group Time Not Found", "success")
         return RedirectResponse(request.url_for('group:group-list'), 303)
     
-    form = GroupTimeCreateForm()
+    if request.method == "GET":
+        form = GroupTimeCreateForm(obj=grouptime)
+    else:
+        form = GroupTimeCreateForm(await request.form())
