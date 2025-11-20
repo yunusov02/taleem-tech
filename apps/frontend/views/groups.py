@@ -123,7 +123,9 @@ async def create_group(
     )
 
     if not form.validate():
-        set_flash_message(request, "Form not validated", "error")
+        for err in form.errors.values():
+            set_flash_message(request, err, "error")
+            
         return RedirectResponse(
             url=request.url_for("group:group-list"),
             status_code=status.HTTP_303_SEE_OTHER
@@ -238,7 +240,7 @@ async def delete_group(
         group_to_delete = await GroupService.delete(group_id, session)
 
         if group_to_delete:
-            set_flash_message(request, "Group Deleted Successfully", "error")
+            set_flash_message(request, "Group Deleted Successfully", "success")
             return RedirectResponse(request.url_for("group:group-list"), 303)
         
     except HTTPException as ex:
@@ -282,7 +284,8 @@ async def create_group_times(
         
     else:
         print("Errors:", form.errors)
-        set_flash_message(request, "Not validated", "error")
+        for err in form.errors.values():
+            set_flash_message(request, err, "error")
 
     return RedirectResponse(
         url=request.url_for("group:group-detail", group_id=group_id),
