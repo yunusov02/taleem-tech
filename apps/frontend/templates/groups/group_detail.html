@@ -24,15 +24,15 @@
         <!-- Action Buttons -->
         <div class="flex items-center gap-3">
           <!-- Edit -->
-          <a href="{{ url_for('group:group-edit', group_id=group.id) }}" 
-            class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-yellow-500 
+          <a href="{{ url_for('group:group-edit', group_id=group.id) }}" class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-yellow-500 
             text-yellow-500 hover:border-yellow-400 focus:outline-hidden focus:border-yellow-400 focus:text-yellow-400 
             disabled:opacity-50 disabled:pointer-events-none">
             <i class="fa-solid fa-pen mr-1"></i>
           </a>
 
           <!-- Delete -->
-          <form action="{{ url_for('group:group-delete', group_id=group.id) }}" method="get" onsubmit="return confirm('Are you sure you want to delete this group?');">
+          <form action="{{ url_for('group:group-delete', group_id=group.id) }}" method="get"
+            onsubmit="return confirm('Are you sure you want to delete this group?');">
             <button type="submit" class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-red-500 
               text-red-500 hover:border-red-400 hover:text-red-400 focus:outline-hidden focus:border-red-400 focus:text-red-400 
               disabled:opacity-50 disabled:pointer-events-none">
@@ -165,18 +165,19 @@
             <td class="px-4 py-3 text-end">
               <div class="flex justify-end items-center gap-2">
                 <!-- Edit Button -->
-                <a href=""
+                <a href="{{ url_for('group:grouptime-edit', grouptime_id=time.id) }}"
                   class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-yellow-500 text-yellow-500 hover:border-yellow-400 focus:outline-hidden focus:border-yellow-400 focus:text-yellow-400 disabled:opacity-50 disabled:pointer-events-none"
                   title="Edit">
                   <i class="fa-solid fa-pen text-sm"></i>
                 </a>
 
                 <!-- Delete Button -->
-                <form action="" method="post">
-                  <button type="submit"
-                    class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-red-500 text-red-500 hover:border-red-400 hover:text-red-400 focus:outline-hidden focus:border-red-400 focus:text-red-400 disabled:opacity-50 disabled:pointer-events-none"
-                    title="Delete" onclick="return confirm('Are you sure you want to delete this time?')">
-                    <i class="fa-solid fa-trash text-sm"></i>
+                <form action="{{ url_for('group:grouptime-delete', grouptime_id=time.id) }}" method="get"
+                  onsubmit="return confirm('Are you sure you want to delete this group?');">
+                  <button type="submit" class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-red-500 
+                    text-red-500 hover:border-red-400 hover:text-red-400 focus:outline-hidden focus:border-red-400 focus:text-red-400 
+                    disabled:opacity-50 disabled:pointer-events-none">
+                    <i class="fa-solid fa-trash mr-1"></i>
                   </button>
                 </form>
               </div>

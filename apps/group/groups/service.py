@@ -193,7 +193,7 @@ class GroupTimesService(
     @classmethod
     async def get_group_times(cls, group_id: str, sessoin: SessionDependency) -> list[GroupTimesReadSchema] | None:
 
-        statement = select(GroupTimes).where(GroupTimes.group_id == group_id)
+        statement = custom_select(GroupTimes, None, GroupTimes.group_id == group_id)
 
         group_times = await sessoin.exec(statement)
 

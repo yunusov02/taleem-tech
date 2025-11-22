@@ -47,7 +47,7 @@ class Group(SoftDelete, table=True):
     times: List["GroupTimes"] = Relationship(back_populates="group", sa_relationship_kwargs={"lazy": "selectin"})
 
 
-class GroupTimes(SQLModel, table=True):
+class GroupTimes(SoftDelete, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
 
     group_id: uuid.UUID = Field(foreign_key="group.id")

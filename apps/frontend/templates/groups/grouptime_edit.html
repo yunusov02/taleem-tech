@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+
+<div class="container bg-white rounded-2xl">
+    <form class="p-6 space-y-4" method="post" action="{{ url_for('group:grouptime-edit', grouptime_id=grouptime.id) }}">
+        {% include 'form.html' %}
+    </form>
+</div>
+
+
+{% endblock %}

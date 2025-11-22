@@ -248,6 +248,10 @@ async def delete_group(
         return RedirectResponse(request.url_for("group:group-detail", group_id=group_id), 303)
 
 
+# ======================
+# GroupTime
+# ======================
+
 @groups.post("/grouptime/{group_id}/", response_class=HTMLResponse, name="group:grouptime-create")
 async def create_group_times(
     request: Request,
@@ -283,7 +287,6 @@ async def create_group_times(
             set_flash_message(request, "There was an error while creating times", "error")
         
     else:
-        print("Errors:", form.errors)
         for err in form.errors.values():
             set_flash_message(request, err, "error")
 
@@ -293,7 +296,7 @@ async def create_group_times(
     )
 
 
-@groups.api_route("grouptime/edit/{grouptime_id}", response_class=HTMLResponse, name="group:grouptime-edit")
+@groups.api_route("/grouptime/edit/{grouptime_id}", methods=['GET', 'POST'], response_class=HTMLResponse, name="group:grouptime-edit")
 async def edit_group_time(
     request: Request,
     session: SessionDependency,
@@ -304,11 +307,62 @@ async def edit_group_time(
     check_user(request, user, "group:group-list", [UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER])
 
     grouptime = await GroupTimesService.get_by_id(grouptime_id, session)
+
     if not grouptime:
-        set_flash_message(request, "Group Time Not Found", "success")
+        set_flash_message(request, "Group Time Not Found", "error")
         return RedirectResponse(request.url_for('group:group-list'), 303)
     
     if request.method == "GET":
         form = GroupTimeCreateForm(obj=grouptime)
+        print(form.data)
     else:
-        form = GroupTimeCreateForm(await request.form())
+        form = GroupTimeCreateForm(formdata=await request.form())
+
+
+    if request.method == "POST" and form.validate():
+        print("\n\nValidated")
+        set_flash_message(request, "Successfully updated", "success")
+        return RedirectResponse(url=request.url_for('group:group-detail', group_id=grouptime.group_id), status_code=303)
+    
+    
+    return templates.TemplateResponse(
+        request,
+        "groups/grouptime_edit.html",
+        context={
+            "item": "GroupTime",
+            "user": user,
+            "form": form,
+            "grouptime": grouptime
+        }
+    )
+
+@groups.get("/grouptime/delete/{grouptime_id}", response_class=HTMLResponse, name="group:grouptime-delete")
+async def delete_grouptime(
+    request: Request,
+    session: SessionDependency,
+    grouptime_id: str,
+    user: dict = Depends(get_current_user_jinja)
+):
+    
+    check_user(request, user, "group:group-list", [UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER])
+
+    grouptime = await GroupTimesService.get_by_id(grouptime_id, session)
+
+    if not grouptime:
+        set_flash_message(request, "Group Time Not Found", "error")
+        return RedirectResponse(url=request.url_for("group:group-list"), status_code=303)
+
+    try:
+        grouptime_to_delete = await GroupTimesService.delete(grouptime_id, session)
+        if grouptime_to_delete:
+            set_flash_message(request, "GroupTime Deleted", "success")
+            return RedirectResponse(url=request.url_for('group:group-detail', group_id=grouptime.group_id))
+    except HTTPException as ex:
+        set_flash_message(request, ex.detail, "error")
+    except Exception as e:
+        set_flash_message(request, "There was an error try again", "error")
+
+    return RedirectResponse(url=request.url_for("group:group-list"), status_code=303)
+    
+
+
