@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Request, HTTPException, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi import Query
+from werkzeug.datastructures import MultiDict
 
 from apps.auth.utils import get_current_user_jinja
 from apps.course.service import CourseService
@@ -313,10 +314,15 @@ async def edit_group_time(
         return RedirectResponse(request.url_for('group:group-list'), 303)
     
     if request.method == "GET":
-        form = GroupTimeCreateForm(obj=grouptime)
-        print(form.data)
+        data = {
+            "start_time": grouptime.start_time,
+            "end_time": grouptime.end_time,
+            "week_days": grouptime.week_days.split(",")
+        }
+        form = GroupTimeCreateForm(data=data)
     else:
-        form = GroupTimeCreateForm(formdata=await request.form())
+        raw_form = await request.form()
+        form = GroupTimeCreateForm(formdata=MultiDict(raw_form))
 
 
     if request.method == "POST" and form.validate():
