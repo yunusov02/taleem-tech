@@ -1,3 +1,4 @@
+from fastapi import HTTPException
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.service import BaseService
@@ -54,6 +55,33 @@ class StudentGroupService(
         studentgroups = await session.exec(statement)
         
         return studentgroups.all()
+    
+    @classmethod
+    async def create(
+        cls,
+        obj_in: StudentGroupCreateSchema,
+        session: SessionDependency
+    ) -> StudentGroup:
+        
+        statement = custom_select(
+            StudentGroup,
+            None,
+            StudentGroup.student_id == obj_in.student_id,
+            StudentGroup.group_id == obj_in.group_id
+        )
+        existing = await session.exec(statement)
+        if existing.first() is not None:
+            raise HTTPException(
+                status_code=400,
+                detail="Student is already in this group"
+            )
+
+        new_studentgroup = StudentGroup.model_validate(obj_in)
+        session.add(new_studentgroup)
+        await session.commit()
+        await session.refresh(new_studentgroup)
+        return new_studentgroup
+    
         
         
 

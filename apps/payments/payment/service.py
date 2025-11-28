@@ -1,7 +1,13 @@
+from decimal import Decimal
+from fastapi import HTTPException
+from sqlalchemy.exc import IntegrityError
+from sqlmodel import update
 from apps.branch.models import Branch
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.service import BaseService
+from apps.student.models import Student
+from apps.student.service import StudentService
 from apps.types import PaymentTypes
 
 from .models import Payment
@@ -71,4 +77,42 @@ class PaymentService(
         return payments.all()
 
     
+    @classmethod
+    async def create(
+        cls,
+        payment_data: PaymentCreateSchema,
+        session: SessionDependency,
+    ) -> Payment:
+
+        if Decimal(payment_data.amount) <= 0:
+            raise HTTPException(status_code=400, detail="Amount must be positive")
+
+        student = await StudentService.get_by_id(payment_data.student_id, session)
+
+        if student is None:
+            raise HTTPException(status_code=404, detail="Student not found")
+
+        payment = Payment(**payment_data.model_dump())
+
+        try:
+            session.add(payment)
+            await session.flush()
+
+            await session.exec(
+                update(Student)
+                .where(Student.id == student.id)
+                .values(balance=Student.balance + payment.amount)
+            )
+
+            await session.commit()
+        except IntegrityError as e:
+            await session.rollback()
+            raise HTTPException(status_code=400, detail="Payment could not be created") from e
+        except Exception:
+            await session.rollback()
+            raise
+
+        await session.refresh(payment)
+
+        return payment
 

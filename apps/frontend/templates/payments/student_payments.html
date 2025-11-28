@@ -1,0 +1,47 @@
+{% extends 'students/student_detail.html' %}
+
+
+{% block student_detail_tabs %}
+
+<div class="overflow-x-auto bg-white shadow-md rounded-lg pb-4">
+  {% include 'payments/payment_create.html' %}
+  <table class="min-w-full border-collapse text-sm text-left text-gray-700">
+    <thead class="bg-gray-100 text-gray-900 uppercase text-xs font-semibold">
+      <tr>
+        <th class="px-6 py-3 border-b">Type</th>
+        <th class="px-6 py-3 border-b">Amount</th>
+        <th class="px-6 py-3 border-b">Status</th>
+        <th class="px-6 py-3 border-b">Author</th>
+        <th class="px-6 py-3 border-b">Created</th>
+        <th class="px-6 py-3 border-b">More</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      {% for payment in payments %}
+      <tr class="hover:bg-gray-50 transition">
+        <td class="px-6 py-4 font-medium text-gray-900">{{ payment.type.value }}</td>
+        <td class="px-6 py-4 font-medium text-gray-900">{{ payment.amount|money_uz }}</td>
+        <td class="px-6 py-4 font-medium text-gray-900">{{ payment.status.value }}</td>
+        <td class="px-6 py-4 font-medium text-gray-900">{{ payment.author.first_name }} {{
+          payment.author.last_name }}</td>
+        <td class="px-6 py-4 font-medium text-gray-900">{{ payment.created_at.strftime("%d %B %Y, %H:%M") }}
+        </td>
+        <td class="px-6 py-4 font-medium text-gray-900">
+          <a href="{{ url_for('payment:payment-detail', payment_id=payment.id) }}">
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+
+      {% if payments|length == 0 %}
+      <tr>
+        <td colspan="5" class="px-6 py-6 text-center text-gray-500 italic">No payments found.</td>
+      </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+
+{% endblock %}

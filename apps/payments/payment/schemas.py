@@ -12,13 +12,15 @@ from apps.users.schemas import UserReadOnlySchema
 
 class PaymentBaseSchema(BaseModel):
     amount: Decimal
-    type: str
-    status: str
-    student_id: str
+    type: PaymentTypes
+    status: PaymentStatus
+
 
 
 class PaymentCreateSchema(PaymentBaseSchema):
-    pass
+    student_id: uuid.UUID
+    author_id: uuid.UUID
+    branch_id: uuid.UUID
 
 
 class PaymentUpdateSchema(PaymentBaseSchema):
