@@ -62,7 +62,7 @@
             </li>
             <li class="flex justify-between text-gray-700">
               <span class="font-medium font-semibold">Balance</span>
-              <span>{{ student.balance }}</span>
+              <span>{{ student.balance|money_uz }} </span>
             </li>
             <li class="flex justify-between text-gray-700">
               <span class="font-medium font-semibold">Created At</span>
@@ -113,135 +113,51 @@
 
       <!-- Tabs -->
       <div class="mt-8">
-        <div class="border-b mb-4 flex gap-6">
-          <button
-            class="pb-2 text-sm font-medium font-semibold text-gray-600 hover:text-blue-600" 
-            data-tab="payments">
-            Payments
-          </button>
-          <button 
-            class="pb-2 text-sm font-medium font-semibold text-gray-600 hover:text-blue-600" 
-            data-tab="groups">
-            Groups
-          </button>
-          <button 
-            class="pb-2 text-sm font-medium font-semibold text-gray-600 hover:text-blue-600"
-            data-tab="attendance">
-            Attendance
-          </button>
-        </div>
+        <nav class="border-b border-gray-200" aria-label="Student detail tabs">
+          <ul class="flex gap-2 sm:gap-4">
+            <li>
+              <a href="{{ url_for('payment:student-payments', student_id=student.id) }}"
+                class="inline-flex items-center rounded-t-md px-3 py-2 text-sm font-medium transition
+                 hover:text-blue-600 hover:bg-blue-50
+                 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2
+                 {% if active_tab == 'payments' %} text-blue-600 border-b-2 border-blue-600 bg-blue-50 {% else %} text-gray-700 {% endif %}"
+                aria-current="{% if active_tab == 'payments' %}page{% else %}false{% endif %}">
+                Payments
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('studentgroup:studentgroup', student_id=student.id) }}"
+                class="inline-flex items-center rounded-t-md px-3 py-2 text-sm font-medium transition
+                 hover:text-blue-600 hover:bg-blue-50
+                 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2
+                 {% if active_tab == 'groups' %} text-blue-600 border-b-2 border-blue-600 bg-blue-50 {% else %} text-gray-700 {% endif %}"
+                aria-current="{% if active_tab == 'groups' %}page{% else %}false{% endif %}">
+                Groups
+              </a>
+            </li>
+            <li>
+              <a href=""
+                class="inline-flex items-center rounded-t-md px-3 py-2 text-sm font-medium transition
+                hover:text-blue-600 hover:bg-blue-50
+                focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2
+                {% if active_tab == 'attendance' %} text-blue-600 border-b-2 border-blue-600 bg-blue-50 {% else %}
+                text-gray-700 {% endif %}"
+                aria-current="{% if active_tab == 'attendance' %}page{% else %}false{% endif %}"
+                >
+                Attendance
+              </a>
+            </li>
+          </ul>
+        </nav>
 
-        <div id="tab-content" class="text-gray-600">
-          <div id="payments" class="tab-pane">
-
-            <div class="overflow-x-auto bg-white shadow-md rounded-lg pb-4">
-              <table class="min-w-full border-collapse text-sm text-left text-gray-700">
-                <thead class="bg-gray-100 text-gray-900 uppercase text-xs font-semibold">
-                  <tr>
-                    <th class="px-6 py-3 border-b">Type</th>
-                    <th class="px-6 py-3 border-b">Amount</th>
-                    <th class="px-6 py-3 border-b">Status</th>
-                    <th class="px-6 py-3 border-b">Author</th>
-                    <th class="px-6 py-3 border-b">Created</th>
-                    <th class="px-6 py-3 border-b">More</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200">
-                  {% for payment in payments %}
-                  <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-gray-900">{{ payment.type.value }}</td>
-                    <td class="px-6 py-4 font-medium text-gray-900">{{ payment.amount }}</td>
-                    <td class="px-6 py-4 font-medium text-gray-900">{{ payment.status.value }}</td>
-                    <td class="px-6 py-4 font-medium text-gray-900">{{ payment.author.first_name }} {{
-                      payment.author.last_name }}</td>
-                    <td class="px-6 py-4 font-medium text-gray-900">{{ payment.created_at.strftime("%d %B %Y, %H:%M") }}
-                    </td>
-                    <td class="px-6 py-4 font-medium text-gray-900">
-                      <a href="{{ url_for('payment:payment-detail', payment_id=payment.id) }}">
-                        <i class="fa-solid fa-ellipsis-vertical"></i>
-                      </a>
-                    </td>
-                  </tr>
-                  {% endfor %}
-
-                  {% if payments|length == 0 %}
-                  <tr>
-                    <td colspan="5" class="px-6 py-6 text-center text-gray-500 italic">No payments found.</td>
-                  </tr>
-                  {% endif %}
-                </tbody>
-              </table>
-            </div>
-
-          </div>
-
-          <div id="groups" class="tab-pane hidden">
-
-            <div class="overflow-x-auto bg-white shadow-md rounded-lg pb-4">
-              <table class="min-w-full border-collapse text-sm text-left text-gray-700">
-                <thead class="bg-gray-100 text-gray-900 uppercase text-xs font-semibold">
-                  <tr>
-                    <th class="px-6 py-3 border-b">Group</th>
-                    <th class="px-6 py-3 border-b">Amount</th>
-                    <th class="px-6 py-3 border-b">Active</th>
-                    <th class="px-6 py-3 border-b">Created</th>
-                    <th class="px-6 py-3 border-b">Discount</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200">
-                  {% for group in groups %}
-                  <tr class="hover:bg-gray-50 transition">
-                    <td class="px-6 py-4 font-medium text-gray-900">
-                      <a href="{{ url_for('group:group-detail', group_id=group.group.id) }}"
-                        class="text-blue-600 hover:text-blue-800 hover:underline transition duration-150">
-                        {{ group.group.name }}
-                      </a>
-                    </td>
-                    <td class="px-6 py-4 font-medium text-gray-900">{{ group.group.amount }}</td>
-                    <td class="px-6 py-4 font-medium text-gray-900">{{ group.active }}</td>
-                    <td class="px-6 py-4 font-medium text-gray-900">{{ group.created_at.strftime("%d %B %Y, %H:%M") }}
-                    </td>
-                    <td class="px-6 py-4 font-medium text-gray-900">350000 UZS</td>
-                  </tr>
-                  {% endfor %}
-
-                  {% if groups|length == 0 %}
-                  <tr>
-                    <td colspan="5" class="px-6 py-6 text-center text-gray-500 italic">No group found.</td>
-                  </tr>
-                  {% endif %}
-                </tbody>
-              </table>
-            </div>
-
-          </div>
-
-          <div id="attendance" class="tab-pane hidden">
-
-
-          </div>
-
-
-        </div>
+        {% block student_detail_tabs %}
+        {% endblock %}
       </div>
+
     </div>
   </div>
 </div>
 
-<script>
-  const tabs = document.querySelectorAll('[data-tab]');
-  const panes = document.querySelectorAll('.tab-pane');
-
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('border-blue-600', 'text-blue-600'));
-      panes.forEach(p => p.classList.add('hidden'));
-
-      tab.classList.add('border-blue-600', 'text-blue-600');
-      document.getElementById(tab.dataset.tab).classList.remove('hidden');
-    });
-  });
-</script>
 
 
 {% endblock %}

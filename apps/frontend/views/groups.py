@@ -1,3 +1,4 @@
+from typing import Optional
 from fastapi import APIRouter, Depends, Request, HTTPException, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi import Query
@@ -12,9 +13,10 @@ from apps.frontend.utils import check_user, get_flashed_messages, require_login,
 from apps.group.groups.schemas import (
     GroupCreateSchema, 
     GroupDetailSchema, 
+    GroupUpdateSchema,
     GroupTimesCreateSchema, 
-    GroupTimesReadSchema, 
-    GroupUpdateSchema
+    GroupTimesReadSchema,
+    GroupTimesUpdateSchema
 )
 
 from apps.group.groups.service import GroupService, GroupTimesService
@@ -22,7 +24,7 @@ from apps.group.studentgroup.schemas import GroupStudentsOnlyReadSchema, Student
 from apps.group.studentgroup.service import StudentGroupService
 from apps.hr.service import BranchEmployeesService
 from apps.room.service import RoomService
-from apps.types import UserTypes
+from apps.types import UserTypes, WeekDays
 
 from ..config import templates
 from ..forms.groups import GroupCreateForm, GroupTimeCreateForm
@@ -36,13 +38,14 @@ async def get_all_groups(
     request: Request,
     session: SessionDependency,
     commons: CommonParametersDependency,
+    week_days: Optional[WeekDays] = Query(None),
     user: dict = None,
 ):
 
     if user.get('branch_id') is not None:
-        groups = await GroupService.get_groups_by_branch(user['branch_id'], session, commons)
+        groups = await GroupService.get_groups_by_branch(user['branch_id'], session, commons, week_days)
     else:
-        groups = await GroupService.get_groups_by_centre(user['centre_id'], session, commons)
+        groups = await GroupService.get_groups_by_centre(user['centre_id'], session, commons, week_days)
 
     form = await GroupCreateForm.create(user['branch_id'], user['centre_id'], session)
 
@@ -53,6 +56,7 @@ async def get_all_groups(
             "groups": groups,
             "user": user,
             "form": form,
+            "week_days": [(d.value, d.name.title()) for d in WeekDays],
             "item": "Group",
             "messages": get_flashed_messages(request)
         }
@@ -324,10 +328,24 @@ async def edit_group_time(
         form = GroupTimeCreateForm(formdata=await request.form())
 
     if request.method == "POST" and form.validate():
-        print("\n\nValidated")
-        set_flash_message(request, "Successfully updated", "success")
-        return RedirectResponse(url=request.url_for('group:group-detail', group_id=grouptime.group_id), status_code=303)
+
+        gr_times = [
+            GroupTimesUpdateSchema.model_validate({
+                "start_time": form.start_time.data,
+                "end_time": form.end_time.data,
+                "week_days": day
+            }) for day in form.week_days.data
+        ]
     
+        try:
+            for grouptime_data in gr_times:
+                updated_grouptime = await GroupTimesService.update(grouptime_id, grouptime_data, session)
+            
+            set_flash_message(request, "Successfully updated", "success")
+        except HTTPException as ex:
+            set_flash_message(request, ex.detail, "error")
+
+        return RedirectResponse(url=request.url_for('group:group-detail', group_id=grouptime.group_id), status_code=303)
     
     return templates.TemplateResponse(
         request,

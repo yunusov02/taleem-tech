@@ -59,7 +59,7 @@
                     {{ payment.student.last_name }}
 
                 </td>
-                <td class="px-6 py-4 font-semibold">{{ payment.amount }} UZS</td>
+                <td class="px-6 py-4 font-semibold">{{ payment.amount|money_uz }}</td>
                 <td class="px-6 py-4">
                     <span class="font-bold">{{ payment.type }}</span>
                 </td>

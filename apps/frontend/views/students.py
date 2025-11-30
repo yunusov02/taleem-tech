@@ -149,19 +149,11 @@ async def student_detail(
         info=StudentInfoReadSchema.model_dump(student.info) if student.info is not None else None
     )
 
-    payments = await PaymentService.get_payments_by_student(student_id=student.id, session=session, commons=None)
-    payment_list = [PaymentReadSchema.model_validate(pay) for pay in payments]    
-
-    groups = await StudentGroupService.get_student_groups(student_id=student.id, session=session, commons=None)
-    group_list = [StudentGroupOnlyReadSchema.model_validate(gr) for gr in groups]
-
     return templates.TemplateResponse(
         request=request,
         name="students/student_detail.html",
         context = {
             "student": student_data.model_dump(),
-            "payments": payment_list,
-            "groups": group_list,
             "user": user,
             "messages": get_flashed_messages(request)
         }
