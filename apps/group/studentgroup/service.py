@@ -82,7 +82,27 @@ class StudentGroupService(
         await session.refresh(new_studentgroup)
         return new_studentgroup
     
+    
+    @classmethod
+    async def freeze_studentgroup(
+        cls,
+        studentgroup_id: str,
+        session: SessionDependency
+    ) -> StudentGroup:
         
+        studentgroup = await cls.get_by_id(studentgroup_id, session)
+        if not studentgroup:
+            raise HTTPException(
+                status_code=404,
+                detail="StudentGroup not found"
+            )
+        
+        studentgroup.active = not studentgroup.active
+        session.add(studentgroup)
+        await session.commit()
+        await session.refresh(studentgroup)
+        return studentgroup
+     
         
 
 
@@ -95,3 +115,24 @@ class DiscountStudentGroupService(
 ):
     model = DiscountStudentGroup
 
+    @classmethod
+    async def create(
+        cls,
+        obj_in: DiscountStudentGroupCreateSchema,
+        session: SessionDependency
+    ) -> DiscountStudentGroup:
+        
+        statement = custom_select(
+            DiscountStudentGroup,
+            None,
+            DiscountStudentGroup.studentgroup_id == obj_in.studentgroup_id
+        )
+
+        existing = await session.exec(statement)
+        if existing.first() is not None:
+            raise HTTPException(
+                status_code=400,
+                detail="Discount for this student group already exists"
+            )
+
+        return await super().create(obj_in, session)

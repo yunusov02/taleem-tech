@@ -25,7 +25,10 @@ class StudentGroup(SoftDelete, table=True):
     
     discount: "DiscountStudentGroup" = Relationship(
         back_populates="studentgroup",
-        sa_relationship_kwargs={"lazy": "selectin"}
+        sa_relationship_kwargs={
+            "lazy": "selectin",
+            "primaryjoin": "and_(StudentGroup.id == DiscountStudentGroup.studentgroup_id, DiscountStudentGroup.deleted_at == None)"
+        }
     )
 
     model_config = {

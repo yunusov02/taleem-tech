@@ -33,6 +33,7 @@ class StudentGroupOnlyReadSchema(BaseModel):
     group: GroupReadSchema
     active: bool
     created_at: datetime
+    discount: "DiscountStudentGroupReadSchema | None" = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -60,6 +61,8 @@ class DiscountStudentGroupCreateSchema(DiscountStudentGroupBaseSchema):
 class DiscountStudentGroupReadSchema(DiscountStudentGroupBaseSchema):
     id: uuid.UUID
     studentgroup_id: uuid.UUID
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DiscountStudentGroupUpdateSchema(DiscountStudentGroupBaseSchema):

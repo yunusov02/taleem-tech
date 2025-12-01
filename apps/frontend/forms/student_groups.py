@@ -1,4 +1,4 @@
-from wtforms import Form, SelectField
+from wtforms import Form, IntegerField, SelectField
 from wtforms import StringField, RadioField, DateField
 from wtforms.validators import DataRequired, Length, NumberRange, Optional, InputRequired
 from apps.group.groups.service import GroupService
@@ -32,4 +32,28 @@ class StudentGroupForm(Form):
             form.active.data = "true" if obj.active else "false"
 
         return form
+
+
+
+class DiscountStudentGroupForm(Form):
+
+    amount = IntegerField(
+        label="Discount Amount",
+        validators=[
+            DataRequired(),
+            Length(min=1, max=10)
+        ]
+    )
+
+    start_time = DateField(
+        label="Start Date",
+        format="%Y-%m-%d",
+        validators=[Optional()]
+    )
+
+    end_time = DateField(
+        label="End Date",
+        format="%Y-%m-%d",
+        validators=[Optional()]
+    )
 

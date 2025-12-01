@@ -41,6 +41,20 @@
             focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 text-sm px-3 py-2" />
     </div>
 
+    {# --- Integer fields with formatting --- #}
+    {% elif field.type == 'IntegerField' %}
+    <div class="mt-2">
+        <input 
+            type="text" 
+            name="{{ field.name }}" 
+            id="{{ field.id }}" 
+            value="{{ field.data or '' }}"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200 focus:border-indigo-500 number-format"
+            inputmode="numeric"
+            pattern="[0-9\s]*"
+        />
+    </div>
+
     {# --- Default input fields --- #}
     {% else %}
     {{ field(class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-indigo-200
@@ -63,3 +77,62 @@
     <button type="button" id="cancelBtn" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300"> Cancel </button>
     <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"> Save </button>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get all number format input fields
+        const numberInputs = document.querySelectorAll('input.number-format');
+
+        numberInputs.forEach(input => {
+            // Format existing value on page load
+            if (input.value) {
+                input.value = formatNumber(input.value);
+            }
+
+            // Format on input
+            input.addEventListener('input', function(e) {
+                // Get current cursor position
+                const cursorPos = e.target.selectionStart;
+                const oldValue = e.target.value;
+                
+                // Remove all non-digit characters
+                let digits = oldValue.replace(/\D/g, '');
+
+                // Format with spaces
+                const newValue = formatNumber(digits);
+                e.target.value = newValue;
+
+                // Calculate new cursor position
+                const diff = newValue.length - oldValue.length;
+                const newCursorPos = cursorPos + diff;
+                
+                // Set cursor position
+                e.target.setSelectionRange(newCursorPos, newCursorPos);
+            });
+
+            // Before form submission, replace with numeric value
+            const form = input.closest('form');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    // Replace formatted value with numeric only
+                    numberInputs.forEach(inp => {
+                        inp.value = inp.value.replace(/\s/g, '');
+                    });
+                });
+            }
+        });
+
+        /**
+         * Format number with spaces every 3 digits
+         */
+        function formatNumber(value) {
+            if (!value) return '';
+            
+            // Keep digits only
+            const digits = value.toString().replace(/\D/g, '');
+            
+            // Add spaces every 3 digits from right to left
+            return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+    });
+</script>

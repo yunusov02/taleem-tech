@@ -4,16 +4,22 @@ from typing import Optional
 from fastapi import Query
 from apps.auth.utils import get_current_user, get_current_user_jinja, get_current_user_jinja
 from apps.frontend.forms.students import StudentCreateForm
-from apps.group.studentgroup.schemas import StudentGroupCreateSchema, StudentGroupOnlyReadSchema
+from apps.group.studentgroup.schemas import (
+    StudentGroupCreateSchema, 
+    StudentGroupOnlyReadSchema,
+    DiscountStudentGroupCreateSchema,
+    DiscountStudentGroupReadSchema,
+    DiscountStudentGroupUpdateSchema
+    )
 from apps.student.schemas import StudentDetailSchema, StudentReadSchema, StudentInfoReadSchema
 from apps.student.service import StudentService
 from apps.payments.payment.service import PaymentService
-from apps.group.studentgroup.service import StudentGroupService
+from apps.group.studentgroup.service import StudentGroupService, DiscountStudentGroupService
 from ..config import templates
 from ..utils import require_login, get_flashed_messages, set_flash_message
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
-from apps.frontend.forms.student_groups import StudentGroupForm
+from apps.frontend.forms.student_groups import StudentGroupForm, DiscountStudentGroupForm
 
 
 studentgroup_router = APIRouter()
@@ -108,6 +114,129 @@ async def studentgroup_create(
     return RedirectResponse(
         request.url_for("studentgroup:studentgroup", student_id=student_id),
         status_code=303
+    )
+
+
+@studentgroup_router.get("/freeze/{studentgroup_id}", response_class=HTMLResponse, name="studentgroup:studentgroup-freeze")
+async def studentgroup_freeze(
+    request: Request,
+    session: SessionDependency,
+    studentgroup_id: str,
+    user: dict = Depends(get_current_user_jinja)
+):
+    
+    if isinstance(user, RedirectResponse):
+        return user
+    
+    try:
+        await StudentGroupService.freeze_studentgroup(studentgroup_id, session)
+        set_flash_message(request, "Student group frozen successfully", category="success")
+    except Exception as e:
+        set_flash_message(request, f"{str(e)}", category="error")
+    
+    studentgroup = await StudentGroupService.get_by_id(studentgroup_id, session)
+    if studentgroup is None:
+        return RedirectResponse(
+            request.url_for("student:student-list"),
+            status_code=303
+        )
+    
+    return RedirectResponse(
+        request.url_for("studentgroup:studentgroup", student_id=studentgroup.student_id),
+        status_code=303
+    )
+
+
+
+@studentgroup_router.api_route(
+    "/discount/{studentgroup_id}", 
+    methods=["GET", "POST"], 
+    response_class=HTMLResponse, 
+    name="studentgroup:studentgroup-discount"
+)
+async def studentgroup_discount_create(
+    request: Request,
+    session: SessionDependency,
+    studentgroup_id: str,
+    user: dict = Depends(get_current_user_jinja)
+):
+    
+    if isinstance(user, RedirectResponse):
+        return user
+    
+    studentgroup = await StudentGroupService.get_by_id(studentgroup_id, session)
+    if not studentgroup:
+        set_flash_message(request, "Student Group not found", "error")
+        return RedirectResponse(request.url_for("student:student-list"), 303)
+    
+    form = DiscountStudentGroupForm()
+
+    if request.method == "GET":
+        form = DiscountStudentGroupForm()
+    else:
+        form = DiscountStudentGroupForm(await request.form())
+
+    if request.method == "POST" and form.validate():
+        try:
+
+            studentgroup_discount_data = DiscountStudentGroupCreateSchema.model_validate({
+                "amount": form.amount.data,
+                "start_time": form.start_time.data,
+                "end_time": form.end_time.data,
+                "studentgroup_id": studentgroup.id,
+            })
+
+            dis_studentgroup = await DiscountStudentGroupService.create(
+                studentgroup_discount_data,
+                session
+            )
+            set_flash_message(request, "Discount applied successfully", "success")
+            return RedirectResponse(
+                request.url_for("studentgroup:studentgroup", student_id=studentgroup.student_id),
+                303
+            )
+        except Exception as e:
+            set_flash_message(request, f"{str(e)}", "error")
+    
+    return templates.TemplateResponse(
+        request=request,
+        name="studentgroups/student_group_discount.html",
+        context = {
+            "studentgroup": studentgroup,
+            "form": form,
+            "user": user,
+            "student": studentgroup.student,
+            "messages": get_flashed_messages(request)
+        }
+    )
+
+
+
+@studentgroup_router.get("/delete/{dis_sgroup_id}", response_class=HTMLResponse, name="studentgroup:studentgroup-discount-delete")
+async def studentgroup_discount_delete(
+    request: Request,
+    session: SessionDependency,
+    dis_sgroup_id: str,
+    user: dict = Depends(get_current_user_jinja)
+):
+    
+    if isinstance(user, RedirectResponse):
+        return user
+    
+    discount_sgroup = await DiscountStudentGroupService.get_by_id(dis_sgroup_id, session)
+    if not discount_sgroup:
+        set_flash_message(request, "Discount not found", "error")
+        return RedirectResponse(request.url_for("student:student-list"), 303)
+    
+    try:
+        await DiscountStudentGroupService.delete(dis_sgroup_id, session)
+        set_flash_message(request, "Discount deleted successfully", "success")
+    except Exception as e:
+        set_flash_message(request, f"{str(e)}", "error")
+    
+    return RedirectResponse(
+        request.url_for("studentgroup:studentgroup", student_id=discount_sgroup.studentgroup.student_id),
+        303
     )
 
 
