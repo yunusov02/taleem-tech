@@ -1,4 +1,6 @@
 import uuid
+from typing import List, Optional
+from datetime import date
 from sqlmodel import Field, Relationship
 from apps.db.basemodel import SoftDelete
 
@@ -14,12 +16,13 @@ class Lessons(SoftDelete, table=True):
         default_factory=uuid.uuid4, primary_key=True, nullable=False, index=True
     )
 
-    group_id: uuid.UUID = Field(foreign_key="group.id")
-    teacher_id: uuid.UUID = Field(foreign_key="users.id")
-    author_id: uuid.UUID = Field(foreign_key="users.id")
-    curriculum_id: uuid.UUID = Field(foreign_key="curriculum.id")
+    group_id: Optional[uuid.UUID] = Field(default=None, foreign_key="group.id")
+    teacher_id: Optional[uuid.UUID] = Field(default=None, foreign_key="users.id")
+    author_id: Optional[uuid.UUID] = Field(default=None, foreign_key="users.id")
+    curriculum_id: Optional[uuid.UUID] = Field(default=None, foreign_key="curriculum.id")
 
     bonus: bool = False
+    lesson_date: date = Field(default_factory=date.today)
 
     curriculum: Curriculum = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
     group: Group = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
@@ -30,7 +33,10 @@ class Lessons(SoftDelete, table=True):
         }
     )
     author: Users = Relationship(
-        sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Lessons.author_id"}
+        sa_relationship_kwargs={
+            "lazy": "selectin", 
+            "foreign_keys": "Lessons.author_id"
+        }
     )
 
 
