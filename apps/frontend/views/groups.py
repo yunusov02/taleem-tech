@@ -85,8 +85,8 @@ async def get_group_detail(
         group_times=[GroupTimesReadSchema.model_validate(time) for time in times]
     )
 
-    students = await StudentGroupService.get_group_students(group_id=group.id, session=session, commons=None)
-    students = [GroupStudentsOnlyReadSchema.model_validate(st) for st in students]
+    studentgroups = await StudentGroupService.get_group_students(group_id=group.id, session=session, commons=None)
+    students = [GroupStudentsOnlyReadSchema.model_validate(st) for st in studentgroups]
     
     return templates.TemplateResponse(
         request=request,

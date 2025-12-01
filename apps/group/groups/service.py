@@ -38,7 +38,9 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
                 custom_select(Group, commons, Group.branch_id == branch_id)
                 .where(
                     Group.id.in_(
-                        select(GroupTimes.group_id).where(GroupTimes.week_days == week_days)
+                        select(GroupTimes.group_id)
+                        .where(GroupTimes.week_days == week_days)
+                        .where(GroupTimes.deleted_at == None)
                     )
                 )
             )
@@ -67,7 +69,9 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
                 .where(Branch.centre_id == centre_id)
                 .where(
                     Group.id.in_(
-                        select(GroupTimes.group_id).where(GroupTimes.week_days == week_days)
+                        select(GroupTimes.group_id)
+                        .where(GroupTimes.week_days == week_days)
+                        .where(GroupTimes.deleted_at == None)
                     )
                 )
             )

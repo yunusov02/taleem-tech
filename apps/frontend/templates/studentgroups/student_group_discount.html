@@ -1,0 +1,16 @@
+{% extends 'students/student_detail.html' %}
+
+{% block student_detail_tabs %}
+
+<div class="overflow-x-auto bg-white shadow-md rounded-lg pb-4">
+    
+    <form class="p-6 space-y-4" method="post" action="{{ url_for('studentgroup:studentgroup-discount', studentgroup_id=studentgroup.id) }}">
+
+        {% include 'form.html' %}
+
+    </form>
+
+</div>
+
+{% endblock %}
+
