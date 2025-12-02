@@ -1,8 +1,13 @@
 from ast import List
+from datetime import date
+from decimal import Decimal
+import random
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.group.groups.service import GroupService
+from apps.group.studentgroup.service import StudentGroupService
 from apps.service import BaseService
+from apps.types import AttendanceType
 
 from .schemas import (
     LessonCreateSchema,
@@ -11,6 +16,7 @@ from .schemas import (
     LessonStudentsCreateSchema,
     LessonStudentsUpdateSchema,
     LessonStudentsReadSchema,
+    LessonDetailSchema,
 )
 
 
@@ -100,3 +106,101 @@ class LessonStudentService(
         return results.all()
     
     
+    @classmethod
+    async def create_lesson_students_for_lesson(
+        cls,
+        session: SessionDependency
+    ) -> None:
+        
+        lessons = await LessonsService.get_all(session, None)
+        for lesson in lessons:
+            
+            lesson = await LessonsService.get_by_id(lesson.id, session)
+            
+            studentgroups = await StudentGroupService.get_group_students(lesson.group_id, session, None)
+
+            for studentgroup in studentgroups:
+                attendance_status = random.choices(
+                    [AttendanceType.HERE, AttendanceType.ABSENT, AttendanceType.LATE],
+                    weights=[0.7, 0.2, 0.1],
+                    k=1
+                )[0]
+
+                lesson_student_obj = cls.model(
+                    lesson_id=lesson.id,
+                    student_id=studentgroup.student_id,
+                    here=attendance_status,
+                    amount=Decimal(studentgroup.group.amount / 12),
+                    paid=True,
+                    gived_teacher=False
+                )
+
+                session.add(lesson_student_obj)
+
+        await session.commit()
+
+
+
+class AttendanceService:
+    
+    @classmethod
+    async def get_attendance_table(
+        cls,
+        group_id: str,
+        start_date: date | None,
+        end_date: date | None,
+        session: SessionDependency
+    ) -> dict:
+        
+        lessons = await LessonsService.get_lessons_by_group(
+            group_id=group_id,
+            session=session,
+            commons=None
+            # add date filtering later
+        )
+
+        attendance_table = {
+            "days": lessons, # list[Lesson],
+            "skipped_days": [], # list[Lessons],
+            "students": {}, # dict[str, list[int | None]]
+            "teachers": [] # dict[str, list[int | None]]
+        }
+
+        for lesson in lessons:
+
+            lesson_students = await LessonStudentService.get_lesson_students(
+                lesson_id=lesson.id,
+                session=session,
+                commons=None
+            )
+
+            if lesson_students == []:
+                attendance_table["skipped_days"].append(lesson)
+                continue
+
+            attendance_table["teachers"].append({
+                "id" : lesson.teacher.id,
+                "full_name": f"{lesson.teacher.first_name} {lesson.teacher.last_name}"
+            })
+
+            for lesson_student in lesson_students:
+                student_name = f"{lesson_student.student.first_name} {lesson_student.student.last_name}"
+                
+                if student_name not in attendance_table["students"]:
+                    attendance_table["students"][student_name] = []
+                
+                if lesson_student.here == AttendanceType.HERE:
+                    attendance_table["students"][student_name].append(1) # here
+                elif lesson_student.here == AttendanceType.ABSENT:
+                    attendance_table["students"][student_name].append(0) # absent
+                elif lesson_student.here == AttendanceType.LATE:
+                    attendance_table["students"][student_name].append(0) # late
+                else:
+                    attendance_table["students"][student_name].append(None) # null
+
+
+        print("\n\n", attendance_table, "\n\n")
+
+        return attendance_table
+    
+

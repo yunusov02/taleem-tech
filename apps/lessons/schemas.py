@@ -1,3 +1,6 @@
+from datetime import date
+from decimal import Decimal
+from typing import Optional
 import uuid
 from pydantic import BaseModel, ConfigDict
 
@@ -10,7 +13,7 @@ class LessonBaseSchema(BaseModel):
     group_id: uuid.UUID
     teacher_id: uuid.UUID
     author_id: uuid.UUID
-    gived_teacher: bool = False
+    # gived_teacher: bool = False
     bonus: bool
 
 
@@ -51,7 +54,7 @@ class LessonStudentDetailSchema(BaseModel):
     id: uuid.UUID
     student: StudentReadSchema
     here: str
-    amount: int
+    amount: Decimal
     paid: bool
 
     model_config = ConfigDict(from_attributes=True)
@@ -62,7 +65,7 @@ class LessonDetailSchema(BaseModel):
     group: GroupReadSchema
     teacher: UserReadOnlySchema
     author: UserReadOnlySchema
-    gived_teacher: bool
+    lesson_date: Optional[date]
     bonus: bool
     lesson_students: list[LessonStudentDetailSchema] = []
 

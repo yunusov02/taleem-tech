@@ -13,3 +13,19 @@ h3 {
 p {
     color: green;
 }
+
+
+.rotated-header {
+  height: 110px; /* Controls column height */
+  padding: 0;
+  vertical-align: bottom;
+}
+
+.rotate-text {
+  transform: rotate(-90deg);
+  transform-origin: bottom left;
+  white-space: nowrap;
+  font-weight: 600;
+  padding-bottom: 4px;
+  color: #374151; /* Tailwind gray-700 */
+}

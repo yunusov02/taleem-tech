@@ -1,3 +1,4 @@
+from decimal import Decimal
 import uuid
 from typing import List, Optional
 from datetime import date
@@ -22,7 +23,7 @@ class Lessons(SoftDelete, table=True):
     curriculum_id: Optional[uuid.UUID] = Field(default=None, foreign_key="curriculum.id")
 
     bonus: bool = False
-    lesson_date: date = Field(default_factory=date.today)
+    lesson_date: Optional[date] = Field(default_factory=date.today, nullable=True)
 
     curriculum: Curriculum = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
     group: Group = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
@@ -39,6 +40,12 @@ class Lessons(SoftDelete, table=True):
         }
     )
 
+    lesson_students: List["LessonStudents"] = Relationship(
+        back_populates="lesson", 
+        sa_relationship_kwargs={"lazy": "selectin"}
+    )
+
+
 
 class LessonStudents(SoftDelete, table=True):
     id: uuid.UUID = Field(
@@ -50,9 +57,11 @@ class LessonStudents(SoftDelete, table=True):
 
     here: str = Field(default=AttendanceType.HERE)
 
-    amount: int
+    amount: Decimal = Field(default=0)
     paid: bool = False
     gived_teacher: bool = False
 
     lesson: Lessons = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
     student: Student = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+
+
