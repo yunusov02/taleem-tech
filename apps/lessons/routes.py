@@ -29,7 +29,7 @@ async def generate_lesson_day(
     """Generate lessons for groups that have lessons on the current day of the week."""
 
     await LessonsService.generate_lesson_day(session=session)
-    # await LessonStudentService.create_lesson_students_for_lesson(session=session)
+    await LessonStudentService.create_lesson_students_for_lesson(session=session)
 
     return {
         "message": "Lessons for the day have been generated successfully."

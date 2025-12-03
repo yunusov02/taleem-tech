@@ -24,6 +24,7 @@ class Lessons(SoftDelete, table=True):
 
     bonus: bool = False
     lesson_date: Optional[date] = Field(default_factory=date.today, nullable=True)
+    made: bool = Field(default=False, nullable=False)
 
     curriculum: Curriculum = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
     group: Group = Relationship(sa_relationship_kwargs={"lazy": "selectin"})

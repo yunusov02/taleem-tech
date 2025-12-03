@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 from apps.group.groups.schemas import GroupReadSchema
 from apps.student.schemas import StudentReadSchema
+from apps.types import AttendanceType
 from apps.users.schemas import UserReadOnlySchema
 
 
@@ -70,3 +71,15 @@ class LessonDetailSchema(BaseModel):
     lesson_students: list[LessonStudentDetailSchema] = []
 
     model_config = ConfigDict(from_attributes=True)
+
+
+
+class AttendanceStudentSchema(BaseModel):
+    id: uuid.UUID # student id
+    here: AttendanceType
+
+
+class AttendanceSchema(BaseModel):
+    lesson_id: uuid.UUID
+    students: list[AttendanceStudentSchema]
+

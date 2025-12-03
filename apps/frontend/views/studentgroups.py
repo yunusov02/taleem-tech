@@ -19,7 +19,7 @@ from ..config import templates
 from ..utils import require_login, get_flashed_messages, set_flash_message
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
-from apps.frontend.forms.student_groups import StudentGroupForm, DiscountStudentGroupForm
+from apps.frontend.forms.studentgroups import StudentGroupForm, DiscountStudentGroupForm
 
 
 studentgroup_router = APIRouter()

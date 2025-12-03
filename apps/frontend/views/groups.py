@@ -96,8 +96,6 @@ async def get_group_detail(
         end_date=None,
         session=session
     )
-
-    print("\n\n", attendance_table, "\n\n")
     
     return templates.TemplateResponse(
         request=request,

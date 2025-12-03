@@ -1,9 +1,12 @@
-attendance_table = {
-    "days": list[lesson],
-    "skipped_days":  list[lesson_day],;
-    students{
-        "full Name": [1,   0,    null,      0, null], 
-        "full Name": [1,   0,    null,      0, null],
-        "full Name": [           null,      0, null]
-    }                 l.t  l.t   l.t == null     t   d 
-}                                  d 
+# Draft structure for attendance table
+# This is a conceptual representation, not executable code
+
+# attendance_table = {
+#     "days": list[Lesson],
+#     "skipped_days": list[Lesson],
+#     "students": {
+#         "full_name": [1, 0, None, 0, None], 
+#         "full_name": [1, 0, None, 0, None],
+#         "full_name": [      None, 0, None]
+#     }
+# }

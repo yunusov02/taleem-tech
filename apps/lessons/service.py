@@ -2,6 +2,7 @@ from ast import List
 from datetime import date
 from decimal import Decimal
 import random
+from sqlmodel import select
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.group.groups.service import GroupService
@@ -58,16 +59,32 @@ class LessonsService(BaseService[Lessons, LessonCreateSchema, LessonUpdateSchema
         for lesson in created:
             await session.refresh(lesson)
 
+    @classmethod
+    async def get_unmade_lessons(
+        cls,
+        session: SessionDependency,
+        commons: CommonParametersDependency,
+    ) -> list[Lessons] | None:
+        
+        statement = custom_select(cls.model, commons, cls.model.made == False).order_by(cls.model.lesson_date)
+
+        results = await session.exec(statement)
+        return results.all()
+
     
     @classmethod
     async def get_lessons_by_group(
         cls,
         group_id: str,
         session: SessionDependency,
-        commons: CommonParametersDependency,
     ) -> list[Lessons] | None:
         
-        statement = custom_select(cls.model, commons, cls.model.group_id == group_id)
+        statement =  (
+            select(cls.model)
+            .where(cls.model.group_id == group_id)
+            .where(cls.model.deleted_at == None)
+            .order_by(cls.model.lesson_date)
+        )
 
         results = await session.exec(statement)
         return results.all()
@@ -112,11 +129,9 @@ class LessonStudentService(
         session: SessionDependency
     ) -> None:
         
-        lessons = await LessonsService.get_all(session, None)
+        lessons = await LessonsService.get_unmade_lessons(session, None)
         for lesson in lessons:
-            
-            lesson = await LessonsService.get_by_id(lesson.id, session)
-            
+
             studentgroups = await StudentGroupService.get_group_students(lesson.group_id, session, None)
 
             for studentgroup in studentgroups:
@@ -126,22 +141,55 @@ class LessonStudentService(
                     k=1
                 )[0]
 
+                amount = Decimal(studentgroup.group.amount / 12)
+                amount = amount.quantize(Decimal('0.01'))
+
                 lesson_student_obj = cls.model(
                     lesson_id=lesson.id,
                     student_id=studentgroup.student_id,
                     here=attendance_status,
-                    amount=Decimal(studentgroup.group.amount / 12),
+                    amount=amount,
                     paid=True,
                     gived_teacher=False
                 )
 
                 session.add(lesson_student_obj)
 
+            lesson.made = True
         await session.commit()
 
 
-
 class AttendanceService:
+
+    @classmethod
+    async def make_attendance(
+        lesson_id: str,
+        session: SessionDependency
+    ) -> None:
+
+        lesson = await LessonsService.get_by_id(lesson_id, session)
+
+        studentgroups = await StudentGroupService.get_group_students_active(lesson.group_id, session, None)
+
+        for studentgroup in studentgroups:
+            attendance_status = random.choices(
+                [AttendanceType.HERE, AttendanceType.ABSENT, AttendanceType.LATE],
+                weights=[0.7, 0.2, 0.1],
+                k=1
+            )[0]
+
+            lesson_student_obj = LessonStudents(
+                lesson_id=lesson.id,
+                student_id=studentgroup.student_id,
+                here=attendance_status,
+                amount=Decimal(studentgroup.group.amount / 12),
+                paid=True,
+                gived_teacher=False
+            )
+
+            session.add(lesson_student_obj)
+
+        await session.commit()
     
     @classmethod
     async def get_attendance_table(
@@ -155,15 +203,14 @@ class AttendanceService:
         lessons = await LessonsService.get_lessons_by_group(
             group_id=group_id,
             session=session,
-            commons=None
             # add date filtering later
         )
 
         attendance_table = {
             "days": lessons, # list[Lesson],
-            "skipped_days": [], # list[Lessons],
             "students": {}, # dict[str, list[int | None]]
-            "teachers": [] # dict[str, list[int | None]]
+            "teachers": [], # dict[str, list[int | None]]
+            "lesson_count": len(lessons)
         }
 
         for lesson in lessons:
@@ -175,7 +222,15 @@ class AttendanceService:
             )
 
             if lesson_students == []:
-                attendance_table["skipped_days"].append(lesson)
+                for student in attendance_table["students"]:
+                    attendance_table["students"][student].append(None)
+
+                attendance_table["teachers"].append({
+                    "lesson_id": lesson.id,
+                    "id" : lesson.teacher.id,
+                    "full_name": f"{lesson.teacher.first_name} {lesson.teacher.last_name}"
+                })
+
                 continue
 
             attendance_table["teachers"].append({
@@ -198,9 +253,7 @@ class AttendanceService:
                 else:
                     attendance_table["students"][student_name].append(None) # null
 
-
-        print("\n\n", attendance_table, "\n\n")
+        print("\n\n", attendance_table)
 
         return attendance_table
-    
 
