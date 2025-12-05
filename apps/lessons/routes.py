@@ -29,6 +29,7 @@ async def generate_lesson_day(
     """Generate lessons for groups that have lessons on the current day of the week."""
 
     await LessonsService.generate_lesson_day(session=session)
+    await LessonStudentService.create_lesson_students_for_lesson(session=session)
 
     return {
         "message": "Lessons for the day have been generated successfully."
@@ -62,7 +63,6 @@ async def get_lesson_by_id(
         group=lesson.group,
         teacher=lesson.teacher,
         author=lesson.author,
-        gived_teacher=lesson.gived_teacher,
         bonus=lesson.bonus,
         lesson_students=(
             [LessonStudentDetailSchema.model_validate(ls) for ls in lesson_students]

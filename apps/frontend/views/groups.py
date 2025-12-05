@@ -22,7 +22,8 @@ from apps.group.groups.service import GroupService, GroupTimesService
 from apps.group.studentgroup.schemas import GroupStudentsOnlyReadSchema, StudentGroupOnlyReadSchema
 from apps.group.studentgroup.service import StudentGroupService
 from apps.hr.service import BranchEmployeesService
-from apps.lessons.service import LessonsService
+from apps.lessons.schemas import LessonDetailSchema
+from apps.lessons.service import AttendanceService, LessonStudentService, LessonsService
 from apps.room.service import RoomService
 from apps.types import UserTypes, WeekDays
 
@@ -88,7 +89,12 @@ async def get_group_detail(
     studentgroups = await StudentGroupService.get_group_students(group_id=group.id, session=session, commons=None)
     students = [GroupStudentsOnlyReadSchema.model_validate(st) for st in studentgroups]
 
-    lessons = await LessonsService.get_lessons_by_group(group.id, session, None)
+    attendance_table = await AttendanceService.get_attendance_table(
+        group_id=group.id,
+        start_date=None,
+        end_date=None,
+        session=session
+    )
     
     return templates.TemplateResponse(
         request=request,
@@ -96,7 +102,7 @@ async def get_group_detail(
         context={
             "group": group_detail.model_dump(),
             "group_students": students,
-            "lessons": lessons,
+            "attendane_table": attendance_table,
             "user": user,
             "messages": get_flashed_messages(request),
             "form": GroupTimeCreateForm(),

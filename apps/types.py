@@ -96,7 +96,7 @@ class SalaryTypes(str, Enum):
 
 class AttendanceType(str, Enum):
     HERE = "here"
-    NOT_HERE = "not_here"
+    ABSENT = "absent"
     LATE = "late"
 
 
