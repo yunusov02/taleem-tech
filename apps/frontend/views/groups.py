@@ -2,7 +2,6 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Request, HTTPException, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi import Query
-from werkzeug.datastructures import MultiDict
 
 from apps.auth.utils import get_current_user_jinja
 from apps.course.service import CourseService
