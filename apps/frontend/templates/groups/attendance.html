@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+
+<div class="max-w-4xl mx-auto px-4 py-8 bg-gray-50">
+  <div class="bg-white shadow-md rounded-lg border border-gray-200 overflow-hidden">
+    <div class="px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold text-gray-900">
+          Attendance — {{ group.name }}
+        </h1>
+      </div>
+    </div>
+
+    <div class="px-6 pb-6">
+      <form
+        action="{{ url_for('attendance:make-attendance', group_id=group.id) }}"
+        method="post"
+        class="space-y-6"
+      >
+
+        <div class="bg-white border border-gray-100 rounded-md p-4">
+          {% include "form.html" %}
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

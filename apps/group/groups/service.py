@@ -22,6 +22,28 @@ from apps.types import WeekDays
 class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
     model = Group
 
+    @classmethod
+    async def get_groups_by_current_day(
+        cls,
+        session: SessionDependency,
+    ) -> list[Group] | None:
+        
+        statement = (
+            custom_select(Group, None)
+            .where(
+                Group.id.in_(
+                    select(GroupTimes.group_id)
+                    .where(GroupTimes.week_days == cls.get_day())
+                    .where(GroupTimes.deleted_at == None)
+                )
+            )
+        )
+
+        groups = await session.exec(statement)
+
+        return groups.all(
+    )
+
 
     @classmethod
     async def get_groups_by_branch(
@@ -96,11 +118,7 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
         day: WeekDays | None = None,
     ) -> list[TimeTableSchema]:
         
-        if day is None:
-            today = date.today()
-            day = today.strftime("%A").lower()
-        else:
-            day = day.value
+        day = cls.get_day() if day is None else day.value
         
         statement = (
             select(
@@ -173,6 +191,15 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
         groups = await session.exec(statement)
 
         return groups.all()
+    
+
+    @staticmethod    
+    def get_day() -> str:
+        today = date.today()
+        day = today.strftime("%A").lower()
+
+        return day
+
     
         
 """

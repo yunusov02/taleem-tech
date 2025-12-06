@@ -57,6 +57,22 @@ async def generate_fake_student_groups():
                     subset = choices(branch_students, k=randint(1, total_students - 1))
 
                     for student in subset:
+                        
+                        # Use IDs directly to avoid lazy loading issues
+                        student_id = student.id
+                        group_id = group.id
+
+                        studentgroup = await session.exec(
+                            select(StudentGroup).where(
+                                StudentGroup.student_id == student_id,
+                                StudentGroup.group_id == group_id,
+                            )
+                        )
+                        existing_sg = studentgroup.first()
+
+                        if existing_sg:
+                            continue
+
                         try:
                             sg = StudentGroup(
                                 student=student, 
@@ -65,7 +81,9 @@ async def generate_fake_student_groups():
                                 author=admin
                             )
                             session.add(sg)
-                            await session.commit()
                         except:
                             continue
+
+        await session.commit()
+        
                         
