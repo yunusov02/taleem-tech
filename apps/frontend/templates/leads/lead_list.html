@@ -4,10 +4,7 @@
 
 <div class="p-2">
 
-    <a href="" class="inline-block mb-4 px-4 py-2 bg-primary-600 text-white font-bold rounded hover:bg-primary-700 transition">
-        <i class="fas fa-plus mr-2"></i>
-        Add New Lead
-    </a>
+    {% include 'leads/lead_create.html' %}
 
     <div class="flex gap-4 overflow-x-auto pb-4">
         {% for status, leads in leads.items() %}
@@ -28,9 +25,9 @@
             <div class="bg-gray-100 rounded-b-lg p-4 min-h-[500px] space-y-3" 
                  data-status="{{ status }}">
                 {% for lead in leads %}
-                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 p-4 cursor-move border-l-4 border-blue-500"
-                     draggable="true"
-                     data-lead-id="{{ lead.id }}">
+                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 p-4 border-l-4 border-blue-500"
+                     data-lead-id="{{ lead.id }}"
+                     id="lead-{{ lead.id }}">
                     
                     <!-- Lead Header -->
                     <div class="flex items-start justify-between mb-3">
@@ -41,14 +38,42 @@
                             </p>
                         </div>
                         <div class="flex gap-2">
-                            <a href="#" 
-                               class="text-blue-600 hover:text-blue-800 transition">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
-                            <a href="#" 
-                               class="text-yellow-600 hover:text-yellow-800 transition">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
+                            <!-- Status Dropdown -->
+                            <div class="relative" x-data="{ open: false }">
+                                <button @click="open = !open" 
+                                        @click.away="open = false"
+                                        class="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-xs font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5"
+                                        title="Change Status">
+                                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                                    <span>Status</span>
+                                </button>
+                                
+                                <div x-show="open" 
+                                     x-transition:enter="transition ease-out duration-200"
+                                     x-transition:enter-start="opacity-0 scale-95"
+                                     x-transition:enter-end="opacity-100 scale-100"
+                                     x-transition:leave="transition ease-in duration-150"
+                                     x-transition:leave-start="opacity-100 scale-100"
+                                     x-transition:leave-end="opacity-0 scale-95"
+                                     class="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 overflow-hidden"
+                                     style="display: none;">
+                                    <div class="py-2">
+                                        <div class="px-4 py-3 bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+                                            <p class="text-xs font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
+                                                <i class="fa-solid fa-list-check text-blue-600"></i>
+                                                Change Status
+                                            </p>
+                                        </div>
+                                        {% for ls in lead_status %}
+                                            <a href="{{ url_for('lead:lead-change-status', lead_id=lead.id, new_status=ls.value) }}"
+                                               class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200">
+                                                {{ ls.replace('_', ' ').title() }}
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
 

@@ -166,56 +166,49 @@
           class="nav-item flex items-center gap-4 px-4 py-3 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 group transition-all duration-200">
           <i class="fas fa-house text-xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
           <span class="hide-on-collapse text-base font-medium text-gray-700 group-hover:text-primary-600 transition-colors">Home</span>
-          <span class="tooltip">Home</span>
+          <!-- <span class="tooltip">Home</span> -->
         </a>
 
         <a href="{{ url_for('lead:lead-list') }}" 
           class="nav-item flex items-center gap-4 px-4 py-3 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 group transition-all duration-200">
           <i class="fas fa-diagram-predecessor text-xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
           <span class="hide-on-collapse text-base font-medium text-gray-700 group-hover:text-primary-600 transition-colors">Leads</span>
-          <span class="tooltip">Leads</span>
         </a>
 
         <a href="{{ url_for('timetable') }}"
           class="nav-item flex items-center gap-4 px-4 py-3 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 group transition-all duration-200">
           <i class="fas fa-table text-xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
           <span class="hide-on-collapse text-base font-medium text-gray-700 group-hover:text-primary-600 transition-colors">Timetable</span>
-          <span class="tooltip">Timetable</span>
         </a>
 
         <a href="{{ url_for('students:student-list') }}"
           class="nav-item flex items-center gap-4 px-4 py-3 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 group transition-all duration-200">
           <i class="fas fa-graduation-cap text-xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
           <span class="hide-on-collapse text-base font-medium text-gray-700 group-hover:text-primary-600 transition-colors">Students</span>
-          <span class="tooltip">Students</span>
         </a>
 
         <a href="{{ url_for('group:group-list') }}"
           class="nav-item flex items-center gap-4 px-4 py-3 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 group transition-all duration-200">
           <i class="fas fa-layer-group text-xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
           <span class="hide-on-collapse text-base font-medium text-gray-700 group-hover:text-primary-600 transition-colors">Groups</span>
-          <span class="tooltip">Groups</span>
         </a>
 
         <a href="{{ url_for('payment:payment-list') }}"
           class="nav-item flex items-center gap-4 px-4 py-3 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 group transition-all duration-200">
           <i class="fas fa-money-check-dollar text-xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
           <span class="hide-on-collapse text-base font-medium text-gray-700 group-hover:text-primary-600 transition-colors">Payments</span>
-          <span class="tooltip">Payments</span>
         </a>
 
         <a href="{{ url_for('debtor:debtor-list') }}"
           class="nav-item flex items-center gap-4 px-4 py-3 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 group transition-all duration-200">
           <i class="fas fa-money-bill-transfer text-xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
           <span class="hide-on-collapse text-base font-medium text-gray-700 group-hover:text-primary-600 transition-colors">Debtors</span>
-          <span class="tooltip">Debtors</span>
         </a>
 
         <a href="{{ url_for('hr:branch-employees') }}"
           class="nav-item flex items-center gap-4 px-4 py-3 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 group transition-all duration-200">
           <i class="fas fa-users-line text-xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
           <span class="hide-on-collapse text-base font-medium text-gray-700 group-hover:text-primary-600 transition-colors">Employees</span>
-          <span class="tooltip">Employees</span>
         </a>
 
         {% if user.title == 'ceo' or user.title == 'manager' %}
@@ -226,7 +219,6 @@
           class="nav-item flex items-center gap-4 px-4 py-3 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 group transition-all duration-200">
           <i class="fas fa-gear text-xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
           <span class="hide-on-collapse text-base font-medium text-gray-700 group-hover:text-primary-600 transition-colors">Settings</span>
-          <span class="tooltip">Settings</span>
         </a>
         {% endif %}
       </nav>
@@ -267,7 +259,7 @@
               <i class="fas fa-exclamation-circle text-xl"></i>
             </div>
             <div>
-              <p class="font-semibold">Error</p>
+              <p class="font-semibold text-white">Error</p>
               <p class="text-sm text-white/90">{{ message.message }}</p>
             </div>
           </div>
@@ -282,7 +274,7 @@
               <i class="fas fa-check-circle text-xl"></i>
             </div>
             <div>
-              <p class="font-semibold">Success</p>
+              <p class="font-semibold text-white">Success</p>
               <p class="text-sm text-white/90">{{ message.message }}</p>
             </div>
           </div>

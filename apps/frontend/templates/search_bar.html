@@ -1,10 +1,10 @@
 <!-- Modern Search Bar -->
 <div class="w-full">
-  <form method="get" action="" class="flex items-center gap-3">
+  <form method="get" action="" class="flex items-center gap-2">
     <div class="relative flex-grow group">
       <!-- Search Icon -->
-      <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
-        <i class="fas fa-search text-gray-400 group-focus-within:text-primary-600 transition-colors duration-200"></i>
+      <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+        <i class="fas fa-search text-sm text-gray-400 group-focus-within:text-primary-600 transition-colors duration-200"></i>
       </div>
       
       <!-- Search Input -->
@@ -13,16 +13,16 @@
         name="q"
         value="{{ request.query_params.get('q', '') }}"
         placeholder="Search by name, phone, email, or ID..."
-        class="w-full pl-11 pr-12 py-3.5 text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl
-               focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-100 
+        class="w-full pl-9 pr-10 py-2 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-lg
+               focus:bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-100 
                placeholder-gray-400 transition-all duration-200 shadow-sm hover:border-gray-300"
       />
       
       <!-- Clear Button (shows when there's input) -->
       {% if request.query_params.get('q', '') %}
       <a href="{{ request.url.path }}"
-         class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-400 hover:text-gray-600 transition-colors">
-        <i class="fas fa-times-circle"></i>
+         class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 transition-colors">
+        <i class="fas fa-times-circle text-sm"></i>
       </a>
       {% endif %}
     </div>
@@ -30,18 +30,18 @@
     <!-- Search Button -->
     <button
       type="submit"
-      class="px-6 py-3.5 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800
-             text-white font-semibold rounded-xl shadow-lg hover:shadow-xl
-             transition-all duration-200 transform hover:-translate-y-0.5 focus:ring-4 focus:ring-primary-200
+      class="px-4 py-2 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800
+             text-white text-sm font-semibold rounded-lg shadow-md hover:shadow-lg
+             transition-all duration-200 transform hover:-translate-y-0.5 focus:ring-2 focus:ring-primary-200
              flex items-center gap-2 whitespace-nowrap">
-      <i class="fas fa-search"></i>
+      <i class="fas fa-search text-sm"></i>
       <span>Search</span>
     </button>
   </form>
   
   <!-- Search Results Info -->
   {% if request.query_params.get('q', '') %}
-  <div class="mt-3 flex items-center gap-2 text-sm text-gray-600">
+  <div class="mt-2 flex items-center gap-2 text-xs text-gray-600">
     <i class="fas fa-info-circle text-primary-500"></i>
     <span>Showing results for: <strong class="text-gray-800">"{{ request.query_params.get('q', '') }}"</strong></span>
   </div>
