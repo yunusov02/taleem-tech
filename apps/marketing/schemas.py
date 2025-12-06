@@ -2,6 +2,7 @@ import uuid
 from pydantic import BaseModel, ConfigDict
 
 from apps.branch.schemas import BranchOnlyReadSchema
+from apps.course.schemas import CourseReadSchema
 from apps.types import LeadSource, LeadStatus
 from apps.users.schemas import UserReadOnlySchema
 

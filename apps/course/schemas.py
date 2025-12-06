@@ -24,6 +24,8 @@ class CourseReadSchema(CourseBaseSchema):
     id: uuid.UUID
     centre: CentreReadSchema
 
+    model_config = ConfigDict(from_attributes=True)
+
 
 class ChildReadOnlyReadSchema(BaseModel):
     id: uuid.UUID

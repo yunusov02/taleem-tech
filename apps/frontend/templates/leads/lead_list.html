@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="p-2">
+
+    <a href="" class="inline-block mb-4 px-4 py-2 bg-primary-600 text-white font-bold rounded hover:bg-primary-700 transition">
+        <i class="fas fa-plus mr-2"></i>
+        Add New Lead
+    </a>
+
+    <div class="flex gap-4 overflow-x-auto pb-4">
+        {% for status, leads in leads.items() %}
+        <div class="flex-shrink-0 w-80">
+            <!-- Column Header -->
+            <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-t-lg p-4 shadow-md">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-white">
+                        {{ status.replace('_', ' ').title() }}
+                    </h2>
+                    <span class="bg-white text-blue-600 rounded-full px-3 py-1 text-sm font-bold">
+                        {{ leads|length }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Column Body -->
+            <div class="bg-gray-100 rounded-b-lg p-4 min-h-[500px] space-y-3" 
+                 data-status="{{ status }}">
+                {% for lead in leads %}
+                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 p-4 cursor-move border-l-4 border-blue-500"
+                     draggable="true"
+                     data-lead-id="{{ lead.id }}">
+                    
+                    <!-- Lead Header -->
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex-1">
+                            <p class="text-sm text-gray-600">
+                                <i class="fa-solid fa-phone mr-1"></i>
+                                {{ lead.phone_number }}
+                            </p>
+                        </div>
+                        <div class="flex gap-2">
+                            <a href="#" 
+                               class="text-blue-600 hover:text-blue-800 transition">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                            <a href="#" 
+                               class="text-yellow-600 hover:text-yellow-800 transition">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Lead Details -->
+                    <div class="space-y-2 mb-3">
+                        <div class="flex items-center text-sm text-gray-700">
+                            <i class="fa-solid fa-tag w-5 text-gray-400"></i>
+                            <span class="font-medium mr-2">Source:</span>
+                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                                {{ lead.source.replace('_', ' ').title() }}
+                            </span>
+                        </div>
+                        
+                        {% if lead.course %}
+                        <div class="flex items-center text-sm text-gray-700">
+                            <i class="fa-solid fa-book w-5 text-gray-400"></i>
+                            <span class="font-medium mr-2">Course:</span>
+                            <span>{{ lead.course.name }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="flex items-center text-sm text-gray-700">
+                            <i class="fa-solid fa-user w-5 text-gray-400"></i>
+                            <span class="font-medium mr-2">Assigned:</span>
+                            <span>{{ lead.author.first_name }} {{ lead.author.last_name }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Notes Preview -->
+                    {% if lead.notes %}
+                    <div class="border-t pt-2 mt-2">
+                        <p class="text-xs text-gray-600 line-clamp-2">
+                            <i class="fa-solid fa-note-sticky mr-1"></i>
+                            {{ lead.notes }}
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Footer with Date -->
+                    <div class="border-t pt-2 mt-3">
+                        <p class="text-xs text-gray-500">
+                            <i class="fa-solid fa-clock mr-1"></i>
+                            {{ lead.created_at.strftime("%d %b %Y, %H:%M") if lead.created_at else 'N/A' }}
+                        </p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-8 text-gray-400">
+                    <i class="fa-solid fa-inbox text-3xl mb-2"></i>
+                    <p class="text-sm">No leads in this stage</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+
+{% endblock content %}
+

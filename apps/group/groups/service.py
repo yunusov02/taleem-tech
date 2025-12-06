@@ -1,5 +1,5 @@
 from datetime import date
-from sqlmodel import select
+from sqlmodel import func, literal, select
 from apps.branch.models import Branch
 from apps.db.commands import custom_select
 from apps.room.models import Room
@@ -17,6 +17,7 @@ from apps.group.groups.schemas import (
     TimeTableSchema,
 )
 from apps.types import WeekDays
+from apps.users.models import Users
 
 
 class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
@@ -120,10 +121,18 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
         
         day = cls.get_day() if day is None else day.value
         
+        teacher_full_name = func.concat(
+            func.coalesce(Users.first_name, ""),
+            literal(" "),
+            func.coalesce(Users.last_name, "")
+        ).label("teacher_full_name")
+
         statement = (
             select(
                 Group.id.label("group_id"),
                 Group.name.label("group_name"),
+                Group.teacher_id.label("teacher_id"),
+                teacher_full_name,  # <- added here
                 Room.id.label("room_id"),
                 Room.name.label("room_name"),
                 GroupTimes.start_time.label("start_time"),
@@ -132,6 +141,7 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
             )
             .join(GroupTimes, GroupTimes.group_id == Group.id)
             .join(Room, Room.id == Group.room_id)
+            .join(Users, Users.id == Group.teacher_id)
             .where(GroupTimes.week_days == day)
             .where(Group.branch_id == branch_id)
         )
