@@ -3,7 +3,7 @@
 
 {% block content %}
 
-<div class="container">
+<div class="container bg-white shadow-md rounded-lg p-6 mt-6">
 
     <div class="flex items-center gap-3 px-6 mb-6 pt-9">
         {% for d in week_days %}
@@ -17,7 +17,12 @@
 
 
     <div class="overflow-x-auto mt-3 mb-6 max-">
-        <h5 class="text-xl font-bold text-gray-800 mb-4">TimeTable - {{ day|title }}</h5>
+
+        {% if day %}
+            <h5 class="text-xl font-bold text-gray-800 mb-4">{{ day|title }}</h5>
+        {% else %}
+            <h5 class="text-xl font-bold text-gray-800 mb-4">TimeTable</h5>
+        {% endif %}
 
         <table class="min-w-max border-collapse text-sm text-left text-gray-700 shadow rounded-lg overflow-hidden">
             <thead class="bg-gray-100 text-gray-900 uppercase text-xs font-semibold">
