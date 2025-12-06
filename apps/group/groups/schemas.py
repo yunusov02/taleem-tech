@@ -39,6 +39,7 @@ class GroupReadSchema(BaseModel):
     end_date: date | None
     amount: int
     payment_type: GroupPaymentTypes
+    teacher: UserReadOnlySchema
 
     model_config = ConfigDict(from_attributes=True)
 

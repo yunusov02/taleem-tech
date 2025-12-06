@@ -41,7 +41,9 @@ async def get_branch_employees(
         name="hr/branch_employees.html",
         context = {
             "branch_employees": branch_employees,
-            "user": user
+            "user": user,
+            "messages": get_flashed_messages(request),
+            "titles": [(ut.value, ut.value.replace('_', ' ').title()) for ut in UserTypes],
         }
     )
     

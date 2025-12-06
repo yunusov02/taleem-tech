@@ -56,4 +56,26 @@ class LeadService(BaseService[Leads, LeadCreateSchema, LeadUpdateSchema]):
         return leads.all()
     
 
+    @classmethod
+    async def update_lead_status(
+        cls,
+        lead_id: str,
+        new_status: LeadStatus,
+        session: SessionDependency
+    ) -> LeadReadSchema:
+        
+        lead = await cls.get_by_id(lead_id, session)
+
+        if not lead:
+            raise ValueError("Lead not found")
+
+        lead.status = new_status
+
+        session.add(lead)
+        await session.commit()
+        await session.refresh(lead)
+
+        return lead
+    
+
 

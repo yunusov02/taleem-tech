@@ -67,7 +67,8 @@ async def get_all_students(
             "students": students,
             "user": user,
             "item": "Student",
-            "form": form
+            "form": form,
+            "student_statuses": [(st.value, st.name.replace("_", " ").title()) for st in StudentType],
         }
     )
 
