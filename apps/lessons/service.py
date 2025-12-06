@@ -253,7 +253,7 @@ class AttendanceService:
                 else:
                     attendance_table["students"][student_name].append(None) # null
 
-        print("\n\n", attendance_table)
+        # print("\n\n", attendance_table)
 
         return attendance_table
 
