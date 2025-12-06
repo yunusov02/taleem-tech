@@ -45,7 +45,11 @@
         <tbody class="divide-y divide-gray-200">
             {% for bre in branch_employees %}
             <tr class="hover:bg-gray-50 transition">
-                <td class="px-6 py-4 font-medium text-gray-900">{{ bre.employee.first_name }} {{ bre.employee.last_name }}</td>
+                <td class="px-6 py-4 font-medium text-gray-900">
+                <a href="{{ url_for('user:user-detail', user_id=bre.employee.id) }}" class="text-blue-600 hover:underline">
+                    {{ bre.employee.first_name }} {{ bre.employee.last_name }}
+                </a>
+                </td>
                 <td class="px-6 py-4 font-medium text-gray-900">{{ bre.employee.username }}</td>
                 <td class="px-6 py-4 font-medium text-gray-900">{{ bre.employee.phone_number }}</td>
                 <td class="px-6 py-4 font-medium text-gray-900">
