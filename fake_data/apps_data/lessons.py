@@ -66,7 +66,7 @@ async def generate_fake_lessons():
                             lesson_id=lesson.id,
                             student_id=sg.student_id,
                             here=choice(list(AttendanceType)),
-                            amount=Decimal(group.amount / 12)
+                            amount=Decimal(group.amount / 12).quantize(Decimal('0.01'))
                         ))
                     
         await session.commit()
