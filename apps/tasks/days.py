@@ -1,17 +1,6 @@
 from enum import Enum
 from datetime import datetime
-
-
-class WeekDays(str, Enum):
-    MONDAY = "monday"
-    TUESDAY = "tuesday"
-    WEDNESDAY = "wednesday"
-    THURSDAY = "thursday"
-    FRIDAY = "friday"
-    SATURDAY = "saturday"
-    SUNDAY = "sunday"
-
-
+from apps.types import WeekDays
 
 WEEK_DAYS_LIST = [day.value for day in WeekDays]
 

@@ -9,8 +9,11 @@ from apps.group.groups.service import GroupService
 from apps.group.studentgroup.service import StudentGroupService
 from apps.service import BaseService
 from apps.types import AttendanceType
+from apps.errors import ResourceNotFound
+from apps.users.service import UserService
 
 from .schemas import (
+    AttendanceSchema,
     LessonCreateSchema,
     LessonReadSchema,
     LessonUpdateSchema,
@@ -70,6 +73,25 @@ class LessonsService(BaseService[Lessons, LessonCreateSchema, LessonUpdateSchema
 
         results = await session.exec(statement)
         return results.all()
+    
+    @classmethod
+    async def get_today_lesson(
+        cls,
+        group_id: str,
+        session: SessionDependency,
+    ):
+        today = date.today()
+
+        statement =  (
+            select(cls.model)
+            .where(cls.model.group_id == group_id)
+            .where(cls.model.lesson_date == today)
+            .where(cls.model.deleted_at == None)
+            .where(cls.model.made == False)
+        )
+
+        results = await session.exec(statement)
+        return results.first()
 
     
     @classmethod
@@ -163,31 +185,53 @@ class AttendanceService:
 
     @classmethod
     async def make_attendance(
-        lesson_id: str,
+        cls,
+        attendance_data: AttendanceSchema,
         session: SessionDependency
     ) -> None:
+        
+        lesson = await LessonsService.get_by_id(attendance_data.lesson_id, session)
+        if not lesson:
+            raise ResourceNotFound("Lesson")
+        
+        teacher = await UserService.get_by_id(attendance_data.teacher_id, session)
+        if not teacher:
+            raise ResourceNotFound("Teacher")
+        
+        lesson.teacher_id = teacher.id
+        await LessonsService.update(lesson.id, lesson, session)
 
-        lesson = await LessonsService.get_by_id(lesson_id, session)
+        group = await GroupService.get_by_id(lesson.group_id, session)
+        if not group:
+            raise ResourceNotFound("Group")
 
-        studentgroups = await StudentGroupService.get_group_students_active(lesson.group_id, session, None)
 
-        for studentgroup in studentgroups:
-            attendance_status = random.choices(
-                [AttendanceType.HERE, AttendanceType.ABSENT, AttendanceType.LATE],
-                weights=[0.7, 0.2, 0.1],
-                k=1
-            )[0]
-
-            lesson_student_obj = LessonStudents(
-                lesson_id=lesson.id,
-                student_id=studentgroup.student_id,
-                here=attendance_status,
-                amount=Decimal(studentgroup.group.amount / 12),
-                paid=True,
-                gived_teacher=False
+        for student_attendance in attendance_data.students:
+            lesson_student = await session.exec(
+                select(LessonStudents)
+                .where(LessonStudents.lesson_id == lesson.id)
+                .where(LessonStudents.student_id == student_attendance.id)
             )
+            lesson_student_obj = lesson_student.first()
 
-            session.add(lesson_student_obj)
+            if lesson_student_obj:
+                lesson_student_obj.here = student_attendance.here
+                await LessonStudentService.update(lesson_student_obj.id, lesson_student_obj, session)
+            else:
+                
+                amount = 0
+                if not lesson.bonus:
+                    amount = Decimal(group.amount / 12).quantize(Decimal('0.01'))
+
+                new_lesson_student = LessonStudents(
+                    lesson_id=lesson.id,
+                    student_id=student_attendance.id,
+                    here=student_attendance.here,
+                    amount=amount,
+                    paid=False,
+                    gived_teacher=False
+                )
+                session.add(new_lesson_student)
 
         await session.commit()
     
@@ -221,19 +265,24 @@ class AttendanceService:
                 commons=None
             )
 
-            if lesson_students == []:
-                for student in attendance_table["students"]:
-                    attendance_table["students"][student].append(None)
-
-                attendance_table["teachers"].append({
-                    "lesson_id": lesson.id,
-                    "id" : lesson.teacher.id,
-                    "full_name": f"{lesson.teacher.first_name} {lesson.teacher.last_name}"
-                })
-
-                continue
+            if len(lesson_students) == 0:
+                # Get active students from the group when no lesson_students exist
+                student_groups = await StudentGroupService.get_group_students_active(
+                    group_id=lesson.group_id,
+                    session=session,
+                    commons=None
+                )
+                
+                for student_group in student_groups:
+                    student_name = f"{student_group.student.first_name} {student_group.student.last_name}"
+                    
+                    if student_name not in attendance_table["students"]:
+                        attendance_table["students"][student_name] = []
+                    
+                    attendance_table["students"][student_name].append(None) # null
 
             attendance_table["teachers"].append({
+                "lesson_id": lesson.id if len(lesson_students) == 0 else None,
                 "id" : lesson.teacher.id,
                 "full_name": f"{lesson.teacher.first_name} {lesson.teacher.last_name}"
             })
@@ -249,11 +298,9 @@ class AttendanceService:
                 elif lesson_student.here == AttendanceType.ABSENT:
                     attendance_table["students"][student_name].append(0) # absent
                 elif lesson_student.here == AttendanceType.LATE:
-                    attendance_table["students"][student_name].append(0) # late
+                    attendance_table["students"][student_name].append(-1) # late
                 else:
                     attendance_table["students"][student_name].append(None) # null
-
-        # print("\n\n", attendance_table)
 
         return attendance_table
 

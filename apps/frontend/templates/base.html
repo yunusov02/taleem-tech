@@ -361,6 +361,55 @@
         setTimeout(() => alert.remove(), 500);
       });
     });
+
+
+
+
+    
+    // Number formatting for integer fields
+    function formatNumber(value) {
+      // Remove all non-digit characters
+      const num = value.replace(/\D/g, '');
+      // Add spaces every 3 digits from the right
+      return num.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function unformatNumber(value) {
+      // Remove all spaces
+      return value.replace(/\s/g, '');
+    }
+
+    // Apply formatting to all number-format inputs
+    document.addEventListener('DOMContentLoaded', () => {
+      const numberInputs = document.querySelectorAll('.number-format');
+      
+      numberInputs.forEach(input => {
+        // Format initial value if exists
+        if (input.value) {
+          input.value = formatNumber(input.value);
+        }
+
+        // Format on input
+        input.addEventListener('input', (e) => {
+          const cursorPosition = e.target.selectionStart;
+          const oldLength = e.target.value.length;
+          const formatted = formatNumber(e.target.value);
+          e.target.value = formatted;
+          
+          // Adjust cursor position after formatting
+          const newLength = formatted.length;
+          const newCursorPosition = cursorPosition + (newLength - oldLength);
+          e.target.setSelectionRange(newCursorPosition, newCursorPosition);
+        });
+
+        // Store unformatted value before form submission
+        input.closest('form')?.addEventListener('submit', (e) => {
+          numberInputs.forEach(inp => {
+            inp.value = unformatNumber(inp.value);
+          });
+        });
+      });
+    });
   </script>
 
 </body>

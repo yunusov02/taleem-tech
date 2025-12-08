@@ -42,7 +42,7 @@ async def generate_fake_payment_data():
                 for student in students.all():
                     for _ in range(2):
                         payment = Payment(
-                            amount=random.randint(1_000_000, 2_000_000),
+                            amount=random.randint(500_000, 1_000_000),
                             type=random.choice(list(PaymentTypes)),
                             status=PaymentStatus.APPROVED,
                             student=student,
@@ -51,6 +51,8 @@ async def generate_fake_payment_data():
                         )
 
                         session.add(payment)
+
+                        student.balance += payment.amount
         
         await session.commit()
                     

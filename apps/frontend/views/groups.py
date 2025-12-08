@@ -1,3 +1,4 @@
+from datetime import date, datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, Request, HTTPException, status
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -96,6 +97,25 @@ async def get_group_detail(
         end_date=None,
         session=session
     )
+
+    new_attendance = {}
+    
+    today = WeekDays.from_int(date.today().weekday())
+    for time in times:
+        if time.week_days == today.value:
+            lesson = await LessonsService.get_today_lesson(group_id, session)
+            new_attendance["lesson_id"] = lesson.id if lesson else None
+            new_attendance['can_create'] = True if lesson else False
+
+            oclock = datetime.now().time()
+            if time.start_time < oclock < time.end_time:
+                new_attendance['on_time'] = True
+            else:
+                new_attendance['on_time'] = False
+            break
+    else:
+        new_attendance['can_create'] = False
+    
     
     return templates.TemplateResponse(
         request=request,
@@ -107,7 +127,8 @@ async def get_group_detail(
             "user": user,
             "messages": get_flashed_messages(request),
             "form": GroupTimeCreateForm(),
-            "item": "schedule"
+            "item": "schedule",
+            "new_attendance": new_attendance
         }
     )
 

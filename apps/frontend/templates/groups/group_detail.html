@@ -393,14 +393,18 @@
             </td>
 
             {% for status in here %}
-            <td class="px-3 py-4 text-center border-b {% if status not in [0, 1] %}bg-gray-100{% endif %}">
+            <td class="px-3 py-4 text-center border-b {% if status not in [0, 1, -1] %}bg-gray-100{% endif %}">
               {% if status == 1 %}
-              <span class="inline-flex w-10 h-10 bg-green-500 text-white rounded-xl items-center justify-center font-bold text-lg shadow-md hover:scale-110 transition-transform">
+              <span class="inline-flex w-7 h-7 bg-green-500 text-white rounded-xl items-center justify-center font-bold text-lg shadow-md hover:scale-110 transition-transform">
                 <i class="fas fa-check"></i>
               </span>
               {% elif status == 0 %}
-              <span class="inline-flex w-10 h-10 bg-red-500 text-white rounded-xl items-center justify-center font-bold text-lg shadow-md hover:scale-110 transition-transform">
+              <span class="inline-flex w-7 h-7 bg-red-500 text-white rounded-xl items-center justify-center font-bold text-lg shadow-md hover:scale-110 transition-transform">
                 <i class="fas fa-xmark"></i>
+              </span>
+              {% elif status == -1 %}
+              <span class="inline-flex w-7 h-7 bg-yellow-500 text-white rounded-xl items-center justify-center font-bold text-lg shadow-md hover:scale-110 transition-transform">
+                <i class="fa-solid fa-clock"></i>
               </span>
               {% else %}
               <span class="text-gray-300">—</span>
@@ -427,10 +431,10 @@
             {% for teacher in attendane_table.teachers %}
             <td class="px-3 py-4 text-center">
               {% if teacher.lesson_id %}
-              <a href="{{ url_for('attendance:get-attendance', group_id=teacher.lesson_id) }}"
+              <a href="{{ url_for('attendance:get-attendance', lesson_id=teacher.lesson_id) }}"
                  class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold text-sm rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
                 <i class="fas fa-clipboard-check"></i>
-                <span>Mark</span>
+                <span>Attendance</span>
               </a>
               {% else %}
               <span class="text-sm font-medium text-gray-700">{{ teacher.full_name }}</span>
@@ -438,13 +442,23 @@
             </td>
             {% endfor %}
 
+            {% if new_attendance.can_create %}
             <td class="px-3 py-4 text-center">
-              <a href="{{ url_for('attendance:get-attendance', group_id=group.id) }}"
+              {% if new_attendance.on_time %}
+              <a href="{{ url_for('attendance:get-attendance', lesson_id=new_attendance.lesson_id) }}"
                  class="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold text-sm rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
                 <i class="fas fa-plus-circle"></i>
-                <span>New Attendance</span>
+                <span>Attendance</span>
               </a>
+              {% else %}
+              <a href="{{ url_for('attendance:get-attendance', lesson_id=new_attendance.lesson_id) }}"
+                 class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold text-sm rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                <i class="fas fa-plus-circle"></i>
+                <span>Attendance</span>
+              </a>
+              {% endif %}
             </td>
+            {% endif %}
           </tr>
         </tbody>
       </table>

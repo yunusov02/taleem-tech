@@ -81,5 +81,6 @@ class AttendanceStudentSchema(BaseModel):
 
 class AttendanceSchema(BaseModel):
     lesson_id: uuid.UUID
+    teacher_id: uuid.UUID
     students: list[AttendanceStudentSchema]
 
