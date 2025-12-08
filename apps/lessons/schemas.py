@@ -1,8 +1,12 @@
+from datetime import date
+from decimal import Decimal
+from typing import Optional
 import uuid
 from pydantic import BaseModel, ConfigDict
 
 from apps.group.groups.schemas import GroupReadSchema
 from apps.student.schemas import StudentReadSchema
+from apps.types import AttendanceType
 from apps.users.schemas import UserReadOnlySchema
 
 
@@ -10,7 +14,7 @@ class LessonBaseSchema(BaseModel):
     group_id: uuid.UUID
     teacher_id: uuid.UUID
     author_id: uuid.UUID
-    gived_teacher: bool = False
+    # gived_teacher: bool = False
     bonus: bool
 
 
@@ -51,7 +55,7 @@ class LessonStudentDetailSchema(BaseModel):
     id: uuid.UUID
     student: StudentReadSchema
     here: str
-    amount: int
+    amount: Decimal
     paid: bool
 
     model_config = ConfigDict(from_attributes=True)
@@ -62,8 +66,20 @@ class LessonDetailSchema(BaseModel):
     group: GroupReadSchema
     teacher: UserReadOnlySchema
     author: UserReadOnlySchema
-    gived_teacher: bool
+    lesson_date: Optional[date]
     bonus: bool
     lesson_students: list[LessonStudentDetailSchema] = []
 
     model_config = ConfigDict(from_attributes=True)
+
+
+
+class AttendanceStudentSchema(BaseModel):
+    id: uuid.UUID # student id
+    here: AttendanceType
+
+
+class AttendanceSchema(BaseModel):
+    lesson_id: uuid.UUID
+    students: list[AttendanceStudentSchema]
+

@@ -41,7 +41,7 @@ class DiscountStudentGroupForm(Form):
         label="Discount Amount",
         validators=[
             DataRequired(),
-            Length(min=1, max=10)
+            NumberRange(min=0, max=1_000_000),
         ]
     )
 

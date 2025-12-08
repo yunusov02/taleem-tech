@@ -22,6 +22,20 @@ from .schemas import (
 lessonrouter = APIRouter()
 
 
+@lessonrouter.get("/generate_day", status_code=status.HTTP_200_OK)
+async def generate_lesson_day(
+    session: SessionDependency,
+) -> None:
+    """Generate lessons for groups that have lessons on the current day of the week."""
+
+    await LessonsService.generate_lesson_day(session=session)
+    await LessonStudentService.create_lesson_students_for_lesson(session=session)
+
+    return {
+        "message": "Lessons for the day have been generated successfully."
+    }
+
+
 @lessonrouter.get("/", response_model=list[LessonReadSchema])
 async def get_all_lessons(
     session: SessionDependency, commons: CommonParametersDependency
@@ -49,7 +63,6 @@ async def get_lesson_by_id(
         group=lesson.group,
         teacher=lesson.teacher,
         author=lesson.author,
-        gived_teacher=lesson.gived_teacher,
         bonus=lesson.bonus,
         lesson_students=(
             [LessonStudentDetailSchema.model_validate(ls) for ls in lesson_students]

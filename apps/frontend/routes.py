@@ -12,6 +12,8 @@ from .views.branchs import branch_router
 from .views.courses import course_router
 from .views.rooms import room_router
 from .views.studentgroups import studentgroup_router
+from .views.attendance import attendance_router
+from .views.leads import lead_router
 
 
 views_router = APIRouter()
@@ -30,4 +32,5 @@ views_router.include_router(user_router)
 views_router.include_router(debtors_router)
 views_router.include_router(timetable_router)
 views_router.include_router(hr_router)
-
+views_router.include_router(attendance_router, prefix="/attendance")
+views_router.include_router(lead_router, prefix="/leads")
