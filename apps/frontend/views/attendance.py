@@ -4,27 +4,37 @@ from apps.auth.utils import get_current_user_jinja
 from apps.auth.utils import get_current_user_jinja
 from apps.dependencies import SessionDependency, CommonParametersDependency
 
-from apps.frontend.utils import require_login, set_flash_message
+from apps.frontend.utils import get_flashed_messages, require_login, set_flash_message
 from apps.group.groups.service import GroupService
+from apps.lessons.schemas import AttendanceStudentSchema, AttendanceCreateSchema, AttendanceUpdateSchema, LessonReadSchema
 from apps.lessons.service import LessonsService, LessonStudentService, AttendanceService
 from apps.frontend.config import templates
 from apps.frontend.forms.attendance import AttendanceForm, AttendanceChangeForm
+from apps.types import AttendanceType
 
 
 attendance_router = APIRouter()
 
 
-@attendance_router.get('/{group_id}', response_class=HTMLResponse, name="attendance:get-attendance")
+@attendance_router.get('/{lesson_id}', response_class=HTMLResponse, name="attendance:get-attendance")
 @require_login
 async def get_attendance_view(
     request: Request,
     session: SessionDependency,
-    group_id: str,
+    lesson_id: str,
     user: dict = None,
 ):
+    
+    lesson = await LessonsService.get_by_id(lesson_id, session)
+    if not lesson:
+        set_flash_message(request, "Lesson not found.", "error")
+        return RedirectResponse(
+            url=request.url_for('group:group-list'),
+            status_code=303
+        )
 
-    group = await GroupService.get_by_id(group_id, session)
-    form = await AttendanceForm.create(group_id, session)
+    group = await GroupService.get_by_id(lesson.group_id, session)
+    form = await AttendanceForm.create(lesson.group_id, session)
 
     return templates.TemplateResponse(
         request= request,
@@ -34,55 +44,164 @@ async def get_attendance_view(
             "user": user,
             "form": form,
             "group": group,
-            "group_id": group_id,
+            "lesson_id": lesson.id,
+            "messages": get_flashed_messages(request),
         },
     )
 
 
-@attendance_router.post('/{group_id}', response_class=HTMLResponse, name="attendance:make-attendance")
+@attendance_router.post('/{lesson_id}', response_class=HTMLResponse, name="attendance:make-attendance")
 async def make_attendance_view(
     request: Request,
     session: SessionDependency,
-    group_id: str,
+    lesson_id: str,
     user: dict = Depends(get_current_user_jinja)
-):
+): 
+    lesson = await LessonsService.get_by_id(lesson_id, session)
+    if not lesson:
+        set_flash_message(request, "Lesson not found.", "error")
+        return RedirectResponse(
+            url=request.url_for('group:group-list'),
+            status_code=303
+        )
 
-    form = await AttendanceForm.create(
-        group_id, session, await request.form()
-    )
+    form = await AttendanceForm.create(lesson.group_id, session, await request.form())
 
-    if form.validate():
-        print(form.data)
-        set_flash_message(request, "Attendance recorded successfully.", "success")
-    else:
-        set_flash_message(request, "There were errors in the form. Please correct them and try again.", "error")
+    if not form.validate():
+        for er in form.errors.values():
+            print(er)
+            set_flash_message(request, er, "error")
+        return RedirectResponse(
+            url=request.url_for('attendance:get-attendance', lesson_id=lesson.id),
+            status_code=303
+        )
+    
+    try:
+        students = []
+        for student_id, here in form.data.items():
+            if student_id == "csrf_token" or student_id == "teacher":
+                continue
+            
+            if here == True:
+                attendance_status = AttendanceType.HERE.value
+            else:
+                attendance_status = AttendanceType.ABSENT.value
+
+            students.append(AttendanceStudentSchema(student_id=student_id, here=attendance_status))
+
+        lesson = await LessonsService.get_by_id(lesson_id, session)
+        attendance_data = AttendanceCreateSchema(
+            lesson_id=lesson.id,
+            bonus=lesson.bonus,
+            teacher_id=form.teacher.data,
+            students=students
+        )
+
+        await AttendanceService.make_attendance(attendance_data, session)
+        set_flash_message(request, "Attendance recorded successfully.", "info")
+
+    except Exception as e:
+        set_flash_message(request, f"An error occurred while processing attendance: {e}", "error")
+        return RedirectResponse(
+            url=request.url_for('attendance:get-attendance', lesson_id=lesson.id),
+            status_code=303
+        )
 
     return RedirectResponse(
-        url=request.url_for('group:group-detail', group_id=group_id),
+        url=request.url_for('group:group-detail', group_id=lesson.group_id),
         status_code=303
     )
 
 
-@attendance_router.get('/change/{lesson_student_id}', response_class=HTMLResponse, name="attendance:change_attendance")
+@attendance_router.get('/update/late/{lesson_student_id}', response_class=HTMLResponse, name="attendance:late_lesson_student")
 @require_login
-async def change_attendance_view(
+async def late_lesson_student_view(
     request: Request,
     session: SessionDependency,
     lesson_student_id: str,
     user: dict = None,
 ):
+    try:
+        lesson_student = await LessonStudentService.late_lesson_student(lesson_student_id, session)
+        set_flash_message(request, "Student marked as late.", "success")
+        return RedirectResponse(
+            url=request.url_for('group:group-detail', group_id=lesson_student.lesson.group_id),
+            status_code=303
+        )
+    except Exception as e:
+        set_flash_message(request, f"An error occurred: {e}", "error")
+        return RedirectResponse(
+            url=request.url_for('group:group-list'),
+            status_code=303
+        )
+    
 
-    form = await AttendanceChangeForm.create(lesson_student_id, session)
+
+@attendance_router.api_route("/update/{lesson_id}", methods=["GET", "POST"], response_class=HTMLResponse, name="attendance:update-attendance")
+async def update_attendance_view(
+    request: Request,
+    session: SessionDependency,
+    lesson_id: str,
+    user: dict = Depends(get_current_user_jinja)
+):
+
+    lesson = await LessonsService.get_by_id(lesson_id, session)
+    if not lesson:
+        set_flash_message(request, "Lesson not found.", "error")
+        return RedirectResponse(
+            url=request.url_for('group:group-list'),
+            status_code=303
+        )
+
+    group = await GroupService.get_by_id(lesson.group_id, session)
+    
+    form = await AttendanceForm.create(
+        lesson.group_id, 
+        session, 
+        await request.form() if request.method == "POST" else None
+    )
+
+    if request.method == "POST" and form.validate():
+        try:
+            students = []
+            for student_id, here in form.data.items():
+                if student_id == "csrf_token" or student_id == "teacher":
+                    continue
+                
+                if here == True:
+                    attendance_status = AttendanceType.HERE.value
+                else:
+                    attendance_status = AttendanceType.ABSENT.value
+
+                students.append(AttendanceStudentSchema(student_id=student_id, here=attendance_status))
+
+            attendance_data = AttendanceUpdateSchema(
+                lesson_id=lesson.id,
+                bonus=lesson.bonus,
+                teacher_id=form.teacher.data,
+                students=students
+            )
+
+            await AttendanceService.update_attendance(attendance_data, session)
+            set_flash_message(request, "Attendance updated successfully.", "success")
+
+            return RedirectResponse(
+                url=request.url_for('group:group-detail', group_id=lesson.group_id),
+                status_code=303
+            )
+
+        except Exception as e:
+            set_flash_message(request, f"An error occurred while updating attendance: {e}", "error")
+    
     return templates.TemplateResponse(
-        "attendance/change_attendance.html",
-        {
+        request= request,
+        name="groups/attendance.html",
+        context= {
             "request": request,
             "user": user,
             "form": form,
-            "lesson_student_id": lesson_student_id,
+            "group": group,
+            "lesson_id": lesson.id,
+            "messages": get_flashed_messages(request),
         },
-    )
-
-
-
-
+)

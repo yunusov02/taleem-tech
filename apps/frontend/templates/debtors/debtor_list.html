@@ -170,7 +170,7 @@
                                 <div>
                                     <p class="text-lg font-semibold text-gray-700 mb-1">No Debtors Found</p>
                                     <p class="text-sm text-gray-500">
-                                        {% if request.args.get('search') %}
+                                        {% if request.query_params.get('search') %}
                                         No debtors match your search criteria
                                         {% else %}
                                         All students have cleared their debts!

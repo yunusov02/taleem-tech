@@ -1,29 +1,71 @@
 from datetime import datetime, timedelta
+from decimal import Decimal
 from random import randint, choice
 from faker import Faker
 from sqlmodel import select
+from sqlalchemy.orm import selectinload
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from apps.centre.models import Centre
-from apps.course.models import Course
 from apps.db.engine import engine
 
-from apps.group.groups.models import Group
+from apps.group.groups.models import Group, GroupTimes
+from apps.group.groups.service import GroupService, GroupTimesService
 from apps.group.studentgroup.models import StudentGroup
+from apps.group.studentgroup.service import StudentGroupService
+from apps.lessons.models import LessonStudents, Lessons
+from apps.lessons.service import LessonsService
+from apps.types import WeekDays, AttendanceType
 
 faker = Faker()
 
-
 async def generate_fake_lessons():
+
+    today = datetime.now().date()
+    start_date = today.replace(day=1)
+    
+    last_day = today.day
 
     async with AsyncSession(engine) as session:
 
-        centres = (await session.exec(select(Centre))).all()
+        groups = (await session.exec(
+            select(Group).options(selectinload(Group.times))
+        )).all()
 
-        for centre in centres:
+        for day_offset in range(last_day):
+            lesson_date = start_date + timedelta(days=day_offset)
+            weekday_int = lesson_date.weekday()
+            weekday_enum = WeekDays.from_int(weekday_int)
 
-            st = select(StudentGroup).where(StudentGroup)
+            for group in groups:
 
-            
+                for time in group.times:
+                    if str(time.week_days) != weekday_enum.value:
+                        continue
+
+                    lesson = Lessons(
+                        lesson_date=lesson_date,
+                        group_id=group.id,
+                        teacher_id=group.teacher_id,
+                        author_id=group.author_id,
+                        curriculum_id=None,
+                        bonus=False,
+                        made=True,
+                    )
+                    session.add(lesson)
+                    await session.flush()
+
+                    student_groups = (await session.exec(
+                        select(StudentGroup)
+                        .where(StudentGroup.group_id == group.id)
+                        .where(StudentGroup.active == True)
+                    )).all()
+
+                    for sg in student_groups:
+                        session.add(LessonStudents(
+                            lesson_id=lesson.id,
+                            student_id=sg.student_id,
+                            here=choice(list(AttendanceType)),
+                            amount=Decimal(group.amount / 12).quantize(Decimal('0.01'))
+                        ))
+                    
         await session.commit()
-

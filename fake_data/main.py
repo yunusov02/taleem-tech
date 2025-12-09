@@ -55,7 +55,9 @@ async def main():
 
     await generate_fake_payment_data()
     print("✅ Payment Data created.")
-    # await generate_fake_lessons()
+    
+    await generate_fake_lessons()
+    print("✅ Lessons created.")
      
     print("\n\nFake data generated successfully!\n\n")
     

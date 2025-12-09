@@ -230,7 +230,7 @@
         <a href="#profile" 
           class="nav-item flex items-center gap-4 px-4 py-3.5 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 hover:shadow-md group transition-all duration-200 bg-white">
           <i class="fas fa-user text-2xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
-          <span class="hide-on-collapse text-lg font-medium text-gray-700 group-hover:text-primary-700 transition-colors">Profile</span>
+          <span class="hide-on-collapse text-lg font-bold text-gray-700 group-hover:text-primary-700 transition-colors">Profile</span>
         </a>
 
         <a href="{{ url_for('logout') }}"
@@ -359,6 +359,55 @@
         const alert = button.parentElement;
         alert.classList.add('opacity-0', 'transition', 'duration-500');
         setTimeout(() => alert.remove(), 500);
+      });
+    });
+
+
+
+
+    
+    // Number formatting for integer fields
+    function formatNumber(value) {
+      // Remove all non-digit characters
+      const num = value.replace(/\D/g, '');
+      // Add spaces every 3 digits from the right
+      return num.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function unformatNumber(value) {
+      // Remove all spaces
+      return value.replace(/\s/g, '');
+    }
+
+    // Apply formatting to all number-format inputs
+    document.addEventListener('DOMContentLoaded', () => {
+      const numberInputs = document.querySelectorAll('.number-format');
+      
+      numberInputs.forEach(input => {
+        // Format initial value if exists
+        if (input.value) {
+          input.value = formatNumber(input.value);
+        }
+
+        // Format on input
+        input.addEventListener('input', (e) => {
+          const cursorPosition = e.target.selectionStart;
+          const oldLength = e.target.value.length;
+          const formatted = formatNumber(e.target.value);
+          e.target.value = formatted;
+          
+          // Adjust cursor position after formatting
+          const newLength = formatted.length;
+          const newCursorPosition = cursorPosition + (newLength - oldLength);
+          e.target.setSelectionRange(newCursorPosition, newCursorPosition);
+        });
+
+        // Store unformatted value before form submission
+        input.closest('form')?.addEventListener('submit', (e) => {
+          numberInputs.forEach(inp => {
+            inp.value = unformatNumber(inp.value);
+          });
+        });
       });
     });
   </script>

@@ -1,3 +1,4 @@
+from datetime import date, datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, Request, HTTPException, status
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -96,7 +97,7 @@ async def get_group_detail(
         end_date=None,
         session=session
     )
-    
+
     return templates.TemplateResponse(
         request=request,
         name="groups/group_detail.html",
@@ -107,7 +108,7 @@ async def get_group_detail(
             "user": user,
             "messages": get_flashed_messages(request),
             "form": GroupTimeCreateForm(),
-            "item": "schedule"
+            "item": "schedule",
         }
     )
 

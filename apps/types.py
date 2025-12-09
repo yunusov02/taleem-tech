@@ -63,6 +63,19 @@ class WeekDays(str, Enum):
     SATURDAY = "saturday"
     SUNDAY = "sunday"
 
+    @classmethod
+    def from_int(cls, day_int: int) -> 'WeekDays | None':
+        mapping = {
+            0: WeekDays.MONDAY,
+            1: WeekDays.TUESDAY,
+            2: WeekDays.WEDNESDAY,
+            3: WeekDays.THURSDAY,
+            4: WeekDays.FRIDAY,
+            5: WeekDays.SATURDAY,
+            6: WeekDays.SUNDAY,
+        }
+        return mapping.get(day_int)
+
 
 class GroupPaymentTypes(str, Enum):
     FREE = ("free",)
