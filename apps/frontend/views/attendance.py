@@ -10,6 +10,7 @@ from apps.lessons.schemas import AttendanceStudentSchema, AttendanceCreateSchema
 from apps.lessons.service import LessonsService, LessonStudentService, AttendanceService
 from apps.frontend.config import templates
 from apps.frontend.forms.attendance import AttendanceForm, AttendanceChangeForm
+from apps.student.service import StudentService
 from apps.types import AttendanceType
 
 
@@ -205,3 +206,35 @@ async def update_attendance_view(
             "messages": get_flashed_messages(request),
         },
 )
+
+
+@attendance_router.get("/student/{student_id}/attendance", response_class=HTMLResponse, name="attendance:student-attendance")
+@require_login
+async def student_attendance_view(
+    request: Request,
+    session: SessionDependency,
+    student_id: str,
+    user: dict = None,
+):
+    try:
+        student = await StudentService.get_by_id(student_id, session)
+        attendances = await AttendanceService.get_student_attendance_table(student_id, session, None, None)
+
+        return templates.TemplateResponse(
+            request= request,
+            name="students/student_attendance.html",
+            context= {
+                "request": request,
+                "user": user,
+                "attendance_table": attendances,
+                "student": student,
+                "messages": get_flashed_messages(request),
+                "active_tab": "attendance",
+            },
+        )
+    except Exception as e:
+        set_flash_message(request, f"An error occurred: {e}", "error")
+        return RedirectResponse(
+            url=request.url_for('students:student-list'),
+            status_code=303
+        )

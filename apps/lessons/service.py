@@ -386,3 +386,63 @@ class AttendanceService:
 
         return attendance_table
 
+
+    @classmethod
+    async def get_student_attendance_table(
+        cls,
+        student_id: str,
+        session: SessionDependency,
+        start_date: date | None,
+        end_date: date | None,
+    ) -> dict:
+        
+        statement = (
+            select(LessonStudents)
+            .options(selectinload(LessonStudents.lesson).selectinload(Lessons.group))
+            .where(LessonStudents.student_id == student_id)
+            .where(LessonStudents.deleted_at == None)
+        )
+
+        # Apply date filters if provided
+        if start_date:
+            statement = statement.where(LessonStudents.lesson.lesson_date >= start_date)
+        if end_date:
+            statement = statement.where(LessonStudents.lesson.lesson_date <= end_date)
+
+        results = await session.exec(statement)
+        lesson_students = results.all()
+    
+
+        attendance_table = {
+            "days": [], 
+            "attendance": {} # dict[str, list[dict | None]]
+        }
+
+        for lesson_student in lesson_students:
+            lesson_date = lesson_student.lesson.lesson_date            
+            # Add unique dates to days list
+            if lesson_date not in attendance_table["days"]:
+                attendance_table["days"].append(lesson_date)
+
+
+        for date in attendance_table["days"]:
+            
+            for lesson_student in lesson_students:
+                group_name = lesson_student.lesson.group.name
+                if lesson_student.lesson.lesson_date == date:
+                    if lesson_student.here == AttendanceType.HERE:
+                        attendance_table["attendance"][group_name] = {"here": 1, "id": lesson_student.id} # here
+                    elif lesson_student.here == AttendanceType.ABSENT:
+                        attendance_table["attendance"][group_name] = {"here": 0, "id": lesson_student.id} # absent
+                    elif lesson_student.here == AttendanceType.LATE:
+                        attendance_table["attendance"][group_name] = {"here": -1, "id": None} # late
+                    else:
+                        attendance_table["attendance"][group_name] = {"here": None, "id": None} # null
+                else:
+                    if group_name not in attendance_table["attendance"]:
+                        attendance_table["attendance"][group_name] = {"here": None, "id": None} # null
+        
+
+        print(attendance_table)
+
+        return attendance_table
