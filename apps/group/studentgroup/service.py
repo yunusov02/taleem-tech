@@ -1,4 +1,5 @@
 from fastapi import HTTPException
+from sqlmodel import func, select, or_
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.service import BaseService
@@ -120,8 +121,6 @@ class StudentGroupService(
         await session.commit()
         await session.refresh(studentgroup)
         return studentgroup
-     
-        
 
 
 class DiscountStudentGroupService(
@@ -154,3 +153,24 @@ class DiscountStudentGroupService(
             )
 
         return await super().create(obj_in, session)
+    
+
+    @classmethod
+    async def get_discount_student_and_group(
+        cls,
+        student_id: str,
+        group_id: str,
+        session: SessionDependency
+    ) -> DiscountStudentGroup | None:
+                
+        statement = (
+            custom_select(DiscountStudentGroup, None)
+            .join(StudentGroup, DiscountStudentGroup.studentgroup_id == StudentGroup.id)
+            .where(StudentGroup.student_id == student_id)
+            .where(StudentGroup.group_id == group_id)
+            .where(or_(DiscountStudentGroup.end_time == None, DiscountStudentGroup.end_time > func.now()))
+            .where(or_(DiscountStudentGroup.start_time == None, DiscountStudentGroup.start_time <= func.now()))
+        )
+
+        discount = await session.exec(statement)
+        return discount.first()

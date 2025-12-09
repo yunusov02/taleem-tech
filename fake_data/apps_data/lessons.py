@@ -22,6 +22,8 @@ async def generate_fake_lessons():
 
     today = datetime.now().date()
     start_date = today.replace(day=1)
+    
+    last_day = today.day
 
     async with AsyncSession(engine) as session:
 
@@ -29,7 +31,7 @@ async def generate_fake_lessons():
             select(Group).options(selectinload(Group.times))
         )).all()
 
-        for day_offset in range(30):
+        for day_offset in range(last_day):
             lesson_date = start_date + timedelta(days=day_offset)
             weekday_int = lesson_date.weekday()
             weekday_enum = WeekDays.from_int(weekday_int)
