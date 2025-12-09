@@ -34,12 +34,9 @@ async def generate_fake_lessons():
             weekday_int = lesson_date.weekday()
             weekday_enum = WeekDays.from_int(weekday_int)
 
-            print(lesson_date, weekday_enum.name, weekday_enum.value)
-
             for group in groups:
 
                 for time in group.times:
-                    print(time.week_days, weekday_enum.value, str(time.week_days) != weekday_enum.value)
                     if str(time.week_days) != weekday_enum.value:
                         continue
 
