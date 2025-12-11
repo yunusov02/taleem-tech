@@ -412,37 +412,43 @@ class AttendanceService:
         results = await session.exec(statement)
         lesson_students = results.all()
     
-
         attendance_table = {
             "days": [], 
             "attendance": {} # dict[str, list[dict | None]]
         }
 
-        for lesson_student in lesson_students:
-            lesson_date = lesson_student.lesson.lesson_date            
-            # Add unique dates to days list
-            if lesson_date not in attendance_table["days"]:
-                attendance_table["days"].append(lesson_date)
-
-
-        for date in attendance_table["days"]:
-            
-            for lesson_student in lesson_students:
-                group_name = lesson_student.lesson.group.name
-                if lesson_student.lesson.lesson_date == date:
-                    if lesson_student.here == AttendanceType.HERE:
-                        attendance_table["attendance"][group_name] = {"here": 1, "id": lesson_student.id} # here
-                    elif lesson_student.here == AttendanceType.ABSENT:
-                        attendance_table["attendance"][group_name] = {"here": 0, "id": lesson_student.id} # absent
-                    elif lesson_student.here == AttendanceType.LATE:
-                        attendance_table["attendance"][group_name] = {"here": -1, "id": None} # late
-                    else:
-                        attendance_table["attendance"][group_name] = {"here": None, "id": None} # null
-                else:
-                    if group_name not in attendance_table["attendance"]:
-                        attendance_table["attendance"][group_name] = {"here": None, "id": None} # null
+        dates_set = set()
+        for ls in lesson_students:
+            dates_set.add(ls.lesson.lesson_date)
         
+        attendance_table["days"] = sorted(list(dates_set))
 
-        print(attendance_table)
+        groups_set = set()
+        for ls in lesson_students:
+            groups_set.add(ls.lesson.group.name)
+        
+        for group_name in groups_set:
+            attendance_table["attendance"][group_name] = [{"here": None, "id": None} for _ in attendance_table["days"]]
+
+        for ls in lesson_students:
+            group_name = ls.lesson.group.name
+            lesson_date = ls.lesson.lesson_date
+            
+            try:
+                date_index = attendance_table["days"].index(lesson_date)
+            except ValueError:
+                continue  # Skip if date not found (shouldn't happen)
+            
+            if ls.here == AttendanceType.HERE:
+                attendance_value = {"here": 1, "id": ls.id, "paid": ls.paid}
+            elif ls.here == AttendanceType.ABSENT:
+                attendance_value = {"here": 0, "id": ls.id, "paid": ls.paid}
+            elif ls.here == AttendanceType.LATE:
+                attendance_value = {"here": -1, "id": None, "paid": ls.paid}
+            else:
+                attendance_value = {"here": None, "id": None, "paid": None}
+            
+            attendance_table["attendance"][group_name][date_index] = attendance_value
+
 
         return attendance_table
