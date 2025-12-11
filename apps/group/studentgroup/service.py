@@ -1,5 +1,6 @@
 from fastapi import HTTPException
 from sqlmodel import func, select, or_
+from sqlalchemy.orm import selectinload
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.service import BaseService
@@ -52,12 +53,13 @@ class StudentGroupService(
         commons: CommonParametersDependency
     ) -> list[StudentGroup]:
         
-        statement = custom_select(
-            StudentGroup,
-            commons,
-            StudentGroup.group_id == group_id,
-            StudentGroup.active == True
+        statement = (
+            custom_select(StudentGroup, commons)
+            .options(selectinload(StudentGroup.student))
+            .where(StudentGroup.group_id == group_id)
+            .where(StudentGroup.active == True)
         )
+
         studentgroups = await session.exec(statement)
         return studentgroups.all()
     

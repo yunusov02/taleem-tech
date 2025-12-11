@@ -21,24 +21,29 @@ class AttendanceForm(Form):
     )
 
     @classmethod
-    async def create(cls, group_id: str, session, formdata=None):
-
+    async def create(cls, group_id: str, session, formdata=None, lesson_id: str = None):
         # Create empty form first
         form = cls(formdata=formdata)
 
-
         # --- Load group ---
         group = await GroupService.get_by_id(group_id, session)
-
+        
         # --- Load students dynamically ---
-        student_groups = await StudentGroupService.get_group_students_active(
-            group_id, session, None
-        )
+        lesson_student_dict = {}
+        if lesson_id:
+            # Load existing attendance data
+            from apps.lessons.service import LessonStudentService
+            lesson_students = await LessonStudentService.get_lesson_students(lesson_id, session, None)
+            lesson_student_dict = {str(ls.student_id): f"{ls.student.first_name} {ls.student.last_name}" 
+                                   for ls in lesson_students}
 
-        for sg in student_groups:
-            student = sg.student
-            field_name = f"{student.id}"
-            full_name = f"{student.first_name} {student.last_name}"
+        else:
+            student_groups = await StudentGroupService.get_group_students_active(group_id, session, None)
+            lesson_student_dict = {str(sg.student.id): f"{sg.student.first_name} {sg.student.last_name}" 
+                                   for sg in student_groups}
+
+        for student_id, full_name in lesson_student_dict.items():            
+            field_name = f"{student_id}"
 
             unbound = BooleanField(
                 label="",
@@ -47,7 +52,6 @@ class AttendanceForm(Form):
             )
 
             form._fields[field_name] = unbound.bind(form, field_name)
-
 
         teachers = await BranchEmployeesService.get_employees_by_branch(
             group.branch_id, session, None, UserTypes.TEACHER
@@ -66,12 +70,3 @@ class AttendanceForm(Form):
 
         return form
 
-
-
-class AttendanceChangeForm(Form):
-    
-    @classmethod
-    async def create(cls, lesson_student_id: str, session: SessionDependency):
-        
-        form = cls()
-        return form

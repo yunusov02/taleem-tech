@@ -9,7 +9,7 @@ from apps.group.groups.service import GroupService
 from apps.lessons.schemas import AttendanceStudentSchema, AttendanceCreateSchema, AttendanceUpdateSchema, LessonReadSchema
 from apps.lessons.service import LessonsService, LessonStudentService, AttendanceService
 from apps.frontend.config import templates
-from apps.frontend.forms.attendance import AttendanceForm, AttendanceChangeForm
+from apps.frontend.forms.attendance import AttendanceForm
 from apps.student.service import StudentService
 from apps.types import AttendanceType
 
@@ -39,7 +39,7 @@ async def get_attendance_view(
 
     return templates.TemplateResponse(
         request= request,
-        name="groups/attendance.html",
+        name="attendance/create_attendance.html",
         context= {
             "request": request,
             "user": user,
@@ -159,7 +159,8 @@ async def update_attendance_view(
     form = await AttendanceForm.create(
         lesson.group_id, 
         session, 
-        await request.form() if request.method == "POST" else None
+        await request.form() if request.method == "POST" else None,
+        lesson_id=lesson.id
     )
 
     if request.method == "POST" and form.validate():
@@ -196,7 +197,7 @@ async def update_attendance_view(
     
     return templates.TemplateResponse(
         request= request,
-        name="groups/attendance.html",
+        name="attendance/update_attendance.html",
         context= {
             "request": request,
             "user": user,
@@ -222,7 +223,7 @@ async def student_attendance_view(
 
         return templates.TemplateResponse(
             request= request,
-            name="students/student_attendance.html",
+            name="attendance/student_attendance.html",
             context= {
                 "request": request,
                 "user": user,

@@ -142,7 +142,10 @@ class LessonStudentService(
         commons: CommonParametersDependency,
     ) -> list[LessonStudents] | None:
 
-        statement = custom_select(cls.model, commons, cls.model.lesson_id == lesson_id)
+        statement = (
+            custom_select(cls.model, commons, cls.model.lesson_id == lesson_id)
+            .options(selectinload(cls.model.student))
+        )
 
         results = await session.exec(statement)
         return results.all()
@@ -301,7 +304,13 @@ class AttendanceService:
 
 
         for student_attendance in attendance_data.students:
-            lesson_student_obj = next((ls for ls in lesson.lesson_students if ls.student_id == student_attendance.student_id), None)
+
+            lesson_student_obj = next(
+                (ls for ls in lesson.lesson_students 
+                if ls.student_id == student_attendance.student_id \
+                and ls.lesson_id == attendance_data.lesson_id),
+                None
+            )
 
             if not lesson_student_obj:
                 raise ResourceNotFound("Lesson Student")            
@@ -338,9 +347,9 @@ class AttendanceService:
             "teachers": [], # dict[str, list[int | None]]
             "lesson_count": len(lessons)
         }
-
+        
+        counter = 0
         for lesson in lessons:
-
             lesson_students = lesson.lesson_students
 
             if len(lesson_students) == 0:
@@ -370,10 +379,11 @@ class AttendanceService:
                 if student_name not in attendance_table["students"]:
                     attendance_table["students"][student_name] = []
 
-                    current_date = lesson.lesson_date
-                    lessons_before = [l for l in lessons if l.lesson_date < current_date]
-
-                    attendance_table["students"][student_name]  = [{"here": None, "id": None}] * len(lessons_before)
+                    # current_date = lesson.lesson_date
+                    # lessons_before = [l for l in lessons if l.lesson_date < current_date]
+                    # attendance_table["students"][student_name]  = [{"here": None, "id": None}] * len(lessons_before)
+ 
+                    attendance_table["students"][student_name]  = [{"here": None, "id": None}] * counter
 
                 if lesson_student.here == AttendanceType.HERE:
                     attendance_table["students"][student_name].append({"here": 1, "id": lesson_student.id}) # here
@@ -384,6 +394,13 @@ class AttendanceService:
                 else:
                     attendance_table["students"][student_name].append({"here": None, "id": None}) # null
 
+            counter += 1
+
+        # for student_name, attendance_list in attendance_table["students"].items():
+        #     print(
+        #         f"Student: {student_name}, Attendance: {[entry['here'] for entry in attendance_list]}"
+        #     )
+           
         return attendance_table
 
 
