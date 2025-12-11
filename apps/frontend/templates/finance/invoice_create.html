@@ -1,0 +1,13 @@
+{% extends 'offcanvas.html' %}
+
+
+{% block form %}
+
+<form class="p-6 space-y-4" method="post" action="{{ url_for('finance:create-invoice') }}">
+
+    {% include 'form.html' %}
+
+</form>
+
+
+{% endblock %}

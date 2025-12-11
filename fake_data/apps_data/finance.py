@@ -9,9 +9,9 @@ from sqlmodel import select
 
 from faker import Faker
 
-from apps.finance.models import Invoice, Salary
+from apps.finance.models import Invoice, Salary, Expense
 from apps.hr.models import Attendance, BranchEmployees, WorkDays
-from apps.types import AttendanceType, InvoiceCategory, InvoiceTypes, SalaryTypes, UserTypes, WeekDays
+from apps.types import AttendanceType, ExpenseCategory, ExpenseFrequency, InvoiceTypes, SalaryTypes, UserTypes, WeekDays
 from apps.users.models import Users
 
 
@@ -29,7 +29,23 @@ async def generate_fake_finance_data():
             branches = branches.all()
 
             for branch in branches:
-                
+                # Expenses
+
+                for _ in range(15):
+
+                    expense = Expense(
+                        name=faker.word(),
+                        amount=random.randint(5000, 50000),
+                        frequency=random.choice(list(ExpenseFrequency)),
+                        category=random.choice(list(ExpenseCategory)),
+                        description=faker.text(max_nb_chars=30),
+                        active=True,
+                        branch=branch
+                    )
+
+                    session.add(expense)
+
+
                 # Invoices 
                 for _ in range(20):
 
@@ -38,7 +54,6 @@ async def generate_fake_finance_data():
                         approved=True,
                         amount=200000,
                         type=random.choice(list(InvoiceTypes)),
-                        category=random.choice(list(InvoiceCategory)),
                         description=faker.text(max_nb_chars=20),
                         branch=branch
                     )

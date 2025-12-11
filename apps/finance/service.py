@@ -2,6 +2,7 @@ from sqlmodel import select
 from apps.branch.models import Branch
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
+from apps.errors import ResourceNotFound
 from apps.hr.models import BranchEmployees
 from apps.service import BaseService
 from apps.types import InvoiceTypes
@@ -13,10 +14,14 @@ from .schemas import (
     SalaryDetailSchema,
     SalaryReadSchema,
     SalaryUpdateSchema,
+
+    ExpenseCreateSchema,
+    ExpenseReadSchema,
+    ExpenseUpdateSchema
 )
 
 
-from .models import Invoice, Salary
+from .models import Expense, Invoice, Salary
 
 
 class InvoiceService(BaseService[Invoice, InvoiceCreateSchema, InvoiceUpdateSchema]):
@@ -62,6 +67,24 @@ class InvoiceService(BaseService[Invoice, InvoiceCreateSchema, InvoiceUpdateSche
         invoices = await session.exec(statement)
 
         return invoices.all()
+    
+
+    @classmethod
+    async def update_status_invoice(
+        cls,
+        invoice_id: str,
+        session: SessionDependency
+    ) -> InvoiceReadSchema | None:
+        
+        invoice = await cls.get_by_id(invoice_id, session)
+        if not invoice:
+            raise ResourceNotFound("Invoice")
+
+        invoice.approved = not invoice.approved
+
+        invoice = await cls.update(invoice_id, invoice, session)
+        
+        return invoice
 
 
 class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema]):
@@ -87,6 +110,8 @@ class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema])
 
 
 
+class ExpenseService(BaseService[Expense, ExpenseCreateSchema, ExpenseUpdateSchema]):
+    model = Expense
 
 
 

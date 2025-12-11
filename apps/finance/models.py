@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship
 
 from apps.branch.models import Branch
 from apps.db.basemodel import SoftDelete
-from apps.types import InvoiceCategory, InvoiceTypes
+from apps.types import ExpenseCategory, ExpenseFrequency, InvoiceTypes
 from apps.users.models import Users
 
 
@@ -18,9 +18,22 @@ class Invoice(SoftDelete, table=True):
     approved: bool = False
     amount: int = 0
     type: str = Field(default=InvoiceTypes.INCOME, nullable=False)
-    category: str = Field(default=InvoiceCategory.STUDENT, nullable=False)
     description: str
 
+    branch_id: uuid.UUID = Field(foreign_key="branch.id")
+    branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+
+
+class Expense(SoftDelete, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    
+    name: str
+    amount: int = Field(default=0)
+    frequency: str = Field(default=ExpenseFrequency.MONTHLY, nullable=False)
+    category: str = Field(default=ExpenseCategory.OTHER, nullable=False)
+    description: str | None = None
+    active: bool = True
+    
     branch_id: uuid.UUID = Field(foreign_key="branch.id")
     branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
 

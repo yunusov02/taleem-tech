@@ -1,0 +1,233 @@
+{% extends 'settings.html' %}
+
+
+{% block settings %}
+
+<div class="max-w-full">
+
+    <!-- Hero Header -->
+    <div class="bg-gradient-to-r from-primary-500 to-primary-700 rounded-2xl shadow-xl p-8 mb-6">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-white mb-2">
+                    <i class="fas fa-file-invoice-dollar mr-3"></i>
+                    Invoices
+                </h1>
+                <p class="text-primary-100">Track and manage all invoices</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 backdrop-blur-sm rounded-xl px-6 py-3 text-white">
+                    <div class="text-sm text-primary-100">Total Invoices</div>
+                    <div class="text-2xl font-bold">{{ invoices|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters/Search Card -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+
+        {% include 'finance/invoice_create.html' %}
+
+        <!-- Optional search -->
+        <div class="mb-6">
+            {% include 'search_bar.html' %}
+        </div>
+
+        <!-- Type Filters -->
+        <div class="border-t border-gray-200 pt-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-gray-800">
+                    <i class="fas fa-filter mr-2 text-primary-600"></i>
+                    Filter by Type
+                </h2>
+                <a href="{{ url_for('finance:get-invoices') }}"
+                    class="text-sm text-primary-600 hover:text-primary-700 font-medium">
+                    <i class="fas fa-rotate-right mr-1"></i>
+                    Clear Filter
+                </a>
+            </div>
+
+            <div class="flex items-center gap-3 flex-wrap">
+                {% for value, name in invoice_types %}
+                <a href="{{ url_for('finance:get-invoices') }}?type={{ value }}" class="group px-6 py-3 text-sm font-semibold rounded-xl transition-all duration-200
+                            {% if request.query_params.get('type') == value %}
+                            bg-gradient-to-r from-green-500 to-green-600 text-white shadow-lg scale-105
+                            {% else %}
+                            bg-gray-100 text-gray-700 hover:bg-green-50 hover:text-green-700 hover:shadow-md
+                            {% endif %}">
+                    <i class="fas fa-circle-check mr-2"></i>
+                    {{ name }}
+                    {% if request.query_params.get('type') == value %}
+                    <span class="ml-2 px-2 py-0.5 bg-white/20 rounded-full text-xs">{{ invoices|length }}</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+
+                <a href="{{ url_for('finance:get-invoices') }}" class="group px-6 py-3 text-sm font-semibold rounded-xl transition-all duration-200
+                        {% if not request.query_params.get('type') %}
+                        bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-lg scale-105
+                        {% else %}
+                        bg-gray-100 text-gray-700 hover:bg-primary-50 hover:text-primary-700 hover:shadow-md
+                        {% endif %}">
+                    <i class="fas fa-file-invoice mr-2"></i>
+                    All Invoices
+                    {% if not request.query_params.get('type') %}
+                    <span class="ml-2 px-2 py-0.5 bg-white/20 rounded-full text-xs">{{ invoices|length }}</span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoices Table Card -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Table Header -->
+        <div class="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800">
+                        <i class="fas fa-table-list mr-2 text-primary-600"></i>
+                        Invoices List
+                    </h3>
+                    <span class="text-xs text-gray-500 italic">*Click Approved icons to change status</span>
+                </div>
+                <div class="text-sm text-gray-600">
+                    <i class="fas fa-file-invoice mr-1"></i>
+                    <span class="font-semibold">{{ invoices|length }}</span>
+                    invoice{{ 's' if invoices|length != 1 else '' }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="overflow-x-auto">
+            <table class="min-w-full border-collapse text-sm text-gray-700">
+                <thead class="bg-gradient-to-r from-gray-100 to-gray-200 sticky top-0 z-10">
+                    <tr>
+                        <th class="px-6 py-4 text-left font-bold text-gray-800 border-b-2 border-gray-300">
+                            <i class="fas fa-money-bill-wave mr-2 text-primary-600"></i>
+                            Amount
+                        </th>
+                        <th class="px-6 py-4 text-left font-bold text-gray-800 border-b-2 border-gray-300">
+                            <i class="fas fa-arrows-up-down mr-2 text-primary-600"></i>
+                            Type
+                        </th>
+                        <th class="px-6 py-4 text-left font-bold text-gray-800 border-b-2 border-gray-300">
+                            <i class="fas fa-align-left mr-2 text-primary-600"></i>
+                            Description
+                        </th>
+                        <th class="px-6 py-4 text-left font-bold text-gray-800 border-b-2 border-gray-300">
+                            <i class="fas fa-calendar-alt mr-2 text-primary-600"></i>
+                            Date
+                        </th>
+                        <th class="px-6 py-4 text-left font-bold text-gray-800 border-b-2 border-gray-300">
+                            <i class="fas fa-badge-check mr-2 text-primary-600"></i>
+                            Approved
+                        </th>
+                        <th class="px-6 py-4 text-left font-bold text-gray-800 border-b-2 border-gray-300">
+                            <i class="fas fa-user-tie mr-2 text-primary-600"></i>
+                            Manager
+                        </th>
+                        <th class="px-6 py-4 text-left font-bold text-gray-800 border-b-2 border-gray-300">
+                            <i class="fa-solid fa-pen-to-square mr-3 text-primary-600"></i>
+                            Action
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for invoice in invoices %}
+                    <tr class="hover:bg-primary-50/50 transition-colors duration-200 group">
+                        <td class="px-6 py-4">
+                            <div class="text-gray-900 font-semibold">{{ invoice.amount|money_uz }}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span
+                                class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-full shadow-sm
+                                {% if invoice.type == 'income' %} text-green-700 bg-green-100 {% else %} text-red-700 bg-red-100 {% endif %}">
+                                <i
+                                    class="fas {% if invoice.type == 'income' %} fa-arrow-down {% else %} fa-arrow-up {% endif %}"></i>
+                                {{ invoice.type|capitalize }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-gray-700 truncate max-w-xs sm:max-w-sm">
+                                {{ invoice.description or '—' }}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm font-medium">{{ invoice.created_at.strftime('%d-%m-%Y') }}</div>
+                            <div class="text-xs text-gray-500">{{ invoice.created_at.strftime('%H:%M') }}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <a href="{{ url_for('finance:update-invoice', invoice_id=invoice.id) }}"
+                                class="hover:underline">
+                                <span
+                                    class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-full shadow-sm
+                                 {% if invoice.approved %} text-green-700 bg-green-100 {% else %} text-yellow-700 bg-yellow-100 {% endif %}">
+                                    <i
+                                        class="fas {% if invoice.approved %} fa-check-circle {% else %} fa-hourglass-half {% endif %}"></i>
+                                    {% if invoice.approved %} Approved {% else %} Pending {% endif %}
+                                </span>
+                            </a>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="w-8 h-8 rounded-lg bg-primary-100 text-primary-700 flex items-center justify-center text-xs font-semibold">
+                                    {{ (invoice.manager.first_name[:1] ~ invoice.manager.last_name[:1])|upper }}
+                                </div>
+                                <div class="hidden sm:block">
+                                    <div class="text-sm font-medium text-gray-900">
+                                        {{ invoice.manager.first_name }} {{ invoice.manager.last_name }}
+                                    </div>
+                                    <div class="text-xs text-gray-500">Manager</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center justify-center gap-2">
+                                <a href="" 
+                                    class="p-2.5 bg-yellow-100 text-yellow-600 hover:bg-yellow-200 rounded-lg transition-all shadow-sm hover:shadow-md"
+                                    title="Edit">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                <a href=""
+                                    class="p-2.5 bg-red-100 text-red-600 hover:bg-red-200 rounded-lg transition-all shadow-sm hover:shadow-md"
+                                    title="Delete"
+                                    onclick="return confirm('Are you sure you want to delete this Invoice?');">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if invoices|length == 0 %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-16 text-center">
+                            <div class="flex flex-col items-center justify-center gap-4">
+                                <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-file-invoice text-3xl text-gray-400"></i>
+                                </div>
+                                <div>
+                                    <p class="text-lg font-semibold text-gray-700 mb-1">No Invoices Found</p>
+                                    <p class="text-sm text-gray-500">Try adjusting filters or add a new invoice</p>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="border-t border-gray-200 px-6 py-4 bg-gray-50">
+            {% include 'pagination.html' %}
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

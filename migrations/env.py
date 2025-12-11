@@ -35,7 +35,7 @@ from apps.group.groups.models import Group, GroupTimes
 from apps.group.studentgroup.models import StudentGroup, DiscountStudentGroup
 from apps.lessons.models import Lessons, LessonStudents
 from apps.hr.models import BranchEmployees, WorkDays, Attendance
-from apps.finance.models import Invoice, Salary
+from apps.finance.models import Invoice, Salary, Expense
 from apps.marketing.models import Leads
 from apps.payments.payment.models import Payment
 
