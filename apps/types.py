@@ -17,13 +17,11 @@ class GenderType(str, Enum):
 class StudentType(str, Enum):
     ACTIVE = "active"
     FREEZE = "freeze"
-    SUSPENDED = "suspended"
     GRADUATED = "graduated"
     DROPPED_OUT = "dropped_out"
 
 
 class StudentLeftReason(str, Enum):
-    FINISHED_COURSE = "finished_course"
     MOVED_TO_ANOTHER_CENTER = "moved_to_another_center"
     PERSONAL_REASONS = "personal_reasons"
     FINANCIAL_ISSUES = "financial_issues"
@@ -78,10 +76,8 @@ class WeekDays(str, Enum):
 
 
 class GroupPaymentTypes(str, Enum):
-    FREE = ("free",)
-    ONE_TIME = ("one_time",)
-    MONTHLY = ("monthly",)
-    PER_LESSON = "per_lesson"
+    FREE = "free"
+    MONTHLY = "monthly"
 
 
 class AttendanceTypes(str, Enum):
@@ -146,6 +142,8 @@ class LeadStatus(str, Enum):
     LOST = "lost"
     ON_HOLD = "on_hold"
 
+    INCLUDE_STATUSES = [NEW, CONTACTED, TRIAL_BOOKED, TRIAL_ATTENDED, CONVERTED]
+
 
 class LeadSource(str, Enum):
     INSTAGRAM = "instagram"
@@ -156,8 +154,6 @@ class LeadSource(str, Enum):
     PHONE_CALL = "phone_call"
     TELEGRAM = "telegram"
     EVENT = "event"
-    EMAIL_SMS = "email_sms"
-    GOOGLE = "google"
 
 
 # MyNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator() ]
