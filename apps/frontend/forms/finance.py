@@ -1,0 +1,61 @@
+from wtforms import BooleanField, IntegerField, IntegerField, SelectField, DecimalField, StringField, TextAreaField, Form
+from wtforms.validators import DataRequired, Length, NumberRange
+
+
+from apps.types import ExpenseCategory, ExpenseFrequency, InvoiceTypes
+
+
+class InvoiceForm(Form):
+    type = SelectField(
+        "Invoice Type",
+        choices=[
+            (it.value, it.name.replace('_', ' ').title()) for it in InvoiceTypes
+        ],
+        validators=[DataRequired()],
+    )
+    amount = IntegerField(
+        "Amount",
+        validators=[DataRequired(), NumberRange(min=0)],
+    )
+    description = TextAreaField(
+        "Description",
+        validators=[Length(max=500)],
+    )
+
+
+
+class ExpenseForm(Form):
+    name = StringField(
+        "Expense Name",
+        validators=[DataRequired(), Length(max=100)],
+    )
+
+    amount = IntegerField(
+        "Amount",
+        validators=[DataRequired(), NumberRange(min=0)],
+    )
+
+    category = SelectField(
+        "Expense Category",
+        choices=[
+            (ec.value, ec.name.replace('_', ' ').title()) for ec in ExpenseCategory
+        ],
+        validators=[DataRequired()],
+    )
+    frequency = SelectField(
+        "Expense Frequency",
+        choices=[
+            (ef.value, ef.name.replace('_', ' ').title()) for ef in ExpenseFrequency
+        ],
+        validators=[DataRequired()],
+    )
+    description = TextAreaField(
+        "Description",
+        validators=[Length(max=500)],
+    )
+
+    active = BooleanField(
+        "Active",
+        default=True,
+    )
+

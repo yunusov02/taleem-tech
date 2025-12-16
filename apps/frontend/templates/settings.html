@@ -41,7 +41,8 @@
         ('Rooms', url_for('room:room-list'), 'door-open', 'purple'),
         ('Courses', url_for('course:course-list'), 'book-open', 'blue'),
         ('Leads', '#', 'user-plus', 'orange'),
-        ('Invoices', '#', 'file-invoice', 'emerald'),
+        ('Invoices', url_for('finance:get-invoices'), 'file-invoice', 'emerald'),
+        ('Expenses', url_for('finance:get-expenses'), 'file-invoice-dollar', 'red'),
       ] %}
 
     {% endif %}

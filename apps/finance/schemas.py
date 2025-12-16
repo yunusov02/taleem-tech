@@ -2,25 +2,28 @@ from datetime import datetime
 import uuid
 from pydantic import BaseModel, ConfigDict, Field
 
-from apps.types import InvoiceCategory, InvoiceTypes
+from apps.types import ExpenseCategory, ExpenseFrequency, InvoiceTypes
 from apps.users.schemas import UserReadOnlySchema
 
 
 class InvoiceBaseSchema(BaseModel):
-    manager: UserReadOnlySchema
-    approved: bool = False
+    manager_id: uuid.UUID
+    author_id: uuid.UUID
+    approved: bool = True # for now, only manager can create invoice, so approved by default
     amount: int = 0
     type: InvoiceTypes
-    category: InvoiceCategory
     description: str
 
 
+
+
 class InvoiceCreateSchema(InvoiceBaseSchema):
-    pass
+    branch_id: uuid.UUID
 
 
 class InvoiceReadSchema(InvoiceBaseSchema):
     id: uuid.UUID
+    created_at: datetime
 
 
 class InvoiceUpdateSchema(InvoiceBaseSchema):
@@ -66,3 +69,26 @@ class SalaryDetailSchema(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+
+class ExpenseBaseSchema(BaseModel):
+    name: str
+    amount: int
+    frequency: ExpenseFrequency
+    category: ExpenseCategory
+    description: str | None = None
+    active: bool = True
+
+
+class ExpenseCreateSchema(ExpenseBaseSchema):
+    branch_id: uuid.UUID
+
+class ExpenseReadSchema(ExpenseBaseSchema):
+    id: uuid.UUID
+    branch_id: uuid.UUID
+    created_at: datetime
+
+class ExpenseUpdateSchema(ExpenseBaseSchema):
+    pass
+

@@ -114,23 +114,28 @@ class InvoiceTypes(str, Enum):
     OUTCOME = "outcome"
 
 
-class InvoiceCategory(str, Enum):
-    STUDENT = "student"
-    TAX = "tax"
-    UTILITY = "utility"
-    SALARY = "salary"
+class ExpenseCategory(str, Enum):
     RENT = "rent"
-    BOOKS = "books"
-    EXAM = "exam"
-    CONSULTING = "consulting"
-    EVENT = "event"
-    MARKETING = "marketing"
-    SOFTWARE = "software"
-    TRAINING = "training"
+    TAX = "tax"
+    INTERNET = "internet"
+    ELECTRICITY = "electricity"
+    UTILITY = "utility"
+    PHONE = "phone"
+    INSURANCE = "insurance"
+    MAINTENANCE = "maintenance"
+    SECURITY = "security"
+    CLEANING = "cleaning"
     AMORTIZATION = "amortization"
-    BONUS = "bonus"
-    REINVEST = "reinvest"
+    SOFTWARE = "software"
     OTHER = "other"
+
+
+class ExpenseFrequency(str, Enum):
+    DAILY = "daily"
+    WEEKLY = "weekly"
+    MONTHLY = "monthly"
+    QUARTERLY = "quarterly"
+    ANNUAL = "annual"
 
 
 class LeadStatus(str, Enum):
