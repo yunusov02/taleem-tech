@@ -6,99 +6,68 @@
 
     {% include 'leads/lead_create.html' %}
 
-    <div class="flex gap-4 overflow-x-auto pb-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 pb-4">
         {% for status, leads in leads.items() %}
-        <div class="flex-shrink-0 w-80">
+        <div class="w-full">
             <!-- Column Header -->
             <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-t-lg p-4 shadow-md">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-semibold text-white">
+                    <h2 class="text-base lg:text-lg font-semibold text-white truncate">
                         {{ status.replace('_', ' ').title() }}
                     </h2>
-                    <span class="bg-white text-blue-600 rounded-full px-3 py-1 text-sm font-bold">
+                    <span class="bg-white text-blue-600 rounded-full px-3 py-1 text-sm font-bold flex-shrink-0 ml-2">
                         {{ leads|length }}
                     </span>
                 </div>
             </div>
 
             <!-- Column Body -->
-            <div class="bg-gray-100 rounded-b-lg p-4 min-h-[500px] space-y-3" 
+            <div class="bg-gray-100 rounded-b-lg p-3 lg:p-4 min-h-[500px] max-h-[calc(100vh-200px)] overflow-y-auto space-y-3" 
                  data-status="{{ status }}">
                 {% for lead in leads %}
-                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 p-4 border-l-4 border-blue-500"
+                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 p-3 lg:p-4 border-l-4 border-blue-500"
                      data-lead-id="{{ lead.id }}"
                      id="lead-{{ lead.id }}">
                     
                     <!-- Lead Header -->
                     <div class="flex items-start justify-between mb-3">
-                        <div class="flex-1">
-                            <p class="text-sm text-gray-600">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm text-gray-600 truncate">
                                 <i class="fa-solid fa-phone mr-1"></i>
                                 {{ lead.phone_number }}
                             </p>
                         </div>
-                        <div class="flex gap-2">
-                            <!-- Status Dropdown -->
-                            <div class="relative" x-data="{ open: false }">
-                                <button @click="open = !open" 
-                                        @click.away="open = false"
-                                        class="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-xs font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5"
-                                        title="Change Status">
-                                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
-                                    <span>Status</span>
-                                </button>
-                                
-                                <div x-show="open" 
-                                     x-transition:enter="transition ease-out duration-200"
-                                     x-transition:enter-start="opacity-0 scale-95"
-                                     x-transition:enter-end="opacity-100 scale-100"
-                                     x-transition:leave="transition ease-in duration-150"
-                                     x-transition:leave-start="opacity-100 scale-100"
-                                     x-transition:leave-end="opacity-0 scale-95"
-                                     class="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 overflow-hidden"
-                                     style="display: none;">
-                                    <div class="py-2">
-                                        <div class="px-4 py-3 bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
-                                            <p class="text-xs font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
-                                                <i class="fa-solid fa-list-check text-blue-600"></i>
-                                                Change Status
-                                            </p>
-                                        </div>
-                                        {% for ls in lead_status %}
-                                            <a href="{{ url_for('lead:lead-change-status', lead_id=lead.id, new_status=ls.value) }}"
-                                               class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200">
-                                                {{ ls.replace('_', ' ').title() }}
-                                            </a>
-                                        {% endfor %}
-                                    </div>
-                                </div>
-                            </div>
-
+                        <div class="flex gap-2 flex-shrink-0 ml-2">
+                             <a href="{{ url_for('lead:lead-change-status', lead_id=lead.id) }}"
+                                class="text-xs lg:text-sm text-blue-600 hover:text-blue-800 font-medium whitespace-nowrap">
+                                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                                <span class="hidden lg:inline">Status</span>
+                             </a>
                         </div>
                     </div>
 
                     <!-- Lead Details -->
                     <div class="space-y-2 mb-3">
                         <div class="flex items-center text-sm text-gray-700">
-                            <i class="fa-solid fa-tag w-5 text-gray-400"></i>
-                            <span class="font-medium mr-2">Source:</span>
-                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                            <i class="fa-solid fa-tag w-5 text-gray-400 flex-shrink-0"></i>
+                            <span class="font-medium mr-2 flex-shrink-0">Source:</span>
+                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs truncate">
                                 {{ lead.source.replace('_', ' ').title() }}
                             </span>
                         </div>
                         
                         {% if lead.course %}
                         <div class="flex items-center text-sm text-gray-700">
-                            <i class="fa-solid fa-book w-5 text-gray-400"></i>
-                            <span class="font-medium mr-2">Course:</span>
-                            <span>{{ lead.course.name }}</span>
+                            <i class="fa-solid fa-book w-5 text-gray-400 flex-shrink-0"></i>
+                            <span class="font-medium mr-2 flex-shrink-0">Course:</span>
+                            <span class="truncate">{{ lead.course.name }}</span>
                         </div>
                         {% endif %}
                         
                         <div class="flex items-center text-sm text-gray-700">
-                            <i class="fa-solid fa-user w-5 text-gray-400"></i>
-                            <span class="font-medium mr-2">Assigned:</span>
-                            <span>{{ lead.author.first_name }} {{ lead.author.last_name }}</span>
+                            <i class="fa-solid fa-user w-5 text-gray-400 flex-shrink-0"></i>
+                            <span class="font-medium mr-2 flex-shrink-0">Name:</span>
+                            <span class="truncate">{{ lead.name }}</span>
                         </div>
                     </div>
 
@@ -107,17 +76,26 @@
                     <div class="border-t pt-2 mt-2">
                         <p class="text-xs text-gray-600 line-clamp-2">
                             <i class="fa-solid fa-note-sticky mr-1"></i>
-                            {{ lead.notes }}
+                            {{ lead.author.first_name }} {{ lead.author.last_name }}
                         </p>
                     </div>
                     {% endif %}
 
                     <!-- Footer with Date -->
                     <div class="border-t pt-2 mt-3">
-                        <p class="text-xs text-gray-500">
+                        <p class="text-xs text-gray-500 truncate">
                             <i class="fa-solid fa-clock mr-1"></i>
                             {{ lead.created_at.strftime("%d %b %Y, %H:%M") if lead.created_at else 'N/A' }}
                         </p>
+                    </div>
+                    
+                    <!-- More Button -->
+                    <div class="mt-2 flex justify-end">
+                        <a href="{{ url_for('lead:lead-detail', lead_id=lead.id) }}" 
+                           class="inline-flex items-center gap-1 px-3 py-1 bg-primary-500 hover:bg-primary-600 text-white text-xs font-medium rounded transition-colors duration-200">
+                            <i class="fa-solid fa-eye text-xs"></i>
+                            <span>More</span>
+                        </a>
                     </div>
                 </div>
                 {% else %}

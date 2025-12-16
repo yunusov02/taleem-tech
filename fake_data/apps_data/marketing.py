@@ -10,7 +10,7 @@ from sqlmodel import select
 
 from faker import Faker
 
-from apps.marketing.models import Leads
+from apps.marketing.models import LeadLifeCycle, Leads
 from apps.types import LeadSource, LeadStatus, UserTypes
 from apps.users.models import Users
 
@@ -35,18 +35,35 @@ async def generate_fake_marketing_data():
             admin = admin.all()
 
             for _ in range(50):
-                
+
                 lead = Leads(
                     course=random.choice(courses),
                     branch=random.choice(branches),
-                    status=random.choice(list(LeadStatus)),
+                    author=random.choice(admin),
                     source=random.choice(list(LeadSource)),
                     phone_number=faker.phone_number(),
-                    notes=faker.text(max_nb_chars=15),
-                    author=random.choice(admin)
+                    name=faker.name(),
                 )
 
                 session.add(lead)
+                await session.flush()
+
+                stop_status = random.choice(LeadStatus.lead_included())
+                old_status = LeadStatus.NEW
+                new_status = LeadStatus.NEW
+
+                while new_status != stop_status and new_status != LeadStatus.CONVERTED:
+                    
+                    old_status = new_status
+                    new_status = LeadStatus.next_status(old_status)
+
+                    session.add(
+                        LeadLifeCycle(
+                            lead_id=lead.id,
+                            old_status=old_status,
+                            new_status=new_status
+                        )
+                    )
 
         await session.commit()
 

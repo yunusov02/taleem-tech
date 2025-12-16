@@ -29,7 +29,7 @@ async def get_all_leads(
 
     my_leads = {} # LeadStatus: list[LeadReadSchema]] = {}
 
-    for l in list(LeadStatus):
+    for l in LeadStatus.lead_included():
         if user.get('branch_id') is not None:
             leads = await LeadService.get_branch_leads(
                 branch_id=user['branch_id'],
@@ -113,13 +113,12 @@ async def create_lead(
     )
 
 
-@lead_router.get("/status/{lead_id}/{new_status}", response_class=HTMLResponse, name="lead:lead-change-status")
+@lead_router.get("/status/{lead_id}", response_class=HTMLResponse, name="lead:lead-change-status")
 @require_login
 async def change_lead_status(
     request: Request,
     session: SessionDependency,
     lead_id: str,
-    new_status: str,
     user: dict = Depends(get_current_user_jinja),
 ):
     try:
@@ -131,7 +130,7 @@ async def change_lead_status(
                 status_code=303
             )
         
-        lead = await LeadService.update_lead_status(lead_id, LeadStatus(new_status), session)
+        lead = await LeadService.update_lead_status(lead_id, session)
 
     except Exception as e:
         set_flash_message(request, f"Error updating lead status: {str(e)}", "error")
@@ -146,4 +145,33 @@ async def change_lead_status(
     return RedirectResponse(
         url=request.url_for("lead:lead-list"),
         status_code=303
+    )
+
+
+@lead_router.get("/detail/{lead_id}", response_class=HTMLResponse, name="lead:lead-detail")
+@require_login
+async def lead_detail_view(
+    request: Request,
+    session: SessionDependency,
+    lead_id: str,
+    user: dict = Depends(get_current_user_jinja),
+):
+    lead = await LeadService.get_by_id(lead_id, session)
+    if not lead:
+        set_flash_message(request, "Lead not found.", "error")
+        return RedirectResponse(
+            url=request.url_for("lead:lead-list"),
+            status_code=303
+        )
+
+    return templates.TemplateResponse(
+        name="leads/lead_detail.html",
+        request=request,
+        context={
+            "request": request,
+            "user": user,
+            "lead": lead,
+            "messages": get_flashed_messages(request),
+            "item": "Lead",
+        }
     )

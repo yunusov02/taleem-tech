@@ -35,7 +35,7 @@ async def get_lead_by_id(
     lead = await LeadService.get_by_id(lead_id, session)
 
     if lead is None:
-        ResourceNotFound("Lead")
+        raise ResourceNotFound("Lead")
 
     return lead
 
@@ -58,7 +58,7 @@ async def update_lead(
     lead = await LeadService.update(lead_id, lead_data, session)
 
     if lead is None:
-        ResourceNotFound("Lead")
+        raise ResourceNotFound("Lead")
 
     return lead
 
@@ -68,5 +68,5 @@ async def delete_lead(lead_id: str, session: SessionDependency):
 
     lead = await LeadService.delete(lead_id, session)
 
-    if lead:
-        ResourceNotFound("Lead")
+    if not lead:
+        raise ResourceNotFound("Lead")

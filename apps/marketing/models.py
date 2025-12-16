@@ -1,3 +1,4 @@
+from typing import List
 import uuid
 from apps.branch.models import Branch
 from apps.course.models import Course
@@ -13,19 +14,32 @@ class Leads(SoftDelete, table=True):
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
 
-    course_id: uuid.UUID = Field(foreign_key="course.id")
-    course: Course = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-
+    course_id: uuid.UUID | None = Field(foreign_key="course.id")
     branch_id: uuid.UUID = Field(foreign_key="branch.id")
-    branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    author_id: uuid.UUID | None = Field(default=None, foreign_key="users.id", nullable=True)
 
-    status: str = Field(default=LeadStatus.NEW)
     source: str = Field(default=LeadSource.TELEGRAM)
-
     phone_number: str
-    notes: str
+    name: str | None = Field(default=None)
+    notes: str | None = Field(default=None)
+    status: str = Field(default=LeadStatus.NEW)
 
-    author_id: uuid.UUID | None = Field(
-        default=None, foreign_key="users.id", nullable=True
-    )
+    course: Course | None = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
     author: Users | None = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+
+    leadlifecycle: List["LeadLifeCycle"] = Relationship(
+        back_populates="lead",
+        sa_relationship_kwargs={"lazy": "selectin"}
+    )
+
+
+class LeadLifeCycle(SoftDelete, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+
+    lead_id: uuid.UUID = Field(foreign_key="leads.id")
+    lead: Leads = Relationship(back_populates="leadlifecycle", sa_relationship_kwargs={"lazy": "selectin"})
+
+    old_status: str = Field(default=LeadStatus.NEW, nullable=False)
+    new_status: str = Field(default=LeadStatus.NEW, nullable=False)
+
