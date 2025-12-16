@@ -91,7 +91,7 @@ async def create_lead(
             status=LeadStatus(lead_form.status.data),
             source=LeadSource(lead_form.source.data),
             phone_number=lead_form.phone_number.data,
-            notes=lead_form.notes.data,
+            name=lead_form.name.data,
             author_id=user['id'],
             branch_id=user.get('branch_id')
         )

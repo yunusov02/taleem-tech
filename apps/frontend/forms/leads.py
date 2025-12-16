@@ -11,7 +11,7 @@ class LeadForm(Form):
     status = SelectField('Status', choices=[], validators=[validators.DataRequired()])
     source = SelectField('Source', choices=[], validators=[validators.DataRequired()])
     phone_number = StringField('Phone Number', [validators.DataRequired(), validators.Length(min=5, max=15)])
-    notes = StringField('Name', [validators.Optional(), validators.Length(max=500)])
+    name = StringField('Name', [validators.Optional(), validators.Length(max=500)])
 
 
 

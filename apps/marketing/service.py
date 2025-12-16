@@ -1,4 +1,5 @@
 from typing import List
+from sqlmodel import select, func, desc, col
 from apps.branch.models import Branch
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
@@ -22,6 +23,14 @@ class LeadService(BaseService[Leads, LeadCreateSchema, LeadUpdateSchema]):
     model = Leads
 
 
+    latest_lifecycle_subquery = (
+        select(
+            LeadLifeCycle.lead_id,
+            func.max(LeadLifeCycle.created_at).label('max_created_at')
+        )
+        .group_by(LeadLifeCycle.lead_id)
+    ).subquery()
+
     @classmethod
     async def get_branch_leads(
         cls,
@@ -31,12 +40,27 @@ class LeadService(BaseService[Leads, LeadCreateSchema, LeadUpdateSchema]):
         lead_status: LeadStatus | None = None
     ) -> List[LeadReadSchema]:
         
+        # Subquery to get the latest lifecycle ID for each lead
+
+        
+        # Main query joining with the latest lifecycle
         statement = (
             custom_select(Leads, commons)
-            .join(LeadLifeCycle)
+            .join(
+                LeadLifeCycle,
+                (Leads.id == LeadLifeCycle.lead_id)
+            )
+            .join(
+                cls.latest_lifecycle_subquery,
+                (LeadLifeCycle.lead_id == cls.latest_lifecycle_subquery.c.lead_id) &
+                (LeadLifeCycle.created_at == cls.latest_lifecycle_subquery.c.max_created_at)
+            )
             .where(Leads.branch_id == branch_id)
-            .where(LeadLifeCycle.new_status == lead_status if lead_status is not None else True)
         )
+        
+        if lead_status is not None:
+            statement = statement.where(LeadLifeCycle.new_status == lead_status)
+        
         leads = await session.exec(statement)
 
         return leads.all()
@@ -50,13 +74,33 @@ class LeadService(BaseService[Leads, LeadCreateSchema, LeadUpdateSchema]):
         lead_status: LeadStatus | None = None
     ) -> List[LeadReadSchema]:
         
+        # Subquery to get the latest lifecycle ID for each lead
+        latest_lifecycle_subquery = (
+            select(
+                LeadLifeCycle.lead_id,
+                func.max(LeadLifeCycle.created_at).label('max_created_at')
+            )
+            .group_by(LeadLifeCycle.lead_id)
+        ).subquery()
+        
+        # Main query joining with the latest lifecycle
         statement = (
             custom_select(Leads, commons)
-            .join(Branch)
-            .join(LeadLifeCycle)
+            .join(Branch, Leads.branch_id == Branch.id)
+            .join(
+                LeadLifeCycle,
+                (Leads.id == LeadLifeCycle.lead_id)
+            )
+            .join(
+                cls.latest_lifecycle_subquery,
+                (LeadLifeCycle.lead_id == cls.latest_lifecycle_subquery.c.lead_id) &
+                (LeadLifeCycle.created_at == cls.latest_lifecycle_subquery.c.max_created_at)
+            )
             .where(Branch.centre_id == centre_id)
-            .where(LeadLifeCycle.new_status == lead_status if lead_status is not None else True)
         )
+        
+        if lead_status is not None:
+            statement = statement.where(LeadLifeCycle.new_status == lead_status)
 
         leads = await session.exec(statement)
 
@@ -67,7 +111,6 @@ class LeadService(BaseService[Leads, LeadCreateSchema, LeadUpdateSchema]):
     async def update_lead_status(
         cls,
         lead_id: str,
-        new_status: LeadStatus,
         session: SessionDependency
     ) -> LeadReadSchema:
         
@@ -77,6 +120,8 @@ class LeadService(BaseService[Leads, LeadCreateSchema, LeadUpdateSchema]):
             raise ValueError("Lead not found")
 
         old_status = LeadStatus(lead.status)
+
+        new_status = LeadStatus.next_status(old_status)
         
         # Create lifecycle record
         lifecycle = LeadLifeCycle(
@@ -94,6 +139,30 @@ class LeadService(BaseService[Leads, LeadCreateSchema, LeadUpdateSchema]):
         await session.refresh(lead)
 
         return lead
+    
+
+    @classmethod
+    async def create(
+        cls,
+        obj_in: LeadCreateSchema,
+        session: SessionDependency
+    ) -> Leads:
+        
+        new_lead = Leads.model_validate(obj_in)
+        session.add(new_lead)
+        await session.flush()
+        
+        # Create initial lifecycle record
+        lifecycle = LeadLifeCycle(
+            lead_id=new_lead.id,
+            old_status=None,
+            new_status=new_lead.status
+        )
+        session.add(lifecycle)
+        
+        await session.commit()
+        await session.refresh(new_lead)
+        return new_lead
     
 
 
