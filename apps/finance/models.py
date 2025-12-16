@@ -13,7 +13,9 @@ class Invoice(SoftDelete, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
 
     manager_id: uuid.UUID = Field(foreign_key="users.id")
-    manager: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    manager: Users = Relationship(
+        sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Invoice.manager_id"}
+    )
 
     approved: bool = False
     amount: int = 0
@@ -22,6 +24,11 @@ class Invoice(SoftDelete, table=True):
 
     branch_id: uuid.UUID = Field(foreign_key="branch.id")
     branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+
+    author_id: uuid.UUID = Field(foreign_key="users.id")
+    author: Users = Relationship(
+        sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Invoice.author_id"}
+    )
 
 
 class Expense(SoftDelete, table=True):

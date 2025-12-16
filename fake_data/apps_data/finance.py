@@ -55,7 +55,8 @@ async def generate_fake_finance_data():
                         amount=200000,
                         type=random.choice(list(InvoiceTypes)),
                         description=faker.text(max_nb_chars=20),
-                        branch=branch
+                        branch=branch,
+                        author_id=branch.manager_id
                     )
 
                     session.add(invoice)

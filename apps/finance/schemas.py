@@ -8,11 +8,12 @@ from apps.users.schemas import UserReadOnlySchema
 
 class InvoiceBaseSchema(BaseModel):
     manager_id: uuid.UUID
-    approved: bool = False
+    author_id: uuid.UUID
+    approved: bool = True # for now, only manager can create invoice, so approved by default
     amount: int = 0
     type: InvoiceTypes
     description: str
-    
+
 
 
 
@@ -22,6 +23,7 @@ class InvoiceCreateSchema(InvoiceBaseSchema):
 
 class InvoiceReadSchema(InvoiceBaseSchema):
     id: uuid.UUID
+    created_at: datetime
 
 
 class InvoiceUpdateSchema(InvoiceBaseSchema):
@@ -80,10 +82,12 @@ class ExpenseBaseSchema(BaseModel):
 
 
 class ExpenseCreateSchema(ExpenseBaseSchema):
-    pass
+    branch_id: uuid.UUID
 
 class ExpenseReadSchema(ExpenseBaseSchema):
     id: uuid.UUID
+    branch_id: uuid.UUID
+    created_at: datetime
 
 class ExpenseUpdateSchema(ExpenseBaseSchema):
     pass
