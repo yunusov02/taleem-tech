@@ -144,10 +144,14 @@ class LeadStatus(str, Enum):
     TRIAL_BOOKED = "trial_booked"
     TRIAL_ATTENDED = "trial_attended"
     CONVERTED = "converted"
-    LOST = "lost"
-    ON_HOLD = "on_hold"
 
-    INCLUDE_STATUSES = [NEW, CONTACTED, TRIAL_BOOKED, TRIAL_ATTENDED, CONVERTED]
+    
+    @classmethod
+    def next_status(cls, old_status: 'LeadStatus') -> 'LeadStatus':
+        current_index  = list(cls).index(old_status)
+        if current_index + 1 < len(list(cls)):
+            return list(cls)[current_index + 1]
+        return old_status
 
 
 class LeadSource(str, Enum):
