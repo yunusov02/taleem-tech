@@ -36,6 +36,8 @@ async def generate_fake_marketing_data():
 
             for _ in range(50):
 
+                stop_status = random.choice(list(LeadStatus))
+
                 lead = Leads(
                     course=random.choice(courses),
                     branch=random.choice(branches),
@@ -43,20 +45,32 @@ async def generate_fake_marketing_data():
                     source=random.choice(list(LeadSource)),
                     phone_number=faker.phone_number(),
                     name=faker.name(),
+                    notes=faker.paragraph(nb_sentences=3),
+                    status=stop_status 
                 )
 
                 session.add(lead)
                 await session.flush()
 
-                stop_status = random.choice(LeadStatus.lead_included())
+                # Create lifecycle records showing progression to stop_status
                 old_status = LeadStatus.NEW
                 new_status = LeadStatus.NEW
 
-                while new_status != stop_status and new_status != LeadStatus.CONVERTED:
-                    
+                # Create initial lifecycle record (NEW, NEW)
+                session.add(
+                    LeadLifeCycle(
+                        lead_id=lead.id,
+                        old_status=old_status,
+                        new_status=new_status
+                    )
+                )
+
+                # Progress through statuses until reaching stop_status
+                while new_status != stop_status:
                     old_status = new_status
                     new_status = LeadStatus.next_status(old_status)
-
+                    
+                    # Create lifecycle record for this transition
                     session.add(
                         LeadLifeCycle(
                             lead_id=lead.id,
@@ -64,6 +78,11 @@ async def generate_fake_marketing_data():
                             new_status=new_status
                         )
                     )
+                    
+                    # Break if we've reached the stop status or converted
+                    if new_status == stop_status or new_status == LeadStatus.CONVERTED:
+                        break
+
 
         await session.commit()
 

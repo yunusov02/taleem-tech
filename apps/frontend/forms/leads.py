@@ -1,4 +1,4 @@
-from wtforms import Form, StringField, SelectField, validators
+from wtforms import Form, StringField, SelectField, TextAreaField, validators
 
 from apps.course.service import CourseService
 from apps.types import LeadStatus, LeadSource
@@ -12,6 +12,7 @@ class LeadForm(Form):
     source = SelectField('Source', choices=[], validators=[validators.DataRequired()])
     phone_number = StringField('Phone Number', [validators.DataRequired(), validators.Length(min=5, max=15)])
     name = StringField('Name', [validators.Optional(), validators.Length(max=500)])
+    notes = TextAreaField('Notes', [validators.Optional(), validators.Length(max=2000)])
 
 
 

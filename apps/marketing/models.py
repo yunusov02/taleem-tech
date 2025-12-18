@@ -22,7 +22,10 @@ class Leads(SoftDelete, table=True):
     phone_number: str
     name: str | None = Field(default=None)
     notes: str | None = Field(default=None)
+
     status: str = Field(default=LeadStatus.NEW)
+    invalid: bool = Field(default=False)
+    lost: bool = Field(default=False)
 
     course: Course | None = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
     branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})

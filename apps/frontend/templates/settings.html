@@ -40,7 +40,7 @@
         ('Dashboard', '#', 'chart-line', 'primary'),
         ('Rooms', url_for('room:room-list'), 'door-open', 'purple'),
         ('Courses', url_for('course:course-list'), 'book-open', 'blue'),
-        ('Leads', '#', 'user-plus', 'orange'),
+        ('Leads', url_for('lead:lead-funnel'), 'user-plus', 'orange'),
         ('Invoices', url_for('finance:get-invoices'), 'file-invoice', 'emerald'),
         ('Expenses', url_for('finance:get-expenses'), 'file-invoice-dollar', 'red'),
       ] %}

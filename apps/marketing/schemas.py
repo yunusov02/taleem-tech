@@ -14,7 +14,8 @@ class LeadBaseSchema(BaseModel):
     name: str | None = None
     notes: str | None = None
     status: LeadStatus = LeadStatus.NEW
-
+    invalid: bool = False
+    lost: bool = False
 
 class LeadReadSchema(LeadBaseSchema):
     id: uuid.UUID
