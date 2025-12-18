@@ -1,6 +1,6 @@
 from email.headerregistry import Group
-from wtforms import Form, SelectMultipleField, widgets
-from wtforms import StringField, SelectField, DateField, DecimalField, TimeField
+from wtforms import Form, IntegerField, SelectMultipleField, widgets
+from wtforms import StringField, SelectField, DateField, TimeField
 from wtforms.validators import DataRequired, NumberRange, Length, Optional
 
 from apps.course.service import CourseService
@@ -26,7 +26,7 @@ class GroupCreateForm(Form):
         validators=[DataRequired()]
     )
 
-    amount = DecimalField(
+    amount = IntegerField(
         label="Amount", 
         validators=[NumberRange(min=1), DataRequired()]
     )
