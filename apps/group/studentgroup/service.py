@@ -1,8 +1,9 @@
 from fastapi import HTTPException
 from sqlmodel import func, select, or_
 from sqlalchemy.orm import selectinload
-from apps.db.commands import custom_select
+from apps.db.commands import custom_delete, custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
+from apps.errors import ResourceNotFound
 from apps.service import BaseService
 
 from apps.group.studentgroup.models import (
@@ -76,7 +77,8 @@ class StudentGroupService(
         studentgroups = await session.exec(statement)
         
         return studentgroups.all()
-    
+
+
     @classmethod
     async def create(
         cls,
@@ -123,6 +125,34 @@ class StudentGroupService(
         await session.commit()
         await session.refresh(studentgroup)
         return studentgroup
+    
+
+    @classmethod
+    async def delete(
+        cls,
+        studentgroup_id: str,
+        session: SessionDependency
+    ):
+        
+        studentgroup = await cls.get_by_id(studentgroup_id, session)
+        if not studentgroup:
+            raise ResourceNotFound("StudentGroup")
+        
+        print(studentgroup.student_id)
+        print(studentgroup.group_id)
+        
+        discount = await DiscountStudentGroupService.get_discount_student_and_group(
+            studentgroup.student_id,
+            studentgroup.group_id,
+            session
+        )
+        
+        if discount:
+            await DiscountStudentGroupService.delete(discount.id, session)
+
+        custom_delete(studentgroup)
+        session.add(studentgroup)
+        await session.commit()
 
 
 class DiscountStudentGroupService(

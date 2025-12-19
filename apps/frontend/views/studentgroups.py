@@ -147,6 +147,33 @@ async def studentgroup_freeze(
     )
 
 
+@studentgroup_router.post("/delete/{studentgroup_id}", response_class=HTMLResponse, name="studentgroup:studentgroup-delete")
+async def studentgroup_delete(
+    request: Request,
+    session: SessionDependency,
+    studentgroup_id: str,
+    user: dict = Depends(get_current_user_jinja)
+):
+    
+    if isinstance(user, RedirectResponse):
+        return user
+
+    studentgroup = await StudentGroupService.get_by_id(studentgroup_id, session)
+    if not studentgroup:
+        set_flash_message(request, "Student Group not found", "error")
+        return RedirectResponse(request.url_for("student:student-list"), 303)
+
+    try:
+        await StudentGroupService.delete(studentgroup_id, session)
+        set_flash_message(request, "Student removed from group successfully", "success")
+    except Exception as e:
+        set_flash_message(request, f"{str(e)}", "error")
+    
+    return RedirectResponse(
+        request.url_for("studentgroup:studentgroup", student_id=studentgroup.student_id),
+        303
+    )
+
 
 @studentgroup_router.api_route(
     "/discount/{studentgroup_id}", 

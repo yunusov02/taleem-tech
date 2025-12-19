@@ -174,7 +174,7 @@
                                         <!-- Delete Option -->
                                         <form 
                                             method="post" 
-                                            action="" 
+                                            action="{{ url_for('studentgroup:studentgroup-delete', studentgroup_id=group.id) }}" 
                                             class="w-full"
                                             onsubmit="return confirm('⚠️ Remove this student from {{ group.group.name }}? This action cannot be undone!');">
                                             <button 
