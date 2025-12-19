@@ -24,7 +24,7 @@ class PaymentCreateSchema(PaymentBaseSchema):
 
 
 class PaymentUpdateSchema(PaymentBaseSchema):
-    pass
+    author_id: uuid.UUID
 
 
 class PaymentReadSchema(BaseModel):

@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Depends, Request, Query
@@ -5,7 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.frontend.utils import get_flashed_messages, require_login, set_flash_message
-from apps.payments.payment.schemas import PaymentCreateSchema, PaymentReadSchema
+from apps.payments.payment.schemas import PaymentCreateSchema, PaymentReadSchema, PaymentUpdateSchema
 from apps.payments.payment.service import PaymentService
 from apps.auth.utils import get_current_user_jinja
 from apps.student.schemas import StudentDetailSchema, StudentInfoReadSchema, StudentReadSchema
@@ -108,7 +109,12 @@ async def payment_detail(
     return templates.TemplateResponse(
         request=request,
         name="payments/payment_detail.html",
-        context={"user": user, "payment": payment},
+        context={
+            "user": user, 
+            "payment": payment,
+            "editable": payment.created_at.date() == date.today(),
+            "messages": get_flashed_messages(request)
+        },
     )
 
 
@@ -147,4 +153,85 @@ async def create_payment(
             set_flash_message(request, "An error occurred while creating the payment.", "error")
             return RedirectResponse(request.url_for("payment:student-payments", student_id=student_id),status_code=303)        
 
+
+
+
+@payment_router.get("/cancel/{payment_id}", response_class=HTMLResponse, name="payment:payment-cancel")
+async def cancel_payment(
+    request: Request,
+    session: SessionDependency,
+    payment_id: str,
+    user: dict = Depends(get_current_user_jinja),
+):
+            
+    if isinstance(user, RedirectResponse):
+        return user
+    
+    try:
+        payment = await PaymentService.get_by_id(payment_id, session)
+
+        if not payment:
+            set_flash_message(request, "Payment not found.", "error")
+            return RedirectResponse(request.url_for("payment:payment-list"), status_code=303)
+
+        await PaymentService.cancel_payment(payment_id=payment_id, session=session)
+        set_flash_message(request, "Payment canceled successfully.", "success")
+
+    except Exception as e:
+        set_flash_message(request, f"An error occurred while canceling the payment. {e}", "error")    
+
+    return RedirectResponse(request.url_for("payment:payment-detail", payment_id=payment_id), status_code=303)
+
+
+@payment_router.api_route("/edit/{payment_id}/", methods=["GET", "POST"], response_class=HTMLResponse, name="payment:payment-edit")
+async def edit_payment_view(
+    request: Request,
+    session: SessionDependency,
+    payment_id: str,
+    user: dict = Depends(get_current_user_jinja),
+):
+
+    if isinstance(user, RedirectResponse):
+        return user
+
+    payment = await PaymentService.get_by_id(payment_id, session)
+
+    if not payment:
+        set_flash_message(request, "Payment not found.", "error")
+        return RedirectResponse(request.url_for("payment:payment-list"), status_code=303)
+
+    form = PaymentCreateForm(
+        await request.form() if request.method == "POST" else None,
+        obj=payment
+    )
+
+    if request.method == "POST" and form.validate():
+        try:            
+            updated_payment = PaymentUpdateSchema(
+                amount=Decimal(form.amount.data),
+                type=form.type.data,
+                status=payment.status,
+                author_id=user["id"],
+            )
+
+
+            await PaymentService.update(payment_id, updated_payment, session)
+            set_flash_message(request, "Payment updated successfully.", "success")
+            return RedirectResponse(
+                request.url_for("payment:payment-detail", payment_id=payment_id),
+                status_code=303
+            )
+        except Exception as e:
+            set_flash_message(request, f"An error occurred while updating the payment: {e}", "error")
+
+    return templates.TemplateResponse(
+        request=request,
+        name="payments/payment_edit.html",
+        context={
+            "user": user,
+            "form": form,
+            "payment": payment,
+            "messages": get_flashed_messages(request)
+        },
+    )
 
