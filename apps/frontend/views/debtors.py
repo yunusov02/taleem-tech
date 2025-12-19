@@ -41,7 +41,6 @@ async def get_all_debtors(
             commons=commons
         )
 
-
     return templates.TemplateResponse(
         request=request,
         name="debtors/debtor_list.html",

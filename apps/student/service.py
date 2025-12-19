@@ -1,12 +1,13 @@
 from datetime import datetime
 from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import select
+from sqlmodel import func, select
 
 from apps.branch.models import Branch
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.db.commands import custom_select, custom_delete, custom_update
 from apps.group.studentgroup.service import StudentGroupService
+from apps.lessons.models import LessonStudents
 from apps.service import BaseService
 from apps.types import StudentType
 from apps.errors import ResourceNotFound
@@ -73,11 +74,15 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
         commons: CommonParametersDependency
     ) -> list[Student] | None:
         
-        statement = custom_select(
-            Student,
-            commons, 
-            Student.balance <= 0,
-            Student.branch_id == branch_id
+        statement = (
+            select(Student, func.sum(LessonStudents.amount).label("amount"))
+            .join(LessonStudents, LessonStudents.student_id == Student.id)
+            .where(LessonStudents.paid == False)
+            .where(Student.branch_id == branch_id)
+            .group_by(Student.id)
+            .having(func.sum(LessonStudents.amount) > 0)
+            .offset(commons.skip)
+            .limit(commons.limit)
         )
 
         debtors = await session.exec(statement)
@@ -93,10 +98,15 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
     ) -> list[Student] | None:
         
         statement = (
-            custom_select(Student, commons)
+            select(Student, func.sum(LessonStudents.amount).label("amount"))
             .join(Branch)
+            .join(LessonStudents, LessonStudents.student_id == Student.id)
             .where(Branch.centre_id == centre_id)
-            .where(Student.balance <= 0) 
+            .where(LessonStudents.paid == False)
+            .group_by(Student.id)
+            .having(func.sum(LessonStudents.amount) > 0)
+            .offset(commons.skip)
+            .limit(commons.limit)
         )
 
         debtors = await session.exec(statement)

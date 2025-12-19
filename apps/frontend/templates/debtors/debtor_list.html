@@ -85,7 +85,7 @@
 
                 <!-- Table Body -->
                 <tbody class="divide-y divide-gray-200">
-                    {% for debtor in debtors %}
+                    {% for debtor, amount in debtors %}
                     <tr class="hover:bg-primary-50/50 transition-colors duration-200 group">
                         <td class="px-6 py-4">
                             <a href="{{ url_for('students:student-detail', student_id=debtor.id) }}"
@@ -152,8 +152,7 @@
                             <div
                                 class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-100 to-red-200 rounded-xl shadow-sm">
                                 <i class="fas fa-exclamation-circle text-red-700"></i>
-                                <span class="font-bold text-red-800">{{ debtor.balance|money_uz }}</span>
-                                <span class="text-xs text-red-600 font-medium">UZS</span>
+                                <span class="font-bold text-red-800">{{ amount|money_uz }}</span>
                             </div>
                         </td>
                     </tr>
