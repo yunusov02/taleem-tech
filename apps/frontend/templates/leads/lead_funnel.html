@@ -1,0 +1,599 @@
+{% extends 'settings.html' %}
+
+{% block settings %}
+
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 md:py-8">
+
+        <!-- Hero Header Section -->
+        <div
+            class="mb-4 sm:mb-6 relative overflow-hidden bg-gradient-to-r from-primary-500 to-primary-500 rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-3 sm:p-4">
+
+            <div class="relative z-10">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
+                            <div
+                                class="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center shadow-lg">
+                                <i class="fas fa-funnel-dollar text-white text-sm sm:text-base"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-base sm:text-lg md:text-xl font-bold text-white drop-shadow-md">
+                                    Lead Funnel Analytics
+                                </h1>
+                                <p class="text-white/90 text-xs mt-0.5 hidden sm:block">Track and optimize your conversion journey</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- KPI Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
+            {% set total_leads = lead_funnel_data.get('new', 0) %}
+            {% set converted = lead_funnel_data.get('converted', 0) %}
+            {% set conversion_rate = (converted / total_leads * 100) if total_leads > 0 else 0 %}
+            {% set contacted = lead_funnel_data.get('contacted', 0) %}
+            {% set contact_rate = (contacted / total_leads * 100) if total_leads > 0 else 0 %}
+
+            <!-- Total Leads Card -->
+            <div
+                class="group relative bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden border border-blue-100">
+                <div
+                    class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-blue-600/5 opacity-0 group-hover:opacity-100 transition-opacity">
+                </div>
+                <div class="relative p-3 sm:p-4">
+                    <div class="flex items-start justify-between mb-2 sm:mb-3">
+                        <div
+                            class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                            <i class="fas fa-users text-white text-xs sm:text-sm"></i>
+                        </div>
+                        <div class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full text-xs font-bold">
+                            TOTAL
+                        </div>
+                    </div>
+                    <div class="text-xl sm:text-2xl font-bold text-gray-900 mb-1">{{ total_leads }}</div>
+                    <div class="text-xs font-medium text-gray-600">Total Leads</div>
+                    <div class="mt-1.5 sm:mt-2 flex items-center gap-1 text-xs text-green-600">
+                        <i class="fas fa-arrow-up text-xs"></i>
+                        <span class="font-semibold">Starting point</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Rate Card -->
+            <div
+                class="group relative bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden border border-yellow-100">
+                <div
+                    class="absolute inset-0 bg-gradient-to-br from-yellow-500/5 to-yellow-600/5 opacity-0 group-hover:opacity-100 transition-opacity">
+                </div>
+                <div class="relative p-3 sm:p-4">
+                    <div class="flex items-start justify-between mb-2 sm:mb-3">
+                        <div
+                            class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                            <i class="fas fa-phone text-white text-xs sm:text-sm"></i>
+                        </div>
+                        <div class="bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full text-xs font-bold">
+                            ENGAGED
+                        </div>
+                    </div>
+                    <div class="text-xl sm:text-2xl font-bold text-gray-900 mb-1">{{ contacted }}</div>
+                    <div class="text-xs font-medium text-gray-600">Contacted</div>
+                    <div class="mt-1.5 sm:mt-2 flex items-center gap-1 text-xs text-yellow-600">
+                        <i class="fas fa-chart-line text-xs"></i>
+                        <span class="font-semibold">{{ "%.1f"|format(contact_rate) }}% reached</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Converted Card -->
+            <div
+                class="group relative bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden border border-green-100">
+                <div
+                    class="absolute inset-0 bg-gradient-to-br from-green-500/5 to-green-600/5 opacity-0 group-hover:opacity-100 transition-opacity">
+                </div>
+                <div class="relative p-3 sm:p-4">
+                    <div class="flex items-start justify-between mb-2 sm:mb-3">
+                        <div
+                            class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                            <i class="fas fa-check-circle text-white text-xs sm:text-sm"></i>
+                        </div>
+                        <div class="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-bold">
+                            SUCCESS
+                        </div>
+                    </div>
+                    <div class="text-xl sm:text-2xl font-bold text-gray-900 mb-1">{{ converted }}</div>
+                    <div class="text-xs font-medium text-gray-600">Converted</div>
+                    <div class="mt-1.5 sm:mt-2 flex items-center gap-1 text-xs text-green-600">
+                        <i class="fas fa-trophy text-xs"></i>
+                        <span class="font-semibold">Final goal achieved</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conversion Rate Card -->
+            <div
+                class="group relative bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden border border-purple-100">
+                <div
+                    class="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-600/5 opacity-0 group-hover:opacity-100 transition-opacity">
+                </div>
+                <div class="relative p-4">
+                    <div class="flex items-start justify-between mb-3">
+                        <div
+                            class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                            <i class="fas fa-percentage text-white text-sm"></i>
+                        </div>
+                        <div class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full text-xs font-bold">
+                            RATE
+                        </div>
+                    </div>
+                    <div class="text-2xl font-bold text-gray-900 mb-1">{{ "%.1f"|format(conversion_rate) }}%</div>
+                    <div class="text-xs font-medium text-gray-600">Conversion Rate</div>
+                    <div class="mt-2">
+                        <div class="w-full bg-gray-200 rounded-full h-1.5">
+                            <div class="bg-gradient-to-r from-purple-500 to-purple-600 h-1.5 rounded-full transition-all duration-1000"
+                                style="width: {{ conversion_rate }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Visual Funnel -->
+        <div class="bg-white rounded-xl sm:rounded-2xl lg:rounded-3xl shadow-lg sm:shadow-xl lg:shadow-2xl p-4 sm:p-5 lg:p-6 mb-6 sm:mb-8 lg:mb-10 border border-gray-100">
+            <div class="mb-4 sm:mb-5 lg:mb-6">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 mb-2">
+                    <div>
+                        <h2 class="text-base sm:text-lg lg:text-xl font-bold text-gray-900 flex items-center gap-2">
+                            <div
+                                class="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+                                <i class="fas fa-filter text-white text-xs sm:text-sm"></i>
+                            </div>
+                            Conversion Funnel
+                        </h2>
+                        <p class="text-gray-600 text-xs mt-1 ml-0 sm:ml-10 hidden sm:block">Visual journey from lead to conversion</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs text-gray-500 mb-1">Overall Success</div>
+                        <div
+                            class="text-lg sm:text-xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                            {{ "%.1f"|format((lead_funnel_data.get('converted', 0) / lead_funnel_data.get('new', 1) *
+                            100) if lead_funnel_data.get('new', 0) > 0 else 0) }}%
+                        </div>
+                    </div>
+                </div>
+                <div class="h-0.5 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-full"></div>
+            </div>
+
+            <!-- Funnel Stages -->
+            <div class="max-w-5xl mx-auto space-y-2">
+                {% set stages = [
+                ('new', 'New Leads', 'Initial Contact', 'blue', 'fa-star'),
+                ('contacted', 'Contacted', 'First Engagement', 'yellow', 'fa-phone-volume'),
+                ('trial_booked', 'Trial Booked', 'Scheduled Demo', 'purple', 'fa-calendar-check'),
+                ('trial_attended', 'Trial Attended', 'Active Interest', 'indigo', 'fa-users-class'),
+                ('converted', 'Converted', 'Success!', 'green', 'fa-trophy')
+                ] %}
+
+                {% set max_count = lead_funnel_data.get('new', 1) %}
+
+                {% for status_key, label, subtitle, color, icon in stages %}
+                {% set count = lead_funnel_data.get(status_key, 0) %}
+                {% set percentage = (count / max_count * 100) if max_count > 0 else 0 %}
+                {% set prev_status = stages[loop.index0 - 1][0] if loop.index0 > 0 else None %}
+                {% set prev_count = lead_funnel_data.get(prev_status, count) if prev_status else count %}
+                {% set drop_off = prev_count - count %}
+                {% set drop_off_rate = (drop_off / prev_count * 100) if prev_count > 0 else 0 %}
+
+                <!-- Funnel Stage -->
+                <div class="relative">
+                    <div class="relative group cursor-pointer"
+                        style="width: {{ percentage }}%; margin: 0 auto; min-width: 40%; max-width: 100%;">
+
+                        <!-- Main stage bar -->
+                        <div class="relative overflow-hidden rounded-lg sm:rounded-xl shadow-md sm:shadow-lg border transition-all duration-300 hover:shadow-xl hover:scale-[1.01]
+                                {% if color == 'blue' %} border-blue-300 bg-gradient-to-r from-blue-500 to-blue-600
+                                {% elif color == 'yellow' %} border-yellow-300 bg-gradient-to-r from-yellow-500 to-yellow-600
+                                {% elif color == 'purple' %} border-purple-300 bg-gradient-to-r from-purple-500 to-purple-600
+                                {% elif color == 'indigo' %} border-indigo-300 bg-gradient-to-r from-indigo-500 to-indigo-600
+                                {% elif color == 'green' %} border-green-300 bg-gradient-to-r from-green-500 to-green-600
+                                {% endif %}">
+
+                            <div class="px-3 sm:px-4 py-2 sm:py-3 text-white relative z-10">
+                                <div class="flex items-center justify-between gap-2 sm:gap-3">
+                                    <!-- Left: Icon & Info -->
+                                    <div class="flex items-center gap-2 sm:gap-3 flex-1">
+                                        <div
+                                            class="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center shadow-md">
+                                            <i class="fas {{ icon }} text-sm sm:text-base"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 class="text-sm sm:text-base font-bold mb-0.5 drop-shadow-md">{{ label }}</h3>
+                                            <p class="text-white/90 text-xs font-medium hidden sm:block">{{ subtitle }}</p>
+                                            <div class="flex items-center gap-1 sm:gap-2 mt-0.5 sm:mt-1">
+                                                <span
+                                                    class="bg-white/25 backdrop-blur-sm px-1.5 sm:px-2 py-0.5 rounded-full text-xs font-semibold">
+                                                    {{ count }} leads
+                                                </span>
+                                                <span class="text-xs font-medium opacity-90 hidden sm:inline">
+                                                    {{ "%.1f"|format(percentage) }}% of total
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Right: Count -->
+                                    <div class="text-right">
+                                        <div class="text-2xl sm:text-3xl font-black drop-shadow-xl">{{ count }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Decorative gradient overlay -->
+                            <div class="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10">
+                            </div>
+
+                            <!-- Shine effect on hover -->
+                            <div
+                                class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Drop-off indicator -->
+                    {% if loop.index0 > 0 and drop_off > 0 %}
+                    <div class="flex items-center justify-center my-1 sm:my-1.5">
+                        <div class="relative">
+                            <div class="absolute inset-0 bg-red-200 blur-sm opacity-40"></div>
+                            <div
+                                class="relative bg-gradient-to-r from-red-50 to-orange-50 border border-red-300 rounded-md sm:rounded-lg px-2 sm:px-3 py-1 sm:py-1.5 shadow-md">
+                                <div class="flex items-center gap-1.5 sm:gap-2">
+                                    <div class="w-4 h-4 sm:w-5 sm:h-5 bg-red-500 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-arrow-down text-white text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <span class="text-red-700 font-bold text-xs sm:text-sm">{{ drop_off }} dropped</span>
+                                        <span class="text-red-600 ml-1 text-xs font-semibold">({{
+                                            "%.1f"|format(drop_off_rate) }}% loss)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Overall Summary -->
+            <div
+                class="mt-4 sm:mt-5 lg:mt-6 relative overflow-hidden bg-gradient-to-r from-primary-500 to-primary-500 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg sm:shadow-xl">
+                <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div
+                            class="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
+                            <i class="fas fa-chart-line text-white text-base sm:text-lg"></i>
+                        </div>
+                        <div class="text-white">
+                            <h3 class="text-sm sm:text-base font-bold drop-shadow-md mb-0.5">Overall Conversion Rate</h3>
+                            <p class="text-white/90 text-xs hidden sm:block">From initial contact to successful conversion</p>
+                        </div>
+                    </div>
+                    <div class="text-left sm:text-right text-white w-full sm:w-auto">
+                        <div class="text-xl sm:text-2xl font-black drop-shadow-xl mb-1">
+                            {{ "%.1f"|format((lead_funnel_data.get('converted', 0) / lead_funnel_data.get('new', 1) *
+                            100) if lead_funnel_data.get('new', 0) > 0 else 0) }}%
+                        </div>
+                        <div class="text-xs font-semibold text-white/90">
+                            {{ lead_funnel_data.get('converted', 0) }} of {{ lead_funnel_data.get('new', 0) }} converted
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 lg:gap-6 mb-4 sm:mb-6">
+
+            <!-- Horizontal Bar Chart -->
+            <div class="bg-white rounded-xl sm:rounded-2xl shadow-md sm:shadow-lg overflow-hidden border border-gray-100">
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200">
+                    <h2 class="text-sm sm:text-base font-bold text-gray-900 flex items-center gap-2">
+                        <div
+                            class="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-md">
+                            <i class="fas fa-chart-bar text-white text-xs sm:text-sm"></i>
+                        </div>
+                        Stage Comparison
+                    </h2>
+                    <p class="text-gray-600 text-xs mt-0.5 ml-0 sm:ml-10 hidden sm:block">Lead count at each stage</p>
+                </div>
+                <div class="p-3 sm:p-4">
+                    <canvas id="funnelChart" height="280"></canvas>
+                </div>
+            </div>
+
+            <!-- Pie Chart -->
+            <div class="bg-white rounded-xl sm:rounded-2xl shadow-md sm:shadow-lg overflow-hidden border border-gray-100">
+                <div class="bg-gradient-to-r from-teal-50 to-cyan-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-gray-900 flex items-center gap-2">
+                                <div
+                                    class="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-lg flex items-center justify-center shadow-md">
+                                    <i class="fas fa-table text-white text-xs sm:text-sm"></i>
+                                </div>
+                                Detailed Analytics
+                            </h2>
+                            <p class="text-gray-600 text-xs mt-0.5 ml-0 sm:ml-10 hidden sm:block">Complete breakdown by stage</p>
+                        </div>
+                        <div class="text-left sm:text-right">
+                            <div class="text-xs text-gray-500">Total Leads</div>
+                            <div class="text-lg sm:text-xl font-bold text-gray-900">{{ lead_funnel_data.values()|sum }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gradient-to-r from-gray-50 to-slate-50">
+                            <tr>
+                                <th
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    <i class="fas fa-layer-group mr-1 text-xs"></i>Stage
+                                </th>
+                                <th
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    <i class="fas fa-hashtag mr-1 text-xs"></i>Count
+                                </th>
+                                <th
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    <i class="fas fa-percent mr-1 text-xs"></i>Percentage
+                                </th>
+                                <th
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    <i class="fas fa-chart-line mr-1 text-xs"></i>Progress
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-100">
+                            {% set total_leads = lead_funnel_data.values()|sum %}
+                            {% set new_leads = lead_funnel_data.get('new', 0) %}
+                            {% for status, count in lead_funnel_data.items() %}
+                            {% set percentage = (count / new_leads * 100) if new_leads > 0 else 0 %}
+                            <tr
+                                class="hover:bg-gradient-to-r hover:from-gray-50 hover:to-transparent transition-all duration-200 group">
+                                <td class="px-2 sm:px-3 lg:px-4 py-2 sm:py-3 whitespace-nowrap">
+                                    <div class="flex items-center gap-1.5 sm:gap-2">
+                                        <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shadow-sm
+                                        {% if status == 'new' %} bg-gradient-to-br from-blue-500 to-blue-600
+                                        {% elif status == 'contacted' %} bg-gradient-to-br from-yellow-500 to-yellow-600
+                                        {% elif status == 'trial_booked' %} bg-gradient-to-br from-purple-500 to-purple-600
+                                        {% elif status == 'trial_attended' %} bg-gradient-to-br from-indigo-500 to-indigo-600
+                                        {% elif status == 'converted' %} bg-gradient-to-br from-green-500 to-green-600
+                                        {% else %} bg-gradient-to-br from-gray-500 to-gray-600
+                                        {% endif %}">
+                                            <i class="fas fa-circle text-white text-xs"></i>
+                                        </div>
+                                        <span class="text-xs sm:text-sm font-semibold text-gray-900 group-hover:text-gray-700">
+                                            {{ status.replace('_', ' ').title() }}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="px-2 sm:px-3 lg:px-4 py-2 sm:py-3 whitespace-nowrap">
+                                    <div class="flex items-center gap-1 sm:gap-2">
+                                        <div class="text-lg sm:text-xl font-bold text-gray-900">{{ count }}</div>
+                                        <span class="text-xs text-gray-500 hidden sm:inline">leads</span>
+                                    </div>
+                                </td>
+                                <td class="px-2 sm:px-3 lg:px-4 py-2 sm:py-3 whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full 
+                                    {% if percentage >= 75 %} bg-green-100 text-green-700
+                                    {% elif percentage >= 50 %} bg-blue-100 text-blue-700
+                                    {% elif percentage >= 25 %} bg-yellow-100 text-yellow-700
+                                    {% else %} bg-red-100 text-red-700
+                                    {% endif %}">
+                                        <i class="fas fa-chart-pie text-xs"></i>
+                                        <span class="text-sm font-bold">{{ "%.1f"|format(percentage) }}%</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="w-full">
+                                        <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden shadow-inner">
+                                            <div class="h-2 rounded-full transition-all duration-700 ease-out relative overflow-hidden
+                                            {% if status == 'new' %} bg-gradient-to-r from-blue-400 to-blue-600
+                                            {% elif status == 'contacted' %} bg-gradient-to-r from-yellow-400 to-yellow-600
+                                            {% elif status == 'trial_booked' %} bg-gradient-to-r from-purple-400 to-purple-600
+                                            {% elif status == 'trial_attended' %} bg-gradient-to-r from-indigo-400 to-indigo-600
+                                            {% elif status == 'converted' %} bg-gradient-to-r from-green-400 to-green-600
+                                            {% else %} bg-gradient-to-r from-gray-400 to-gray-600
+                                            {% endif %}" style="width: {{ percentage }}%">
+                                                <div
+                                                    class="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-shimmer">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-0.5 text-xs text-gray-500 text-right">{{ count }} / {{
+                                            new_leads }}</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+
+            {% for source, count in lead_converted_sources.items() %}
+            <div class="group bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-4 border border-gray-100 hover:border-purple-200">
+                <div class="flex flex-col items-center text-center gap-3">
+                    <div
+                        class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                        <i class="fas fa-bullhorn text-white text-lg"></i>
+                    </div>
+                    <div class="w-full">
+                        <div class="text-2xl font-extrabold text-gray-900 mb-1">{{ count }}</div>
+                        <div class="text-xs font-semibold text-gray-600 uppercase tracking-wide">{{ source }}</div>
+                        <div class="mt-2 w-full bg-purple-100 rounded-full h-1">
+                            <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-1 rounded-full" style="width: {{ (count / lead_converted_sources.values()|sum * 100) if lead_converted_sources.values()|sum > 0 else 0 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+    @keyframes shimmer {
+        0% {
+            transform: translateX(-100%);
+        }
+
+        100% {
+            transform: translateX(100%);
+        }
+    }
+
+    .animate-shimmer {
+        animation: shimmer 2s infinite;
+    }
+</style>
+
+<script>
+    // Data preparation
+    const funnelData = {{ lead_funnel_data| tojson }};
+    
+    // Define the correct order of stages
+    const stageOrder = ['new', 'contacted', 'trial_booked', 'trial_attended', 'converted'];
+    const labels = stageOrder.map(key => key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()));
+    const data = stageOrder.map(key => funnelData[key] || 0);
+
+    const statusColors = {
+        'new': { bg: 'rgba(59, 130, 246, 0.85)', border: 'rgb(59, 130, 246)' },
+        'contacted': { bg: 'rgba(234, 179, 8, 0.85)', border: 'rgb(234, 179, 8)' },
+        'trial_booked': { bg: 'rgba(168, 85, 247, 0.85)', border: 'rgb(168, 85, 247)' },
+        'trial_attended': { bg: 'rgba(99, 102, 241, 0.85)', border: 'rgb(99, 102, 241)' },
+        'converted': { bg: 'rgba(34, 197, 94, 0.85)', border: 'rgb(34, 197, 94)' }
+    };
+
+    const backgroundColors = Object.keys(funnelData).map(key => statusColors[key]?.bg || 'rgba(107, 114, 128, 0.85)');
+    const borderColors = Object.keys(funnelData).map(key => statusColors[key]?.border || 'rgb(107, 114, 128)');
+
+    // Common chart options
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                labels: {
+                    font: { size: 13, weight: '600', family: 'Inter, system-ui, sans-serif' },
+                    padding: 15,
+                    usePointStyle: true,
+                    pointStyle: 'circle'
+                }
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.85)',
+                padding: 16,
+                titleFont: { size: 15, weight: 'bold' },
+                bodyFont: { size: 14 },
+                cornerRadius: 12,
+                displayColors: true,
+                borderColor: 'rgba(255, 255, 255, 0.1)',
+                borderWidth: 1
+            }
+        },
+        animation: {
+            duration: 1500,
+            easing: 'easeInOutQuart'
+        }
+    };
+
+    // Funnel Chart (Horizontal Bar)
+    const funnelCtx = document.getElementById('funnelChart').getContext('2d');
+    new Chart(funnelCtx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Number of Leads',
+                data: data,
+                backgroundColor: backgroundColors,
+                borderColor: borderColors,
+                borderWidth: 2,
+                borderRadius: 10,
+                barThickness: 40
+            }]
+        },
+        options: {
+            ...commonOptions,
+            indexAxis: 'y',
+            plugins: {
+                ...commonOptions.plugins,
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.06)',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        font: { size: 13, weight: '600' },
+                        color: '#4B5563'
+                    }
+                },
+                y: {
+                    grid: { display: false },
+                    ticks: {
+                        font: { size: 14, weight: '700' },
+                        color: '#1F2937'
+                    }
+                }
+            }
+        }
+    });
+
+    // Pie Chart
+    const pieCtx = document.getElementById('pieChart').getContext('2d');
+    new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: backgroundColors,
+                borderColor: '#ffffff',
+                borderWidth: 4,
+                hoverOffset: 15,
+                hoverBorderWidth: 5
+            }]
+        },
+        options: {
+            ...commonOptions,
+            cutout: '65%',
+            plugins: {
+                ...commonOptions.plugins,
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        ...commonOptions.plugins.legend.labels,
+                        padding: 20
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

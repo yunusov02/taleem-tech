@@ -2,156 +2,213 @@
 
 {% block student_detail_tabs %}
 
-<!-- Student Groups Table Container -->
-<div class="overflow-x-auto bg-white shadow-md rounded-lg pb-4">
-    
-    <!-- Include Create Student Group Form -->
+<!-- Header Section -->
+<div class="mb-4 flex items-center justify-between">
+    <div class="text-sm text-gray-600">
+        <i class="fas fa-users mr-1"></i>
+        <span class="font-semibold">{{ groups|length }}</span> group{{ 's' if groups|length != 1 else '' }} enrolled
+    </div>
     {% include 'studentgroups/studentgroup_create.html' %}
-    
-    <!-- Student Groups Table -->
-    <table class="min-w-full border-collapse text-sm text-left text-gray-700">
-        
-        <!-- Table Header -->
-        <thead class="bg-gray-100 text-gray-900 uppercase text-xs font-semibold">
-            <tr>
-                <th class="px-6 py-3 border-b">Group</th>
-                <th class="px-6 py-3 border-b">Amount</th>
-                <th class="px-6 py-3 border-b">Active</th>
-                <th class="px-6 py-3 border-b">Created</th>
-                <th class="px-6 py-3 border-b">Discount</th>
-                <th class="px-6 py-3 border-b">Action</th>
-            </tr>
-        </thead>
-        
-        <!-- Table Body -->
-        <tbody class="divide-y divide-gray-200">
-            {% for group in groups %}
-                <tr class="hover:bg-gray-50 transition">
-                    <!-- Group Name -->
-                    <td class="px-6 py-4 font-medium text-gray-900">
-                        <a href="{{ url_for('group:group-detail', group_id=group.group.id) }}"
-                           class="text-blue-600 hover:text-blue-800 hover:underline transition duration-150">
-                            {{ group.group.name }}
-                        </a>
-                    </td>
-                    
-                    <!-- Amount -->
-                    <td class="px-6 py-4 font-medium text-gray-900">
-                        {{ group.group.amount|money_uz }}
-                    </td>
-                    
-                    <!-- Active Status -->
-                    <td class="px-6 py-4 font-medium text-gray-900">
-                        {% if group.active == True %}
-                            <span class="inline-block px-2 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">
-                                Active
-                            </span>
-                        {% else %}
-                            <span class="inline-block px-2 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-full">
-                                Freezed
-                            </span>
-                        {% endif %}
-                    </td>
-                    
-                    <!-- Created Date -->
-                    <td class="px-6 py-4 font-medium text-gray-900">
-                        {{ group.created_at.strftime("%d %B %Y, %H:%M") }}
-                    </td>
-                    
-                    <!-- Discount Information -->
-                    <td class="px-6 py-4 font-medium text-gray-900">
-                        {% if group.discount %}
-                            <p>{{ group.discount.start_time.strftime("%d %B %Y") if group.discount.start_time else '' }} </p>
-                            <p>{{ group.discount.end_time.strftime("%d %B %Y") if group.discount.end_time else '' }} </p>
-                            <p>{{ group.discount.amount|money_uz }}</p>
-                        {% else %}
-                            No Discount
-                        {% endif %}
-                    </td>
-                    
-                    <!-- Actions Dropdown -->
-                    <td class="px-6 py-4 align-middle">
-                        <div class="relative inline-block text-left">
-                            <!-- More Button -->
-                            <button 
-                                type="button"
-                                class="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                onclick="toggleDropdown('dropdown-{{ group.id }}')">
-                                More
-                                <i class="fa-solid fa-chevron-down ml-2"></i>
-                            </button>
-                            
-                            <!-- Dropdown Menu -->
-                            <div 
-                                id="dropdown-{{ group.id }}"
-                                class="hidden absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                <div class="py-1" role="menu">
-                                    
-                                    <!-- Discount Option -->
-                                    {% if group.discount %}
-                                    <a href="{{ url_for('studentgroup:studentgroup-discount-delete', dis_sgroup_id=group.discount.id) }}"
-                                        class="w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-red-100 flex items-center">
-                                        <i class="fa-solid fa-xmark mr-2"></i>
-                                        Delete Discount
-                                    </a>
-                                    {% else %}
-                                    <a 
-                                        href="{{ url_for('studentgroup:studentgroup-discount', studentgroup_id=group.id) }}"
-                                        class="w-full text-left px-4 py-2 text-sm text-green-700 hover:bg-green-100 flex items-center"
-                                        data-open="discount-{{ group.group.id }}">
-                                        <i class="fa-solid fa-tag mr-2"></i>
-                                        Discount
-                                    </a>
-                                    {% endif %}
-                                    
-                                    <!-- Freeze Option -->
-                                     {% if group.active %}
-                                    <a 
-                                        href="{{ url_for('studentgroup:studentgroup-freeze', studentgroup_id=group.id) }}"
-                                        class="w-full text-left px-4 py-2 text-sm text-blue-700 hover:bg-blue-100 flex items-center">
-                                        <i class="fa-solid fa-snowflake mr-2"></i>
-                                        Freeze
-                                    </a>
-                                    {% else %}
-                                    <a 
-                                        href="{{ url_for('studentgroup:studentgroup-freeze', studentgroup_id=group.id) }}"
-                                        class="w-full text-left px-4 py-2 text-sm text-green-700 hover:bg-green-100 flex items-center">   
-                                        <i class="fa-solid fa-recycle mr-2"></i>
-                                        Unfreeze    
-                                    </a>
-                                    {% endif %}
-                                    
-                                    <!-- Delete Option -->
-                                    <form 
-                                        method="post" 
-                                        action="" 
-                                        class="w-full"
-                                        onsubmit="return confirm('Remove this student from {{ group.group.name }}?');">
-                                        <button 
-                                            type="submit"
-                                            class="w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-red-50 flex items-center">
-                                            <i class="fa fa-trash mr-2"></i>
-                                            Delete
-                                        </button>
-                                    </form>
-                                    
+</div>
+
+<!-- Student Groups Table -->
+<div class="overflow-hidden rounded-xl shadow-lg">
+    <div class="overflow-x-auto">
+        <table class="min-w-full border-collapse text-sm text-gray-700">
+            
+            <!-- Table Header -->
+            <thead class="bg-gradient-to-r from-gray-100 to-gray-200">
+                <tr>
+                    <th class="px-6 py-4 text-left font-bold text-gray-800 border-b-2 border-gray-300">
+                        <i class="fas fa-layer-group mr-2 text-blue-600"></i>
+                        Group
+                    </th>
+                    <th class="px-6 py-4 text-left font-bold text-gray-800 border-b-2 border-gray-300">
+                        <i class="fas fa-money-bill-wave mr-2 text-blue-600"></i>
+                        Amount
+                    </th>
+                    <th class="px-6 py-4 text-center font-bold text-gray-800 border-b-2 border-gray-300">
+                        <i class="fas fa-circle-check mr-2 text-blue-600"></i>
+                        Status
+                    </th>
+                    <th class="px-6 py-4 text-left font-bold text-gray-800 border-b-2 border-gray-300">
+                        <i class="fas fa-calendar mr-2 text-blue-600"></i>
+                        Enrolled Date
+                    </th>
+                    <th class="px-6 py-4 text-left font-bold text-gray-800 border-b-2 border-gray-300">
+                        <i class="fas fa-tag mr-2 text-blue-600"></i>
+                        Discount
+                    </th>
+                    <th class="px-6 py-4 text-center font-bold text-gray-800 border-b-2 border-gray-300">
+                        <i class="fas fa-ellipsis-vertical mr-2 text-blue-600"></i>
+                        Actions
+                    </th>
+                </tr>
+            </thead>
+            
+            <!-- Table Body -->
+            <tbody class="divide-y divide-gray-200 bg-white">
+                {% for group in groups %}
+                    <tr class="hover:bg-blue-50/50 transition-colors duration-200 group">
+                        <!-- Group Name -->
+                        <td class="px-6 py-4">
+                            <a href="{{ url_for('group:group-detail', group_id=group.group.id) }}"
+                               class="flex items-center gap-3 hover:opacity-80 transition">
+                                <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold shadow-md">
+                                    {{ group.group.name[0] if group.group.name else 'G' }}
+                                </div>
+                                <div>
+                                    <div class="font-bold text-gray-900">{{ group.group.name }}</div>
+                                    <div class="text-xs text-blue-600 font-medium">
+                                        <i class="fas fa-arrow-right mr-1"></i>
+                                        View Details
+                                    </div>
+                                </div>
+                            </a>
+                        </td>
+                        
+                        <!-- Amount -->
+                        <td class="px-6 py-4">
+                            <span class="text-base font-bold text-gray-900">{{ group.group.amount|money_uz }}</span>
+                        </td>
+                        
+                        <!-- Active Status -->
+                        <td class="px-6 py-4 text-center">
+                            {% if group.active == True %}
+                                <span class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-green-100 text-green-700 rounded-xl shadow-md">
+                                    <i class="fas fa-check-circle"></i>
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-blue-100 text-blue-700 rounded-xl shadow-md">
+                                    <i class="fas fa-snowflake"></i>
+                                    Frozen
+                                </span>
+                            {% endif %}
+                        </td>
+                        
+                        <!-- Created Date -->
+                        <td class="px-6 py-4">
+                            <div class="text-gray-900 font-medium">
+                                {{ group.created_at.strftime("%d %B %Y") }}
+                            </div>
+                            <div class="text-xs text-gray-500">
+                                {{ group.created_at.strftime("%H:%M") }}
+                            </div>
+                        </td>
+                        
+                        <!-- Discount Information -->
+                        <td class="px-6 py-4">
+                            {% if group.discount %}
+                                <div class="bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 rounded-lg p-3">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="text-sm font-bold text-amber-900">{{ group.discount.amount|money_uz }}</span>
+                                    </div>
+                                    <div class="text-xs text-gray-600 space-y-1">
+                                        {% if group.discount.start_time %}
+                                        <div><i class="fas fa-calendar-check mr-1 text-green-600"></i>{{ group.discount.start_time.strftime("%d %b %Y") }}</div>
+                                        {% endif %}
+                                        {% if group.discount.end_time %}
+                                        <div><i class="fas fa-calendar-xmark mr-1 text-red-600"></i>{{ group.discount.end_time.strftime("%d %b %Y") }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% else %}
+                                <span class="text-gray-400 text-sm italic">No discount</span>
+                            {% endif %}
+                        </td>
+                        
+                        <!-- Actions Dropdown -->
+                        <td class="px-6 py-4 align-middle text-center">
+                            <div class="relative inline-block text-left">
+                                <!-- More Button -->
+                                <button 
+                                    type="button"
+                                    class="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:border-blue-300 transition-all duration-200 shadow-sm hover:shadow-md"
+                                    onclick="toggleDropdown('dropdown-{{ group.id }}')">
+                                    <i class="fas fa-bars"></i>
+                                    Menu
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                                
+                                <!-- Dropdown Menu -->
+                                <div 
+                                    id="dropdown-{{ group.id }}"
+                                    class="hidden absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-xl bg-white shadow-2xl ring-1 ring-black ring-opacity-5 focus:outline-none overflow-hidden">
+                                    <div class="py-1" role="menu">
+                                        
+                                        <!-- Discount Option -->
+                                        {% if group.discount %}
+                                        <a href="{{ url_for('studentgroup:studentgroup-discount-delete', dis_sgroup_id=group.discount.id) }}"
+                                            class="w-full text-left px-4 py-3 text-sm font-semibold text-red-700 hover:bg-red-50 flex items-center gap-3 transition-colors duration-200 border-b border-gray-100">
+                                            <i class="fas fa-xmark w-5"></i>
+                                            Delete Discount
+                                        </a>
+                                        {% else %}
+                                        <a 
+                                            href="{{ url_for('studentgroup:studentgroup-discount', studentgroup_id=group.id) }}"
+                                            class="w-full text-left px-4 py-3 text-sm font-semibold text-green-700 hover:bg-green-50 flex items-center gap-3 transition-colors duration-200 border-b border-gray-100"
+                                            data-open="discount-{{ group.group.id }}">
+                                            <i class="fas fa-tag w-5"></i>
+                                            Add Discount
+                                        </a>
+                                        {% endif %}
+                                        
+                                        <!-- Freeze Option -->
+                                         {% if group.active %}
+                                        <a 
+                                            href="{{ url_for('studentgroup:studentgroup-freeze', studentgroup_id=group.id) }}"
+                                            class="w-full text-left px-4 py-3 text-sm font-semibold text-blue-700 hover:bg-blue-50 flex items-center gap-3 transition-colors duration-200 border-b border-gray-100">
+                                            <i class="fas fa-snowflake w-5"></i>
+                                            Freeze Enrollment
+                                        </a>
+                                        {% else %}
+                                        <a 
+                                            href="{{ url_for('studentgroup:studentgroup-freeze', studentgroup_id=group.id) }}"
+                                            class="w-full text-left px-4 py-3 text-sm font-semibold text-green-700 hover:bg-green-50 flex items-center gap-3 transition-colors duration-200 border-b border-gray-100">   
+                                            <i class="fas fa-recycle w-5"></i>
+                                            Unfreeze Enrollment
+                                        </a>
+                                        {% endif %}
+                                        
+                                        <!-- Delete Option -->
+                                        <form 
+                                            method="post" 
+                                            action="{{ url_for('studentgroup:studentgroup-delete', studentgroup_id=group.id) }}" 
+                                            class="w-full"
+                                            onsubmit="return confirm('⚠️ Remove this student from {{ group.group.name }}? This action cannot be undone!');">
+                                            <button 
+                                                type="submit"
+                                                class="w-full text-left px-4 py-3 text-sm font-semibold text-red-700 hover:bg-red-50 flex items-center gap-3 transition-colors duration-200">
+                                                <i class="fa fa-trash w-5"></i>
+                                                Remove from Group
+                                            </button>
+                                        </form>
+                                        
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </td>
-                </tr>
-            {% endfor %}
-            
-            <!-- Empty State -->
-            {% if groups|length == 0 %}
-                <tr>
-                    <td colspan="6" class="px-6 py-6 text-center text-gray-500 italic">
-                        No groups found.
-                    </td>
-                </tr>
-            {% endif %}
-        </tbody>
-    </table>
+                        </td>
+                    </tr>
+                {% endfor %}
+                
+                <!-- Empty State -->
+                {% if groups|length == 0 %}
+                    <tr>
+                        <td colspan="6" class="text-center py-16">
+                            <div class="flex flex-col items-center gap-4">
+                                <i class="fas fa-users-slash text-gray-300 text-6xl"></i>
+                                <div>
+                                    <p class="text-xl font-semibold text-gray-600 mb-2">No Groups Found</p>
+                                    <p class="text-gray-500">This student is not enrolled in any groups yet</p>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <!-- JavaScript for Dropdown Functionality -->
@@ -189,6 +246,4 @@
 </script>
 
 {% endblock %}
-
-
 

@@ -1,3 +1,4 @@
+from typing import Optional
 from fastapi import APIRouter, Depends, Request, HTTPException, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi import Query
@@ -22,13 +23,15 @@ async def get_all_users(
     request: Request,
     session: SessionDependency,
     commons: CommonParametersDependency,
+    title: Optional[UserTypes] = Query(None),
     user: dict = None
 ): 
     
     users_all = await UserService.get_users_by_centre(
         centre_id=user['centre_id'],
         session=session,
-        commons=commons
+        commons=commons,
+        title=title
     )
 
     form = UserCreateForm()
@@ -42,6 +45,27 @@ async def get_all_users(
             "item": "User",
             "form": form,
             "messages": get_flashed_messages(request),
+            "titles": [(ut.value, ut.name.replace("_", " ").title()) for ut in UserTypes]
+        }
+    )
+
+
+@users.get("/user/profile", response_class=HTMLResponse, name="user:user-profile")
+@require_login
+async def get_user_profile(
+    request: Request,
+    session: SessionDependency,
+    user: dict = None
+): 
+
+    user_detail = await UserService.get_by_id(user['id'], session)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="users/user_detail.html",
+        context={
+            "user": user,
+            "user_detail": user_detail
         }
     )
 
@@ -65,6 +89,7 @@ async def get_user_detail(
             "user_detail": user_detail
         }
     )
+
 
 
 @users.post("/users/create", response_class=HTMLResponse, name="user:user-create")

@@ -17,13 +17,11 @@ class GenderType(str, Enum):
 class StudentType(str, Enum):
     ACTIVE = "active"
     FREEZE = "freeze"
-    SUSPENDED = "suspended"
     GRADUATED = "graduated"
     DROPPED_OUT = "dropped_out"
 
 
 class StudentLeftReason(str, Enum):
-    FINISHED_COURSE = "finished_course"
     MOVED_TO_ANOTHER_CENTER = "moved_to_another_center"
     PERSONAL_REASONS = "personal_reasons"
     FINANCIAL_ISSUES = "financial_issues"
@@ -63,12 +61,23 @@ class WeekDays(str, Enum):
     SATURDAY = "saturday"
     SUNDAY = "sunday"
 
+    @classmethod
+    def from_int(cls, day_int: int) -> 'WeekDays | None':
+        mapping = {
+            0: WeekDays.MONDAY,
+            1: WeekDays.TUESDAY,
+            2: WeekDays.WEDNESDAY,
+            3: WeekDays.THURSDAY,
+            4: WeekDays.FRIDAY,
+            5: WeekDays.SATURDAY,
+            6: WeekDays.SUNDAY,
+        }
+        return mapping.get(day_int)
+
 
 class GroupPaymentTypes(str, Enum):
-    FREE = ("free",)
-    ONE_TIME = ("one_time",)
-    MONTHLY = ("monthly",)
-    PER_LESSON = "per_lesson"
+    FREE = "free"
+    MONTHLY = "monthly"
 
 
 class AttendanceTypes(str, Enum):
@@ -105,23 +114,28 @@ class InvoiceTypes(str, Enum):
     OUTCOME = "outcome"
 
 
-class InvoiceCategory(str, Enum):
-    STUDENT = "student"
-    TAX = "tax"
-    UTILITY = "utility"
-    SALARY = "salary"
+class ExpenseCategory(str, Enum):
     RENT = "rent"
-    BOOKS = "books"
-    EXAM = "exam"
-    CONSULTING = "consulting"
-    EVENT = "event"
-    MARKETING = "marketing"
-    SOFTWARE = "software"
-    TRAINING = "training"
+    TAX = "tax"
+    INTERNET = "internet"
+    ELECTRICITY = "electricity"
+    UTILITY = "utility"
+    PHONE = "phone"
+    INSURANCE = "insurance"
+    MAINTENANCE = "maintenance"
+    SECURITY = "security"
+    CLEANING = "cleaning"
     AMORTIZATION = "amortization"
-    BONUS = "bonus"
-    REINVEST = "reinvest"
+    SOFTWARE = "software"
     OTHER = "other"
+
+
+class ExpenseFrequency(str, Enum):
+    DAILY = "daily"
+    WEEKLY = "weekly"
+    MONTHLY = "monthly"
+    QUARTERLY = "quarterly"
+    ANNUAL = "annual"
 
 
 class LeadStatus(str, Enum):
@@ -130,8 +144,14 @@ class LeadStatus(str, Enum):
     TRIAL_BOOKED = "trial_booked"
     TRIAL_ATTENDED = "trial_attended"
     CONVERTED = "converted"
-    LOST = "lost"
-    ON_HOLD = "on_hold"
+
+    
+    @classmethod
+    def next_status(cls, old_status: 'LeadStatus') -> 'LeadStatus':
+        current_index  = list(cls).index(old_status)
+        if current_index + 1 < len(list(cls)):
+            return list(cls)[current_index + 1]
+        return old_status
 
 
 class LeadSource(str, Enum):
@@ -143,8 +163,6 @@ class LeadSource(str, Enum):
     PHONE_CALL = "phone_call"
     TELEGRAM = "telegram"
     EVENT = "event"
-    EMAIL_SMS = "email_sms"
-    GOOGLE = "google"
 
 
 # MyNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator() ]

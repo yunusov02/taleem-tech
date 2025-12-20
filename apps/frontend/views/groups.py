@@ -1,3 +1,4 @@
+from datetime import date, datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, Request, HTTPException, status
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -96,7 +97,7 @@ async def get_group_detail(
         end_date=None,
         session=session
     )
-    
+
     return templates.TemplateResponse(
         request=request,
         name="groups/group_detail.html",
@@ -107,7 +108,7 @@ async def get_group_detail(
             "user": user,
             "messages": get_flashed_messages(request),
             "form": GroupTimeCreateForm(),
-            "item": "schedule"
+            "item": "schedule",
         }
     )
 
@@ -202,7 +203,7 @@ async def group_edit(
     if request.method == "GET":
         form = await GroupCreateForm.create(user['branch_id'], user['centre_id'], session, obj=group)
     else:
-        form = await GroupCreateForm.create(user['branch_id'], user['centre_id'], session, formdata=await request.form())
+        form = await GroupCreateForm.create(user['branch_id'], user['centre_id'], session, obj=group, formdata=await request.form())
 
     if request.method == "POST" and form.validate():
         
@@ -219,7 +220,7 @@ async def group_edit(
                 "author_id": user['id'],
             })
 
-            group = await GroupService.update(group.id, group_to_update, session)
+            updated_group = await GroupService.update(group.id, group_to_update, session)
 
             set_flash_message(request, "Group Successfully Edited", "success")
             return RedirectResponse(request.url_for('group:group-detail', group_id=group_id), 303)
@@ -298,7 +299,7 @@ async def create_group_times(
 
             set_flash_message(request, "Group Times Created", "info")
         except Exception as e:
-            set_flash_message(request, "There was an error while creating times", "error")
+            set_flash_message(request, f"There was an error while creating times {e}", "error")
         
     else:
         for err in form.errors.values():

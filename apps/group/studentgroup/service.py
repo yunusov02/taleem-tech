@@ -1,6 +1,9 @@
 from fastapi import HTTPException
-from apps.db.commands import custom_select
+from sqlmodel import func, select, or_
+from sqlalchemy.orm import selectinload
+from apps.db.commands import custom_delete, custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
+from apps.errors import ResourceNotFound
 from apps.service import BaseService
 
 from apps.group.studentgroup.models import (
@@ -51,12 +54,13 @@ class StudentGroupService(
         commons: CommonParametersDependency
     ) -> list[StudentGroup]:
         
-        statement = custom_select(
-            StudentGroup,
-            commons,
-            StudentGroup.group_id == group_id,
-            StudentGroup.active == True
+        statement = (
+            custom_select(StudentGroup, commons)
+            .options(selectinload(StudentGroup.student))
+            .where(StudentGroup.group_id == group_id)
+            .where(StudentGroup.active == True)
         )
+
         studentgroups = await session.exec(statement)
         return studentgroups.all()
     
@@ -73,7 +77,8 @@ class StudentGroupService(
         studentgroups = await session.exec(statement)
         
         return studentgroups.all()
-    
+
+
     @classmethod
     async def create(
         cls,
@@ -120,8 +125,34 @@ class StudentGroupService(
         await session.commit()
         await session.refresh(studentgroup)
         return studentgroup
-     
+    
+
+    @classmethod
+    async def delete(
+        cls,
+        studentgroup_id: str,
+        session: SessionDependency
+    ):
         
+        studentgroup = await cls.get_by_id(studentgroup_id, session)
+        if not studentgroup:
+            raise ResourceNotFound("StudentGroup")
+        
+        print(studentgroup.student_id)
+        print(studentgroup.group_id)
+        
+        discount = await DiscountStudentGroupService.get_discount_student_and_group(
+            studentgroup.student_id,
+            studentgroup.group_id,
+            session
+        )
+        
+        if discount:
+            await DiscountStudentGroupService.delete(discount.id, session)
+
+        custom_delete(studentgroup)
+        session.add(studentgroup)
+        await session.commit()
 
 
 class DiscountStudentGroupService(
@@ -154,3 +185,24 @@ class DiscountStudentGroupService(
             )
 
         return await super().create(obj_in, session)
+    
+
+    @classmethod
+    async def get_discount_student_and_group(
+        cls,
+        student_id: str,
+        group_id: str,
+        session: SessionDependency
+    ) -> DiscountStudentGroup | None:
+                
+        statement = (
+            custom_select(DiscountStudentGroup, None)
+            .join(StudentGroup, DiscountStudentGroup.studentgroup_id == StudentGroup.id)
+            .where(StudentGroup.student_id == student_id)
+            .where(StudentGroup.group_id == group_id)
+            .where(or_(DiscountStudentGroup.end_time == None, DiscountStudentGroup.end_time > func.now()))
+            .where(or_(DiscountStudentGroup.start_time == None, DiscountStudentGroup.start_time <= func.now()))
+        )
+
+        discount = await session.exec(statement)
+        return discount.first()

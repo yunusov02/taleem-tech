@@ -1,4 +1,4 @@
-from wtforms import Form, StringField, SelectField, validators
+from wtforms import Form, StringField, SelectField, TextAreaField, validators
 
 from apps.course.service import CourseService
 from apps.types import LeadStatus, LeadSource
@@ -11,7 +11,8 @@ class LeadForm(Form):
     status = SelectField('Status', choices=[], validators=[validators.DataRequired()])
     source = SelectField('Source', choices=[], validators=[validators.DataRequired()])
     phone_number = StringField('Phone Number', [validators.DataRequired(), validators.Length(min=5, max=15)])
-    notes = StringField('Notes', [validators.Optional(), validators.Length(max=500)])
+    name = StringField('Name', [validators.Optional(), validators.Length(max=500)])
+    notes = TextAreaField('Notes', [validators.Optional(), validators.Length(max=2000)])
 
 
 
@@ -22,7 +23,7 @@ class LeadForm(Form):
 
         course_choices = [(str(course.id), course.name) for course in courses]
 
-        status_choices = [(status.value, status.name.replace("_", " ").title()) for status in LeadStatus]
+        status_choices = [(LeadStatus.NEW.value, LeadStatus.NEW.name.replace("_", " ").title())]
         source_choices = [(source.value, source.name.replace("_", " ").title()) for source in LeadSource]
 
         form = cls(formdata=formdata, obj=obj)

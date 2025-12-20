@@ -1,7 +1,11 @@
 from datetime import date
 from sqlmodel import func, literal, select
+from fastapi import HTTPException, status
+
 from apps.branch.models import Branch
 from apps.db.commands import custom_select
+from apps.errors import ResourceNotFound
+from apps.errors import ResourceNotFound
 from apps.room.models import Room
 from apps.service import BaseService
 from apps.dependencies import SessionDependency, CommonParametersDependency
@@ -22,6 +26,15 @@ from apps.users.models import Users
 
 class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
     model = Group
+
+
+    @staticmethod    
+    def get_day() -> str:
+        today = date.today()
+        day = today.strftime("%A").lower()
+
+        return day
+
 
     @classmethod
     async def get_groups_by_current_day(
@@ -132,7 +145,7 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
                 Group.id.label("group_id"),
                 Group.name.label("group_name"),
                 Group.teacher_id.label("teacher_id"),
-                teacher_full_name,  # <- added here
+                teacher_full_name,
                 Room.id.label("room_id"),
                 Room.name.label("room_name"),
                 GroupTimes.start_time.label("start_time"),
@@ -144,6 +157,7 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
             .join(Users, Users.id == Group.teacher_id)
             .where(GroupTimes.week_days == day)
             .where(Group.branch_id == branch_id)
+            .where(GroupTimes.deleted_at == None)
         )
 
         rows = await session.exec(statement)
@@ -190,6 +204,7 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
 
         return groups.all()
     
+    
     @classmethod
     async def get_groups_by_course(
         cls,
@@ -203,27 +218,74 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
         return groups.all()
     
 
-    @staticmethod    
-    def get_day() -> str:
-        today = date.today()
-        day = today.strftime("%A").lower()
-
-        return day
-
+    @classmethod
+    async def update(
+        cls,
+        obj_id: str,
+        obj_in: GroupUpdateSchema,
+        session: SessionDependency
+    ) -> Group | None:
     
+        group = await super().get_by_id(obj_id, session)
+        if not group:
+            raise ResourceNotFound("Group")
+
+        # Check room availability if room_id is being updated
+        if group.room_id != obj_in.room_id:
+
+            grouptimes = await GroupTimesService.get_group_times(group.id, session)
+
+            for gt in grouptimes:
+
+                statement = (
+                    select(Group)
+                    .where(Group.id != group.id)
+                    .join(GroupTimes, GroupTimes.group_id == Group.id)
+                    .where(Group.room_id == obj_in.room_id)
+                    .where(GroupTimes.week_days == gt.week_days)
+                    .where(
+                        (
+                            (gt.start_time >= GroupTimes.start_time) &
+                            (gt.start_time < GroupTimes.end_time)
+                        ) |
+                        (
+                            (gt.end_time > GroupTimes.start_time) &
+                            (gt.end_time <= GroupTimes.end_time)
+                        ) |
+                        (
+                            (gt.start_time <= GroupTimes.start_time) &
+                            (gt.end_time >= GroupTimes.end_time)
+                        )
+                    )
+                    .limit(1)
+                )
+                conflicting_groups = await session.exec(statement)
+                if conflicting_groups.first():
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Room is not available for the time slot on {gt.week_days.capitalize()}",
+                    )
         
-"""
-select 
-    group.name, 
-    grouptimes.start_time, 
-    grouptimes.end_time, 
-    grouptimes.week_days
-from group
-join grouptimes on grouptimes.group_id = group.id
-where group.branch_id = '1234' and grouptimes.week_days = 'monday'
+        return await super().update(obj_id, obj_in, session)
 
 
-"""
+    @classmethod
+    async def delete(
+        cls,
+        obj_id: str,
+        session: SessionDependency
+    ) -> Group | None:
+
+        group = await super().get_by_id(obj_id, session)
+        if not group:
+            raise ResourceNotFound("Group")
+        
+        grouptimes = await GroupTimesService.get_group_times(group.id, session)
+        if grouptimes:
+            for gt in grouptimes:
+                await GroupTimesService.delete(gt.id, session)
+
+        return await super().delete(obj_id, session)
 
 
 class GroupTimesService(
@@ -240,5 +302,97 @@ class GroupTimesService(
 
         return group_times.all()
     
+    @classmethod
+    async def create(
+        cls,
+        obj_in: GroupTimesCreateSchema,
+        session: SessionDependency
+    ) -> GroupTimes:
+        
+        group = await GroupService.get_by_id(obj_in.group_id, session)
+        if not group:
+            raise ResourceNotFound("Group")
+        
+        statement = (
+            select(Group)
+            .where(Group.id != group.id)
+            .join(GroupTimes, GroupTimes.group_id == Group.id)
+            .where(Group.room_id == group.room_id)
+            .where(GroupTimes.week_days == obj_in.week_days)
+            .where(
+                (
+                    (obj_in.start_time >= GroupTimes.start_time) &
+                    (obj_in.start_time < GroupTimes.end_time)
+                ) |
+                (
+                    (obj_in.end_time > GroupTimes.start_time) &
+                    (obj_in.end_time <= GroupTimes.end_time)
+                ) |
+                (
+                    (obj_in.start_time <= GroupTimes.start_time) &
+                    (obj_in.end_time >= GroupTimes.end_time)
+                )
+            )
+            .limit(1)
+        )
+
+        conflicting_groups = await session.exec(statement)
+        if conflicting_groups.first():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Room is not available for the time slot on {obj_in.week_days.capitalize()}",
+            )
+        
+        return await super().create(obj_in, session)
+
+
+
+    @classmethod
+    async def update(
+        cls,
+        obj_id: str,
+        obj_in: GroupTimesUpdateSchema,
+        session: SessionDependency
+    ) -> GroupTimes | None:
+
+        grouptime = await super().get_by_id(obj_id, session)
+        if not grouptime:
+            raise ResourceNotFound("GroupTimes")
+        
+        group = await GroupService.get_by_id(grouptime.group_id, session)
+        if not group:
+            raise ResourceNotFound("Group")
+
+        statement = (
+            select(Group)
+            .where(Group.id != group.id)
+            .join(GroupTimes, GroupTimes.group_id == Group.id)
+            .where(Group.room_id == group.room_id)
+            .where(GroupTimes.week_days == obj_in.week_days)
+            .where(
+                (
+                    (obj_in.start_time >= GroupTimes.start_time) &
+                    (obj_in.start_time < GroupTimes.end_time)
+                ) |
+                (
+                    (obj_in.end_time > GroupTimes.start_time) &
+                    (obj_in.end_time <= GroupTimes.end_time)
+                ) |
+                (
+                    (obj_in.start_time <= GroupTimes.start_time) &
+                    (obj_in.end_time >= GroupTimes.end_time)
+                )
+            )
+            .limit(1)
+        )
+
+        conflicting_groups = await session.exec(statement)
+        if conflicting_groups.first():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Room is not available for the time slot on {obj_in.week_days.capitalize()}",
+            )
+
+        return await super().update(obj_id, obj_in, session)
 
 

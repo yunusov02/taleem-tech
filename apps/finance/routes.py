@@ -3,22 +3,28 @@ from fastapi import APIRouter, HTTPException, status
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.errors import ResourceNotFound
 
-from .service import SalaryService, InvoiceService
+from .service import ExpenseService, SalaryService, InvoiceService
 
 from .schemas import (
     InvoiceCreateSchema,
     InvoiceReadSchema,
     InvoiceUpdateSchema,
+
     SalaryCreateSchema,
     SalaryReadSchema,
     SalaryUpdateSchema,
+
+    ExpenseCreateSchema,
+    ExpenseReadSchema,
+    ExpenseUpdateSchema,
 )
 
-from .models import Salary, Invoice
+from .models import Salary, Invoice, Expense
 
 
 invoices = APIRouter()
 salaries = APIRouter()
+expenses = APIRouter()
 
 
 @invoices.get("/", response_model=list[InvoiceReadSchema])
@@ -144,3 +150,67 @@ async def delete_salary(salary_id: str, session: SessionDependency):
 
     if salary:
         raise ResourceNotFound("Salary")
+
+# ==============================================================================
+# Expense
+# ==============================================================================
+
+@expenses.get("/", response_model=list[ExpenseReadSchema])
+async def get_all_expenses(
+    session: SessionDependency, common: CommonParametersDependency
+) -> list[ExpenseReadSchema] | None:
+
+    all_expenses = await ExpenseService.get_all(session, common)
+
+    return all_expenses
+
+
+@expenses.get("/{expense_id}", response_model=ExpenseReadSchema)
+async def get_expense_by_id(
+    expense_id: str, session: SessionDependency, common: CommonParametersDependency
+) -> ExpenseReadSchema | None:
+
+    expense = await ExpenseService.get_by_id(expense_id, session)
+
+    if expense is None:
+        raise ResourceNotFound("Expense")
+    
+
+@expenses.post(
+    "/", response_model=ExpenseReadSchema, status_code=status.HTTP_201_CREATED
+)
+async def create_expense(
+    expense_data: ExpenseCreateSchema, session: SessionDependency
+) -> ExpenseReadSchema | None:
+
+    expense = await ExpenseService.create(expense_data, session)
+
+    if expense is None:
+        raise ResourceNotFound("Expense")
+
+    return expense
+
+
+@expenses.put(
+    "/{expense_id}", response_model=ExpenseReadSchema, status_code=status.HTTP_200_OK
+)
+async def update_expense(
+    expense_id: str, expense_data: ExpenseUpdateSchema, session: SessionDependency
+) -> ExpenseReadSchema | None:
+
+    expense = await ExpenseService.update(expense_id, expense_data, session)
+
+    if expense is None:
+        raise ResourceNotFound("Expense")
+
+    return expense  
+
+
+@expenses.delete("/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_expense(expense_id: str, session: SessionDependency):
+
+    expense = await ExpenseService.delete(expense_id, session)
+
+    if expense:
+        raise ResourceNotFound("Expense")
+    

@@ -115,11 +115,15 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
         studentgroups = await StudentGroupService.get_student_groups(student_id, session, None)
 
         if studentgroups:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot delete student with existing student groups. Please remove the student from all groups first."
+            )
 
-            for sgr in studentgroups:
-                # custom_delete(sgr)
-                custom_delete(sgr)
-                session.add(sgr)
+            # for sgr in studentgroups:
+            #     # custom_delete(sgr)
+            #     custom_delete(sgr)
+            #     session.add(sgr)
             
         custom_delete(student)
         session.add(student)

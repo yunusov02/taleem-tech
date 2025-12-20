@@ -1,3 +1,4 @@
+from datetime import datetime
 import uuid
 from pydantic import BaseModel, ConfigDict
 
@@ -8,18 +9,19 @@ from apps.users.schemas import UserReadOnlySchema
 
 
 class LeadBaseSchema(BaseModel):
-    course_id: uuid.UUID
-    status: LeadStatus
     source: LeadSource
-
     phone_number: str
-    notes: str
-
+    name: str | None = None
+    notes: str | None = None
+    status: LeadStatus = LeadStatus.NEW
+    invalid: bool = False
+    lost: bool = False
 
 class LeadReadSchema(LeadBaseSchema):
     id: uuid.UUID
     author: UserReadOnlySchema | None
     branch: BranchOnlyReadSchema
+    course: CourseReadSchema | None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -27,7 +29,33 @@ class LeadReadSchema(LeadBaseSchema):
 class LeadCreateSchema(LeadBaseSchema):
     author_id: uuid.UUID
     branch_id: uuid.UUID
+    course_id: uuid.UUID
 
 
-class LeadUpdateSchema(LeadBaseSchema):
+
+class LeadUpdateSchema(BaseModel):
+    source: LeadSource | None = None
+    phone_number: str | None = None
+    name: str | None = None
+    notes: str | None = None
+    status: LeadStatus | None = None
+    course_id: uuid.UUID | None = None
+
+
+class LeadLifeCycleBaseSchema(BaseModel):
+    lead_id: uuid.UUID
+    old_status: LeadStatus
+    new_status: LeadStatus
+
+
+class LeadLifeCycleCreateSchema(LeadLifeCycleBaseSchema):
+    pass
+
+class LeadLifeCycleReadSchema(LeadLifeCycleBaseSchema):
+    id: uuid.UUID
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
+
+
+class LeadLifeCycleUpdateSchema(LeadLifeCycleBaseSchema):
     pass

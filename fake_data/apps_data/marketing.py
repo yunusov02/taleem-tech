@@ -10,7 +10,7 @@ from sqlmodel import select
 
 from faker import Faker
 
-from apps.marketing.models import Leads
+from apps.marketing.models import LeadLifeCycle, Leads
 from apps.types import LeadSource, LeadStatus, UserTypes
 from apps.users.models import Users
 
@@ -35,18 +35,54 @@ async def generate_fake_marketing_data():
             admin = admin.all()
 
             for _ in range(50):
-                
+
+                stop_status = random.choice(list(LeadStatus))
+
                 lead = Leads(
                     course=random.choice(courses),
                     branch=random.choice(branches),
-                    status=random.choice(list(LeadStatus)),
+                    author=random.choice(admin),
                     source=random.choice(list(LeadSource)),
                     phone_number=faker.phone_number(),
-                    notes=faker.text(max_nb_chars=15),
-                    author=random.choice(admin)
+                    name=faker.name(),
+                    notes=faker.paragraph(nb_sentences=3),
+                    status=stop_status 
                 )
 
                 session.add(lead)
+                await session.flush()
+
+                # Create lifecycle records showing progression to stop_status
+                old_status = LeadStatus.NEW
+                new_status = LeadStatus.NEW
+
+                # Create initial lifecycle record (NEW, NEW)
+                session.add(
+                    LeadLifeCycle(
+                        lead_id=lead.id,
+                        old_status=old_status,
+                        new_status=new_status
+                    )
+                )
+
+                # Progress through statuses until reaching stop_status
+                while new_status != stop_status:
+                    old_status = new_status
+                    new_status = LeadStatus.next_status(old_status)
+                    
+                    # Create lifecycle record for this transition
+                    session.add(
+                        LeadLifeCycle(
+                            lead_id=lead.id,
+                            old_status=old_status,
+                            new_status=new_status
+                        )
+                    )
+                    
+                    # Break if we've reached the stop status or converted
+                    if new_status == stop_status or new_status == LeadStatus.CONVERTED:
+                        break
+
 
         await session.commit()
 

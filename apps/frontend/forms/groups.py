@@ -1,6 +1,5 @@
-from email.headerregistry import Group
-from wtforms import Form, SelectMultipleField, widgets
-from wtforms import StringField, SelectField, DateField, DecimalField, TimeField
+from wtforms import Form, IntegerField, SelectMultipleField, widgets
+from wtforms import StringField, SelectField, DateField, TimeField
 from wtforms.validators import DataRequired, NumberRange, Length, Optional
 
 from apps.course.service import CourseService
@@ -26,7 +25,7 @@ class GroupCreateForm(Form):
         validators=[DataRequired()]
     )
 
-    amount = DecimalField(
+    amount = IntegerField(
         label="Amount", 
         validators=[NumberRange(min=1), DataRequired()]
     )
@@ -39,19 +38,26 @@ class GroupCreateForm(Form):
 
         courses = await CourseService.get_course_by_centre_mixed(centre_id, session)
         rooms = await RoomService.get_rooms_by_branch(branch_id, session, None)
-        teachers = await BranchEmployeesService.get_employees_by_branch(branch_id, session, None, UserTypes.TEACHER)
+        teachers = await BranchEmployeesService.get_employees_by_branch(branch_id, session, None)
         
-        form = cls(obj=obj, formdata=formdata)
+        # Create form with formdata only (not obj)
+        form = cls(formdata=formdata)
 
-        form.course.choices = [(cr.id, cr.name) for cr in courses]
-        form.room.choices = [(r.id, r.name) for r in rooms]
-        form.teacher.choices = [(t.employee.id, f"{t.employee.first_name} {t.employee.last_name}") for t in teachers]
+        # Set choices first
+        form.course.choices = [(str(cr.id), cr.name) for cr in courses]
+        form.room.choices = [(str(r.id), r.name) for r in rooms]
+        form.teacher.choices = [(str(t.employee.id), f"{t.employee.first_name} {t.employee.last_name}") for t in teachers]
 
-        if obj:
-            form.course.data = obj.course_id
-            form.room.data = obj.room_id
-            form.teacher.data = obj.teacher_id
-            # form.payment_type.data = obj.payment_type
+        # Only set data when editing (GET request without formdata)
+        if obj and not formdata:
+            form.name.data = obj.name
+            form.course.data = str(obj.course_id)
+            form.room.data = str(obj.room_id)
+            form.teacher.data = str(obj.teacher_id)
+            form.started_date.data = obj.started_date
+            form.end_date.data = obj.end_date
+            form.payment_type.data = obj.payment_type
+            form.amount.data = obj.amount
 
         return form
 

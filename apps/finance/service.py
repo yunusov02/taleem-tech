@@ -1,10 +1,14 @@
 from sqlmodel import select
+from sqlalchemy.exc import IntegrityError
+from fastapi import HTTPException, status
 from apps.branch.models import Branch
+from apps.branch.service import BranchService
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
+from apps.errors import ResourceNotFound
 from apps.hr.models import BranchEmployees
 from apps.service import BaseService
-from apps.types import InvoiceTypes
+from apps.types import ExpenseCategory, InvoiceTypes
 from .schemas import (
     InvoiceCreateSchema,
     InvoiceReadSchema,
@@ -13,10 +17,14 @@ from .schemas import (
     SalaryDetailSchema,
     SalaryReadSchema,
     SalaryUpdateSchema,
+
+    ExpenseCreateSchema,
+    ExpenseReadSchema,
+    ExpenseUpdateSchema
 )
 
 
-from .models import Invoice, Salary
+from .models import Expense, Invoice, Salary
 
 
 class InvoiceService(BaseService[Invoice, InvoiceCreateSchema, InvoiceUpdateSchema]):
@@ -62,6 +70,24 @@ class InvoiceService(BaseService[Invoice, InvoiceCreateSchema, InvoiceUpdateSche
         invoices = await session.exec(statement)
 
         return invoices.all()
+    
+
+    @classmethod
+    async def update_status_invoice(
+        cls,
+        invoice_id: str,
+        session: SessionDependency
+    ) -> InvoiceReadSchema | None:
+        
+        invoice = await cls.get_by_id(invoice_id, session)
+        if not invoice:
+            raise ResourceNotFound("Invoice")
+
+        invoice.approved = not invoice.approved
+
+        invoice = await cls.update(invoice_id, invoice, session)
+        
+        return invoice
 
 
 class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema]):
@@ -87,6 +113,63 @@ class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema])
 
 
 
+class ExpenseService(BaseService[Expense, ExpenseCreateSchema, ExpenseUpdateSchema]):
+    model = Expense
+
+    @classmethod
+    async def get_branch_expenses(
+        cls,
+        branch_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency,
+        expense_type: ExpenseCategory | None = None
+    ) -> list[ExpenseReadSchema] | None:
+        
+        statement = (
+            custom_select(Expense, commons)
+            .where(Expense.branch_id == branch_id)
+            .where(Expense.category == expense_type if expense_type is not None else True)
+        )
+
+        expenses = await session.exec(statement)
+
+        return expenses.all()
+    
+    @classmethod
+    async def get_centre_expenses(
+        cls,
+        centre_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency,
+        expense_type: ExpenseCategory | None = None
+    ) -> list[ExpenseReadSchema] | None:
+        
+        statement = (
+            custom_select(Expense, commons)
+            .join(Branch)
+            .where(Branch.centre_id == centre_id)
+            .where(Expense.category == expense_type if expense_type is not None else True)
+        )
+
+        expenses = await session.exec(statement)
+
+        return expenses.all()   
 
 
+    @classmethod
+    async def toggle_expense_active(
+        cls,
+        expense_id: str,
+        session: SessionDependency
+    ) -> ExpenseReadSchema | None:
+        
+        expense = await cls.get_by_id(expense_id, session)
+        if not expense:
+            raise ResourceNotFound("Expense")
+
+        expense.active = not expense.active
+
+        expense = await cls.update(expense_id, expense, session)
+        
+        return expense
 

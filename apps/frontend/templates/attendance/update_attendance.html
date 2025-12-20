@@ -15,7 +15,7 @@
 
     <div class="px-6 pb-6">
       <form
-        action="{{ url_for('attendance:make-attendance', group_id=group.id) }}"
+        action="{{ url_for('attendance:update-attendance', lesson_id=lesson_id) }}"
         method="post"
         class="space-y-6"
       >
