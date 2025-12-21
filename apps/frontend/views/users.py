@@ -7,8 +7,11 @@ from apps.auth.utils import get_current_user_jinja
 from apps.branch.service import BranchService
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.errors import ResourceNotFound
+from apps.finance.service import SalaryService
 from apps.frontend.forms.users import UserCreateForm
 from apps.frontend.utils import get_flashed_messages, require_login, set_flash_message
+from apps.group.groups.service import GroupService
+from apps.hr.service import BranchEmployeesService
 from apps.types import UserTypes
 from apps.users.schemas import UserCreateSchema
 from apps.users.service import UserService
@@ -51,36 +54,6 @@ async def get_all_users(
     )
 
 
-@users.get("/user/profile", response_class=HTMLResponse, name="user:user-profile")
-@require_login
-async def get_user_profile(
-    request: Request,
-    session: SessionDependency,
-    user: dict = None
-):
-    
-    if user['title'] == UserTypes.CEO.value:
-        set_flash_message(request, "CEOs don't have profile pages.", "info")
-        return RedirectResponse(
-            url=request.url_for("user:user-list"),
-            status_code=status.HTTP_303_SEE_OTHER
-        )
-
-    user_detail = await UserService.get_by_id(user['id'], session)
-    branch = await BranchService.get_by_id(user['branch_id'], session)
-
-    return templates.TemplateResponse(
-        request=request,
-        name="users/user_detail.html",
-        context={
-            "user": user,
-            "user_detail": user_detail,
-            "branch_name": branch.name if branch else "N/A",
-            "messages": get_flashed_messages(request)
-        }
-    )
-
-
 @users.get("/user/{user_id}", response_class=HTMLResponse, name="user:user-detail")
 @require_login
 async def get_user_detail(
@@ -91,7 +64,11 @@ async def get_user_detail(
 ): 
 
     user_detail = await UserService.get_by_id(user_id, session)
-    branch = await BranchService.get_by_id(user['branch_id'], session)
+    branch = await BranchEmployeesService.get_branch_employee_and_branch(
+        employee_id=user_detail.id, 
+        branch_id=user.get('branch_id'), 
+        session=session
+    )
 
     return templates.TemplateResponse(
         request=request,
@@ -159,6 +136,76 @@ async def create_user(
     )
 
 
+@users.get("/user/{user_id}/edit", response_class=HTMLResponse, name="user:user-edit")
+@require_login
+async def edit_user_view(
+    request: Request,
+    session: SessionDependency,
+    user_id: str,
+    user: dict = None
+):
+    user_detail = await UserService.get_by_id(user_id, session)
+
+    form = UserCreateForm(
+        obj=user_detail
+    )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="users/user_edit.html",
+        context={
+            "user": user,
+            "user_detail": user_detail,
+            "form": form,
+            "messages": get_flashed_messages(request)
+        }
+    )
+
+
+@users.get('/user/{user_id}/groups', response_class=HTMLResponse, name="user:user-groups")
+@require_login
+async def get_user_groups(
+    request: Request,
+    session: SessionDependency,
+    user_id: str,
+    user: dict = None
+): 
+    
+    user_detail = await UserService.get_by_id(user_id, session)
+    groups = await GroupService.get_groups_by_teacher(teacher_id=user_id, session=session, commons=None)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="users/user_groups.html",
+        context={
+            "user": user,
+            "user_detail": user_detail,
+            "groups": groups,
+            "messages": get_flashed_messages(request)
+        }
+    )
+
+
+@users.get('/user/{user_id}/attendance', response_class=HTMLResponse, name="user:user-attendance")
+@require_login
+async def get_user_attendance(
+    request: Request,
+    session: SessionDependency,
+    user_id: str,
+    user: dict = None
+): 
+
+    user_detail = await UserService.get_by_id(user_id, session)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="users/user_attendance.html",
+        context={
+            "user": user,
+            "user_detail": user_detail,
+            "messages": get_flashed_messages(request)
+        }
+    )
 
 
 

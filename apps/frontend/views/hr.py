@@ -124,3 +124,27 @@ async def create_branch_employee(
         url=request.url_for("hr:branch-employees"),
         status_code=status.HTTP_303_SEE_OTHER
     )
+
+
+
+@hr_router.get("/branchemployees/delete/{bre_id}", response_class=HTMLResponse, name="hr:branch-employees-delete")
+async def delete_branch_employee(
+    request: Request,
+    session: SessionDependency,
+    bre_id: str,
+    user: dict = Depends(get_current_user_jinja)
+):
+    
+    try:
+        await BranchEmployeesService.delete(bre_id, session=session)
+        set_flash_message(request, "Branch employee deleted successfully", "success")
+        
+    except Exception as e:
+        set_flash_message(request, f"{str(e)}", "error")
+        
+    return RedirectResponse(
+        url=request.url_for("hr:branch-employees"),
+        status_code=status.HTTP_303_SEE_OTHER
+    )
+
+

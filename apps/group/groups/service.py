@@ -286,6 +286,22 @@ class GroupService(BaseService[Group, GroupCreateSchema, GroupUpdateSchema]):
                 await GroupTimesService.delete(gt.id, session)
 
         return await super().delete(obj_id, session)
+    
+
+
+    @classmethod
+    async def get_groups_by_teacher(
+        cls,
+        teacher_id: str,
+        session: SessionDependency,
+        commons: CommonParametersDependency
+    ) -> list[GroupReadSchema] | None:
+        
+        statement = custom_select(Group, commons, Group.teacher_id == teacher_id)
+
+        groups = await session.exec(statement)
+
+        return groups.all()
 
 
 class GroupTimesService(

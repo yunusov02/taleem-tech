@@ -1,0 +1,149 @@
+<div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+    <div class="flex items-center justify-between flex-wrap gap-6">
+        <div class="flex items-center gap-6">
+            <!-- Avatar -->
+            <div
+                class="w-24 h-24 bg-gradient-to-br from-primary-400 to-primary-600 rounded-2xl flex items-center justify-center shadow-xl">
+                <span class="text-4xl font-bold text-white">
+                    {{ user_detail.first_name[0] if user_detail.first_name else 'U' }}{{ user_detail.last_name[0] if
+                    user_detail.last_name else '' }}
+                </span>
+            </div>
+
+            <!-- Name and Info -->
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                    {{ user_detail.first_name }} {{ user_detail.last_name }}
+                </h1>
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="text-gray-600">
+                        <i class="fas fa-envelope mr-2"></i>
+                        {{ user_detail.email }}
+                    </span>
+                </div>
+
+                <!-- Position Badge -->
+                <div class="flex items-center gap-3">
+                    {% if user_detail.title == "teacher" %}
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-blue-100 text-blue-700 rounded-xl shadow-md">
+                        <i class="fas fa-chalkboard-user"></i>
+                        Teacher
+                    </span>
+                    {% elif user_detail.title == "admin" %}
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-red-100 text-red-700 rounded-xl shadow-md">
+                        <i class="fas fa-user-shield"></i>
+                        Admin
+                    </span>
+                    {% elif user_detail.title == "manager" %}
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-green-100 text-green-700 rounded-xl shadow-md">
+                        <i class="fas fa-user-tie"></i>
+                        Manager
+                    </span>
+                    {% elif user_detail.title == "hr" %}
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-pink-100 text-pink-700 rounded-xl shadow-md">
+                        <i class="fas fa-user-friends"></i>
+                        HR
+                    </span>
+                    {% elif user_detail.title == "finance" %}
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-yellow-100 text-yellow-700 rounded-xl shadow-md">
+                        <i class="fas fa-chart-line"></i>
+                        Finance
+                    </span>
+                    {% elif user_detail.title == "marketing" %}
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-purple-100 text-purple-700 rounded-xl shadow-md">
+                        <i class="fas fa-bullhorn"></i>
+                        Marketing
+                    </span>
+                    {% elif user_detail.title == "tech_staff" %}
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-primary-100 text-primary-700 rounded-xl shadow-md">
+                        <i class="fas fa-laptop-code"></i>
+                        Tech Staff
+                    </span>
+                    {% elif user_detail.title == "ceo" %}
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-gradient-to-r from-yellow-100 to-yellow-200 text-gray-800 rounded-xl shadow-md">
+                        <i class="fas fa-crown"></i>
+                        CEO
+                    </span>
+                    {% else %}
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-gray-100 text-gray-700 rounded-xl shadow-md">
+                        <i class="fas fa-user"></i>
+                        {{ user_detail.title }}
+                    </span>
+                    {% endif %}
+
+                    <!-- Status Badges -->
+                    {% if user_detail.is_active %}
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-green-100 text-green-700 rounded-xl shadow-md">
+                        <i class="fas fa-check-circle"></i>
+                        Active
+                    </span>
+                    {% else %}
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-red-100 text-red-700 rounded-xl shadow-md">
+                        <i class="fas fa-times-circle"></i>
+                        Inactive
+                    </span>
+                    {% endif %}
+
+                    {% if user_detail.is_verified %}
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-blue-100 text-blue-700 rounded-xl shadow-md">
+                        <i class="fas fa-certificate"></i>
+                        Verified
+                    </span>
+                    {% endif %}
+
+                    <span
+                        class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-blue-100 text-blue-700 rounded-xl shadow-md">
+                        <i class="fa-solid fa-hotel"></i>
+                        {{ branch_name }}
+                    </span>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="flex flex-col gap-3">
+            {% if user.id | string == user_detail.id | string %}
+            <a href="#"
+                class="px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white hover:from-primary-700 hover:to-primary-800 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 text-center">
+                <i class="fas fa-key mr-2"></i>
+                Change Password
+            </a>
+            <a href="{{ url_for('auth:switch-branch') }}"
+                class="px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white hover:from-primary-700 hover:to-primary-800 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 text-center">
+                <i class="fa-solid fa-repeat"></i>
+                Switch Branch
+            </a>
+
+            {% endif %}
+            <a href="{{ url_for('user:user-detail', user_id=user_detail.id) }}"
+                class="px-6 py-3 bg-gray-500 text-white hover:bg-gray-600 font-semibold rounded-xl transition-all duration-200 text-center">
+                <i class="fas fa-info-circle mr-2"></i>
+                User Info
+            </a>
+
+            <a href="{{ url_for('salary:user-salaries', user_id=user_detail.id) }}"
+                class="px-6 py-3 bg-green-500 text-white hover:bg-green-600 font-semibold rounded-xl transition-all duration-200 text-center">
+                <i class="fas fa-money-bill-wave mr-2"></i>
+                View Salary
+            </a>
+            <a href="{{ url_for('user:user-groups', user_id=user_detail.id) }}"
+                class="px-6 py-3 bg-yellow-500 text-white hover:bg-yellow-600 font-semibold rounded-xl border-2 border-yellow-500 transition-all duration-200 text-center">
+                <i class="fas fa-users mr-2"></i>
+                View Groups
+            </a>
+        </div>
+    </div>
+</div>

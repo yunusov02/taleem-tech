@@ -9,6 +9,7 @@ from apps.errors import ResourceNotFound
 from apps.hr.models import BranchEmployees
 from apps.service import BaseService
 from apps.types import ExpenseCategory, InvoiceTypes
+from apps.users.models import Users
 from .schemas import (
     InvoiceCreateSchema,
     InvoiceReadSchema,
@@ -110,6 +111,25 @@ class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema])
         salaries = await session.exec(statement)
 
         return salaries.all()
+    
+
+    @classmethod
+    async def get_salaries_by_user(
+        cls,
+        user_id: str,
+        session: SessionDependency
+    ) -> list[SalaryReadSchema]:
+        
+        statement = (
+            custom_select(Salary, None)
+            .where(Salary.employee_id == user_id)
+            .limit(6)
+        )
+
+        salaries = await session.exec(statement)
+
+        return salaries.all()
+    
 
 
 

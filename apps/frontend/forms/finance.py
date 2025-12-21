@@ -2,7 +2,7 @@ from wtforms import BooleanField, IntegerField, IntegerField, SelectField, Decim
 from wtforms.validators import DataRequired, Length, NumberRange
 
 
-from apps.types import ExpenseCategory, ExpenseFrequency, InvoiceTypes
+from apps.types import ExpenseCategory, ExpenseFrequency, InvoiceTypes, SalaryTypes
 
 
 class InvoiceForm(Form):
@@ -59,3 +59,47 @@ class ExpenseForm(Form):
         default=True,
     )
 
+
+class SalaryForm(Form):
+    amount = IntegerField(
+        "Salary Amount",
+        validators=[DataRequired(), NumberRange(min=0)],
+    )
+
+    bonus = IntegerField(
+        "Bonus Amount",
+        validators=[NumberRange(min=0)],
+    )
+
+
+
+
+class SalaryTypeChangeForm(Form):
+    
+    salary_type = SelectField(
+        "Salary Type",
+        choices=[(st.value, st.name.replace('_', ' ').title()) for st in list(SalaryTypes)],
+        validators=[DataRequired()],
+    )
+
+    base_salary = IntegerField(
+        "Base Salary",
+        validators=[DataRequired(), NumberRange(min=0)],
+    )
+
+    percentage = IntegerField(
+        "Percentage",
+        validators=[DataRequired(), NumberRange(min=0, max=100)],
+    )
+
+
+    @classmethod
+    async def create(cls, formdata=None, obj=None):
+        form = cls(formdata=formdata, obj=obj)
+
+        if obj and not formdata:
+            form.salary_type.data = obj.salary_type
+            form.base_salary.data = obj.base_salary
+            form.percentage.data = obj.percentage if obj.salary_type == SalaryTypes.PERCENTAGE else 0
+
+        return form

@@ -2,6 +2,7 @@ from datetime import datetime
 import uuid
 from pydantic import BaseModel, ConfigDict, Field
 
+from apps.branch.schemas import BranchOnlyReadSchema
 from apps.types import ExpenseCategory, ExpenseFrequency, InvoiceTypes
 from apps.users.schemas import UserReadOnlySchema
 
@@ -43,9 +44,18 @@ class SalaryCreateSchema(SalaryBaseSchema):
     pass
 
 
-class SalaryReadSchema(SalaryBaseSchema):
+class SalaryReadSchema(BaseModel):
     id: uuid.UUID
-    branch_id: uuid.UUID
+    employee: UserReadOnlySchema
+    manager: UserReadOnlySchema
+    branch: BranchOnlyReadSchema
+
+    appr_emp: bool = False
+    appr_man: bool = False
+    amount: int
+    bonus: int
+
+    created_at: datetime
 
     pass
 

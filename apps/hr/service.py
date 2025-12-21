@@ -1,11 +1,11 @@
 from sqlmodel import select
 from apps.branch.models import Branch
-from apps.db.commands import custom_select
+from apps.db.commands import custom_delete, custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.service import BaseService
 from sqlalchemy.orm import selectinload
 
-from apps.types import UserTypes
+from apps.types import SalaryTypes, UserTypes
 from apps.users.models import Users
 
 from .models import BranchEmployees, WorkDays, Attendance
@@ -31,6 +31,24 @@ class BranchEmployeesService(
     model = BranchEmployees
 
     @classmethod
+    async def get_branch_employee_by_user_and_branch(
+        cls,
+        user_id: str,
+        branch_id: str,
+        session: SessionDependency
+    ) -> BranchEmployeeDetailSchema | None:
+        
+        statement = (
+            custom_select(BranchEmployees, None)
+            .where(BranchEmployees.employee_id == user_id)
+            .where(BranchEmployees.branch_id == branch_id)
+        )
+
+        branch_employee = await session.exec(statement)
+
+        return branch_employee.first()
+
+    @classmethod
     async def get_employees_by_branch(
         cls, 
         branch_id: str, 
@@ -53,6 +71,24 @@ class BranchEmployeesService(
 
         return branch_employees.all()
     
+    @classmethod
+    async def get_branch_employee_and_branch(
+        cls,
+        employee_id: str,
+        branch_id: str,
+        session: SessionDependency
+    ) -> Branch:
+        
+        statement = (
+            select(Branch)
+            .join(BranchEmployees, Branch.id == BranchEmployees.branch_id)
+            .where(BranchEmployees.branch_id == branch_id)
+            .where(BranchEmployees.employee_id == employee_id)
+        )
+
+        branch = await session.exec(statement)
+
+        return branch.first()
 
 
     @classmethod
@@ -68,6 +104,7 @@ class BranchEmployeesService(
         subquery = (
             select(BranchEmployees.employee_id)
             .where(BranchEmployees.branch_id == branch_id)
+            .where(BranchEmployees.deleted_at == None)
         )
         
         # Get users NOT in the subquery
@@ -107,7 +144,56 @@ class BranchEmployeesService(
         br_em = await session.exec(statement)
         
         return br_em.all()
+    
 
+
+    @classmethod
+    async def delete(
+        cls,
+        obj_id: str,
+        session: SessionDependency
+    ):
+        db_obj = await cls.get_by_id(obj_id, session)
+        if not db_obj:
+            return False
+        
+        if db_obj.branch.manager_id == db_obj.employee_id:
+            raise Exception("Cannot delete branch employee who is the branch manager.") 
+
+        custom_delete(db_obj)
+        await session.commit()
+
+
+    @classmethod
+    async def update(
+        cls,
+        obj_id: str,
+        obj_in: BranchEmployeeUpdateSchema,
+        session: SessionDependency
+    ) -> BranchEmployees | None:
+        
+        if obj_in.salary_type == SalaryTypes.FIXED:
+            obj_in.percentage = 0
+
+        update_branch_employee = await super().update(obj_id, obj_in, session)
+
+        return update_branch_employee
+
+
+    @classmethod
+    async def create(
+        cls,
+        obj_in: BranchEmployeeCreateSchema,
+        session: SessionDependency
+    ):
+        if obj_in.salary_type == SalaryTypes.FIXED:
+            obj_in.percentage = 0
+        
+        created_branch_employee = await super().create(obj_in, session)
+
+        return created_branch_employee
+    
+    
 
 class WorkDaysService(
     BaseService[WorkDays, WorkDaysCreateSchema, WorkDaysUpdateSchema]
