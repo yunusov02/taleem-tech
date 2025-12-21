@@ -9,13 +9,14 @@ from apps.users.schemas import UserReadOnlySchema
 
 
 class BranchEmployeeBaseSchema(BaseModel):
-    salary_type: SalaryTypes
+    salary_type: SalaryTypes = SalaryTypes.FIXED
     base_salary: int = 0
     percentage: int = 0
 
 
 class BranchEmployeeCreateSchema(BranchEmployeeBaseSchema):
     employee_id: uuid.UUID
+    branch_id: uuid.UUID
 
 
 class BranchEmployeeUpdateSchema(BranchEmployeeBaseSchema):

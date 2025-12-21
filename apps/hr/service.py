@@ -1,3 +1,5 @@
+from sqlmodel import select
+from apps.branch.models import Branch
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.service import BaseService
@@ -52,8 +54,38 @@ class BranchEmployeesService(
         return branch_employees.all()
     
 
+
     @classmethod
-    async def get_employee_by_user_id(
+    async def get_users_not_in_branch(
+        cls,
+        branch_id: str,
+        centre_id: str,
+        session: SessionDependency,
+    ) -> list[Users]:
+        """Get all users in the centre who are NOT assigned to the specified branch"""
+        
+        # Subquery to get all user IDs already in this branch
+        subquery = (
+            select(BranchEmployees.employee_id)
+            .where(BranchEmployees.branch_id == branch_id)
+        )
+        
+        # Get users NOT in the subquery
+        statement = (
+            select(Users)
+            .where(Users.centre_id == centre_id)
+            .where(Users.title != UserTypes.CEO.value)
+            .where(Users.id.not_in(subquery))
+        )
+
+        users = await session.exec(statement)
+
+        return users.all()
+
+
+
+    @classmethod
+    async def get_first_employee(
         cls,
         user_id: str,
         session: SessionDependency
@@ -63,6 +95,18 @@ class BranchEmployeesService(
         br_em = await session.exec(statement)
         
         return br_em.first()
+
+    @classmethod
+    async def get_employees_by_user_id(
+        cls,
+        user_id: str,
+        session: SessionDependency
+    ) -> list[BranchEmployees]:
+        """Get all branch employees records for a user (for multi-branch employees)"""
+        statement = custom_select(BranchEmployees, None, BranchEmployees.employee_id == user_id)
+        br_em = await session.exec(statement)
+        
+        return br_em.all()
 
 
 class WorkDaysService(

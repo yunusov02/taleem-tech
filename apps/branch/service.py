@@ -1,6 +1,8 @@
 from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 
+from apps.hr.models import BranchEmployees
+from apps.hr.service import BranchEmployeesService
 from apps.student.service import StudentService
 
 from .models import Branch
@@ -42,8 +44,26 @@ class BranchService(BaseService[Branch, BranchCreateSchema, BranchUpdateSchema])
                 detail=f"Branch with this name {branch_data.name} already exists"
             )
         
-        return await super().create(branch_data, session)
-    
+        branch = await super().create(branch_data, session)
+
+        branchemployee = BranchEmployees(
+            branch_id=str(branch.id),
+            employee_id=str(branch_data.manager_id),
+        )
+
+        try:
+            session.add(branchemployee)
+            await session.commit()
+        except IntegrityError:
+            await session.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Manager is already assigned to another branch"
+            )
+        
+        return branch
+
+
 
     @classmethod
     async def delete(

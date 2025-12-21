@@ -4,6 +4,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi import Query
 
 from apps.auth.utils import get_current_user_jinja
+from apps.branch.service import BranchService
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.errors import ResourceNotFound
 from apps.frontend.forms.users import UserCreateForm
@@ -56,16 +57,26 @@ async def get_user_profile(
     request: Request,
     session: SessionDependency,
     user: dict = None
-): 
+):
+    
+    if user['title'] == UserTypes.CEO.value:
+        set_flash_message(request, "CEOs don't have profile pages.", "info")
+        return RedirectResponse(
+            url=request.url_for("user:user-list"),
+            status_code=status.HTTP_303_SEE_OTHER
+        )
 
     user_detail = await UserService.get_by_id(user['id'], session)
+    branch = await BranchService.get_by_id(user['branch_id'], session)
 
     return templates.TemplateResponse(
         request=request,
         name="users/user_detail.html",
         context={
             "user": user,
-            "user_detail": user_detail
+            "user_detail": user_detail,
+            "branch_name": branch.name if branch else "N/A",
+            "messages": get_flashed_messages(request)
         }
     )
 
@@ -80,13 +91,16 @@ async def get_user_detail(
 ): 
 
     user_detail = await UserService.get_by_id(user_id, session)
+    branch = await BranchService.get_by_id(user['branch_id'], session)
 
     return templates.TemplateResponse(
         request=request,
         name="users/user_detail.html",
         context={
             "user": user,
-            "user_detail": user_detail
+            "user_detail": user_detail,
+            "branch_name": branch.name if branch else "N/A",
+            "messages": get_flashed_messages(request)
         }
     )
 
