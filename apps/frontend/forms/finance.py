@@ -1,5 +1,5 @@
 from wtforms import BooleanField, IntegerField, IntegerField, SelectField, DecimalField, StringField, TextAreaField, Form
-from wtforms.validators import DataRequired, Length, NumberRange
+from wtforms.validators import DataRequired, Length, NumberRange, InputRequired
 
 
 from apps.types import ExpenseCategory, ExpenseFrequency, InvoiceTypes, SalaryTypes
@@ -89,7 +89,7 @@ class SalaryTypeChangeForm(Form):
 
     percentage = IntegerField(
         "Percentage",
-        validators=[DataRequired(), NumberRange(min=0, max=100)],
+        validators=[InputRequired(), NumberRange(min=0, max=100)],
     )
 
 

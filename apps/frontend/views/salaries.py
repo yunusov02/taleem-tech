@@ -1,19 +1,18 @@
-
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from apps.auth.utils import get_current_user_jinja
 from apps.dependencies import SessionDependency
+from apps.finance.models import Salary
 from apps.finance.service import SalaryService
-from apps.frontend.forms.finance import SalaryTypeChangeForm
+from apps.frontend.forms.finance import SalaryForm, SalaryTypeChangeForm
 from apps.frontend.utils import require_login, set_flash_message
 from apps.hr.schemas import BranchEmployeeUpdateSchema
 from apps.hr.service import BranchEmployeesService
+from apps.lessons.service import LessonStudentService
 from apps.users.service import UserService
 
 from apps.frontend.config import templates, get_flashed_messages
-
-
 
 
 salary_router = APIRouter()
@@ -30,7 +29,8 @@ async def get_user_salaries(
     user_detail = await UserService.get_by_id(user_id, session)
     
     salaries = await SalaryService.get_salaries_by_user(
-        user_id=user_id,
+        user_id=user_detail.id,
+        branch_id=user.get('branch_id'),
         session=session
     )
 
@@ -40,12 +40,18 @@ async def get_user_salaries(
         session=session
     )
 
-    salary_information = await BranchEmployeesService.get_branch_employee_by_user_and_branch(
+    branch_employee = await BranchEmployeesService.get_branch_employee_by_user_and_branch(
         user_id=user_detail.id,
         branch_id=user.get('branch_id'),
         session=session
     )
 
+    salary_calculation = await LessonStudentService.calculate_available_salary(user_detail.id, user.get('branch_id'), session)
+    salary_information = {
+        "salary_type": branch_employee.salary_type,
+        "base_salary": branch_employee.base_salary,
+        "percentage": branch_employee.percentage,
+    } | salary_calculation
 
     return templates.TemplateResponse(
         request=request,
@@ -55,6 +61,7 @@ async def get_user_salaries(
             "user_detail": user_detail,
             "salaries": salaries,
             "salary_information": salary_information,
+            "branch_employee_id": branch_employee.id,
             "branch_name": branch.name if branch else "N/A",
             "messages": get_flashed_messages(request)
         }
@@ -120,3 +127,67 @@ async def edit_salary_type_view(
         }
     )
 
+
+@salary_router.api_route('/give_salary/{branch_employee_id}', methods=["GET", "POST"], response_class=HTMLResponse, name="salary:give-salary")
+async def give_salary_view(
+    request: Request,
+    session: SessionDependency,
+    branch_employee_id: str,
+    user: dict = Depends(get_current_user_jinja)
+):
+    
+    branch_employee = await BranchEmployeesService.get_by_id(branch_employee_id, session)
+    if not branch_employee:
+        set_flash_message(request, "Branch Employee not found.", "error")
+        return RedirectResponse(
+            url=request.url_for('salary:user-salaries', user_id=user.get('id')),
+            status_code=303
+        )
+    
+    user_detail = await UserService.get_by_id(branch_employee.employee_id, session)
+
+    salary_calculation = await LessonStudentService.calculate_available_salary(
+        user_id=branch_employee.employee_id,
+        branch_id=branch_employee.branch_id,
+        session=session
+    )
+
+    if request.method == "GET":
+        form = SalaryForm()
+        form.amount.data = salary_calculation['available_salary']
+    else:
+        form = SalaryForm(formdata=await request.form())
+
+    if request.method == "POST" and form.validate():
+        
+        try:
+            salary = Salary(
+                employee_id=branch_employee.employee_id,
+                manager_id=user['id'],
+                amount=form.amount.data,
+                bonus=form.amount.data,
+                appr_emp=True,
+                appr_man=True
+            )
+            new_salary = await SalaryService.create(salary, session)
+            set_flash_message(request, "Salary gived successfully", "success")
+        except Exception as e:
+            set_flash_message(request, f"{e}", "error")
+
+        return RedirectResponse(
+            url=request.url_for('salary:user-salaries', user_id=user_detail.id),
+            status_code=303
+        )
+    
+
+    return templates.TemplateResponse(
+        request=request,
+        name="salary/give_salary.html",
+        context={
+            "user": user,
+            "user_detail": user_detail,
+            "form": form,
+            "branch_employee": branch_employee,
+            "messages": get_flashed_messages(request)
+        }
+    )

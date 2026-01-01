@@ -2,14 +2,16 @@ from ast import List
 from datetime import date
 from decimal import Decimal
 import random
-from sqlmodel import select
+from sqlmodel import func, select
 from sqlalchemy.orm import selectinload
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
+from apps.group.groups.models import Group
 from apps.group.groups.service import GroupService
 from apps.group.studentgroup.service import DiscountStudentGroupService, StudentGroupService
+from apps.hr.service import BranchEmployeesService
 from apps.service import BaseService
-from apps.types import AttendanceType
+from apps.types import AttendanceType, SalaryTypes
 from apps.errors import ResourceNotFound
 from apps.users.service import UserService
 
@@ -200,6 +202,56 @@ class LessonStudentService(
             lesson.made = True
         await session.commit()
 
+    
+    @classmethod
+    async def calculate_salary_by_type(
+        cls,
+        user_id: str,
+        branch_id: str,
+        paid: bool,
+        session: SessionDependency
+    ) -> int:
+        
+        statement = (
+            select(func.coalesce(func.sum(LessonStudents.amount), 0))
+            .select_from(LessonStudents)
+            .join(Lessons, Lessons.id == LessonStudents.lesson_id)
+            .join(Group, Lessons.group_id == Group.id)
+            .where(Group.branch_id == branch_id)
+            .where(Lessons.teacher_id == user_id)
+            .where(Lessons.bonus == False)
+            .where(LessonStudents.gived_teacher == False)
+            .where(LessonStudents.paid == paid)
+        )
+
+        total = await session.exec(statement)
+        total = total.one()
+        return int(total)
+
+    @classmethod
+    async def calculate_available_salary(
+        cls,
+        user_id: str,
+        branch_id: str,
+        session: SessionDependency
+    ) -> dict[str, int]:
+        
+        students_paid = await cls.calculate_salary_by_type(user_id, branch_id, True, session)
+        students_unpaid = await cls.calculate_salary_by_type(user_id, branch_id, False, session)
+        available_salary = 0
+
+        branch_employee = await BranchEmployeesService.get_branch_employee_by_user_and_branch(user_id, branch_id, session)
+        
+        if branch_employee.salary_type == SalaryTypes.FIXED:
+            available_salary = int(branch_employee.base_salary)
+        elif branch_employee.salary_type == SalaryTypes.PERCENTAGE and branch_employee.percentage >= 0:
+            available_salary = int((students_paid or 0) * (branch_employee.percentage / 100)) + int(branch_employee.base_salary)
+        
+        return {
+            "students_paid": students_paid,
+            "students_unpaid": students_unpaid,
+            "available_salary": available_salary
+        }
 
 class AttendanceService:
 

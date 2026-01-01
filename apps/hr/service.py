@@ -3,7 +3,6 @@ from apps.branch.models import Branch
 from apps.db.commands import custom_delete, custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.service import BaseService
-from sqlalchemy.orm import selectinload
 
 from apps.types import SalaryTypes, UserTypes
 from apps.users.models import Users
@@ -192,7 +191,7 @@ class BranchEmployeesService(
         created_branch_employee = await super().create(obj_in, session)
 
         return created_branch_employee
-    
+
     
 
 class WorkDaysService(

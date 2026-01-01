@@ -1,15 +1,11 @@
-from sqlmodel import select
-from sqlalchemy.exc import IntegrityError
-from fastapi import HTTPException, status
 from apps.branch.models import Branch
-from apps.branch.service import BranchService
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.errors import ResourceNotFound
 from apps.hr.models import BranchEmployees
 from apps.service import BaseService
 from apps.types import ExpenseCategory, InvoiceTypes
-from apps.users.models import Users
+
 from .schemas import (
     InvoiceCreateSchema,
     InvoiceReadSchema,
@@ -96,6 +92,16 @@ class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema])
 
 
     @classmethod
+    async def create(
+        cls,
+        obj_in: SalaryCreateSchema,
+        session: SessionDependency
+    ) -> Salary:
+        
+        manager = 1
+
+
+    @classmethod
     async def get_salaries_by_branch_employee(
         cls,
         branch_employee_id: str,
@@ -117,20 +123,21 @@ class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema])
     async def get_salaries_by_user(
         cls,
         user_id: str,
+        branch_id: str,
         session: SessionDependency
     ) -> list[SalaryReadSchema]:
         
         statement = (
             custom_select(Salary, None)
             .where(Salary.employee_id == user_id)
+            .where(Salary.branch_id == branch_id)
             .limit(6)
         )
 
         salaries = await session.exec(statement)
 
         return salaries.all()
-    
-
+         
 
 
 class ExpenseService(BaseService[Expense, ExpenseCreateSchema, ExpenseUpdateSchema]):

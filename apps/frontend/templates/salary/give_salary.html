@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}  
+<form class="p-6 space-y-4" method="post" action="{{ url_for('salary:give-salary', branch_employee_id=branch_employee.id) }}">
+
+    {% include 'form.html' %}
+
+</form>
+
+
+{% endblock %}
