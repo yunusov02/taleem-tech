@@ -61,7 +61,8 @@ async def get_all_groups(
             "form": form,
             "week_days": [(d.value, d.name.title()) for d in WeekDays],
             "item": "Group",
-            "messages": get_flashed_messages(request)
+            "messages": get_flashed_messages(request),
+            "commons": commons
         }
     )
 

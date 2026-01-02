@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Optional
 import uuid
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -38,6 +39,9 @@ class SalaryBaseSchema(BaseModel):
     appr_emp: bool = False
     appr_man: bool = False
     amount: int
+    bonus: Optional[int] = 0
+
+    branch_id: uuid.UUID
 
 
 class SalaryCreateSchema(SalaryBaseSchema):
@@ -62,13 +66,17 @@ class SalaryReadSchema(BaseModel):
 
 class SalaryUpdateSchema(SalaryBaseSchema):
 
-    pass
+    appr_emp: bool = False
+    appr_man: bool = False
+    amount: int
+    bonus: Optional[int] = 0
 
 
 class SalaryDetailSchema(BaseModel):
     id: uuid.UUID
     employee: UserReadOnlySchema
     manager: UserReadOnlySchema
+    branch: BranchOnlyReadSchema
 
     appr_emp: bool = False
     appr_man: bool = False

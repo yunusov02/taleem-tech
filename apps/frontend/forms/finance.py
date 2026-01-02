@@ -63,7 +63,7 @@ class ExpenseForm(Form):
 class SalaryForm(Form):
     amount = IntegerField(
         "Salary Amount",
-        validators=[DataRequired(), NumberRange(min=0)],
+        validators=[InputRequired(), NumberRange(min=0)],
     )
 
     bonus = IntegerField(

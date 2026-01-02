@@ -1,7 +1,9 @@
+from fastapi import HTTPException, status
 from sqlmodel import select
 from apps.branch.models import Branch
 from apps.db.commands import custom_delete, custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
+from apps.salary_calculator import SalaryCalculator
 from apps.service import BaseService
 
 from apps.types import SalaryTypes, UserTypes
@@ -171,6 +173,24 @@ class BranchEmployeesService(
         session: SessionDependency
     ) -> BranchEmployees | None:
         
+        branch_employee = await cls.get_by_id(obj_id=obj_id, session=session)
+
+        if branch_employee is None:
+            raise HTTPException(status_code=404, detail="Branch Employee not Found")
+        
+        salary_calculation = await SalaryCalculator.calculate_available_salary(
+            user_id=branch_employee.employee_id,
+            branch_id=branch_employee.branch_id,
+            salary_type=branch_employee.salary_type,
+            base_salary=branch_employee.base_salary,
+            percentage=branch_employee.percentage,
+            session=session
+        )
+
+        if salary_calculation['students_paid'] > 0 or salary_calculation['students_unpaid'] > 0:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, 
+                                detail="To change salary information there should be no debs")
+        
         if obj_in.salary_type == SalaryTypes.FIXED:
             obj_in.percentage = 0
 
@@ -187,7 +207,10 @@ class BranchEmployeesService(
     ):
         if obj_in.salary_type == SalaryTypes.FIXED:
             obj_in.percentage = 0
-        
+
+        if obj_in.salary_type == SalaryTypes.PERCENTAGE and obj_in.percentage <= 0:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Percentage should be valid")
+
         created_branch_employee = await super().create(obj_in, session)
 
         return created_branch_employee

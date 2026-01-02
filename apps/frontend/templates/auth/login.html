@@ -6,7 +6,7 @@
         <div class="max-w-[480px] w-full">
             <div class="p-6 sm:p-8 rounded-2xl bg-white border border-gray-200 shadow-sm">
                 <h1 class="text-slate-900 text-center text-3xl font-semibold">Login</h1>
-                <form class="mt-12 space-y-6" action="/login" method="post">
+                <form class="mt-12 space-y-6" method="post" action="{{ url_for('auth:login') }}">
                     <div>
                         <label class="text-slate-900 text-sm font-medium mb-2 block">Username</label>
                         <div class="relative flex items-center">

@@ -53,6 +53,7 @@ async def get_all_payments(
             "payments": payments,
             "messages": get_flashed_messages(request),
             "payment_types": [(pt.value, pt.name.replace("_", " ").title()) for pt in PaymentTypes],
+            "commons": commons
         },
     )
 

@@ -3,7 +3,7 @@
 
 {% block form %}
 
-<form class="p-6 space-y-4" method="post" action="users/create">
+<form class="p-6 space-y-4" method="post" action="{{ url_for('user:user-create') }}">
     {% for field in form %}
     <div>
         <label class="block text-sm font-medium text-gray-700">{{ field.label.text }}</label>

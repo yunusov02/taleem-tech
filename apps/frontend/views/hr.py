@@ -63,7 +63,8 @@ async def get_branch_employees(
             "messages": get_flashed_messages(request),
             "titles": [(ut.value, ut.value.replace('_', ' ').title()) for ut in UserTypes],
             "form": form,
-            "item": "Branch Employee"
+            "item": "Branch Employee",
+            "commons": commons
         }
     )
     

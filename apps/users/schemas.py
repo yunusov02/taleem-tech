@@ -43,3 +43,11 @@ class UserReadOnlySchema(BaseModel):
 
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class UserPasswordChangeSchema(BaseModel):
+
+    id: uuid.UUID
+    old_password: str
+    new_password: str
+

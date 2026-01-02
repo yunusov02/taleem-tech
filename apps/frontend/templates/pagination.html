@@ -1,44 +1,35 @@
 <!-- Pagination -->
-<nav class="flex justify-center items-center gap-2 mt-6" aria-label="Pagination">
-  <!-- Previous button -->
-  <button
-    type="button"
-    class="flex items-center justify-center px-3 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none"
-    aria-label="Previous">
-    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-    </svg>
-    <span>Previous</span>
-  </button>
+<nav class="flex justify-center mt-6" aria-label="Pagination">
+  <div class="inline-flex items-center gap-2">
 
-  <!-- Page numbers -->
-  <div class="flex items-center space-x-1">
-    <button
-      type="button"
-      class="px-3 py-2 text-sm font-medium text-white bg-blue-600 border border-blue-600 rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500">
-      1
-    </button>
-    <button
-      type="button"
-      class="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-2 focus:ring-blue-500">
-      2
-    </button>
-    <button
-      type="button"
-      class="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-2 focus:ring-blue-500">
-      3
-    </button>
+    {# Previous #}
+    {% if commons.skip > 0 %}
+      <a
+        href="?skip={{ commons.skip - commons.limit }}&limit={{ commons.limit }}"
+        class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 transition"
+      >
+        ← Previous
+      </a>
+    {% else %}
+      <span
+        class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg cursor-not-allowed"
+      >
+        ← Previous
+      </span>
+    {% endif %}
+
+    {# Current range info (optional but nice) #}
+    <span class="px-3 py-2 text-sm text-gray-600">
+      Showing {{ commons.skip + 1 }} – {{ commons.skip + commons.limit }}
+    </span>
+
+    {# Next #}
+    <a
+      href="?skip={{ commons.skip + commons.limit }}&limit={{ commons.limit }}"
+      class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 transition"
+    >
+      Next →
+    </a>
+
   </div>
-
-  <!-- Next button -->
-  <button
-    type="button"
-    class="flex items-center justify-center px-3 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none"
-    aria-label="Next">
-    <span>Next</span>
-    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-    </svg>
-  </button>
 </nav>
-<!-- End Pagination -->

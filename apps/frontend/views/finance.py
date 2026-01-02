@@ -16,6 +16,7 @@ from apps.frontend.forms.finance import ExpenseForm, InvoiceForm
 
 finance_router = APIRouter()
 
+
 @finance_router.get("/invoices/", response_class=HTMLResponse, name="finance:get-invoices")
 async def get_invoices_view(
     request: Request,
@@ -54,6 +55,7 @@ async def get_invoices_view(
             "form": form,
             "item": "Invoice",
             "messages": get_flashed_messages(request),
+            "commons": commons
         },
     )
 
@@ -217,6 +219,7 @@ async def get_expenses_view(
             "expense_types": [(it.value, it.name.replace('_', ' ').title()) for it in ExpenseCategory],
             "form": ExpenseForm(),
             "messages": get_flashed_messages(request),
+            "commons": commons
         },
     )
 

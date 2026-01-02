@@ -2,14 +2,33 @@
 
 {% block content %}
 
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% include 'users/user_header.html' %}
 
-<div class="container bg-white rounded-2xl">
+        <!-- Enhanced Form Card -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <!-- Form Header -->
+            <div class="bg-gradient-to-r from-blue-500 to-blue-600  00 px-6 sm:px-8 py-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                        <i class="fa-solid fa-repeat text-2xl text-white"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">Switch Branch</h2>
+                        <p class="text-blue-100 text-sm mt-1">Change your current working branch</p>
+                    </div>
+                </div>
+            </div>
 
-    <form class="p-6 space-y-4" method="post" action="{{ url_for('auth:switch-branch') }}">
-        {% include 'form.html' %}
-    </form>
+            <!-- Form Content -->
+            <div class="p-6 sm:p-8">
+
+                <form class="space-y-6" method="post" action="{{ url_for('auth:switch-branch') }}">
+                    {% include 'form.html' %}
+                </form>
+            </div>
+        </div>
 </div>
 
-
 {% endblock %}
-

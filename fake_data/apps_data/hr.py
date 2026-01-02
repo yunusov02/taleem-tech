@@ -34,11 +34,15 @@ async def generate_fake_hr_data():
 
             for branch in branches:
                 for user in users:
+
+                    salary_type = random.choice(list(SalaryTypes))
+                    percentage = random.randint(10, 50) if salary_type == SalaryTypes.PERCENTAGE else 0
+
                     branch_employee = BranchEmployees(
                         employee=user,
-                        salary_type=random.choice(list(SalaryTypes)),
+                        salary_type=salary_type,
                         base_salary=random.randint(1_000_000, 5_000_000),
-                        percentage=0,
+                        percentage=percentage,
                         branch=branch
                     )
                     session.add(branch_employee)

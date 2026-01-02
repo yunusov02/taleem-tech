@@ -48,5 +48,6 @@ async def get_all_debtors(
             "messages": get_flashed_messages(request),
             "debtors": debtors,
             "user": user,
+            "commons": commons
         }
     )

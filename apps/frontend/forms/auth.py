@@ -1,4 +1,6 @@
-from wtforms import Form, SelectField
+from wtforms import Form, SelectField, PasswordField
+from wtforms.validators import DataRequired
+
 
 from apps.branch.service import BranchService
 from apps.dependencies import SessionDependency
@@ -32,3 +34,27 @@ class BranchSwitchForm(Form):
     
 
 
+
+
+
+class ChangePasswordForm(Form):
+
+    old_password = PasswordField("Old Password", validators=[DataRequired()])
+
+    new_password = PasswordField("New Password 1", validators=[DataRequired()])
+    new_password_confirmation = PasswordField("Confirmation", validators=[DataRequired()])
+
+
+    def validate(self, extra_validators = None):
+        rv = super().validate()
+
+        if not rv:
+            return False
+        
+
+        if self.new_password.data != self.new_password_confirmation.data:
+            self.new_password_confirmation.errors.append("Passwords must be same")
+            return False
+        
+        return True
+    

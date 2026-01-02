@@ -1,7 +1,7 @@
 from datetime import datetime
 from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import func, select
+from sqlmodel import func, or_, select
 
 from apps.branch.models import Branch
 from apps.dependencies import SessionDependency, CommonParametersDependency
@@ -77,6 +77,12 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
         statement = (
             select(Student, func.sum(LessonStudents.amount).label("amount"))
             .join(LessonStudents, LessonStudents.student_id == Student.id)
+            .where(
+                or_(
+                    Student.first_name.ilike(f"{commons.q}"),
+                    Student.last_name.ilike(f"{commons.q}")
+                ) if commons.q else True
+            )
             .where(LessonStudents.paid == False)
             .where(Student.branch_id == branch_id)
             .group_by(Student.id)
@@ -101,6 +107,12 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
             select(Student, func.sum(LessonStudents.amount).label("amount"))
             .join(Branch)
             .join(LessonStudents, LessonStudents.student_id == Student.id)
+            .where(
+                or_(
+                    Student.first_name.ilike(f"{commons.q}"),
+                    Student.last_name.ilike(f"{commons.q}")
+                ) if commons.q else True
+            )
             .where(Branch.centre_id == centre_id)
             .where(LessonStudents.paid == False)
             .group_by(Student.id)

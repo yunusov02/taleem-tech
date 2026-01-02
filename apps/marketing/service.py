@@ -33,16 +33,28 @@ class LeadService(BaseService[Leads, LeadCreateSchema, LeadUpdateSchema]):
         active: bool = True # only non-invalid and non-lost leads
     ) -> List[LeadReadSchema]:
         
+        statement = select(Leads).where(
+            cls.model.branch_id == branch_id,
+            cls.model.deleted_at.is_(None),
+        )
+
+        if commons.q:
+            statement = statement.where(cls.model.name.ilike(f"%{commons.q}%"))
+
+        if lead_status is not None:
+            statement = statement.where(cls.model.status == lead_status)
+
+        if active:
+            statement = statement.where(
+                cls.model.invalid.is_(False),
+                cls.model.lost.is_(False),
+            )
+
         statement = (
-            select(Leads)
-            .where(cls.model.branch_id == branch_id)
-            .where(cls.model.name == commons.q if commons.q else True)
-            .where(cls.model.deleted_at == None)
-            .where(cls.model.status == lead_status if lead_status is not None else True)
-            .where(cls.model.invalid == False if active else True)
-            .where(cls.model.lost == False if active else True)
+            statement
             .order_by(func.coalesce(cls.model.updated_at, cls.model.created_at).desc())
-            .offset(commons.skip).limit(commons.limit)
+            .offset(commons.skip)
+            .limit(commons.limit)
         )
 
         leads = await session.exec(statement)
@@ -62,15 +74,30 @@ class LeadService(BaseService[Leads, LeadCreateSchema, LeadUpdateSchema]):
 
         statement = (
             select(Leads)
-            .join(Branch)
-            .where(Branch.centre_id == centre_id)
-            .where(cls.model.name == commons.q if commons.q else True)
-            .where(cls.model.deleted_at == None)
-            .where(cls.model.status == lead_status if lead_status is not None else True)
-            .where(cls.model.invalid == False if active else True)
-            .where(cls.model.lost == False if active else True)
+            .join(Branch, Leads.branch_id == Branch.id)
+            .where(
+                Branch.centre_id == centre_id,
+                cls.model.deleted_at.is_(None),
+            )
+        )
+
+        if commons.q:
+            statement = statement.where(cls.model.name.ilike(f'{commons.q}'))
+
+        if lead_status is not None:
+            statement = statement.where(cls.model.status == lead_status)
+
+        if active:
+            statement = statement.where(
+                cls.model.invalid.is_(False),
+                cls.model.lost.is_(False),
+            )
+
+        statement = (
+            statement
             .order_by(func.coalesce(cls.model.updated_at, cls.model.created_at).desc())
-            .offset(commons.skip).limit(commons.limit)
+            .offset(commons.skip)
+            .limit(commons.limit)
         )
 
         leads = await session.exec(statement)

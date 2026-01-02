@@ -4,10 +4,10 @@ from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
-from apps.frontend.forms.auth import BranchSwitchForm
+from apps.frontend.forms.auth import BranchSwitchForm, ChangePasswordForm
 from apps.frontend.utils import get_flashed_messages, set_flash_message, set_flash_message
 from apps.hr.service import BranchEmployeesService
-from apps.users.schemas import UserReadSchema
+from apps.users.schemas import UserPasswordChangeSchema, UserReadSchema
 from apps.users.service import UserService
 from apps.auth.utils import create_access_token, get_current_user_jinja, verify_password
 from apps.settings import jwt_settings
@@ -16,7 +16,7 @@ from ..config import templates
 
 auth = APIRouter()
 
-@auth.get("/login", response_class=HTMLResponse)
+@auth.get("/login", response_class=HTMLResponse, name="auth:login")
 async def login_page(
     request: Request,
 ):
@@ -31,9 +31,12 @@ async def login_page(
     return templates.TemplateResponse(
         request=request,
         name="auth/login.html",
+        context={
+            "messages": get_flashed_messages(request)
+        }
     )
 
-@auth.post("/login", response_class=HTMLResponse)
+@auth.post("/login", response_class=HTMLResponse, name="auth:login")
 async def login_submit(request: Request, session: SessionDependency):
 
     message = ""
@@ -103,7 +106,9 @@ async def switch_branch(
     session: SessionDependency,
     user: dict = Depends(get_current_user_jinja)
 ):
-         
+    
+    user_detail = await UserService.get_by_id(user['id'], session)
+
     form = await BranchSwitchForm.create(
         session=session,
         centre_id=user['centre_id'], 
@@ -126,7 +131,7 @@ async def switch_branch(
             expires_delta=timedelta(minutes=jwt_settings.ACCESS_TOKEN_EXPIRES_MINUTES)            
         )
 
-        response = RedirectResponse(url=request.url_for("user:user-profile"), status_code=status.HTTP_303_SEE_OTHER)
+        response = RedirectResponse(url=request.url_for("user:user-detail", user_id=user['id']), status_code=status.HTTP_303_SEE_OTHER)
         
         # Delete old token if exists
         response.delete_cookie("access_token")
@@ -151,7 +156,67 @@ async def switch_branch(
         context={
             "form": form,
             "user": user,
+            "user_detail": user_detail,
             "messages": get_flashed_messages(request)
             }
+    )
+
+
+
+@auth.api_route('/change-password/', response_class=HTMLResponse, methods=["GET", "POST"], name="auth:change-password")
+async def change_password(
+    request: Request,
+    session: SessionDependency,
+    user: dict = Depends(get_current_user_jinja)
+):
+    
+    if isinstance(user, RedirectResponse):
+        return user
+    
+    user_detail = await UserService.get_by_id(user['id'], session)
+
+    if request.method == "GET":
+        form = ChangePasswordForm()
+    else:
+        form = ChangePasswordForm(formdata=await request.form())
+
+    if request.method == "POST" and form.validate():        
+
+        try:
+            data = UserPasswordChangeSchema(
+                id=user['id'],
+                old_password=form.old_password.data,
+                new_password=form.new_password.data
+            )
+            user = await UserService.change_password(data, session)
+            set_flash_message(request, "Password Changed successfully", "success")
+
+            response = RedirectResponse(
+                url=request.url_for('auth:login'),
+                status_code=303
+            )
+
+            response.delete_cookie("access_token")
+
+            return response
+
+        except Exception as e:
+            set_flash_message(request, f"{e}", "error")
+
+        return RedirectResponse(
+            url=request.url_for('auth:change-password'),
+            status_code=303
+        )
+    
+
+    return templates.TemplateResponse(
+        request=request,
+        name="auth/reset_password.html",
+        context={
+            "user": user,
+            "form": form,
+            "user_detail": user_detail,
+            "messages": get_flashed_messages(request)
+        }
     )
 

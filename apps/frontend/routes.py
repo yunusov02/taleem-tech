@@ -20,7 +20,7 @@ from .views.salaries import salary_router
 
 views_router = APIRouter()
 
-views_router.include_router(auth_router)
+views_router.include_router(auth_router, prefix="/auth")
 
 # CORE
 views_router.include_router(branch_router, prefix="/branchs")
@@ -39,4 +39,4 @@ views_router.include_router(hr_router)
 views_router.include_router(attendance_router, prefix="/attendance")
 views_router.include_router(lead_router, prefix="/leads")
 views_router.include_router(finance_router, prefix="/finance")
-views_router.include_router(salary_router, prefix="/salaries")
+views_router.include_router(salary_router)

@@ -14,7 +14,7 @@ from apps.group.studentgroup.models import StudentGroup
 from apps.group.studentgroup.service import StudentGroupService
 from apps.lessons.models import LessonStudents, Lessons
 from apps.lessons.service import LessonsService
-from apps.types import WeekDays, AttendanceType
+from apps.types import PaymentTypes, WeekDays, AttendanceType, GroupPaymentTypes
 
 faker = Faker()
 
@@ -61,12 +61,21 @@ async def generate_fake_lessons():
                     )).all()
 
                     for sg in student_groups:
+                        flag = group.payment_type == GroupPaymentTypes.FREE or lesson.bonus == True 
+                        
+                        paid = True if  flag else choice([True, False])
+                        amount = 0 if flag else Decimal(group.amount / 12).quantize(Decimal('0.01'))
+                        gived_teacher = flag
+
+
                         session.add(LessonStudents(
                             lesson_id=lesson.id,
                             student_id=sg.student_id,
                             here=choice(list(AttendanceType)),
-                            amount=Decimal(group.amount / 12).quantize(Decimal('0.01')),
-                            paid=choice([True, False])
+                            amount=amount,
+                            paid=paid,
+                            gived_teacher=gived_teacher
+
                         ))
                     
         await session.commit()

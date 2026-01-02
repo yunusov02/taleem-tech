@@ -1,4 +1,3 @@
-from ast import List
 from typing import Optional
 from fastapi import APIRouter, Depends, Request, HTTPException, status
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -51,7 +50,7 @@ async def get_all_students(
         )
     else:
         students = await StudentService.get_students_by_centre(
-            centre=user['centre_id'],
+            centre_id=user['centre_id'],
             session=session,
             commons=commons,
             status=status
@@ -65,10 +64,12 @@ async def get_all_students(
         context= {
             "messages": get_flashed_messages(request),
             "students": students,
+            "count": 234, # get from redis
             "user": user,
             "item": "Student",
             "form": form,
             "student_statuses": [(st.value, st.name.replace("_", " ").title()) for st in StudentType],
+            "commons": commons
         }
     )
 

@@ -46,7 +46,8 @@ async def get_user_salaries(
         session=session
     )
 
-    salary_calculation = await LessonStudentService.calculate_available_salary(user_detail.id, user.get('branch_id'), session)
+    salary_calculation = await SalaryService.get_available_salary(branch_employee.employee.id, branch_employee.branch.id, session)
+
     salary_information = {
         "salary_type": branch_employee.salary_type,
         "base_salary": branch_employee.base_salary,
@@ -91,8 +92,8 @@ async def edit_salary_type_view(
     else:
         form = await SalaryTypeChangeForm.create(formdata=await request.form())
 
-    if request.method == "POST" and form.validate():
-        
+    if request.method == "POST" and form.validate():        
+
         try:
             percentage = form.percentage.data if form.percentage.data else 0
             
@@ -146,7 +147,7 @@ async def give_salary_view(
     
     user_detail = await UserService.get_by_id(branch_employee.employee_id, session)
 
-    salary_calculation = await LessonStudentService.calculate_available_salary(
+    salary_calculation = await SalaryService.get_available_salary(
         user_id=branch_employee.employee_id,
         branch_id=branch_employee.branch_id,
         session=session
@@ -155,6 +156,7 @@ async def give_salary_view(
     if request.method == "GET":
         form = SalaryForm()
         form.amount.data = salary_calculation['available_salary']
+        form.bonus.data = branch_employee.base_salary
     else:
         form = SalaryForm(formdata=await request.form())
 
@@ -164,8 +166,9 @@ async def give_salary_view(
             salary = Salary(
                 employee_id=branch_employee.employee_id,
                 manager_id=user['id'],
+                branch_id=user.get('branch_id'),
                 amount=form.amount.data,
-                bonus=form.amount.data,
+                bonus=form.bonus.data,
                 appr_emp=True,
                 appr_man=True
             )
@@ -191,3 +194,4 @@ async def give_salary_view(
             "messages": get_flashed_messages(request)
         }
     )
+

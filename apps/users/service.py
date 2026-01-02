@@ -2,10 +2,11 @@ from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from apps.db.commands import custom_select, custom_update, custom_delete
 from apps.dependencies import SessionDependency, CommonParametersDependency
+from apps.errors import ResourceNotFound
 from apps.settings import pwd_context
 from apps.service import BaseService
 from .models import Users
-from .schemas import UserCreateSchema, UserUpdateSchema, UserReadSchema
+from .schemas import UserCreateSchema, UserPasswordChangeSchema, UserUpdateSchema, UserReadSchema
 from apps.types import UserTypes
 
 
@@ -110,3 +111,35 @@ class UserService(BaseService[Users, UserCreateSchema, UserUpdateSchema]):
     @classmethod
     def get_password_hash(cls, password: str) -> str:
         return pwd_context.hash(password)
+
+
+    @classmethod   
+    def verify_password(cls, plain_password: str, hashed_password: str) -> bool:
+        """Verify a plaintext password against a hashed password."""
+        return pwd_context.verify(plain_password, hashed_password)
+
+
+    @classmethod
+    async def change_password(
+        cls,
+        data: UserPasswordChangeSchema,
+        session: SessionDependency
+    ) -> Users:
+        
+        user = await cls.get_by_id(data.id, session)
+
+        if user is None:
+            raise ResourceNotFound("User")
+        
+        if not cls.verify_password(plain_password=data.old_password, hashed_password=user.password_hash):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Password didn't match")
+        
+        if cls.verify_password(plain_password=data.new_password, hashed_password=user.password_hash):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="New password cannot be same as old password")
+
+        
+        user.password_hash = cls.get_password_hash(data.new_password)
+
+        return await super().update(user.id, user, session)
+    
+

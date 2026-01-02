@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import update
+from sqlmodel import select, update, or_
 from apps.branch.models import Branch
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
@@ -46,12 +46,21 @@ class PaymentService(
         payment_type: PaymentTypes | None
     ) -> list[PaymentReadSchema]:
         
-        statement = custom_select(
-            Payment, 
-            commons, 
-            Payment.branch_id == branch_id, 
-            Payment.type == payment_type if payment_type is not None else True
-        )
+        statement = (
+            select(cls.model)
+            .join(Student)
+            .where(cls.model.branch_id == branch_id)
+            .where(cls.model.type == payment_type if payment_type is not None else True)
+            .where(
+                or_(
+                    Student.first_name.ilike(f"{commons.q}"), 
+                    Student.last_name.ilike(f"{commons.q}")
+                ) if commons.q else True
+            )
+            .where(cls.model.deleted_at == None)
+            .offset(commons.skip)
+            .limit(commons.limit)
+        )    
 
         payments = await session.exec(statement)
 
@@ -61,17 +70,28 @@ class PaymentService(
     @classmethod
     async def get_payments_by_centre(
         cls,
-        centre_id,
+        centre_id: str,
         session: SessionDependency,
         commons: CommonParametersDependency,
         payment_type: PaymentTypes | None
     ) -> list[PaymentReadSchema]:
         
         statement = (
-            custom_select(Payment, commons, Payment.type == payment_type if payment_type is not None else True)
+            select(cls.model)
+            .join(Student)
             .join(Branch)
             .where(Branch.centre_id == centre_id)
-        )
+            .where(cls.model.type == payment_type if payment_type is not None else True)
+            .where(
+                or_(
+                    Student.first_name.ilike(f"{commons.q}"), 
+                    Student.last_name.ilike(f"{commons.q}")
+                ) if commons.q else True
+            )
+            .where(cls.model.deleted_at == None)
+            .offset(commons.skip)
+            .limit(commons.limit)
+        )   
 
         payments = await session.exec(statement)
         

@@ -104,6 +104,7 @@ async def get_lead_list(
             "item": "Lead",
             "messages": get_flashed_messages(request),
             "lead_statuses": [(status.value, status.value.replace('_', ' ').title()) for status in LeadStatus],
+            "commons": commons
         }
     )
 

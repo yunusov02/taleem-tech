@@ -1,10 +1,13 @@
+from fastapi import HTTPException, status
 from apps.branch.models import Branch
 from apps.db.commands import custom_select
 from apps.dependencies import CommonParametersDependency, SessionDependency
 from apps.errors import ResourceNotFound
 from apps.hr.models import BranchEmployees
+from apps.hr.service import BranchEmployeesService
+from apps.salary_calculator import SalaryCalculator
 from apps.service import BaseService
-from apps.types import ExpenseCategory, InvoiceTypes
+from apps.types import ExpenseCategory, InvoiceTypes, SalaryTypes
 
 from .schemas import (
     InvoiceCreateSchema,
@@ -98,8 +101,40 @@ class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema])
         session: SessionDependency
     ) -> Salary:
         
-        manager = 1
+        branch_employee = await BranchEmployeesService.get_branch_employee_by_user_and_branch(
+            user_id=obj_in.employee_id,
+            branch_id=obj_in.branch_id,
+            session=session
+        )
 
+        salary_calculation = await SalaryCalculator.calculate_available_salary(
+            user_id=obj_in.employee_id,
+            branch_id=obj_in.branch_id,
+            salary_type=branch_employee.salary_type,
+            base_salary=branch_employee.base_salary,
+            percentage=branch_employee.percentage,
+            session=session
+        )
+        
+        available_salary = salary_calculation['available_salary']
+
+        if branch_employee.salary_type == SalaryTypes.FIXED:
+            obj_in.amount = 0
+        elif branch_employee.salary_type == SalaryTypes.PERCENTAGE:
+
+            if available_salary == 0:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Don't give salary for 0 salary")
+
+            if obj_in.amount < available_salary:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f'Salary should be at least {available_salary}')
+        
+        salary = await super().create(obj_in, session)
+
+        return salary
+        
+
+
+        
 
     @classmethod
     async def get_salaries_by_branch_employee(
@@ -138,6 +173,28 @@ class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema])
 
         return salaries.all()
          
+    
+    @classmethod
+    async def get_available_salary(
+        cls,
+        user_id: str,
+        branch_id: str,
+        session: SessionDependency
+    ) -> dict[str, int]:
+
+        branch_employee = await BranchEmployeesService.get_branch_employee_by_user_and_branch(user_id, branch_id, session)
+
+        salary = await SalaryCalculator.calculate_available_salary(
+            user_id=user_id,
+            branch_id=branch_id,
+            salary_type=branch_employee.salary_type,
+            base_salary=branch_employee.base_salary,
+            percentage=branch_employee.percentage,
+            session=session
+        )
+
+        return salary
+
 
 
 class ExpenseService(BaseService[Expense, ExpenseCreateSchema, ExpenseUpdateSchema]):
