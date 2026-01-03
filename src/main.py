@@ -1,9 +1,9 @@
 from fastapi import FastAPI
 
 from src.admin_setup import admin_setup
+from src.core.routes import API_PREFIX, api_router
 from src.frontend_setup import frontend_setup
 from src.middleware_setup import register_middleware
-from src.core.routes import API_PREFIX, api_router
 
 app = FastAPI(
     title="The Taleem ERP",

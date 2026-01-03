@@ -1,3 +1,4 @@
+from datetime import datetime
 from fastapi import HTTPException, status
 
 from src.apps.branch.models import Branch
@@ -151,7 +152,18 @@ class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema])
     async def update(
         cls, obj_id: str,  obj_in: SalaryUpdateSchema, session: SessionDependency
     ) -> Salary:
-        
+
+        salary = await cls.get_by_id(obj_id, session)
+        if not salary:
+            raise ResourceNotFound("Salary")
+
+        today = datetime.now().date()
+        if salary.created_at.date() != today:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Salary can only be updated on the same day it was created.",
+            )
+
         # obj_in = await cls.checker(obj_in, session)
 
         salary = await super().update(obj_id, obj_in, session)
