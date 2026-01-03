@@ -206,3 +206,80 @@ async def give_salary_view(
             "messages": get_flashed_messages(request),
         },
     )
+
+
+@salary_router.api_route(
+    "/update/{salary_id}",
+    methods=["GET", "POST"],
+    response_class=HTMLResponse,
+    name="salary:update-salary",
+)
+async def update_salary_view(
+    request: Request,
+    session: SessionDependency,
+    salary_id: str,
+    user: dict = Depends(get_current_user_jinja),
+):
+
+    salary = await SalaryService.get_by_id(salary_id, session)
+    if not salary:
+        set_flash_message(request, "Salary not found.", "error")
+        return RedirectResponse(
+            url=request.url_for("salary:user-salaries", user_id=user.get("id")),
+            status_code=303,
+        )
+    branch_employee = await BranchEmployeesService.get_branch_employee_by_user_and_branch(
+        user_id=salary.employee_id,
+        branch_id=salary.branch_id,
+        session=session,
+    )
+
+    if not branch_employee:
+        set_flash_message(request, "Branch Employee not found.", "error")
+        return RedirectResponse(
+            url=request.url_for("salary:user-salaries", user_id=user.get("id")),
+            status_code=303,
+        )
+    
+    user_detail = await UserService.get_by_id(branch_employee.employee.id, session)
+
+    if request.method == "GET":
+        form = SalaryForm(obj=salary)
+    else:
+        form = SalaryForm(formdata=await request.form())
+
+    if request.method == "POST" and form.validate():
+
+        try:
+            salary = Salary(
+                employee_id=branch_employee.employee.id,
+                manager_id=user["id"],
+                branch_id=user.get("branch_id"),
+                amount=form.amount.data,
+                bonus=form.bonus.data,
+                appr_emp=True,
+                appr_man=True,
+            )
+
+            updated_salary = await SalaryService.update(salary_id, salary, session)
+            set_flash_message(request, "Salary updated successfully", "success")
+        except Exception as e:
+            set_flash_message(request, f"{e}", "error")
+
+        return RedirectResponse(
+            url=request.url_for("salary:user-salaries", user_id=user_detail.id),
+            status_code=303,
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="salary/update_salary.html",
+        context={
+            "user": user,
+            "user_detail": user_detail,
+            "form": form,
+            "branch_employee": branch_employee,
+            "messages": get_flashed_messages(request),
+            "salary_id": salary_id,
+        },
+    )

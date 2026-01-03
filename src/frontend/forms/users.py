@@ -63,7 +63,7 @@ class BranchEmployeeForm(Form):
         formdata=None,
     ):
 
-        from apps.hr.service import BranchEmployeesService
+        from src.apps.hr.service import BranchEmployeesService
 
         # Create empty form first
         form = cls(formdata=formdata)

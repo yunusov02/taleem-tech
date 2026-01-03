@@ -87,17 +87,24 @@ class InvoiceService(BaseService[Invoice, InvoiceCreateSchema, InvoiceUpdateSche
 class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema]):
     model = Salary
 
-    @classmethod
-    async def create(
-        cls, obj_in: SalaryCreateSchema, session: SessionDependency
-    ) -> Salary:
 
+    @staticmethod
+    async def checker(
+        obj_in: SalaryCreateSchema | SalaryUpdateSchema,
+        session: SessionDependency,
+    ):
         branch_employee = (
             await BranchEmployeesService.get_branch_employee_by_user_and_branch(
                 user_id=obj_in.employee_id, branch_id=obj_in.branch_id, session=session
             )
         )
 
+        if not branch_employee:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Employee is not assigned to this branch",
+            )
+        
         salary_calculation = await SalaryCalculator.calculate_available_salary(
             user_id=obj_in.employee_id,
             branch_id=obj_in.branch_id,
@@ -124,8 +131,30 @@ class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema])
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=f"Salary should be at least {available_salary}",
                 )
+            
+        return obj_in
+            
+
+    @classmethod
+    async def create(
+        cls, obj_in: SalaryCreateSchema, session: SessionDependency
+    ) -> Salary:
+
+        obj_in = await cls.checker(obj_in, session)       
 
         salary = await super().create(obj_in, session)
+
+        return salary
+    
+
+    @classmethod
+    async def update(
+        cls, obj_id: str,  obj_in: SalaryUpdateSchema, session: SessionDependency
+    ) -> Salary:
+        
+        # obj_in = await cls.checker(obj_in, session)
+
+        salary = await super().update(obj_id, obj_in, session)
 
         return salary
 
