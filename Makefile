@@ -4,7 +4,7 @@ UVICORN = $(VENV_DIR)/bin/uvicorn
 
 
 run:
-	$(UVICORN) main:app --reload --host localhost --port 8000
+	$(UVICORN)  src.main:app --reload --host localhost --port 8000
 
 
 initialize_alemic:

@@ -6,7 +6,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
-from apps.settings import settings
+from src.core.settings import settings
 from sqlmodel import SQLModel
 
 # this is the Alembic Config object, which provides
@@ -25,19 +25,19 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 
-from apps.centre.models import Centre
-from apps.branch.models import Branch
-from apps.room.models import Room
-from apps.course.models import Course, Curriculum
-from apps.users.models import Users
-from apps.student.models import Student, StudentInfo
-from apps.group.groups.models import Group, GroupTimes
-from apps.group.studentgroup.models import StudentGroup, DiscountStudentGroup
-from apps.lessons.models import Lessons, LessonStudents
-from apps.hr.models import BranchEmployees, WorkDays, Attendance
-from apps.finance.models import Invoice, Salary, Expense
-from apps.marketing.models import Leads, LeadLifeCycle
-from apps.payments.payment.models import Payment
+from src.apps.centre.models import Centre
+from src.apps.branch.models import Branch
+from src.apps.room.models import Room
+from src.apps.course.models import Course, Curriculum
+from src.apps.users.models import Users
+from src.apps.student.models import Student, StudentInfo
+from src.apps.group.groups.models import Group, GroupTimes
+from src.apps.group.studentgroup.models import StudentGroup, DiscountStudentGroup
+from src.apps.lessons.models import Lessons, LessonStudents
+from src.apps.hr.models import BranchEmployees, WorkDays, Attendance
+from src.apps.finance.models import Invoice, Salary, Expense
+from src.apps.marketing.models import Leads, LeadLifeCycle
+from src.apps.payments.payment.models import Payment
 
 
 target_metadata = SQLModel.metadata
