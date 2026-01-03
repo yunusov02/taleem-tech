@@ -4,8 +4,9 @@ from datetime import date
 from decimal import Decimal
 
 from sqlalchemy.orm import selectinload
-from sqlmodel import select
+from sqlmodel import and_, desc, func, select
 
+from src.apps.student.models import Student
 from src.apps.users.service import UserService
 from src.apps.group.groups.service import GroupService
 from src.apps.group.studentgroup.service import (
@@ -15,7 +16,7 @@ from src.apps.group.studentgroup.service import (
 from src.core.dependencies import CommonParametersDependency, SessionDependency
 from src.core.errors import ResourceNotFound
 from src.core.service import BaseService
-from src.core.types import AttendanceType
+from src.core.types import AttendanceType, GroupPaymentTypes, PaymentTypes, PaymentTypes
 from src.db.commands import custom_select
 
 from .models import Lessons, LessonStudents
@@ -37,23 +38,50 @@ class LessonsService(BaseService[Lessons, LessonCreateSchema, LessonUpdateSchema
         cls,
         session: SessionDependency,
     ) -> None:
-        """
-        Every day at 01:00 generate lessons for groups that have lessons on that day of the week.
-        Returns:
-            True if lessons were generated, False otherwise.
-        """
 
         groups = await GroupService.get_groups_by_current_day(session=session)
 
         created: list[Lessons] = []
 
+        today = date.today()
+
         for group in groups:
+            
+            exists_stmt = (
+                select(func.count())
+                .select_from(cls.model)
+                .where(cls.model.group_id == group.id)
+                .where(cls.model.lesson_date == today)
+                .where(cls.model.deleted_at == None)
+            )
+
+            exists_count = (await session.exec(exists_stmt)).scalar_one()
+            if exists_count > 0:
+                continue
+
+            bonus = False
+
+            if group.payment_type == GroupPaymentTypes.FREE:
+                bonus = True
+            else:
+                total_stmt = (
+                    select(func.count())
+                    .select_from(cls.model)
+                    .where(cls.model.group_id == group.id)
+                    .where(cls.model.deleted_at == None)
+                )
+
+                total_lessons = (await session.exec(total_stmt)).scalar_one()
+
+                bonus = total_lessons >= 12
+
             lesson_obj = cls.model(
                 group_id=group.id,
                 teacher_id=group.teacher_id,
                 author_id=group.author_id,
                 curriculum_id=None,
-                bonus=False,
+                lesson_date=today,
+                bonus=bonus,
             )
 
             session.add(lesson_obj)
@@ -63,6 +91,8 @@ class LessonsService(BaseService[Lessons, LessonCreateSchema, LessonUpdateSchema
 
         for lesson in created:
             await session.refresh(lesson)
+
+        print(f"Generated {len(created)} lessons for today.")
 
     @classmethod
     async def get_unmade_lessons(
@@ -102,6 +132,8 @@ class LessonsService(BaseService[Lessons, LessonCreateSchema, LessonUpdateSchema
         cls,
         group_id: str,
         session: SessionDependency,
+        start_date: date | None = None,
+        end_date: date | None = None,
     ) -> list[Lessons] | None:
 
         statement = (
@@ -112,6 +144,15 @@ class LessonsService(BaseService[Lessons, LessonCreateSchema, LessonUpdateSchema
             .order_by(cls.model.lesson_date)
         )
 
+        if start_date is not None:
+            statement = statement.where(cls.model.lesson_date >= start_date)
+
+        if end_date is not None:
+            statement = statement.where(cls.model.lesson_date <= end_date)
+
+        if start_date is None and end_date is None:
+            statement = statement.order_by(desc(cls.model.lesson_date)).limit(12)
+        
         results = await session.exec(statement)
         return results.all()
 
@@ -203,6 +244,42 @@ class LessonStudentService(
         await session.commit()
 
 
+    @classmethod
+    async def pay_for_unpaid_lessons(cls, session: SessionDependency) -> None:
+
+        lesson_students = (await session.exec(
+            select(cls.model)
+            .where(cls.model.paid == False)
+            .where(cls.model.deleted_at == None)
+            .where(cls.model.amount > 0)
+        )).all()
+
+        student_ids = {ls.student_id for ls in lesson_students}
+
+        students = (await session.exec(
+            select(Student)
+            .where(Student.id.in_(student_ids))
+        )).all()
+
+        student_map = {s.id: s for s in students}
+
+        for lesson_student in lesson_students:
+            student = student_map.get(lesson_student.student_id)
+            if not student:
+                continue
+
+            if student.balance >= lesson_student.amount:
+                student.balance -= lesson_student.amount
+                lesson_student.paid = True
+                session.add(student)
+                session.add(lesson_student)
+
+        await session.commit()
+
+        print("Paid for unpaid lessons.")
+
+
+
 class AttendanceService:
 
     @classmethod
@@ -262,8 +339,8 @@ class AttendanceService:
                     student_id=student_attendance.student_id,
                     here=student_attendance.here,
                     amount=amount,
-                    paid=False,
-                    gived_teacher=False,
+                    paid=True if amount == 0 else False,
+                    gived_teacher=True if amount == 0 else False,
                 )
 
                 session.add(new_lesson_student)
@@ -346,7 +423,8 @@ class AttendanceService:
         lessons = await LessonsService.get_lessons_by_group(
             group_id=group_id,
             session=session,
-            # add date filtering later
+            start_date=start_date,
+            end_date=end_date
         )
 
         attendance_table = {
@@ -423,6 +501,8 @@ class AttendanceService:
 
         return attendance_table
 
+
+
     @classmethod
     async def get_student_attendance_table(
         cls,
@@ -434,48 +514,59 @@ class AttendanceService:
 
         statement = (
             select(LessonStudents)
+            .join(LessonStudents.lesson)
             .options(selectinload(LessonStudents.lesson).selectinload(Lessons.group))
             .where(LessonStudents.student_id == student_id)
             .where(LessonStudents.deleted_at == None)
         )
 
         # Apply date filters if provided
-        if start_date:
-            statement = statement.where(LessonStudents.lesson.lesson_date >= start_date)
-        if end_date:
-            statement = statement.where(LessonStudents.lesson.lesson_date <= end_date)
+        if start_date and end_date:
+            statement = statement.where(
+                and_(
+                    Lessons.lesson_date >= start_date,
+                    Lessons.lesson_date <= end_date
+                )
+            )
+        elif start_date:
+            statement = statement.where(Lessons.lesson_date >= start_date)
+        elif end_date:
+            statement = statement.where(Lessons.lesson_date <= end_date)
+        else:
+            statement = statement.order_by(desc(Lessons.lesson_date)).limit(12)
 
         results = await session.exec(statement)
         lesson_students = results.all()
+
+        if not start_date and not end_date:
+            lesson_students = sorted(lesson_students, key=lambda x: x.lesson.lesson_date)
 
         attendance_table = {
             "days": [],
             "attendance": {},  # dict[str, list[dict | None]]
         }
 
-        dates_set = set()
-        for ls in lesson_students:
-            dates_set.add(ls.lesson.lesson_date)
-
+        # Collect unique lesson dates
+        dates_set = {ls.lesson.lesson_date for ls in lesson_students}
         attendance_table["days"] = sorted(list(dates_set))
 
-        groups_set = set()
-        for ls in lesson_students:
-            groups_set.add(ls.lesson.group.name)
-
+        # Collect unique group names
+        groups_set = {ls.lesson.group.name for ls in lesson_students if ls.lesson.group}
         for group_name in groups_set:
             attendance_table["attendance"][group_name] = [
-                {"here": None, "id": None} for _ in attendance_table["days"]
+                {"here": None, "id": None, "paid": None} for _ in attendance_table["days"]
             ]
 
         for ls in lesson_students:
+            if not ls.lesson.group:
+                continue
             group_name = ls.lesson.group.name
             lesson_date = ls.lesson.lesson_date
 
             try:
                 date_index = attendance_table["days"].index(lesson_date)
             except ValueError:
-                continue  # Skip if date not found (shouldn't happen)
+                continue
 
             if ls.here == AttendanceType.HERE:
                 attendance_value = {"here": 1, "id": ls.id, "paid": ls.paid}

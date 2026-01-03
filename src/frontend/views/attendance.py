@@ -1,3 +1,5 @@
+from datetime import datetime
+from typing import Optional
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
@@ -248,12 +250,24 @@ async def student_attendance_view(
     request: Request,
     session: SessionDependency,
     student_id: str,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
     user: dict = None,
 ):
     try:
         student = await StudentService.get_by_id(student_id, session)
+
+        start_date = None if start_date == "" else start_date
+        end_date = None if end_date == "" else end_date
+    
+        if start_date:
+            start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
+        if end_date:
+            end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
+
+        # Pass start_date and end_date to your service
         attendances = await AttendanceService.get_student_attendance_table(
-            student_id, session, None, None
+            student_id, session, start_date, end_date
         )
 
         return templates.TemplateResponse(
@@ -266,6 +280,8 @@ async def student_attendance_view(
                 "student": student,
                 "messages": get_flashed_messages(request),
                 "active_tab": "attendance",
+                "start_date": start_date,
+                "end_date": end_date,
             },
         )
     except Exception as e:

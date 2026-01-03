@@ -89,6 +89,8 @@ async def get_group_detail(
     request: Request,
     session: SessionDependency,
     group_id: str,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
     user: dict = None,
 ):
 
@@ -109,8 +111,16 @@ async def get_group_detail(
     )
     students = [GroupStudentsOnlyReadSchema.model_validate(st) for st in studentgroups]
 
+    start_date = None if start_date == "" else start_date
+    end_date = None if end_date == "" else end_date
+
+    if start_date:
+        start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
+    if end_date:
+        end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
+    
     attendance_table = await AttendanceService.get_attendance_table(
-        group_id=group.id, start_date=None, end_date=None, session=session
+        group_id=group.id, start_date=start_date, end_date=end_date, session=session
     )
 
     return templates.TemplateResponse(
@@ -124,6 +134,8 @@ async def get_group_detail(
             "messages": get_flashed_messages(request),
             "form": GroupTimeCreateForm(),
             "item": "schedule",
+            "start_date": start_date,
+            "end_date": end_date,
         },
     )
 

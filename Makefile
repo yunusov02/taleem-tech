@@ -29,4 +29,10 @@ test:
 database:
 	psql -U postgres -h localhost -p 5432 -d taleem
 
+
+organize:
+	isort src/*.py
+	black src/*.py
+
+
 # .PHONY: run activate migrate makemigrations shell test
