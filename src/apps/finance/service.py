@@ -1,6 +1,9 @@
-from datetime import datetime
+from datetime import datetime, timedelta
+from sqlmodel import select
 from fastapi import HTTPException, status
 
+from src.apps.group.groups.models import Group
+from src.apps.lessons.models import LessonStudents, Lessons
 from src.apps.branch.models import Branch
 from src.apps.hr.models import BranchEmployees
 from src.apps.hr.service import BranchEmployeesService
@@ -164,7 +167,7 @@ class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema])
                 detail="Salary can only be updated on the same day it was created.",
             )
 
-        # obj_in = await cls.checker(obj_in, session)
+        obj_in = await cls.checker(obj_in, session)
 
         salary = await super().update(obj_id, obj_in, session)
 
@@ -222,6 +225,55 @@ class SalaryService(BaseService[Salary, SalaryCreateSchema, SalaryUpdateSchema])
         )
 
         return salary
+    
+
+    @classmethod
+    async def pay_salaries(
+        cls,
+        session: SessionDependency,
+    ) -> None:
+
+        yesterday = datetime.now().date() - timedelta(days=1)
+        yesterday_start = datetime.combine(yesterday, datetime.min.time())
+        yesterday_end = datetime.combine(yesterday, datetime.max.time())
+
+        salaries = await session.exec(
+            select(Salary)
+            .where(Salary.appr_emp == True)
+            .where(Salary.appr_man == True)
+            .where(Salary.created_at.between(yesterday_start, yesterday_end))
+        )
+        
+        salaries = salaries.all()
+
+        for salary in salaries:
+            amount = salary.amount
+
+            lesson_students = await session.exec(
+                select(LessonStudents)
+                .join(Lessons, Lessons.id == LessonStudents.lesson_id)
+                .join(Group, Group.id == Lessons.group_id)
+                .where(LessonStudents.amount > 0)
+                .where(LessonStudents.paid == True)
+                .where(LessonStudents.gived_teacher == False)
+                .where(Group.branch_id == salary.branch_id)
+                .where(Lessons.teacher_id == salary.employee_id)
+                .order_by(Lessons.lesson_date)
+            )
+            lesson_students = lesson_students.all()
+
+            for ls in lesson_students:
+                if amount >= ls.amount:
+                    amount -= ls.amount
+                    ls.gived_teacher = True
+                    session.add(ls)
+                else:
+                    break
+
+        await session.commit()
+
+
+        print("Salaries paid successfully.")
 
 
 class ExpenseService(BaseService[Expense, ExpenseCreateSchema, ExpenseUpdateSchema]):

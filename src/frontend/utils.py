@@ -21,9 +21,6 @@ def require_login(roles: list | None = None):
             # Role check
             if roles is not None:
                 
-                for role in roles:
-                    print(role, user.get("title"), role == user.get("title"))
-
                 if user.get("title") not in roles:
                     return RedirectResponse(
                         url=request.url_for("auth:forbidden"),

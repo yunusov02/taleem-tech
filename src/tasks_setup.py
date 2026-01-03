@@ -42,6 +42,20 @@ def add_all_tasks(scheduler: AsyncIOScheduler):
         coalesce=False,
     )
 
+    async def pay_salaries():
+        async for session in get_session():
+            from src.apps.finance.service import SalaryService
+            await SalaryService.pay_salaries(session)
+
+    scheduler.add_job(
+        func=pay_salaries,
+        trigger=CronTrigger(hour=18, minute=55),
+        id="pay_salaries",
+        replace_existing=True,
+        misfire_grace_time=None,
+        coalesce=False,
+    )
+
 
 def start_scheduler(app: FastAPI):
 
