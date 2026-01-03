@@ -30,7 +30,7 @@ student_router = APIRouter()
 
 
 @student_router.get("/", response_class=HTMLResponse, name="students:student-list")
-@require_login
+@require_login()
 async def get_all_students(
     request: Request,
     session: SessionDependency,
@@ -71,6 +71,7 @@ async def get_all_students(
 @student_router.post(
     "/create", response_class=HTMLResponse, name="students:student-create"
 )
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def create_student_view(
     request: Request,
     session: SessionDependency,
@@ -134,7 +135,7 @@ async def create_student_view(
 @student_router.get(
     "/{student_id}", response_class=HTMLResponse, name="students:student-detail"
 )
-@require_login
+@require_login()
 async def student_detail(
     request: Request, session: SessionDependency, student_id: str, user: dict = None
 ):
@@ -168,19 +169,13 @@ async def student_detail(
 @student_router.api_route(
     "/edit/{student_id}", methods=["GET", "POST"], name="students:student-edit"
 )
+@require_login(roles=[UserTypes.ADMIN, UserTypes.MANAGER])
 async def edit_student(
     request: Request,
     session: SessionDependency,
     student_id: str,
     user: dict = Depends(get_current_user_jinja),
 ):
-
-    check_user(
-        request,
-        user,
-        "student:student-list",
-        [UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER],
-    )
 
     student = await StudentService.get_by_id(student_id, session)
 
@@ -264,7 +259,7 @@ async def edit_student(
 @student_router.get(
     "/delete/{student_id}", response_class=HTMLResponse, name="students:student-delete"
 )
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def delete_student(
     request: Request, session: SessionDependency, student_id: str, user: dict = None
 ):

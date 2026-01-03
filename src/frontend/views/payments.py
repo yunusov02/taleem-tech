@@ -19,7 +19,7 @@ from src.apps.student.schemas import (
 )
 from src.apps.student.service import StudentService
 from src.core.dependencies import CommonParametersDependency, SessionDependency
-from src.core.types import PaymentStatus, PaymentTypes
+from src.core.types import PaymentStatus, PaymentTypes, UserTypes
 from src.frontend.forms.payments import PaymentCreateForm
 from src.frontend.utils import get_flashed_messages, require_login, set_flash_message
 
@@ -29,7 +29,7 @@ payment_router = APIRouter()
 
 
 @payment_router.get("/", response_class=HTMLResponse, name="payment:payment-list")
-@require_login
+@require_login()
 async def get_all_payments(
     request: Request,
     session: SessionDependency,
@@ -73,7 +73,7 @@ async def get_all_payments(
     response_class=HTMLResponse,
     name="payment:student-payments",
 )
-@require_login
+@require_login()
 async def get_student_payments(
     request: Request,
     session: SessionDependency,
@@ -122,7 +122,7 @@ async def get_student_payments(
 @payment_router.get(
     "/{payment_id}", response_class=HTMLResponse, name="payment:payment-detail"
 )
-@require_login
+@require_login()
 async def payment_detail(
     request: Request, session: SessionDependency, payment_id: str, user: dict = None
 ):
@@ -144,7 +144,8 @@ async def payment_detail(
 @payment_router.post(
     "/create/{student_id}", response_class=HTMLResponse, name="payment:payment-create"
 )
-async def create_payment(
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
+async def create_payment( 
     request: Request,
     session: SessionDependency,
     student_id: str,
@@ -194,11 +195,12 @@ async def create_payment(
 @payment_router.get(
     "/cancel/{payment_id}", response_class=HTMLResponse, name="payment:payment-cancel"
 )
+@require_login(roles=[UserTypes.MANAGER])
 async def cancel_payment(
     request: Request,
     session: SessionDependency,
     payment_id: str,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
 
     if isinstance(user, RedirectResponse):
@@ -233,6 +235,7 @@ async def cancel_payment(
     response_class=HTMLResponse,
     name="payment:payment-edit",
 )
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def edit_payment_view(
     request: Request,
     session: SessionDependency,

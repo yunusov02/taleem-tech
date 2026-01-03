@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from httpx import request
 
+from src.core.types import UserTypes
 from src.apps.auth.utils import (
     create_access_token,
     get_current_user_jinja,
@@ -16,7 +17,7 @@ from src.apps.users.service import UserService
 from src.core.dependencies import CommonParametersDependency, SessionDependency
 from src.core.settings import jwt_settings
 from src.frontend.forms.auth import BranchSwitchForm, ChangePasswordForm
-from src.frontend.utils import get_flashed_messages, set_flash_message
+from src.frontend.utils import get_flashed_messages, set_flash_message, require_login
 
 from ..config import templates
 
@@ -112,6 +113,7 @@ async def logout(request: Request):
     methods=["GET", "POST"],
     name="auth:switch-branch",
 )
+@require_login()
 async def switch_branch(
     request: Request,
     session: SessionDependency,
@@ -182,6 +184,7 @@ async def switch_branch(
     methods=["GET", "POST"],
     name="auth:change-password",
 )
+@require_login()
 async def change_password(
     request: Request,
     session: SessionDependency,
@@ -232,5 +235,21 @@ async def change_password(
             "form": form,
             "user_detail": user_detail,
             "messages": get_flashed_messages(request),
+        },
+    )
+
+
+@auth.get("/forbidden", response_class=HTMLResponse, name="auth:forbidden")
+async def forbidden_page(
+    request: Request,
+    session: SessionDependency,
+    user: dict = Depends(get_current_user_jinja),
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="auth/forbidden.html",
+        context={
+            "messages": get_flashed_messages(request),
+            "user": user,
         },
     )

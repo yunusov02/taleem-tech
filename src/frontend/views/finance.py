@@ -12,10 +12,10 @@ from src.apps.finance.schemas import (
 from src.apps.finance.service import ExpenseService, InvoiceService, SalaryService
 from src.core.dependencies import CommonParametersDependency, SessionDependency
 from src.core.errors import ResourceNotFound
-from src.core.types import ExpenseCategory, InvoiceTypes
+from src.core.types import ExpenseCategory, InvoiceTypes, UserTypes
 from src.frontend.config import templates
 from src.frontend.forms.finance import ExpenseForm, InvoiceForm
-from src.frontend.utils import get_flashed_messages, set_flash_message
+from src.frontend.utils import get_flashed_messages, require_login, set_flash_message
 
 finance_router = APIRouter()
 
@@ -23,6 +23,7 @@ finance_router = APIRouter()
 @finance_router.get(
     "/invoices/", response_class=HTMLResponse, name="finance:get-invoices"
 )
+@require_login(roles=[UserTypes.CEO, UserTypes.MANAGER, UserTypes.ADMIN])
 async def get_invoices_view(
     request: Request,
     session: SessionDependency,
@@ -69,6 +70,7 @@ async def get_invoices_view(
 @finance_router.post(
     "/invoices/", response_class=HTMLResponse, name="finance:create-invoice"
 )
+@require_login(roles=[UserTypes.ADMIN, UserTypes.MANAGER])
 async def create_invoice_view(
     request: Request,
     session: SessionDependency,
@@ -109,6 +111,7 @@ async def create_invoice_view(
     response_class=HTMLResponse,
     name="finance:update-invoice",
 )
+@require_login(roles=[UserTypes.ADMIN, UserTypes.MANAGER])
 async def update_invoice_view(
     request: Request,
     session: SessionDependency,
@@ -171,11 +174,12 @@ async def update_invoice_view(
     response_class=HTMLResponse,
     name="finance:-delete-invoice",
 )
+@require_login(roles=[UserTypes.MANAGER])
 async def delete_invoice_view(
     request: Request,
     session: SessionDependency,
     invoice_id: str,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
 
     invoice = await InvoiceService.get_by_id(invoice_id, session)
@@ -202,12 +206,13 @@ async def delete_invoice_view(
 @finance_router.get(
     "/expenses/", response_class=HTMLResponse, name="finance:get-expenses"
 )
+@require_login(roles=[UserTypes.MANAGER])
 async def get_expenses_view(
     request: Request,
     session: SessionDependency,
     commons: CommonParametersDependency,
     expense_type: Optional[ExpenseCategory] = None,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
 
     if user.get("branch_id"):
@@ -248,11 +253,12 @@ async def get_expenses_view(
     response_class=HTMLResponse,
     name="finance:delete-expense",
 )
+@require_login(roles=[UserTypes.MANAGER])
 async def delete_expense_view(
     request: Request,
     session: SessionDependency,
     expense_id: str,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
 
     expense = await ExpenseService.get_by_id(expense_id, session)
@@ -276,6 +282,7 @@ async def delete_expense_view(
 @finance_router.post(
     "/expenses/", response_class=HTMLResponse, name="finance:create-expense"
 )
+@require_login(roles=[UserTypes.MANAGER])
 async def create_expense_view(
     request: Request,
     session: SessionDependency,
@@ -315,11 +322,12 @@ async def create_expense_view(
     response_class=HTMLResponse,
     name="finance:toggle-expense",
 )
+@require_login(roles=[UserTypes.MANAGER])
 async def toggle_expense_view(
     request: Request,
     session: SessionDependency,
     expense_id: str,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
 
     try:

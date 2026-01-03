@@ -48,7 +48,7 @@ groups = APIRouter()
 
 
 @groups.get("/", response_class=HTMLResponse, name="group:group-list")
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.CEO, UserTypes.ADMIN, UserTypes.TEACHER])
 async def get_all_groups(
     request: Request,
     session: SessionDependency,
@@ -84,7 +84,7 @@ async def get_all_groups(
 
 
 @groups.get("/{group_id}", response_class=HTMLResponse, name="group:group-detail")
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.CEO, UserTypes.ADMIN, UserTypes.TEACHER])
 async def get_group_detail(
     request: Request,
     session: SessionDependency,
@@ -141,6 +141,7 @@ async def get_group_detail(
 
 
 @groups.post("/create", response_class=HTMLResponse, name="group:group-create")
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def create_group(
     request: Request,
     session: SessionDependency,
@@ -210,6 +211,7 @@ async def create_group(
     response_class=HTMLResponse,
     name="group:group-edit",
 )
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def group_edit(
     request: Request,
     session: SessionDependency,
@@ -294,11 +296,12 @@ async def group_edit(
 @groups.get(
     "/delete/{group_id}", response_class=HTMLResponse, name="group:group-delete"
 )
+@require_login(roles=[UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER])
 async def delete_group(
     request: Request,
     session: SessionDependency,
     group_id: str,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
 
     check_user(
@@ -330,6 +333,7 @@ async def delete_group(
 @groups.post(
     "/grouptime/{group_id}/", response_class=HTMLResponse, name="group:grouptime-create"
 )
+@require_login(roles=[UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER])
 async def create_group_times(
     request: Request,
     session: SessionDependency,
@@ -388,6 +392,7 @@ async def create_group_times(
     response_class=HTMLResponse,
     name="group:grouptime-edit",
 )
+@require_login(roles=[UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER])
 async def edit_group_time(
     request: Request,
     session: SessionDependency,
@@ -463,11 +468,12 @@ async def edit_group_time(
     response_class=HTMLResponse,
     name="group:grouptime-delete",
 )
+@require_login(roles=[UserTypes.CEO, UserTypes.ADMIN, UserTypes.MANAGER])
 async def delete_grouptime(
     request: Request,
     session: SessionDependency,
     grouptime_id: str,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
 
     check_user(

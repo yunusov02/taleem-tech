@@ -3,6 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
+from src.core.types import UserTypes
 from src.apps.auth.utils import get_current_user, get_current_user_jinja
 from src.apps.group.studentgroup.schemas import (
     DiscountStudentGroupCreateSchema,
@@ -37,7 +38,7 @@ studentgroup_router = APIRouter()
     response_class=HTMLResponse,
     name="studentgroup:studentgroup",
 )
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN, UserTypes.TEACHER])
 async def student_groups(
     request: Request, session: SessionDependency, student_id: str, user: dict = None
 ):
@@ -84,6 +85,7 @@ async def student_groups(
     response_class=HTMLResponse,
     name="studentgroup:studentgroup-create",
 )
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def studentgroup_create(
     request: Request,
     session: SessionDependency,
@@ -139,11 +141,12 @@ async def studentgroup_create(
     response_class=HTMLResponse,
     name="studentgroup:studentgroup-freeze",
 )
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def studentgroup_freeze(
     request: Request,
     session: SessionDependency,
     studentgroup_id: str,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
 
     if isinstance(user, RedirectResponse):
@@ -176,6 +179,7 @@ async def studentgroup_freeze(
     response_class=HTMLResponse,
     name="studentgroup:studentgroup-delete",
 )
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def studentgroup_delete(
     request: Request,
     session: SessionDependency,
@@ -211,6 +215,7 @@ async def studentgroup_delete(
     response_class=HTMLResponse,
     name="studentgroup:studentgroup-discount",
 )
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def studentgroup_discount_create(
     request: Request,
     session: SessionDependency,
@@ -278,6 +283,7 @@ async def studentgroup_discount_create(
     response_class=HTMLResponse,
     name="studentgroup:studentgroup-discount-delete",
 )
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def studentgroup_discount_delete(
     request: Request,
     session: SessionDependency,

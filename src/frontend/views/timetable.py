@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse
 from src.apps.group.groups.service import GroupService
 from src.apps.room.service import RoomService
 from src.core.dependencies import SessionDependency
-from src.core.types import WeekDays
+from src.core.types import UserTypes, WeekDays
 from src.frontend.utils import require_login
 
 from ..config import templates
@@ -102,7 +102,7 @@ async def generate_time_table(
 
 
 @timetable_router.get("/timetable", response_class=HTMLResponse, name="timetable")
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN, UserTypes.CEO])
 async def time_table(
     request: Request,
     session: SessionDependency,

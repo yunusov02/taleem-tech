@@ -20,15 +20,16 @@ from ..config import templates
 
 branch_router = APIRouter()
 
-
 @branch_router.get("/", response_class=HTMLResponse, name="branch:branch-list")
-@require_login
+@require_login(roles=[UserTypes.CEO])
 async def get_branchs(
     request: Request,
     session: SessionDependency,
     commons: CommonParametersDependency,
     user: dict = None,
 ):
+    
+    print(user)
 
     branchs = await BranchService.get_all_branchs_by_centre(
         centre_id=user["centre_id"], session=session, commons=commons
@@ -50,6 +51,7 @@ async def get_branchs(
 
 
 @branch_router.post("/create", response_class=HTMLResponse, name="branch:branch-create")
+@require_login(roles=[UserTypes.CEO])
 async def create_branch(
     request: Request,
     session: SessionDependency,
@@ -93,6 +95,7 @@ async def create_branch(
 @branch_router.api_route(
     "/edit/{branch_id}", methods=["GET", "POST"], name="branch:branch-edit"
 )
+@require_login(roles=[UserTypes.CEO])
 async def edit_branch(
     request: Request,
     session: SessionDependency,
@@ -154,11 +157,10 @@ async def edit_branch(
 @branch_router.get(
     "/delete/{branch_id}", response_class=HTMLResponse, name="branch:branch-delete"
 )
-@require_login
+@require_login(roles=[UserTypes.CEO])
 async def delete_branch(
     request: Request, session: SessionDependency, branch_id: str, user: dict = None
-):
-
+):      
     try:
         branch_to_delete = await BranchService.delete(branch_id, session)
 

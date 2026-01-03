@@ -18,7 +18,7 @@ hr_router = APIRouter()
 @hr_router.get(
     "/branchemployees", response_class=HTMLResponse, name="hr:branch-employees"
 )
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def get_branch_employees(
     request: Request,
     session: SessionDependency,
@@ -27,12 +27,6 @@ async def get_branch_employees(
     title: str | None = Query(None),
 ):
 
-    if user.get("title") and user.get("title") != UserTypes.MANAGER:
-        RedirectResponse(
-            url=request.url_for("home"), status_code=status.HTTP_303_SEE_OTHER
-        )
-
-    # Check if user has a branch assigned
     if not user.get("branch_id"):
         set_flash_message(request, "You are not assigned to any branch", "error")
         return RedirectResponse(
@@ -71,6 +65,7 @@ async def get_branch_employees(
     response_class=HTMLResponse,
     name="hr:branch-employees-create",
 )
+@require_login(roles=[UserTypes.MANAGER])
 async def create_branch_employee(
     request: Request,
     session: SessionDependency,
@@ -133,6 +128,7 @@ async def create_branch_employee(
     response_class=HTMLResponse,
     name="hr:branch-employees-delete",
 )
+@require_login(roles=[UserTypes.MANAGER])
 async def delete_branch_employee(
     request: Request,
     session: SessionDependency,

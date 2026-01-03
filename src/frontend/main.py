@@ -23,7 +23,7 @@ async def base(request: Request):
 
 
 @views.get("/home", response_class=HTMLResponse, name="home")
-@require_login
+@require_login(roles=None)
 async def home(request: Request, user: dict = None):
 
     return templates.TemplateResponse(
@@ -34,19 +34,10 @@ async def home(request: Request, user: dict = None):
 
 
 @views.get("/settings", response_class=HTMLResponse, name="settings")
-@require_login
+@require_login(roles=[UserTypes.CEO, UserTypes.MANAGER])
 async def settings(request: Request, user: dict = None):
 
-    if user["title"] == UserTypes.CEO or (
-        user["title"] == UserTypes.MANAGER and user.get("branch_id")
-    ):
 
-        return templates.TemplateResponse(
-            request=request, name="settings.html", context={"user": user}
-        )
-
-    set_flash_message(request, "You are not allowed!!!", "error")
-
-    return RedirectResponse(
-        url=request.url_for("home"), status_code=status.HTTP_303_SEE_OTHER
+    return templates.TemplateResponse(
+        request=request, name="settings.html", context={"user": user}
     )

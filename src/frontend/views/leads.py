@@ -9,7 +9,7 @@ from src.apps.marketing.schemas import (
 )
 from src.apps.marketing.service import LeadLifeCycleService, LeadService
 from src.core.dependencies import CommonParametersDependency, SessionDependency
-from src.core.types import LeadSource, LeadStatus
+from src.core.types import LeadSource, LeadStatus, UserTypes
 from src.frontend.config import templates
 from src.frontend.forms.leads import LeadForm
 from src.frontend.utils import get_flashed_messages, require_login, set_flash_message
@@ -18,7 +18,7 @@ lead_router = APIRouter()
 
 
 @lead_router.get("/", response_class=HTMLResponse, name="lead:lead-kanban")
-@require_login
+@require_login()
 async def get_lead_kanban(
     request: Request,
     session: SessionDependency,
@@ -66,7 +66,7 @@ async def get_lead_kanban(
 
 
 @lead_router.get("/list", response_class=HTMLResponse, name="lead:lead-list")
-@require_login
+@require_login()
 async def get_lead_list(
     request: Request,
     session: SessionDependency,
@@ -112,7 +112,7 @@ async def get_lead_list(
 
 
 @lead_router.post("/create", response_class=HTMLResponse, name="lead:lead-create")
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def create_lead(
     request: Request,
     session: SessionDependency,
@@ -159,12 +159,12 @@ async def create_lead(
 @lead_router.get(
     "/status/{lead_id}", response_class=HTMLResponse, name="lead:lead-change-status"
 )
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def change_lead_status(
     request: Request,
     session: SessionDependency,
     lead_id: str,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
     try:
         lead = await LeadService.update_lead_status(lead_id, session)
@@ -183,12 +183,12 @@ async def change_lead_status(
 @lead_router.get(
     "/detail/{lead_id}", response_class=HTMLResponse, name="lead:lead-detail"
 )
-@require_login
+@require_login()
 async def lead_detail_view(
     request: Request,
     session: SessionDependency,
     lead_id: str,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
     try:
         lead = await LeadService.get_by_id(lead_id, session)
@@ -216,12 +216,12 @@ async def lead_detail_view(
 @lead_router.get(
     "/invalid/{lead_id}", response_class=HTMLResponse, name="lead:lead-mark-invalid"
 )
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def mark_lead_invalid(
     request: Request,
     session: SessionDependency,
     lead_id: str,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
     try:
         lead = await LeadService.invalid_lead(lead_id, session)
@@ -242,12 +242,12 @@ async def mark_lead_invalid(
 @lead_router.get(
     "/lost/{lead_id}", response_class=HTMLResponse, name="lead:lead-mark-lost"
 )
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def mark_lead_lost(
     request: Request,
     session: SessionDependency,
     lead_id: str,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
     try:
         lead = await LeadService.lose_lead(lead_id, session)
@@ -271,6 +271,7 @@ async def mark_lead_lost(
     response_class=HTMLResponse,
     name="lead:lead-update",
 )
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def update_lead_view(
     request: Request,
     session: SessionDependency,
@@ -329,7 +330,7 @@ async def update_lead_view(
 
 
 @lead_router.get("/funnel", response_class=HTMLResponse, name="lead:lead-funnel")
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def lead_funnel_view(
     request: Request,
     session: SessionDependency,

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 
+from src.core.types import UserTypes
 from src.apps.auth.utils import get_current_user_jinja
 from src.apps.group.studentgroup.schemas import StudentGroupOnlyReadSchema
 from src.apps.group.studentgroup.service import StudentGroupService
@@ -24,7 +25,7 @@ debtors_router = APIRouter()
 
 
 @debtors_router.get("/debtors", response_class=HTMLResponse, name="debtor:debtor-list")
-@require_login
+@require_login(roles=[UserTypes.CEO, UserTypes.MANAGER, UserTypes.ADMIN, UserTypes.TEACHER])
 async def get_all_debtors(
     request: Request,
     session: SessionDependency,

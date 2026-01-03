@@ -8,21 +8,33 @@ from src.core.dependencies import SessionDependency
 from src.core.types import UserTypes
 
 
-def require_login(view_func):
-    @wraps(view_func)
-    async def wrapper(request: Request, *args, **kwargs):
-        # Manually get the current user
-        user = await get_current_user_jinja(request)
+def require_login(roles: list | None = None):
+    def decorator(view_func):
+        @wraps(view_func)
+        async def wrapper(request: Request, *args, **kwargs):
+            user = await get_current_user_jinja(request)
 
-        # Redirect if not logged in or token invalid
-        if isinstance(user, RedirectResponse):
-            return user
+            # Not logged in
+            if isinstance(user, RedirectResponse):
+                return user
 
-        kwargs["user"] = user
-        # Call the original view, injecting user
-        return await view_func(request, *args, **kwargs)
+            # Role check
+            if roles is not None:
+                
+                for role in roles:
+                    print(role, user.get("title"), role == user.get("title"))
 
-    return wrapper
+                if user.get("title") not in roles:
+                    return RedirectResponse(
+                        url=request.url_for("auth:forbidden"),
+                        status_code=303,
+                    )
+                
+            kwargs["user"] = user
+            return await view_func(request, *args, **kwargs)
+
+        return wrapper
+    return decorator
 
 
 def set_flash_message(request: Request, message: str, category: str = "info"):

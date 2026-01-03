@@ -18,7 +18,7 @@ from src.apps.lessons.service import (
 )
 from src.apps.student.service import StudentService
 from src.core.dependencies import CommonParametersDependency, SessionDependency
-from src.core.types import AttendanceType
+from src.core.types import AttendanceType, UserTypes
 from src.frontend.config import templates
 from src.frontend.forms.attendance import AttendanceForm
 from src.frontend.utils import get_flashed_messages, require_login, set_flash_message
@@ -29,7 +29,7 @@ attendance_router = APIRouter()
 @attendance_router.get(
     "/{lesson_id}", response_class=HTMLResponse, name="attendance:get-attendance"
 )
-@require_login
+@require_login(roles=[UserTypes.TEACHER, UserTypes.MANAGER, UserTypes.ADMIN])
 async def get_attendance_view(
     request: Request,
     session: SessionDependency,
@@ -64,6 +64,7 @@ async def get_attendance_view(
 @attendance_router.post(
     "/{lesson_id}", response_class=HTMLResponse, name="attendance:make-attendance"
 )
+@require_login(roles=[UserTypes.TEACHER, UserTypes.MANAGER, UserTypes.ADMIN])
 async def make_attendance_view(
     request: Request,
     session: SessionDependency,
@@ -134,7 +135,7 @@ async def make_attendance_view(
     response_class=HTMLResponse,
     name="attendance:late_lesson_student",
 )
-@require_login
+@require_login(roles=[UserTypes.TEACHER, UserTypes.MANAGER, UserTypes.ADMIN])
 async def late_lesson_student_view(
     request: Request,
     session: SessionDependency,
@@ -165,6 +166,7 @@ async def late_lesson_student_view(
     response_class=HTMLResponse,
     name="attendance:update-attendance",
 )
+@require_login(roles=[UserTypes.TEACHER, UserTypes.MANAGER, UserTypes.ADMIN])
 async def update_attendance_view(
     request: Request,
     session: SessionDependency,
@@ -245,7 +247,7 @@ async def update_attendance_view(
     response_class=HTMLResponse,
     name="attendance:student-attendance",
 )
-@require_login
+@require_login(roles=[UserTypes.TEACHER, UserTypes.MANAGER, UserTypes.ADMIN, UserTypes.CEO])
 async def student_attendance_view(
     request: Request,
     session: SessionDependency,

@@ -22,7 +22,7 @@ users = APIRouter()
 
 
 @users.get("/users", response_class=HTMLResponse, name="user:user-list")
-@require_login
+@require_login(roles=[UserTypes.CEO])
 async def get_all_users(
     request: Request,
     session: SessionDependency,
@@ -49,12 +49,13 @@ async def get_all_users(
             "titles": [
                 (ut.value, ut.name.replace("_", " ").title()) for ut in UserTypes
             ],
+            "commons": commons,
         },
     )
 
 
 @users.get("/user/{user_id}", response_class=HTMLResponse, name="user:user-detail")
-@require_login
+@require_login(roles=[UserTypes.CEO, UserTypes.MANAGER, UserTypes.ADMIN])
 async def get_user_detail(
     request: Request, session: SessionDependency, user_id: str, user: dict = None
 ):
@@ -77,6 +78,7 @@ async def get_user_detail(
 
 
 @users.post("/users/create", response_class=HTMLResponse, name="user:user-create")
+@require_login(roles=[UserTypes.CEO])
 async def create_user(
     request: Request,
     session: SessionDependency,
@@ -133,7 +135,7 @@ async def create_user(
 
 
 @users.get("/user/{user_id}/edit", response_class=HTMLResponse, name="user:user-edit")
-@require_login
+@require_login(roles=[UserTypes.CEO])
 async def edit_user_view(
     request: Request, session: SessionDependency, user_id: str, user: dict = None
 ):
@@ -156,7 +158,7 @@ async def edit_user_view(
 @users.get(
     "/user/{user_id}/groups", response_class=HTMLResponse, name="user:user-groups"
 )
-@require_login
+@require_login(roles=[UserTypes.CEO, UserTypes.MANAGER, UserTypes.ADMIN])
 async def get_user_groups(
     request: Request, session: SessionDependency, user_id: str, user: dict = None
 ):
@@ -183,7 +185,7 @@ async def get_user_groups(
     response_class=HTMLResponse,
     name="user:user-attendance",
 )
-@require_login
+@require_login(roles=[UserTypes.CEO, UserTypes.MANAGER, UserTypes.ADMIN])
 async def get_user_attendance(
     request: Request, session: SessionDependency, user_id: str, user: dict = None
 ):

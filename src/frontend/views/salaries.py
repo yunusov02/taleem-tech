@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
+from src.core.types import UserTypes
 from src.apps.auth.utils import get_current_user_jinja
 from src.apps.finance.models import Salary
 from src.apps.finance.service import SalaryService
@@ -19,11 +20,12 @@ salary_router = APIRouter()
 @salary_router.get(
     "/user/{user_id}/salaries", response_class=HTMLResponse, name="salary:user-salaries"
 )
+@require_login(roles=[UserTypes.MANAGER, UserTypes.ADMIN])
 async def get_user_salaries(
     request: Request,
     session: SessionDependency,
     user_id: str,
-    user: dict = Depends(get_current_user_jinja),
+    user: dict = None,
 ):
 
     user_detail = await UserService.get_by_id(user_id, session)
@@ -73,6 +75,7 @@ async def get_user_salaries(
     response_class=HTMLResponse,
     name="salary:edit-salary",
 )
+@require_login(roles=[UserTypes.MANAGER])
 async def edit_salary_type_view(
     request: Request,
     session: SessionDependency,
@@ -141,6 +144,7 @@ async def edit_salary_type_view(
     response_class=HTMLResponse,
     name="salary:give-salary",
 )
+@require_login(roles=[UserTypes.MANAGER])
 async def give_salary_view(
     request: Request,
     session: SessionDependency,
@@ -214,6 +218,7 @@ async def give_salary_view(
     response_class=HTMLResponse,
     name="salary:update-salary",
 )
+@require_login(roles=[UserTypes.MANAGER])
 async def update_salary_view(
     request: Request,
     session: SessionDependency,

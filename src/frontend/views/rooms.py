@@ -20,7 +20,7 @@ room_router = APIRouter()
 
 
 @room_router.get("/", response_class=HTMLResponse, name="room:room-list")
-@require_login
+@require_login(roles=[UserTypes.MANAGER])
 async def get_rooms(
     request: Request,
     session: SessionDependency,
@@ -52,6 +52,7 @@ async def get_rooms(
 
 
 @room_router.post("/create", response_class=HTMLResponse, name="room:room-create")
+@require_login(roles=[UserTypes.MANAGER])
 async def create_room(
     request: Request,
     session: SessionDependency,
@@ -92,7 +93,7 @@ async def create_room(
 @room_router.get(
     "/delete/{room_id}", response_class=HTMLResponse, name="room:room-delete"
 )
-@require_login
+@require_login(roles=[UserTypes.MANAGER])
 async def delete_room(
     request: Request, session: SessionDependency, room_id: str, user: dict = None
 ):
@@ -113,6 +114,7 @@ async def delete_room(
     response_class=HTMLResponse,
     name="room:room-edit",
 )
+@require_login(roles=[UserTypes.MANAGER])
 async def edit_room(
     request: Request,
     session: SessionDependency,

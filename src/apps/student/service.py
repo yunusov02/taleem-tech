@@ -50,7 +50,7 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
     @classmethod
     async def get_students_by_centre(
         cls,
-        centre: str,
+        centre_id: str,
         session: SessionDependency,
         commons: CommonParametersDependency,
         status: StudentType | None,
@@ -59,7 +59,7 @@ class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSche
         statement = (
             custom_select(Student, commons)
             .join(Branch)
-            .where(Branch.centre_id == centre)
+            .where(Branch.centre_id == centre_id)
             .where(Student.status == status if status is not None else True)
         )
 

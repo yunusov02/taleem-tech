@@ -20,7 +20,7 @@ course_router = APIRouter()
 
 
 @course_router.get("/", response_class=HTMLResponse, name="course:course-list")
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.CEO])
 async def get_courses(
     request: Request,
     session: SessionDependency,
@@ -46,6 +46,7 @@ async def get_courses(
 
 
 @course_router.post("/create", response_class=HTMLResponse, name="course:course-create")
+@require_login(roles=[UserTypes.MANAGER, UserTypes.CEO])
 async def create_course(
     request: Request,
     session: SessionDependency,
@@ -84,7 +85,7 @@ async def create_course(
 @course_router.get(
     "/delete/{course_id}", response_class=HTMLResponse, name="course:course-delete"
 )
-@require_login
+@require_login(roles=[UserTypes.MANAGER, UserTypes.CEO])
 async def delete_course(
     request: Request, session: SessionDependency, course_id: str, user: dict = None
 ):
@@ -105,6 +106,7 @@ async def delete_course(
     response_class=HTMLResponse,
     name="course:course-edit",
 )
+@require_login(roles=[UserTypes.MANAGER, UserTypes.CEO])
 async def edit_course(
     request: Request,
     session: SessionDependency,

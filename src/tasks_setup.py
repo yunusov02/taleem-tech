@@ -9,6 +9,7 @@ from src.core.dependencies import get_session
 
 # paid students for unpaid lessons
 # create todays lessons for all branches
+# add task for todays salaries payment
 
 
 def add_all_tasks(scheduler: AsyncIOScheduler):
