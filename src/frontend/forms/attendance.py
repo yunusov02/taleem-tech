@@ -23,7 +23,7 @@ class AttendanceForm(Form):
         lesson_student_dict = {}
         if lesson_id:
             # Load existing attendance data
-            from apps.lessons.service import LessonStudentService
+            from src.apps.lessons.service import LessonStudentService
 
             lesson_students = await LessonStudentService.get_lesson_students(
                 lesson_id, session, None
