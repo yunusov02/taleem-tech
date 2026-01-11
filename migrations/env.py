@@ -38,7 +38,7 @@ from src.apps.hr.models import BranchEmployees, WorkDays, Attendance
 from src.apps.finance.models import Invoice, Salary, Expense
 from src.apps.marketing.models import Leads, LeadLifeCycle
 from src.apps.payments.payment.models import Payment
-
+# from src.apps.dashboard.models import StudentLeftReason
 
 target_metadata = SQLModel.metadata
 
