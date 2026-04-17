@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Modern Settings Navbar -->
+<header class="sticky top-0 w-full backdrop-blur-lg bg-white/95 shadow-lg border-b border-gray-200 z-40">
+  <div class="max-w-7xl mx-auto px-6 py-4">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <p class="text-sm text-gray-600 mt-1">
+          {% if user.title == 'ceo' %}
+          <i class="fas fa-crown text-yellow-500 mr-1"></i>
+          CEO Dashboard - System-wide controls
+          {% elif user.title == 'manager' %}
+          <i class="fas fa-user-tie text-blue-500 mr-1"></i>
+          Manager Dashboard - Branch management
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <nav class="flex items-center overflow-x-auto space-x-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent pb-2">
+
+    {% if user.title == 'ceo' %}
+
+      <!-- CEO Navigation -->
+      {% set links = [
+        ('Dashboard', '#', 'chart-line', 'primary'),
+        ('Branches', url_for('branch:branch-list'), 'building', 'teal'),
+        ('Users', url_for('user:user-list'), 'users', 'indigo'),
+        ('HR', '#', 'user-tie', 'cyan'),
+        ('Finance', '#', 'chart-pie', 'green'),
+        ('Marketing', '#', 'bullhorn', 'pink'),
+      ] %}
+
+    {% elif user.title == 'manager' %}
+
+      <!-- Manager Navigation -->
+      {% set links = [
+        ('Dashboard', '#', 'chart-line', 'primary'),
+        ('Rooms', url_for('room:room-list'), 'door-open', 'purple'),
+        ('Courses', url_for('course:course-list'), 'book-open', 'blue'),
+        ('Leads', url_for('lead:lead-funnel'), 'user-plus', 'orange'),
+        ('Invoices', url_for('finance:get-invoices'), 'file-invoice', 'emerald'),
+        ('Expenses', url_for('finance:get-expenses'), 'file-invoice-dollar', 'red'),
+      ] %}
+
+    {% endif %}
+
+    {% for text, link, icon, color in links %}
+      <a href="{{ link }}"
+         class="group whitespace-nowrap px-5 py-3 rounded-xl font-semibold text-sm
+                transition-all duration-200 flex items-center gap-2 
+                {% if request.path == link %}
+                  bg-gradient-to-r from-{{ color }}-600 to-{{ color }}-700 text-white shadow-lg
+                {% else %}
+                  bg-gray-50 text-gray-700 hover:bg-{{ color }}-50 hover:text-{{ color }}-700 hover:shadow-md
+                {% endif %}">
+        <i class="fas fa-{{ icon }} {% if request.path == link %}text-white{% else %}text-{{ color }}-600{% endif %}"></i>
+        <span>{{ text }}</span>
+      </a>
+    {% endfor %}
+    </nav>
+  </div>
+</header>
+
+
+<!-- Content Area with Better Spacing -->
+<main class="max-w-7xl mx-auto mt-2">
+  <div class="bg-gradient-to-br from-gray-50 to-white rounded-3xl shadow-2xl border border-gray-100">
+    {% block settings %}
+    {% endblock %}
+  </div>
+</main>
+
+{% endblock %}

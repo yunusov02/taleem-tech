@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>talem CRM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+      }
+      .float-animation {
+        animation: float 6s ease-in-out infinite;
+      }
+    </style>
+  </head>
+  <body class="bg-gradient-to-br from-blue-50 via-blue-50 to-blue-50 text-gray-800 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="flex justify-between items-center px-8 py-5 bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-50">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-gradient-to-br from-blue-600 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
+          <i class="fas fa-graduation-cap text-white text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-blue-600 bg-clip-text text-transparent">
+            talem CRM
+          </h1>
+          <p class="text-xs text-gray-600">Education System</p>
+        </div>
+      </div>
+      <a href="{{ url_for('login_page') }}" 
+         class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all">
+        <i class="fas fa-sign-in-alt"></i>
+        <span>Login</span>
+      </a>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative px-8 py-20 overflow-hidden">
+      <!-- Background Decorations -->
+      <div class="absolute top-20 right-10 w-72 h-72 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-pulse"></div>
+      <div class="absolute bottom-20 left-10 w-72 h-72 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-pulse"></div>
+      
+      <div class="max-w-7xl mx-auto relative z-10">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <!-- Left Content -->
+          <div class="space-y-6">
+            <div class="inline-block px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
+              <i class="fas fa-star mr-2"></i>
+              CRM for Education Centers in Uzbekistan
+            </div>
+            
+            <h2 class="text-5xl md:text-6xl font-bold leading-tight">
+              Manage Your
+              <span class="bg-gradient-to-r from-blue-600 to-blue-600 bg-clip-text text-transparent">
+                Education Center
+              </span>
+              With Ease
+            </h2>
+            
+            <p class="text-xl text-gray-600 leading-relaxed">
+              Complete CRM solution for managing students, courses, payments, attendance, and staff. 
+              Streamline your education center operations in one powerful platform.
+            </p>
+            
+            <div class="flex flex-wrap gap-4 pt-4">
+              <a href="{{ url_for('login_page') }}" 
+                 class="flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-600 text-white font-bold text-lg rounded-xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all">
+                <i class="fas fa-rocket"></i>
+                <span>Get Started</span>
+              </a>
+              <button class="flex items-center gap-2 px-8 py-4 bg-white text-gray-700 font-semibold text-lg rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all border-2 border-gray-200">
+                <i class="fas fa-play-circle"></i>
+                <span>Watch Demo</span>
+              </button>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-6 pt-8">
+              <div class="text-center">
+                <div class="text-3xl font-bold text-blue-600">500+</div>
+                <div class="text-sm text-gray-600">Active Centers</div>
+              </div>
+              <div class="text-center">
+                <div class="text-3xl font-bold text-blue-600">50K+</div>
+                <div class="text-sm text-gray-600">Students</div>
+              </div>
+              <div class="text-center">
+                <div class="text-3xl font-bold text-pink-600">99.9%</div>
+                <div class="text-sm text-gray-600">Uptime</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Content - Illustration -->
+          <div class="relative float-animation">
+            <div class="relative">
+              <!-- Main Card -->
+              <div class="bg-white rounded-3xl shadow-2xl p-8 transform rotate-2 hover:rotate-0 transition-transform">
+                <div class="flex items-center gap-4 mb-6">
+                  <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-500 rounded-2xl flex items-center justify-center">
+                    <i class="fas fa-chart-line text-white text-2xl"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-xl">Dashboard</h3>
+                    <p class="text-gray-500 text-sm">Real-time analytics</p>
+                  </div>
+                </div>
+                
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between p-4 bg-green-50 rounded-xl">
+                    <div class="flex items-center gap-3">
+                      <i class="fas fa-user-graduate text-green-600 text-xl"></i>
+                      <span class="font-semibold">Students</span>
+                    </div>
+                    <span class="text-2xl font-bold text-green-600">1,234</span>
+                  </div>
+                  
+                  <div class="flex items-center justify-between p-4 bg-blue-50 rounded-xl">
+                    <div class="flex items-center gap-3">
+                      <i class="fas fa-users text-blue-600 text-xl"></i>
+                      <span class="font-semibold">Groups</span>
+                    </div>
+                    <span class="text-2xl font-bold text-blue-600">86</span>
+                  </div>
+                  
+                  <div class="flex items-center justify-between p-4 bg-blue-50 rounded-xl">
+                    <div class="flex items-center gap-3">
+                      <i class="fas fa-money-bill-wave text-blue-600 text-xl"></i>
+                      <span class="font-semibold">Revenue</span>
+                    </div>
+                    <span class="text-2xl font-bold text-blue-600">₸2.5M</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Floating Elements -->
+              <div class="absolute -top-6 -right-6 w-24 h-24 bg-gradient-to-br from-yellow-400 to-orange-400 rounded-2xl flex items-center justify-center shadow-xl transform -rotate-12 hover:rotate-0 transition-transform">
+                <i class="fas fa-bell text-white text-3xl"></i>
+              </div>
+              
+              <div class="absolute -bottom-6 -left-6 w-24 h-24 bg-gradient-to-br from-green-400 to-emerald-400 rounded-2xl flex items-center justify-center shadow-xl transform rotate-12 hover:rotate-0 transition-transform">
+                <i class="fas fa-check-circle text-white text-3xl"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="px-8 py-20 bg-white">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+          <h2 class="text-4xl md:text-5xl font-bold mb-4">
+            Everything You Need to
+            <span class="bg-gradient-to-r from-blue-600 to-blue-600 bg-clip-text text-transparent">
+              Run Your Center
+            </span>
+          </h2>
+          <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+            Powerful features designed specifically for education management in Uzbekistan
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- Feature 1 -->
+          <div class="group bg-gradient-to-br from-blue-50 to-blue-100 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover:-translate-y-2">
+            <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-lg">
+              <i class="fas fa-user-graduate text-white text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-3">Student Management</h3>
+            <p class="text-gray-600 leading-relaxed">
+              Track student information, enrollment, progress, and performance all in one place.
+            </p>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="group bg-gradient-to-br from-blue-50 to-blue-100 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover:-translate-y-2">
+            <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-lg">
+              <i class="fas fa-clipboard-check text-white text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-3">Attendance Tracking</h3>
+            <p class="text-gray-600 leading-relaxed">
+              Mark attendance quickly and generate detailed reports for students and parents.
+            </p>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="group bg-gradient-to-br from-emerald-50 to-emerald-100 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover:-translate-y-2">
+            <div class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-lg">
+              <i class="fas fa-money-bill-wave text-white text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-3">Payment Management</h3>
+            <p class="text-gray-600 leading-relaxed">
+              Process payments, track outstanding balances, and generate financial reports.
+            </p>
+          </div>
+
+          <!-- Feature 4 -->
+          <div class="group bg-gradient-to-br from-blue-50 to-blue-100 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover:-translate-y-2">
+            <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-lg">
+              <i class="fas fa-users text-white text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-3">Group & Course Management</h3>
+            <p class="text-gray-600 leading-relaxed">
+              Create and manage courses, groups, schedules, and assign teachers effortlessly.
+            </p>
+          </div>
+
+          <!-- Feature 5 -->
+          <div class="group bg-gradient-to-br from-cyan-50 to-cyan-100 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover:-translate-y-2">
+            <div class="w-16 h-16 bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-lg">
+              <i class="fas fa-chalkboard-user text-white text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-3">HR Management</h3>
+            <p class="text-gray-600 leading-relaxed">
+              Manage staff, track performance, handle payroll, and maintain employee records.
+            </p>
+          </div>
+
+          <!-- Feature 6 -->
+          <div class="group bg-gradient-to-br from-pink-50 to-pink-100 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all hover:-translate-y-2">
+            <div class="w-16 h-16 bg-gradient-to-br from-pink-500 to-pink-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-lg">
+              <i class="fas fa-chart-line text-white text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-3">Analytics & Reports</h3>
+            <p class="text-gray-600 leading-relaxed">
+              Get insights with powerful analytics and export detailed reports instantly.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="px-8 py-20 bg-gradient-to-r from-blue-600 to-blue-600">
+      <div class="max-w-4xl mx-auto text-center text-white">
+        <h2 class="text-4xl md:text-5xl font-bold mb-6">
+          Ready to Transform Your Education Center?
+        </h2>
+        <p class="text-xl mb-8 opacity-90">
+          Join hundreds of education centers across Uzbekistan using talem CRM
+        </p>
+        <a href="{{ url_for('login_page') }}" 
+           class="inline-flex items-center gap-3 px-10 py-5 bg-white text-blue-600 font-bold text-lg rounded-xl shadow-2xl hover:shadow-3xl hover:scale-105 transition-all">
+          <i class="fas fa-rocket"></i>
+          <span>Start Free Trial</span>
+          <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="px-8 py-12 bg-gray-900 text-white">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid md:grid-cols-4 gap-8 mb-8">
+          <!-- Company Info -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-600 rounded-xl flex items-center justify-center">
+                <i class="fas fa-graduation-cap text-white"></i>
+              </div>
+              <span class="text-xl font-bold">talem CRM</span>
+            </div>
+            <p class="text-gray-400 text-sm">
+              Empowering education centers with modern management solutions.
+            </p>
+          </div>
+
+          <!-- Product -->
+          <div>
+            <h4 class="font-bold mb-4">Product</h4>
+            <ul class="space-y-2 text-gray-400 text-sm">
+              <li><a href="#" class="hover:text-white transition">Features</a></li>
+              <li><a href="#" class="hover:text-white transition">Pricing</a></li>
+              <li><a href="#" class="hover:text-white transition">Demo</a></li>
+            </ul>
+          </div>
+
+          <!-- Company -->
+          <div>
+            <h4 class="font-bold mb-4">Company</h4>
+            <ul class="space-y-2 text-gray-400 text-sm">
+              <li><a href="#" class="hover:text-white transition">About Us</a></li>
+              <li><a href="#" class="hover:text-white transition">Contact</a></li>
+              <li><a href="#" class="hover:text-white transition">Careers</a></li>
+            </ul>
+          </div>
+
+          <!-- Support -->
+          <div>
+            <h4 class="font-bold mb-4">Support</h4>
+            <ul class="space-y-2 text-gray-400 text-sm">
+              <li><a href="#" class="hover:text-white transition">Help Center</a></li>
+              <li><a href="#" class="hover:text-white transition">Documentation</a></li>
+              <li><a href="#" class="hover:text-white transition">Contact Support</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p class="text-gray-400 text-sm">&copy; 2025 talemCRM. All rights reserved.</p>
+          <div class="flex gap-4">
+            <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-blue-600 rounded-lg flex items-center justify-center transition">
+              <i class="fab fa-facebook-f"></i>
+            </a>
+            <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-blue-600 rounded-lg flex items-center justify-center transition">
+              <i class="fab fa-telegram"></i>
+            </a>
+            <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-blue-600 rounded-lg flex items-center justify-center transition">
+              <i class="fab fa-instagram"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </body>
+</html>

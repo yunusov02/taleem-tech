@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Taleem Tech - Education Management System{% endblock %}</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Alpine.js for interactivity -->
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- HTMX -->
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
+
+  <!-- Favicon and custom CSS -->
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', path='assets/favicon.ico') }}" />
+  <link href="{{ url_for('static', path='styles/general.css') }}" rel="stylesheet">
+
+  <style>
+    /* Smooth transitions */
+    * {
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Sidebar transitions */
+    .sidebar-transition {
+      transition: all 0.3s ease-in-out;
+    }
+
+    /* Tooltip styles */
+    .tooltip {
+      position: absolute;
+      left: 100%;
+      margin-left: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background-color: #1f2937;
+      color: white;
+      font-size: 0.875rem;
+      border-radius: 0.5rem;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, visibility 0.2s;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .nav-item:hover .tooltip {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Collapsed sidebar */
+    .sidebar-collapsed .hide-on-collapse {
+      display: none;
+    }
+
+    /* Active nav item */
+    .nav-item.active {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+    }
+
+    .nav-item.active i {
+      color: white;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Alert animation */
+    @keyframes slideInDown {
+      from {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .alert-enter {
+      animation: slideInDown 0.3s ease-out;
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+
+  <!-- Mobile Toggle Button -->
+  <button id="mobileToggleBtn"
+    class="lg:hidden fixed top-4 left-4 z-50 p-3 bg-white rounded-xl shadow-lg hover:shadow-xl hover:bg-gray-50 transition-all duration-200">
+    <i class="fas fa-bars text-gray-800 text-xl"></i>
+  </button>
+
+  <div class="flex h-screen overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside id="sidebar"
+      class="sidebar w-64 bg-white text-gray-800 flex flex-col h-full shadow-2xl fixed lg:relative z-40 -translate-x-full lg:translate-x-0 sidebar-transition border-r border-gray-200">
+      
+      <!-- Logo + Desktop toggle -->
+      <div class="flex items-center justify-between p-5 border-b border-gray-200 bg-gradient-to-r from-primary-500 to-primary-600 shadow-lg">
+        <div class="flex items-center gap-3 hide-on-collapse">
+          <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center font-bold text-2xl text-primary-600 shadow-xl transform transition-transform hover:scale-110">
+            <i class="fas fa-graduation-cap"></i>
+          </div>
+          <div>
+            <span class="font-bold text-2xl text-white tracking-tight">talem</span>
+            <!-- <div class="text-xs text-primary-100 font-medium">Education System</div> -->
+          </div>
+        </div>
+        <button id="desktopToggleBtn" 
+          class="p-2 rounded-lg hover:bg-white/20 transition-all duration-200 hidden lg:block text-white">
+          <i class="fas fa-bars text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 px-3 py-6 space-y-2 overflow-y-auto overflow-x-hidden">
+        <a href="{{ url_for('home') }}"
+          class="nav-item flex items-center gap-4 px-4 py-3.5 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 hover:shadow-md group transition-all duration-200">
+          <i class="fas fa-house text-2xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
+          <span class="hide-on-collapse text-lg font-bold text-gray-700 group-hover:text-primary-700 transition-colors">Home</span>
+        </a>  
+
+        <a href="{{ url_for('lead:lead-kanban') }}" 
+          class="nav-item flex items-center gap-4 px-4 py-3.5 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 hover:shadow-md group transition-all duration-200">
+          <i class="fas fa-diagram-predecessor text-2xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
+          <span class="hide-on-collapse text-lg font-bold text-gray-700 group-hover:text-primary-700 transition-colors">Leads</span>
+        </a>
+
+        <a href="{{ url_for('timetable') }}"
+          class="nav-item flex items-center gap-4 px-4 py-3.5 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 hover:shadow-md group transition-all duration-200">
+          <i class="fas fa-table text-2xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
+          <span class="hide-on-collapse text-lg font-bold text-gray-700 group-hover:text-primary-700 transition-colors">Timetable</span>
+        </a>
+
+        <a href="{{ url_for('students:student-list') }}"
+          class="nav-item flex items-center gap-4 px-4 py-3.5 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 hover:shadow-md group transition-all duration-200">
+          <i class="fas fa-graduation-cap text-2xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
+          <span class="hide-on-collapse text-lg font-bold text-gray-700 group-hover:text-primary-700 transition-colors">Students</span>
+        </a>
+
+        <a href="{{ url_for('group:group-list') }}"
+          class="nav-item flex items-center gap-4 px-4 py-3.5 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 hover:shadow-md group transition-all duration-200">
+          <i class="fas fa-layer-group text-2xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
+          <span class="hide-on-collapse text-lg font-bold text-gray-700 group-hover:text-primary-700 transition-colors">Groups</span>
+        </a>
+
+        <a href="{{ url_for('payment:payment-list') }}"
+          class="nav-item flex items-center gap-4 px-4 py-3.5 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 hover:shadow-md group transition-all duration-200">
+          <i class="fas fa-money-check-dollar text-2xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
+          <span class="hide-on-collapse text-lg font-bold text-gray-700 group-hover:text-primary-700 transition-colors">Payments</span>
+        </a>
+
+        <a href="{{ url_for('debtor:debtor-list') }}"
+          class="nav-item flex items-center gap-4 px-4 py-3.5 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 hover:shadow-md group transition-all duration-200">
+          <i class="fas fa-money-bill-transfer text-2xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
+          <span class="hide-on-collapse text-lg font-bold text-gray-700 group-hover:text-primary-700 transition-colors">Debtors</span>
+        </a>
+
+        <a href="{{ url_for('hr:branch-employees') }}"
+          class="nav-item flex items-center gap-4 px-4 py-3.5 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 hover:shadow-md group transition-all duration-200">
+          <i class="fas fa-users-line text-2xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
+          <span class="hide-on-collapse text-lg font-bold text-gray-700 group-hover:text-primary-700 transition-colors">Employees</span>
+        </a>
+
+        {% if user.title == 'ceo' or user.title == 'manager' %}
+        <!-- Divider -->
+        <div class="hide-on-collapse my-4 border-t border-gray-200"></div>
+
+        <a href="{{ url_for('settings') }}"
+          class="nav-item flex items-center gap-4 px-4 py-3.5 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 hover:shadow-md group transition-all duration-200">
+          <i class="fas fa-gear text-2xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
+          <span class="hide-on-collapse text-lg font-bold text-gray-700 group-hover:text-primary-700 transition-colors">Settings</span>
+        </a>
+        {% endif %}
+      </nav>
+
+      <!-- User Profile & Logout (Bottom) -->
+      <div class="p-3 space-y-2">
+        <a href="{{ url_for('user:user-profile') }}" 
+          class="nav-item flex items-center gap-4 px-4 py-3.5 rounded-xl relative hover:bg-gradient-to-r hover:from-primary-50 hover:to-primary-100 hover:shadow-md group transition-all duration-200 bg-white">
+          <i class="fas fa-user text-2xl text-gray-600 group-hover:text-primary-600 transition-colors"></i>
+          <span class="hide-on-collapse text-lg font-bold text-gray-700 group-hover:text-primary-700 transition-colors">Profile</span>
+        </a>
+
+        <a href="{{ url_for('logout') }}"
+          class="nav-item flex items-center gap-4 px-4 py-3.5 rounded-xl relative hover:bg-red-50 hover:shadow-md group transition-all duration-200 bg-white">
+          <i class="fas fa-right-from-bracket text-2xl text-gray-600 group-hover:text-red-600 transition-colors"></i>
+          <span class="hide-on-collapse text-lg font-bold text-gray-700 group-hover:text-red-600 transition-colors">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+
+    <!-- Overlay -->
+    <div id="overlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity duration-300"></div>
+
+    <!-- Main content -->
+    <main class="flex-1 overflow-auto">
+      
+      <!-- Messages/Alerts Container -->
+      {% if messages %}
+      <div class="sticky top-0 z-20 p-4 space-y-3">
+        {% for message in messages %}
+        {% if message.category == 'error' %}
+        <div class="alert-enter flex items-center justify-between p-4 rounded-xl shadow-lg bg-gradient-to-r from-red-500 to-red-600 text-white backdrop-blur-lg">
+          <div class="flex items-center gap-3">
+            <div class="flex-shrink-0 w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+              <i class="fas fa-exclamation-circle text-xl"></i>
+            </div>
+            <div>
+              <p class="font-bold text-lg text-white">Error</p>
+              <p class="text-base text-white/95">{{ message.message }}</p>
+            </div>
+          </div>
+          <button class="text-2xl font-light hover:bg-white/20 rounded-lg p-2 transition-all alert-close">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        {% else %}
+        <div class="alert-enter flex items-center justify-between p-4 rounded-xl shadow-lg bg-gradient-to-r from-green-500 to-green-600 text-white backdrop-blur-lg">
+          <div class="flex items-center gap-3">
+            <div class="flex-shrink-0 w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+              <i class="fas fa-check-circle text-xl"></i>
+            </div>
+            <div>
+              <p class="font-bold text-lg text-white">Success</p>
+              <p class="text-base text-white/95">{{ message.message }}</p>
+            </div>
+          </div>
+          <button class="text-2xl font-light hover:bg-white/20 rounded-lg p-2 transition-all alert-close">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Content Area -->
+      <div class="p-6">
+        <div class="mx-auto max-w-full">
+          {% block content %}{% endblock %}
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- <script src="https://cdn.jsdelivr.net/npm/preline@2.3.0/dist/preline.js"></script> -->
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const desktopToggleBtn = document.getElementById('desktopToggleBtn');
+    const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+    const overlay = document.getElementById('overlay');
+
+    let isDesktopOpen = true;
+
+    // Desktop toggle
+    desktopToggleBtn?.addEventListener('click', () => {
+      isDesktopOpen = !isDesktopOpen;
+      if (isDesktopOpen) {
+        sidebar.classList.remove('sidebar-collapsed');
+        sidebar.style.width = '16rem';
+      } else {
+        sidebar.classList.add('sidebar-collapsed');
+        sidebar.style.width = '5rem';
+      }
+    });
+
+    // Mobile toggle
+    mobileToggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('hidden');
+      if (sidebar.classList.contains('open')) {
+        sidebar.classList.remove('-translate-x-full');
+        sidebar.classList.add('translate-x-0');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        sidebar.classList.remove('translate-x-0');
+      }
+    });
+
+    // Close sidebar on overlay click
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.add('hidden');
+      sidebar.classList.add('-translate-x-full');
+      sidebar.classList.remove('translate-x-0');
+    });
+
+    // Resize handling
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024) {
+        overlay.classList.add('hidden');
+        sidebar.style.position = 'relative';
+        sidebar.classList.remove('-translate-x-full', 'translate-x-0');
+      } else {
+        sidebar.style.position = 'fixed';
+        if (!sidebar.classList.contains('open')) sidebar.classList.add('-translate-x-full');
+      }
+    });
+
+
+    // Dismiss alerts
+    document.querySelectorAll('.alert-close').forEach(button => {
+      button.addEventListener('click', () => {
+        const alert = button.parentElement;
+        alert.classList.add('opacity-0', 'transition', 'duration-500');
+        setTimeout(() => alert.remove(), 500);
+      });
+    });
+
+
+
+
+    
+    // Number formatting for integer fields
+    function formatNumber(value) {
+      // Remove all non-digit characters
+      const num = value.replace(/\D/g, '');
+      // Add spaces every 3 digits from the right
+      return num.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function unformatNumber(value) {
+      // Remove all spaces
+      return value.replace(/\s/g, '');
+    }
+
+    // Apply formatting to all number-format inputs
+    document.addEventListener('DOMContentLoaded', () => {
+      const numberInputs = document.querySelectorAll('.number-format');
+      
+      numberInputs.forEach(input => {
+        // Format initial value if exists
+        if (input.value) {
+          input.value = formatNumber(input.value);
+        }
+
+        // Format on input
+        input.addEventListener('input', (e) => {
+          const cursorPosition = e.target.selectionStart;
+          const oldLength = e.target.value.length;
+          const formatted = formatNumber(e.target.value);
+          e.target.value = formatted;
+          
+          // Adjust cursor position after formatting
+          const newLength = formatted.length;
+          const newCursorPosition = cursorPosition + (newLength - oldLength);
+          e.target.setSelectionRange(newCursorPosition, newCursorPosition);
+        });
+
+        // Store unformatted value before form submission
+        input.closest('form')?.addEventListener('submit', (e) => {
+          numberInputs.forEach(inp => {
+            inp.value = unformatNumber(inp.value);
+          });
+        });
+      });
+    });
+  </script>
+
+</body>
+
+</html>

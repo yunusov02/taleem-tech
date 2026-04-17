@@ -1,0 +1,53 @@
+  <button 
+    id="openForm"
+    class="m-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">
+    <i></i>
+    <i class="fa-solid fa-plus"></i>
+    Add {{ item }}
+  </button>
+
+  <!-- Backdrop -->
+  <div id="backdrop" class="fixed inset-0 bg-black bg-opacity-50 hidden z-40"></div>
+
+  <!-- Offcanvas Form -->
+  <div 
+    id="offcanvasForm"
+    class="fixed top-0 right-0 w-full max-w-md h-full bg-white shadow-lg transform translate-x-full transition-transform duration-300 ease-in-out z-50 overflow-y-auto">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between p-4 border-b">
+      <h2 class="text-lg font-semibold">Add New {{ item }}</h2>
+      <button id="closeForm" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+    </div>
+
+    <!-- Form -->
+
+    {% block form %}
+
+    {% endblock %}
+
+  </div>
+
+  <!-- JS -->
+  <script>
+    const offcanvas = document.getElementById('offcanvasForm');
+    const backdrop = document.getElementById('backdrop');
+    const openBtnOffcanvas = document.getElementById('openForm');
+    const closeBtnOffcanvas = document.getElementById('closeForm');
+    const cancelBtnOffcanvas = document.getElementById('cancelBtn');
+
+    function openForm() {
+      offcanvas.classList.remove('translate-x-full');
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeForm() {
+      offcanvas.classList.add('translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+
+    openBtnOffcanvas.addEventListener('click', openForm);
+    closeBtnOffcanvas.addEventListener('click', closeForm);
+    cancelBtnOffcanvas.addEventListener('click', closeForm);
+    backdrop.addEventListener('click', closeForm);
+  </script>
