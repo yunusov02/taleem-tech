@@ -1,199 +1,280 @@
+import uuid
+from datetime import date
+from typing import Annotated
+
 from fastapi import APIRouter, status
+from sqlalchemy.orm import joinedload
 
-from apps.auth.dependencies import ACCOUNTING, PAYROLL, PAYROLL_READERS
-from apps.auth.tenancy import (
-    OwnedExpense,
-    OwnedInvoice,
-    OwnedSalary,
-    TenantDependency,
-)
+from apps import clock
+from apps.auth.models import Membership
+from apps.auth.permissions import Permission
+from apps.auth.tenancy import Tenant, TenantDependency, can, owned
 from apps.branch.models import Branch
-from apps.dependencies import CommonParametersDependency, SessionDependency
-from apps.users.models import Users
-
-from .models import Expense, Invoice, Salary
-from .schemas import (
-    ExpenseCreateSchema,
-    ExpenseReadSchema,
-    ExpenseUpdateSchema,
-    InvoiceCreateSchema,
-    InvoiceReadSchema,
-    InvoiceUpdateSchema,
-    SalaryCreateSchema,
-    SalaryReadSchema,
-    SalaryUpdateSchema,
+from apps.crud import PageParameters, apply, matches, paginate, save, soft_delete
+from apps.finance import service
+from apps.finance.models import CashEntry, CashShift, ExpenseTemplate, Payroll
+from apps.finance.schemas import (
+    CashEntryInput,
+    CashEntryRead,
+    CloseShiftInput,
+    ExpenseTemplateInput,
+    ExpenseTemplateRead,
+    ExpenseTemplateUpdate,
+    OpenShiftInput,
+    PayInput,
+    PayrollInput,
+    PayrollRead,
+    PayrollUpdate,
+    ReverseInput,
+    ShiftRead,
 )
-from .service import ExpenseService, InvoiceService, SalaryService
+from apps.schemas import Page
+from apps.types import CashCategory, PaymentMethod, PayrollStatus
 
-invoices = APIRouter()
-salaries = APIRouter()
-expenses = APIRouter()
+cash_shifts = APIRouter()
+cash_entries = APIRouter()
+expense_templates = APIRouter()
+payrolls = APIRouter()
+
+CASHIER = can(Permission.PAYMENTS_CREATE)
+READ = can(Permission.FINANCE_READ)
+MANAGE = can(Permission.FINANCE_MANAGE)
+PAYROLL_READ = can(Permission.PAYROLL_READ)
+PAYROLL_MANAGE = can(Permission.PAYROLL_MANAGE)
+
+WITH_CASHIER = joinedload(CashShift.cashier).joinedload(Membership.user)
+OwnedShift = Annotated[CashShift, owned(CashShift, "shift_id")]
+OwnedEntry = Annotated[CashEntry, owned(CashEntry, "entry_id")]
+OwnedTemplate = Annotated[ExpenseTemplate, owned(ExpenseTemplate, "template_id")]
+OwnedPayroll = Annotated[Payroll, owned(Payroll, "payroll_id", *service.WITH_LINES)]
 
 
-@invoices.get("/", response_model=list[InvoiceReadSchema], dependencies=[ACCOUNTING])
-async def get_all_invoices(
-    session: SessionDependency,
-    commons: CommonParametersDependency,
+# --- cash shifts ----------------------------------------------------------
+
+
+async def _shift(tenant: Tenant, shift_id: uuid.UUID) -> CashShift:
+    return await tenant.get(CashShift, shift_id, WITH_CASHIER, fresh=True)
+
+
+@cash_shifts.get("", response_model=Page[ShiftRead], dependencies=[CASHIER])
+async def list_shifts(
     tenant: TenantDependency,
+    page: PageParameters,
+    branch_id: uuid.UUID | None = None,
+    is_open: bool | None = None,
 ):
-    return await InvoiceService.get_all(session, commons, tenant.owns(Invoice))
-
-
-@invoices.get(
-    "/{invoice_id}", response_model=InvoiceReadSchema, dependencies=[ACCOUNTING]
-)
-async def get_invoice_by_id(invoice: OwnedInvoice):
-    return invoice
-
-
-@invoices.post(
-    "/",
-    response_model=InvoiceReadSchema,
-    status_code=status.HTTP_201_CREATED,
-    dependencies=[ACCOUNTING],
-)
-async def create_invoice(
-    invoice_data: InvoiceCreateSchema,
-    session: SessionDependency,
-    tenant: TenantDependency,
-):
-    await tenant.check(
-        (Branch, invoice_data.branch_id), (Users, invoice_data.manager_id)
+    """A cashier sees their own shifts, finance sees all of them."""
+    statement = tenant.select(CashShift).options(WITH_CASHIER)
+    if not tenant.can(Permission.FINANCE_READ):
+        statement = statement.where(CashShift.cashier_id == tenant.id)
+    if branch_id is not None:
+        statement = statement.where(CashShift.branch_id == branch_id)
+    if is_open is not None:
+        statement = statement.where(CashShift.closed_at.is_(None) == is_open)
+    return await paginate(
+        tenant.session, statement, page, CashShift.opened_at.desc(), CashShift.id
     )
-    invoice_data.author_id = tenant.user.id
-    return await InvoiceService.create(invoice_data, session)
 
 
-@invoices.put(
-    "/{invoice_id}", response_model=InvoiceReadSchema, dependencies=[ACCOUNTING]
-)
-async def update_invoice(
-    invoice: OwnedInvoice,
-    invoice_data: InvoiceUpdateSchema,
-    session: SessionDependency,
-    tenant: TenantDependency,
-):
-    await tenant.check((Users, invoice_data.manager_id))
-    invoice_data.author_id = invoice.author_id
-    return await InvoiceService.update(invoice.id, invoice_data, session)
-
-
-@invoices.delete(
-    "/{invoice_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[ACCOUNTING]
-)
-async def delete_invoice(invoice: OwnedInvoice, session: SessionDependency) -> None:
-    await InvoiceService.delete(invoice.id, session)
-
-
-# ==============================================================================
-# Salary
-# ==============================================================================
-
-
-@salaries.get(
-    "/", response_model=list[SalaryReadSchema], dependencies=[PAYROLL_READERS]
-)
-async def get_all_salaries(
-    session: SessionDependency,
-    commons: CommonParametersDependency,
-    tenant: TenantDependency,
-):
-    return await SalaryService.get_all(session, commons, tenant.owns(Salary))
-
-
-@salaries.get(
-    "/{salary_id}", response_model=SalaryReadSchema, dependencies=[PAYROLL_READERS]
-)
-async def get_salary_by_id(salary: OwnedSalary):
-    return salary
-
-
-@salaries.post(
-    "/",
-    response_model=SalaryReadSchema,
+@cash_shifts.post(
+    "",
+    response_model=ShiftRead,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[PAYROLL],
+    dependencies=[CASHIER],
 )
-async def create_salary(
-    salary_data: SalaryCreateSchema,
-    session: SessionDependency,
-    tenant: TenantDependency,
+async def open_shift(data: OpenShiftInput, tenant: TenantDependency):
+    shift = await service.open_shift(tenant, data)
+    return await _shift(tenant, shift.id)
+
+
+@cash_shifts.post("/{shift_id}/close", response_model=ShiftRead, dependencies=[CASHIER])
+async def close_shift(
+    shift: OwnedShift, data: CloseShiftInput, tenant: TenantDependency
 ):
-    await tenant.check(
-        (Branch, salary_data.branch_id),
-        (Users, salary_data.employee_id),
-        (Users, salary_data.manager_id),
+    """Compares the counted cash with what should be there."""
+    await service.close_shift(tenant, shift.id, data)
+    return await _shift(tenant, shift.id)
+
+
+# --- cash book ------------------------------------------------------------
+
+
+@cash_entries.get("", response_model=Page[CashEntryRead], dependencies=[READ])
+async def list_cash_entries(
+    tenant: TenantDependency,
+    page: PageParameters,
+    branch_id: uuid.UUID | None = None,
+    category: CashCategory | None = None,
+    method: PaymentMethod | None = None,
+    day_from: date | None = None,
+    day_to: date | None = None,
+):
+    """All money of the centre: payments, refunds, salaries, expenses."""
+    statement = tenant.select(CashEntry).where(*matches(page.q, CashEntry.description))
+    if branch_id is not None:
+        statement = statement.where(CashEntry.branch_id == branch_id)
+    if category is not None:
+        statement = statement.where(CashEntry.category == category)
+    if method is not None:
+        statement = statement.where(CashEntry.method == method)
+    if day_from is not None:
+        statement = statement.where(CashEntry.occurred_at >= clock.at(day_from))
+    if day_to is not None:
+        end = clock.at(day_to + clock.DAY)
+        statement = statement.where(CashEntry.occurred_at < end)
+    return await paginate(
+        tenant.session, statement, page, CashEntry.occurred_at.desc(), CashEntry.id
     )
-    return await SalaryService.create(salary_data, session)
 
 
-@salaries.put("/{salary_id}", response_model=SalaryReadSchema, dependencies=[PAYROLL])
-async def update_salary(
-    salary: OwnedSalary,
-    salary_data: SalaryUpdateSchema,
-    session: SessionDependency,
-    tenant: TenantDependency,
-):
-    await tenant.check(
-        (Users, salary_data.employee_id), (Users, salary_data.manager_id)
-    )
-    return await SalaryService.update(salary.id, salary_data, session)
-
-
-@salaries.delete(
-    "/{salary_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[PAYROLL]
-)
-async def delete_salary(salary: OwnedSalary, session: SessionDependency) -> None:
-    await SalaryService.delete(salary.id, session)
-
-
-# ==============================================================================
-# Expense
-# ==============================================================================
-
-
-@expenses.get("/", response_model=list[ExpenseReadSchema], dependencies=[ACCOUNTING])
-async def get_all_expenses(
-    session: SessionDependency,
-    commons: CommonParametersDependency,
-    tenant: TenantDependency,
-):
-    return await ExpenseService.get_all(session, commons, tenant.owns(Expense))
-
-
-@expenses.get(
-    "/{expense_id}", response_model=ExpenseReadSchema, dependencies=[ACCOUNTING]
-)
-async def get_expense_by_id(expense: OwnedExpense):
-    return expense
-
-
-@expenses.post(
-    "/",
-    response_model=ExpenseReadSchema,
+@cash_entries.post(
+    "",
+    response_model=CashEntryRead,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[ACCOUNTING],
+    dependencies=[MANAGE],
 )
-async def create_expense(
-    expense_data: ExpenseCreateSchema,
-    session: SessionDependency,
+async def create_cash_entry(data: CashEntryInput, tenant: TenantDependency):
+    return await service.create_entry(tenant, data)
+
+
+@cash_entries.post(
+    "/{entry_id}/reverse",
+    response_model=CashEntryRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[MANAGE],
+)
+async def reverse_cash_entry(
+    entry: OwnedEntry, data: ReverseInput, tenant: TenantDependency
+):
+    """Entries are never deleted: this adds one with the opposite amount."""
+    return await service.reverse_by_hand(tenant, entry, data.reason)
+
+
+# --- expense templates ----------------------------------------------------
+
+
+@expense_templates.get(
+    "", response_model=Page[ExpenseTemplateRead], dependencies=[READ]
+)
+async def list_expense_templates(
+    tenant: TenantDependency, page: PageParameters, branch_id: uuid.UUID | None = None
+):
+    statement = tenant.select(ExpenseTemplate).where(
+        *matches(page.q, ExpenseTemplate.name)
+    )
+    if branch_id is not None:
+        statement = statement.where(ExpenseTemplate.branch_id == branch_id)
+    return await paginate(
+        tenant.session, statement, page, ExpenseTemplate.name, ExpenseTemplate.id
+    )
+
+
+@expense_templates.post(
+    "",
+    response_model=ExpenseTemplateRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[MANAGE],
+)
+async def create_expense_template(data: ExpenseTemplateInput, tenant: TenantDependency):
+    await tenant.check((Branch, data.branch_id))
+    template = ExpenseTemplate(**data.model_dump())
+    await save(tenant.session, template)
+    return template
+
+
+@expense_templates.patch(
+    "/{template_id}", response_model=ExpenseTemplateRead, dependencies=[MANAGE]
+)
+async def update_expense_template(
+    template: OwnedTemplate, data: ExpenseTemplateUpdate, tenant: TenantDependency
+):
+    apply(template, data)
+    await save(tenant.session, template)
+    return template
+
+
+@expense_templates.delete(
+    "/{template_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[MANAGE]
+)
+async def delete_expense_template(
+    template: OwnedTemplate, tenant: TenantDependency
+) -> None:
+    await soft_delete(tenant.session, template)
+
+
+# --- payroll --------------------------------------------------------------
+
+
+async def _payroll(tenant: Tenant, payroll_id: uuid.UUID) -> Payroll:
+    return await tenant.get(Payroll, payroll_id, *service.WITH_LINES, fresh=True)
+
+
+@payrolls.get("", response_model=Page[PayrollRead], dependencies=[PAYROLL_READ])
+async def list_payrolls(
     tenant: TenantDependency,
+    page: PageParameters,
+    staff_id: uuid.UUID | None = None,
+    period: date | None = None,
+    status: PayrollStatus | None = None,
 ):
-    await tenant.check((Branch, expense_data.branch_id))
-    return await ExpenseService.create(expense_data, session)
+    statement = tenant.select(Payroll).options(*service.WITH_LINES)
+    if staff_id is not None:
+        statement = statement.where(Payroll.membership_id == staff_id)
+    if period is not None:
+        statement = statement.where(Payroll.period == clock.month_of(period))
+    if status is not None:
+        statement = statement.where(Payroll.status == status)
+    return await paginate(
+        tenant.session, statement, page, Payroll.period.desc(), Payroll.id
+    )
 
 
-@expenses.put(
-    "/{expense_id}", response_model=ExpenseReadSchema, dependencies=[ACCOUNTING]
+@payrolls.get("/{payroll_id}", response_model=PayrollRead, dependencies=[PAYROLL_READ])
+async def get_payroll(payroll: OwnedPayroll):
+    return payroll
+
+
+@payrolls.post(
+    "",
+    response_model=PayrollRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[PAYROLL_MANAGE],
 )
-async def update_expense(
-    expense: OwnedExpense, expense_data: ExpenseUpdateSchema, session: SessionDependency
+async def create_payroll(data: PayrollInput, tenant: TenantDependency):
+    payroll = await service.create_payroll(tenant, data)
+    return await _payroll(tenant, payroll.id)
+
+
+@payrolls.put(
+    "/{payroll_id}", response_model=PayrollRead, dependencies=[PAYROLL_MANAGE]
+)
+async def replace_payroll_lines(
+    payroll: OwnedPayroll, data: PayrollUpdate, tenant: TenantDependency
 ):
-    return await ExpenseService.update(expense.id, expense_data, session)
+    await service.replace_lines(tenant, payroll.id, data.lines)
+    return await _payroll(tenant, payroll.id)
 
 
-@expenses.delete(
-    "/{expense_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[ACCOUNTING]
+@payrolls.post(
+    "/{payroll_id}/approve", response_model=PayrollRead, dependencies=[PAYROLL_MANAGE]
 )
-async def delete_expense(expense: OwnedExpense, session: SessionDependency) -> None:
-    await ExpenseService.delete(expense.id, session)
+async def approve_payroll(payroll: OwnedPayroll, tenant: TenantDependency):
+    await service.approve(tenant, payroll.id)
+    return await _payroll(tenant, payroll.id)
+
+
+@payrolls.post(
+    "/{payroll_id}/pay", response_model=PayrollRead, dependencies=[PAYROLL_MANAGE]
+)
+async def pay_payroll(payroll: OwnedPayroll, data: PayInput, tenant: TenantDependency):
+    await service.pay(tenant, payroll.id, data)
+    return await _payroll(tenant, payroll.id)
+
+
+@payrolls.delete(
+    "/{payroll_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[PAYROLL_MANAGE],
+)
+async def delete_payroll(payroll: OwnedPayroll, tenant: TenantDependency) -> None:
+    await service.delete_payroll(tenant, payroll.id)

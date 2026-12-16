@@ -1,18 +1,26 @@
 import uuid
-from sqlmodel import Field, Relationship
 
-from apps.db.basemodel import SoftDelete
+from sqlalchemy import CheckConstraint, Index, text
+from sqlmodel import Field
+
 from apps.branch.models import Branch
+from apps.db.basemodel import CentreOwned, SoftDelete, Table, reference, related
 
 
-class Room(SoftDelete, table=True):
+class Room(Table, CentreOwned, SoftDelete, table=True):
+    __table_args__ = (
+        Index(
+            "uq_room_name",
+            "branch_id",
+            "name",
+            unique=True,
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
+        CheckConstraint("capacity > 0", name="capacity"),
+    )
 
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    name: str = Field(nullable=False, min_length=2, max_length=30)
-    capacity: int | None
+    name: str = Field(max_length=50, nullable=False)
+    capacity: int | None = Field(default=None)
+    branch_id: uuid.UUID = reference("branch.id")
 
-    branch_id: uuid.UUID = Field(foreign_key="branch.id")
-    branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-
-    def __repr__(self):
-        return f"<Room: {self.name}>"
+    branch: Branch = related()

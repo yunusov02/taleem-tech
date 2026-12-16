@@ -4,203 +4,246 @@ from dataclasses import dataclass, field
 from datetime import date, time
 from decimal import Decimal
 
-from apps.auth.utils import get_password_hash
-from apps.branch.models import Branch
-from apps.centre.models import Centre
-from apps.course.models import Course
-from apps.finance.models import Expense, Invoice, Salary
-from apps.group.groups.models import Group, GroupTimes
-from apps.group.studentgroup.models import StudentGroup
-from apps.hr.models import Attendance, BranchEmployees, WorkDays
-from apps.lessons.models import LessonStudents, Lessons
-from apps.marketing.models import Leads
-from apps.payments.payment.models import Payment
-from apps.room.models import Room
-from apps.student.models import Student, StudentInfo
-from apps.types import UserTypes
+from sqlmodel import select
 
-from apps.users.models import Users
+from apps import clock
+from apps.auth.models import Membership, MembershipRole, Role
+from apps.auth.security import hash_password
+from apps.branch.models import Branch
+from apps.centre.models import CustomField
+from apps.centre.schemas import CentreInput, Owner
+from apps.centre.service import create_centre
+from apps.course.models import Course
+from apps.db.session import AsyncSessionLocal, Scope, enter_centre
+from apps.enrollment.models import Discount, Enrollment
+from apps.finance.models import (
+    CashEntry,
+    CashShift,
+    ExpenseTemplate,
+    Payroll,
+    PayrollLine,
+)
+from apps.group.models import Group, GroupTeacher, GroupTime
+from apps.hr.models import SalaryRule, StaffAttendance
+from apps.lessons.models import Lesson
+from apps.marketing.models import Lead, LeadStage, LeadStageChange
+from apps.payments.models import LedgerEntry, Payment
+from apps.room.models import Room
+from apps.student.models import Guardian, Student, StudentGuardian
+from apps.types import RoleCode
+from apps.users.models import User
 
 # bcrypt is slow on purpose, so one hash is shared by all test users.
-PASSWORD_HASH = get_password_hash("password")
+PASSWORD_HASH = hash_password("password")
 
 
 @dataclass
 class World:
-    centre: Centre = None
-    branch: Branch = None
-    users: dict[UserTypes, Users] = field(default_factory=dict)
-    room: Room = None
-    course: Course = None
-    student: Student = None
-    student_info: StudentInfo = None
-    bare_student: Student = None  # has no StudentInfo row and no group
-    group: Group = None
-    group_time: GroupTimes = None
-    student_group: StudentGroup = None
-    lesson: Lessons = None
-    lesson_student: LessonStudents = None
-    payment: Payment = None
-    lead: Leads = None
-    invoice: Invoice = None
-    expense: Expense = None
-    salary: Salary = None
-    employee: BranchEmployees = None
-    work_day: WorkDays = None
-    attendance: Attendance = None
-
-    @property
-    def ids(self) -> dict[str, str]:
-        """Path parameter name -> id of this centre's object."""
-        return {
-            "centre_id": str(self.centre.id),
-            "branch_id": str(self.branch.id),
-            "room_id": str(self.room.id),
-            "course_id": str(self.course.id),
-            "user_id": str(self.users[UserTypes.TEACHER].id),
-            "student_id": str(self.student.id),
-            "student_info_id": str(self.student_info.id),
-            "group_id": str(self.group.id),
-            "group_times_id": str(self.group_time.id),
-            "studentgroup_id": str(self.student_group.id),
-            "lesson_id": str(self.lesson.id),
-            "payment_id": str(self.payment.id),
-            "lead_id": str(self.lead.id),
-            "invoice_id": str(self.invoice.id),
-            "expense_id": str(self.expense.id),
-            "salary_id": str(self.salary.id),
-            "branch_employee_id": str(self.employee.id),
-            "work_day_id": str(self.work_day.id),
-            "attendance_id": str(self.attendance.id),
-        }
+    name: str
+    centre_id: str = ""
+    staff: dict[RoleCode, str] = field(default_factory=dict)  # membership ids
+    roles: dict[RoleCode, str] = field(default_factory=dict)
+    stages: list[str] = field(default_factory=list)
+    ids: dict[str, str] = field(default_factory=dict)  # path parameter -> id
+    other_branch: str = ""
+    free_student: str = ""  # in no group
 
 
-async def build_centre(session, name: str) -> World:
-    w = World()
+async def build_centre(name: str, number: int) -> World:
+    w = World(name)
+    async with AsyncSessionLocal() as session:
+        owner = Owner(
+            first_name="Ceo",
+            last_name=name.capitalize(),
+            phone_number=f"+99890{number}000000",
+            username=f"{name}-ceo",
+            password="password",
+        )
+        centre, ceo = await create_centre(session, CentreInput(name=name), owner)
+        await session.commit()
+        await enter_centre(session, Scope(centre.id, ceo.id))
 
-    async def add(obj):
-        session.add(obj)
-        await session.flush()
-        return obj
+        async def add(row):
+            session.add(row)
+            await session.flush()
+            return row
 
-    w.centre = await add(Centre(name=name))
+        roles = {role.code: role for role in (await session.exec(select(Role))).all()}
+        staff = {RoleCode.CEO: ceo}
+        for index, code in enumerate(RoleCode):
+            if code is RoleCode.CEO:
+                continue
+            user = await add(
+                User(
+                    first_name=code.value.capitalize(),
+                    last_name=name.capitalize(),
+                    phone_number=f"+99890{number}00000{index}",
+                    username=f"{name}-{code.value}",
+                    password_hash=PASSWORD_HASH,
+                )
+            )
+            staff[code] = await add(
+                Membership(user_id=user.id, hired_on=date(2026, 1, 1))
+            )
+            await add(
+                MembershipRole(membership_id=staff[code].id, role_id=roles[code].id)
+            )
+        teacher = staff[RoleCode.TEACHER]
 
-    for index, title in enumerate(UserTypes):
-        w.users[title] = await add(
-            Users(
-                first_name=title.value,
-                last_name=name,
-                username=f"{name}-{title.value}",
-                password_hash=PASSWORD_HASH,
-                phone_number=f"+99890123450{index}",
-                centre_id=w.centre.id,
-                title=title.value,
+        branch = await add(Branch(name="Main", manager_id=ceo.id))
+        other_branch = await add(Branch(name="Second"))
+        room = await add(Room(name="Room 1", capacity=12, branch_id=branch.id))
+        course = await add(Course(name="English", price=Decimal(600_000)))
+        student = await add(
+            Student(
+                first_name="Ali",
+                last_name="Valiyev",
+                phone_number="+998901112233",
+                branch_id=branch.id,
             )
         )
-    ceo = w.users[UserTypes.CEO]
-    teacher = w.users[UserTypes.TEACHER]
+        free = await add(
+            Student(first_name="Vali", last_name="Aliyev", branch_id=branch.id)
+        )
+        guardian = await add(
+            Guardian(full_name="Valijon", phone_number="+998907778899")
+        )
+        await add(StudentGuardian(student_id=student.id, guardian_id=guardian.id))
 
-    w.branch = await add(
-        Branch(name=f"{name} branch", centre_id=w.centre.id, manager_id=ceo.id)
-    )
-    w.room = await add(Room(name="Room 1", capacity=12, branch_id=w.branch.id))
-    w.course = await add(Course(name="English", centre_id=w.centre.id))
+        group = await add(
+            Group(
+                name="Group A",
+                course_id=course.id,
+                branch_id=branch.id,
+                price=Decimal(600_000),
+                started_on=date(2026, 9, 1),
+            )
+        )
+        await add(
+            GroupTeacher(
+                group_id=group.id,
+                membership_id=teacher.id,
+                valid_from=date(2026, 9, 1),
+            )
+        )
+        times = [
+            await add(
+                GroupTime(
+                    group_id=group.id,
+                    room_id=room.id,
+                    weekday=weekday,
+                    start_time=time(9),
+                    end_time=time(10, 30),
+                )
+            )
+            for weekday in ("monday", "wednesday", "friday")
+        ]
+        enrollment = await add(
+            Enrollment(
+                student_id=student.id, group_id=group.id, joined_on=date(2026, 9, 1)
+            )
+        )
+        discount = await add(
+            Discount(
+                enrollment_id=enrollment.id,
+                kind="percent",
+                value=Decimal(10),
+                valid_from=date(2026, 1, 1),
+                valid_to=date(2026, 6, 1),
+            )
+        )
+        lesson = await add(
+            Lesson(
+                group_id=group.id,
+                starts_at=clock.at(date(2026, 12, 2), time(9)),
+                ends_at=clock.at(date(2026, 12, 2), time(10, 30)),
+                scheduled_for=clock.at(date(2026, 12, 2), time(9)),
+                teacher_id=teacher.id,
+            )
+        )
+        shift = await add(
+            CashShift(branch_id=branch.id, cashier_id=staff[RoleCode.ADMIN].id)
+        )
+        payment = await add(
+            Payment(
+                student_id=free.id,
+                branch_id=branch.id,
+                amount=Decimal(100_000),
+                method="cash",
+                created_by_id=ceo.id,
+            )
+        )
+        common = dict(branch_id=branch.id, amount=payment.amount, payment_id=payment.id)
+        entry = await add(LedgerEntry(**common, student_id=free.id, kind="payment"))
+        await add(CashEntry(**common, method="cash", category="student_payment"))
+        expense = await add(
+            CashEntry(
+                branch_id=branch.id,
+                amount=Decimal(-5_000),
+                method="cash",
+                category="rent",
+            )
+        )
+        template = await add(
+            ExpenseTemplate(
+                branch_id=branch.id, name="Rent", amount=Decimal(5_000), category="rent"
+            )
+        )
+        payroll = Payroll(membership_id=teacher.id, period=date(2026, 11, 1))
+        payroll.lines = [PayrollLine(kind="base", amount=Decimal(1_000_000))]
+        await add(payroll)
+        rule = await add(
+            SalaryRule(membership_id=teacher.id, kind="percent", value=Decimal(40))
+        )
+        await add(
+            StaffAttendance(
+                membership_id=teacher.id, day=date(2026, 12, 15), status="present"
+            )
+        )
+        stages = (
+            await session.exec(select(LeadStage).order_by(LeadStage.position))
+        ).all()
+        lead = await add(
+            Lead(
+                name="Lead",
+                phone_number="+998901112233",
+                branch_id=branch.id,
+                stage_id=stages[0].id,
+            )
+        )
+        await add(LeadStageChange(lead_id=lead.id, to_stage_id=stages[0].id))
+        custom_field = await add(
+            CustomField(entity="student", key="school", label="Maktab", type="text")
+        )
+        await session.commit()
 
-    person = dict(phone_number="+998901112233", branch_id=w.branch.id, status="active")
-    w.student = await add(Student(first_name="Ali", last_name="Valiyev", **person))
-    w.student_info = await add(StudentInfo(student_id=w.student.id, notes="note"))
-    w.bare_student = await add(Student(first_name="Vali", last_name="Aliyev", **person))
-
-    w.group = await add(
-        Group(
-            name=f"{name} group",
-            course_id=w.course.id,
-            room_id=w.room.id,
-            branch_id=w.branch.id,
-            author_id=ceo.id,
-            teacher_id=teacher.id,
-            payment_type="monthly",
-            amount=600_000,
-        )
-    )
-    w.group_time = await add(
-        GroupTimes(
-            group_id=w.group.id,
-            start_time=time(9),
-            end_time=time(10),
-            week_days="monday",
-        )
-    )
-    w.student_group = await add(
-        StudentGroup(student_id=w.student.id, group_id=w.group.id, author_id=ceo.id)
-    )
-    w.lesson = await add(
-        Lessons(
-            group_id=w.group.id,
-            teacher_id=teacher.id,
-            author_id=ceo.id,
-            lesson_date=date(2026, 12, 1),
-            made=True,
-        )
-    )
-    w.lesson_student = await add(
-        LessonStudents(
-            lesson_id=w.lesson.id,
-            student_id=w.student.id,
-            here="here",
-            amount=Decimal("50000.00"),
-        )
-    )
-    w.payment = await add(
-        Payment(
-            amount=Decimal("100000"),
-            student_id=w.student.id,
-            author_id=ceo.id,
-            branch_id=w.branch.id,
-        )
-    )
-    w.student.balance = Decimal("100000")
-    w.lead = await add(
-        Leads(
-            name="Lead",
-            phone_number="+998901112233",
-            branch_id=w.branch.id,
-            course_id=w.course.id,
-            author_id=ceo.id,
-        )
-    )
-    w.invoice = await add(
-        Invoice(
-            manager_id=ceo.id,
-            author_id=ceo.id,
-            branch_id=w.branch.id,
-            amount=1000,
-            description="books",
-        )
-    )
-    w.expense = await add(Expense(name="Rent", amount=1000, branch_id=w.branch.id))
-    w.salary = await add(
-        Salary(
-            employee_id=teacher.id,
-            manager_id=ceo.id,
-            branch_id=w.branch.id,
-            amount=1000,
-        )
-    )
-    w.employee = await add(
-        BranchEmployees(employee_id=teacher.id, branch_id=w.branch.id)
-    )
-    w.work_day = await add(
-        WorkDays(
-            branchemployee_id=w.employee.id,
-            day="monday",
-            start_time=time(9),
-            end_time=time(18),
-        )
-    )
-    # start/end are nullable in the database: an absent employee has neither.
-    w.attendance = await add(
-        Attendance(branchemployee_id=w.employee.id, here="absent", day="monday")
-    )
-    await session.commit()
+    w.centre_id = str(centre.id)
+    w.staff = {code: str(member.id) for code, member in staff.items()}
+    w.roles = {code: str(role.id) for code, role in roles.items()}
+    w.stages = [str(stage.id) for stage in stages]
+    w.other_branch = str(other_branch.id)
+    w.free_student = str(free.id)
+    w.ids = {
+        "branch_id": str(branch.id),
+        "room_id": str(room.id),
+        "course_id": str(course.id),
+        "role_id": str(roles[RoleCode.ADMIN].id),
+        "field_id": str(custom_field.id),
+        "staff_id": str(teacher.id),
+        "salary_rule_id": str(rule.id),
+        "student_id": str(student.id),
+        "guardian_id": str(guardian.id),
+        "group_id": str(group.id),
+        "group_time_id": str(times[0].id),
+        "enrollment_id": str(enrollment.id),
+        "discount_id": str(discount.id),
+        "lesson_id": str(lesson.id),
+        "payment_id": str(payment.id),
+        "entry_id": str(entry.id),
+        "cash_entry_id": str(expense.id),
+        "shift_id": str(shift.id),
+        "template_id": str(template.id),
+        "payroll_id": str(payroll.id),
+        "lead_id": str(lead.id),
+    }
     return w

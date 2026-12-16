@@ -1,65 +1,72 @@
-from decimal import Decimal
 import uuid
 from datetime import date, datetime
-from pydantic import BaseModel, ConfigDict, Field
-from typing import Optional
-from apps.branch.schemas import BranchOnlyReadSchema
-from apps.types import PhoneNumberType, StudentType, GenderType
+from typing import Any
+
+from pydantic import Field
+
+from apps.schemas import Input, Money, Output, Reference, partial
+from apps.types import Gender, GuardianRelation, PhoneNumber, StudentStatus
 
 
-class StudentBase(BaseModel):
+class GuardianInput(Input):
+    """A phone number that is already known brings back the same person."""
+
+    full_name: str = Field(min_length=2, max_length=200)
+    phone_number: PhoneNumber
+    relation: GuardianRelation = GuardianRelation.OTHER
+    is_primary: bool = False
+
+
+GuardianUpdate = partial("GuardianUpdate", GuardianInput)
+
+
+class GuardianRead(Output):
+    id: uuid.UUID
+    full_name: str
+    phone_number: str
+    relation: GuardianRelation
+    is_primary: bool
+
+
+class StudentInput(Input):
     first_name: str = Field(min_length=2, max_length=100)
     last_name: str = Field(min_length=2, max_length=100)
-    phone_number: PhoneNumberType
-    branch_id: uuid.UUID  # UUID as string
-    status: StudentType
-
-
-class StudentCreateSchema(StudentBase):
-    pass
-
-
-class StudentUpdateSchema(StudentBase):
-    pass
-
-
-class StudentReadSchema(StudentBase):
-    id: uuid.UUID
-    sui: str
-    balance: Decimal
-    created_at: datetime
-    model_config = ConfigDict(from_attributes=True)
-
-
-class StudentInfoBase(BaseModel):
-    address: Optional[str] = None
+    phone_number: PhoneNumber | None = None
+    branch_id: uuid.UUID
+    status: StudentStatus = StudentStatus.ACTIVE
     birthday: date | None = None
-    gender: GenderType | None = None
-    guardian_name: str | None = None
-    guardian_phone: PhoneNumberType | None = None
+    gender: Gender | None = None
+    address: str | None = None
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
     notes: str | None = None
-    left_reason: str | None = None
-    left_text: str | None = None
+    custom_values: dict[str, Any] = {}
+
+    guardians: list[GuardianInput] = []
 
 
-class StudentInfoCreateSchema(StudentInfoBase):
-    student_id: uuid.UUID
+StudentUpdate = partial("StudentUpdate", StudentInput, exclude={"guardians"})
 
 
-class StudentInfoUpdateSchema(StudentInfoBase):
-    pass
-
-
-class StudentInfoReadSchema(StudentInfoBase):
+class StudentRead(Output):
     id: uuid.UUID
-    student_id: uuid.UUID
+    code: str
+    first_name: str
+    last_name: str
+    phone_number: str | None
+    status: StudentStatus
+    branch: Reference
+    created_at: datetime
+    # Empty for those who may not see payments.
+    balance: Money | None = None
 
-    model_config = ConfigDict(from_attributes=True)
 
-
-class StudentDetailSchema(StudentReadSchema):
-    branch_id: uuid.UUID | None = Field(default=None, exclude=True)
-    branch: BranchOnlyReadSchema
-    info: StudentInfoReadSchema | None = None
-
-    model_config = ConfigDict(from_attributes=True)
+class StudentDetail(StudentRead):
+    birthday: date | None
+    gender: Gender | None
+    address: str | None
+    latitude: float | None
+    longitude: float | None
+    notes: str | None
+    custom_values: dict[str, Any]
+    guardians: list[GuardianRead] = []

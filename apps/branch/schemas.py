@@ -1,36 +1,21 @@
 import uuid
-from typing import Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from apps.centre.schemas import CentreReadSchema
-from apps.users.schemas import UserReadOnlySchema
+from apps.schemas import Input, Output, partial
 
 
-class BranchBaseSchema(BaseModel):
-    name: str = Field(min_length=2, max_length=30)
-    location: Optional[str] = None
+class BranchInput(Input):
+    name: str = Field(min_length=2, max_length=50)
+    location: str | None = None
+    manager_id: uuid.UUID | None = None  # staff
 
 
-class BranchCreateSchema(BranchBaseSchema):
-    centre_id: uuid.UUID
-    manager_id: uuid.UUID
+BranchUpdate = partial("BranchUpdate", BranchInput)
 
 
-class BranchUpdateSchema(BranchBaseSchema):
-    manager_id: uuid.UUID
-
-
-class BranchReadSchema(BranchBaseSchema):
+class BranchRead(Output):
     id: uuid.UUID
-
-    centre: CentreReadSchema
-    manager: UserReadOnlySchema
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class BranchOnlyReadSchema(BranchBaseSchema):
-    id: uuid.UUID
-
-    model_config = ConfigDict(from_attributes=True)
+    name: str
+    location: str | None
+    manager_id: uuid.UUID | None

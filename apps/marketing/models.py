@@ -1,48 +1,122 @@
-from typing import List
 import uuid
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any
+
+from sqlalchemy import Index, text
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlmodel import Field
+
+from apps.auth.models import Membership
 from apps.branch.models import Branch
 from apps.course.models import Course
-from apps.db.basemodel import SoftDelete
+from apps.db.basemodel import (
+    MONEY,
+    TIMESTAMP,
+    CentreOwned,
+    SoftDelete,
+    Table,
+    choice,
+    reference,
+    related,
+)
+from apps.types import LeadSource, LeadStageKind, LeadTaskKind, LostReason
 
-from sqlmodel import Field, Relationship
 
-from apps.types import LeadSource, LeadStatus
-from apps.users.models import Users
+class Campaign(Table, CentreOwned, SoftDelete, table=True):
+    """An advertisement. `code` is the mark in its links (?start=, utm_campaign)."""
+
+    __table_args__ = (
+        Index(
+            "uq_campaign_code",
+            "centre_id",
+            "code",
+            unique=True,
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
+    )
+
+    name: str = Field(max_length=100, nullable=False)
+    code: str = Field(max_length=50, nullable=False)
+    source: LeadSource = Field(sa_type=choice(LeadSource), nullable=False)
+    budget: Decimal = Field(default=Decimal(0), sa_type=MONEY, nullable=False)
+    starts_on: date | None = Field(default=None)
+    ends_on: date | None = Field(default=None)
 
 
-class Leads(SoftDelete, table=True):
+class LeadStage(Table, CentreOwned, SoftDelete, table=True):
+    """A column of the kanban board. Every centre arranges its own."""
 
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    __tablename__ = "lead_stage"
+    __table_args__ = (Index("ix_lead_stage_order", "centre_id", "position"),)
 
-    course_id: uuid.UUID | None = Field(foreign_key="course.id")
-    branch_id: uuid.UUID = Field(foreign_key="branch.id")
-    author_id: uuid.UUID | None = Field(default=None, foreign_key="users.id", nullable=True)
-
-    source: str = Field(default=LeadSource.TELEGRAM)
-    phone_number: str
-    name: str | None = Field(default=None)
-    notes: str | None = Field(default=None)
-
-    status: str = Field(default=LeadStatus.NEW)
-    invalid: bool = Field(default=False)
-    lost: bool = Field(default=False)
-
-    course: Course | None = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-    branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-    author: Users | None = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-
-    leadlifecycle: List["LeadLifeCycle"] = Relationship(
-        back_populates="lead",
-        sa_relationship_kwargs={"lazy": "selectin"}
+    name: str = Field(max_length=50, nullable=False)
+    position: int = Field(nullable=False)
+    kind: LeadStageKind = Field(
+        default=LeadStageKind.OPEN, sa_type=choice(LeadStageKind), nullable=False
     )
 
 
-class LeadLifeCycle(SoftDelete, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+class Lead(Table, CentreOwned, SoftDelete, table=True):
+    __table_args__ = (
+        Index("ix_lead_list", "centre_id", "created_at"),
+        Index("ix_lead_phone", "centre_id", "phone_number"),
+    )
 
-    lead_id: uuid.UUID = Field(foreign_key="leads.id")
-    lead: Leads = Relationship(back_populates="leadlifecycle", sa_relationship_kwargs={"lazy": "selectin"})
+    name: str | None = Field(default=None, max_length=200)
+    phone_number: str = Field(max_length=20, nullable=False)
+    notes: str | None = Field(default=None)
+    source: LeadSource = Field(
+        default=LeadSource.TELEGRAM, sa_type=choice(LeadSource), nullable=False
+    )
 
-    old_status: str = Field(default=LeadStatus.NEW, nullable=False)
-    new_status: str = Field(default=LeadStatus.NEW, nullable=False)
+    branch_id: uuid.UUID = reference("branch.id")
+    stage_id: uuid.UUID = reference("lead_stage.id")
+    course_id: uuid.UUID | None = reference("course.id", optional=True)
+    campaign_id: uuid.UUID | None = reference("campaign.id", optional=True)
+    assigned_to_id: uuid.UUID | None = reference("membership.id", optional=True)
+    created_by_id: uuid.UUID | None = reference("membership.id", optional=True)
 
+    lost_reason: LostReason | None = Field(default=None, sa_type=choice(LostReason))
+    lost_comment: str | None = Field(default=None)
+    student_id: uuid.UUID | None = reference("student.id", optional=True)
+
+    custom_values: dict[str, Any] = Field(
+        default_factory=dict, sa_type=JSONB, nullable=False
+    )
+
+    branch: Branch = related()
+    stage: LeadStage = related()
+    course: Course | None = related()
+    assigned_to: Membership | None = related(foreign_keys="Lead.assigned_to_id")
+
+
+class LeadStageChange(Table, CentreOwned, table=True):
+    """History of a lead. The first row has no `from_stage_id`."""
+
+    __tablename__ = "lead_stage_change"
+
+    lead_id: uuid.UUID = reference("lead.id")
+    from_stage_id: uuid.UUID | None = reference("lead_stage.id", optional=True)
+    to_stage_id: uuid.UUID = reference("lead_stage.id")
+    created_by_id: uuid.UUID | None = reference("membership.id", optional=True)
+
+
+class LeadTask(Table, CentreOwned, SoftDelete, table=True):
+    __tablename__ = "lead_task"
+    __table_args__ = (
+        Index(
+            "ix_lead_task_todo",
+            "assigned_to_id",
+            "due_at",
+            postgresql_where=text("done_at IS NULL AND deleted_at IS NULL"),
+        ),
+    )
+
+    lead_id: uuid.UUID = reference("lead.id")
+    assigned_to_id: uuid.UUID = reference("membership.id")
+    kind: LeadTaskKind = Field(sa_type=choice(LeadTaskKind), nullable=False)
+    due_at: datetime = Field(sa_type=TIMESTAMP, nullable=False)
+    note: str | None = Field(default=None)
+    done_at: datetime | None = Field(default=None, sa_type=TIMESTAMP)
+    result: str | None = Field(default=None)

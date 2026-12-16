@@ -7,15 +7,17 @@ run:
 	$(UVICORN) main:app --reload --host localhost --port 8000
 
 
-initialize_alemic:
-	alembic init -t async migrations
-
 migrate:
-	alembic upgrade head
+	$(PYTHON) -m alembic upgrade head
 
 
 makemigrations:
-	alembic revision --autogenerate -m "$(m)"
+	$(PYTHON) -m alembic revision --autogenerate -m "$(m)"
+
+
+# Demo centres with three months of work. Only for an empty database.
+demo:
+	$(PYTHON) -m fake_data.main
 
 
 shell:

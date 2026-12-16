@@ -1,66 +1,59 @@
-from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
-from apps.dependencies import OAuth2PasswordBearerDependency, SessionDependency
-from apps.settings import jwt_settings
-from apps.users.schemas import UserReadSchema
-
-from .dependencies import CurrentUserDependency
-from .schemas import Token
-from .utils import (
-    authenticate_user,
-    create_access_token,
-    get_current_active_user,
-    revoke_access_token,
-)
+from apps.auth import service
+from apps.auth.schemas import CurrentUser, Me, SwitchInput, Token
+from apps.auth.security import revoke
+from apps.auth.tenancy import EVERYBODY, TenantDependency, TokenDependency
+from apps.db.session import SessionDependency
+from apps.schemas import Reference
 
 # Works without a token. Everything else in the API requires one (apps/routes.py).
 public_router = APIRouter()
-router = APIRouter()
+router = APIRouter(dependencies=[EVERYBODY])
 
 
 @public_router.post("/token")
-async def login_for_access_token(
-    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
-    session: SessionDependency,
+async def log_in(
+    form: Annotated[OAuth2PasswordRequestForm, Depends()], session: SessionDependency
 ) -> Token:
-
-    user = await authenticate_user(
-        username=form_data.username, password=form_data.password, session=session
-    )
-
+    """`username` is a username or a phone number."""
+    user = await service.authenticate(session, form.username, form.password)
     if user is None:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username or password",
+            status.HTTP_401_UNAUTHORIZED,
+            "Incorrect username or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    token = await service.issue_token(user.id)
+    await session.commit()
+    return Token(access_token=token)
 
-    access_token = create_access_token(
-        data={
-            "username": user.username,
-            "centre_id": str(user.centre_id),
-            "role": user.title,
-        },
-        expires_delta=timedelta(minutes=jwt_settings.ACCESS_TOKEN_EXPIRES_MINUTES),
+
+@router.post("/switch")
+async def switch(data: SwitchInput, tenant: TenantDependency) -> Token:
+    """A token for another centre, or for one of the roles in the same centre."""
+    token = await service.issue_token(tenant.user.id, data.membership_id, data.role_id)
+    return Token(access_token=token)
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def log_out(token: TokenDependency) -> None:
+    """Revoke this token. Other sessions of the same person stay open."""
+    await revoke(token)
+
+
+@router.get("/me")
+async def me(tenant: TenantDependency) -> Me:
+    return Me(
+        user=CurrentUser.model_validate(tenant.user),
+        membership_id=tenant.id,
+        centre=Reference.model_validate(tenant.centre),
+        roles=[Reference(id=role.id, name=role.name) for role in tenant.roles],
+        permissions=sorted(tenant.permissions),
+        branch_ids=None if tenant.branch_ids is None else sorted(tenant.branch_ids),
+        own_groups_only=tenant.own_groups_only,
+        memberships=await service.memberships(tenant.user.id),
     )
-
-    return Token(access_token=access_token, token_type="bearer")
-
-
-@router.post(
-    "/logout",
-    status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=[Depends(get_current_active_user)],
-)
-async def logout(token: OAuth2PasswordBearerDependency) -> None:
-    """Revoke this token. Other sessions of the same user stay open."""
-    await revoke_access_token(token)
-
-
-@router.get("/me", response_model=UserReadSchema)
-async def me(current_user: CurrentUserDependency):
-    return current_user

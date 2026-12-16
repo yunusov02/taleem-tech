@@ -1,75 +1,112 @@
+import uuid
+from datetime import date
+from typing import Annotated
+
 from fastapi import APIRouter, status
 
-from apps.auth.dependencies import OFFICE, OFFICE_AND_TEACHERS
-from apps.auth.tenancy import OwnedLesson, TenantDependency
-from apps.dependencies import CommonParametersDependency, SessionDependency
-from apps.group.groups.models import Group
-from apps.users.models import Users
-
-from .models import Lessons
-from .schemas import (
-    LessonCreateSchema,
-    LessonDetailSchema,
-    LessonReadSchema,
-    LessonUpdateSchema,
+from apps import clock
+from apps.auth.permissions import Permission
+from apps.auth.tenancy import Tenant, TenantDependency, can, owned
+from apps.crud import PageParameters, paginate
+from apps.lessons import service
+from apps.lessons.models import Lesson
+from apps.lessons.schemas import (
+    AttendanceInput,
+    CancelInput,
+    LessonDetail,
+    LessonInput,
+    LessonRead,
+    LessonUpdate,
 )
-from .service import LessonsService
+from apps.schemas import Page
+from apps.types import LessonStatus
 
-lessonrouter = APIRouter()
+router = APIRouter()
+
+READ = can(Permission.GROUPS_READ)
+MANAGE = can(Permission.GROUPS_MANAGE)
+MARK = can(Permission.ATTENDANCE_MARK)
+OwnedLesson = Annotated[Lesson, owned(Lesson, "lesson_id")]
 
 
-@lessonrouter.get(
-    "/", response_model=list[LessonReadSchema], dependencies=[OFFICE_AND_TEACHERS]
-)
-async def get_all_lessons(
-    session: SessionDependency,
-    commons: CommonParametersDependency,
+async def _detail(tenant: Tenant, lesson_id: uuid.UUID) -> LessonDetail:
+    lesson = await tenant.get(Lesson, lesson_id, *service.WITH_DETAILS, fresh=True)
+    return LessonDetail.model_validate(
+        {
+            **{name: getattr(lesson, name) for name in LessonRead.model_fields},
+            "roster": await service.get_roster(tenant, lesson),
+        }
+    )
+
+
+@router.get("", response_model=Page[LessonRead], dependencies=[READ])
+async def list_lessons(
     tenant: TenantDependency,
+    page: PageParameters,
+    group_id: uuid.UUID | None = None,
+    branch_id: uuid.UUID | None = None,
+    status: LessonStatus | None = None,
+    day_from: date | None = None,
+    day_to: date | None = None,
 ):
-    return await LessonsService.get_all(session, commons, tenant.owns(Lessons))
+    """Lessons in order of time. Both days are included."""
+    statement = tenant.select(Lesson).options(*service.WITH_DETAILS)
+    if group_id is not None:
+        statement = statement.where(Lesson.group_id == group_id)
+    if branch_id is not None:
+        statement = statement.where(Lesson.group.has(branch_id=branch_id))
+    if status is not None:
+        statement = statement.where(Lesson.status == status)
+    if day_from is not None:
+        statement = statement.where(Lesson.starts_at >= clock.at(day_from))
+    if day_to is not None:
+        statement = statement.where(Lesson.starts_at < clock.at(day_to + clock.DAY))
+    return await paginate(tenant.session, statement, page, Lesson.starts_at, Lesson.id)
 
 
-@lessonrouter.get(
-    "/{lesson_id}",
-    response_model=LessonDetailSchema,
-    dependencies=[OFFICE_AND_TEACHERS],
-)
-async def get_lesson_by_id(lesson: OwnedLesson):
-    return lesson
-
-
-@lessonrouter.post(
-    "/",
-    response_model=LessonReadSchema,
+@router.post(
+    "",
+    response_model=LessonDetail,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[OFFICE],
+    dependencies=[MANAGE],
 )
-async def create_lesson(
-    lesson_data: LessonCreateSchema,
-    session: SessionDependency,
-    tenant: TenantDependency,
-):
-    await tenant.check((Group, lesson_data.group_id), (Users, lesson_data.teacher_id))
-    lesson_data.author_id = tenant.user.id
-    return await LessonsService.create(lesson_data, session)
+async def create_lesson(data: LessonInput, tenant: TenantDependency):
+    lesson = await service.create_lesson(tenant, data)
+    return await _detail(tenant, lesson.id)
 
 
-@lessonrouter.put(
-    "/{lesson_id}", response_model=LessonReadSchema, dependencies=[OFFICE]
-)
+@router.get("/{lesson_id}", response_model=LessonDetail, dependencies=[READ])
+async def get_lesson(lesson: OwnedLesson, tenant: TenantDependency):
+    """With everybody who should be there: the form for marking attendance."""
+    return await _detail(tenant, lesson.id)
+
+
+@router.patch("/{lesson_id}", response_model=LessonDetail, dependencies=[MANAGE])
 async def update_lesson(
-    lesson: OwnedLesson,
-    lesson_data: LessonUpdateSchema,
-    session: SessionDependency,
-    tenant: TenantDependency,
+    lesson: OwnedLesson, data: LessonUpdate, tenant: TenantDependency
 ):
-    await tenant.check((Group, lesson_data.group_id), (Users, lesson_data.teacher_id))
-    lesson_data.author_id = lesson.author_id
-    return await LessonsService.update(lesson.id, lesson_data, session)
+    await service.update_lesson(tenant, lesson, data)
+    return await _detail(tenant, lesson.id)
 
 
-@lessonrouter.delete(
-    "/{lesson_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[OFFICE]
+@router.put("/{lesson_id}/attendance", response_model=LessonDetail, dependencies=[MARK])
+async def mark_attendance(
+    lesson: OwnedLesson, data: AttendanceInput, tenant: TenantDependency
+):
+    await service.mark_attendance(tenant, lesson, data)
+    return await _detail(tenant, lesson.id)
+
+
+@router.post("/{lesson_id}/cancel", response_model=LessonDetail, dependencies=[MANAGE])
+async def cancel_lesson(
+    lesson: OwnedLesson, data: CancelInput, tenant: TenantDependency
+):
+    await service.cancel_lesson(tenant, lesson, data.reason)
+    return await _detail(tenant, lesson.id)
+
+
+@router.delete(
+    "/{lesson_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[MANAGE]
 )
-async def delete_lesson(lesson: OwnedLesson, session: SessionDependency) -> None:
-    await LessonsService.delete(lesson.id, session)
+async def delete_lesson(lesson: OwnedLesson, tenant: TenantDependency) -> None:
+    await service.delete_lesson(tenant, lesson)

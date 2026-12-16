@@ -1,104 +1,268 @@
-"""S8-S10: tokens, logout, cookies and browser-facing settings."""
+"""Logging in and out, changing centres and roles, and what each role may do."""
 
+import uuid
 from datetime import timedelta
 
 import pytest
+from sqlmodel import select
 
 import apps.db.redis as redis_module
-from apps.auth.utils import create_access_token
-from apps.types import UserTypes
-
-API = "/api/v1"
-
-
-def bearer(token):
-    return {"Authorization": f"Bearer {token}"}
+from apps.auth.permissions import DEFAULT_ROLES, Permission
+from apps.auth.security import create_token
+from apps.auth.tenancy import PermissionCheck
+from apps.types import RoleCode
+from apps.users.models import User
+from tests import routes
 
 
-async def test_logout_revokes_the_token(ceo):
-    assert (await ceo.get(f"{API}/auth/me")).status_code == 200
-    assert (await ceo.post(f"{API}/auth/logout")).status_code == 204
-    assert (await ceo.get(f"{API}/auth/me")).status_code == 401
+async def log_in(client, username, password="password"):
+    form = {"username": username, "password": password}
+    return await client.post("/auth/token", data=form)
 
 
-async def test_logout_keeps_other_sessions(own, client_for):
-    first = await client_for(own.users[UserTypes.CEO])
-    second = await client_for(own.users[UserTypes.CEO])
-    await first.post(f"{API}/auth/logout")
-    assert (await second.get(f"{API}/auth/me")).status_code == 200
+def bearer(token: str) -> dict:
+    return {"headers": {"Authorization": f"Bearer {token}"}}
 
 
-async def test_revocation_lasts_until_the_token_expires(ceo):
-    await ceo.post(f"{API}/auth/logout")
-    store = redis_module.token_blocklist
-    (key,) = await store.keys()
-    assert await store.ttl(key) > 7 * 60 * 60  # tokens live for 8 hours
-
-
-async def test_unavailable_token_store_denies_access(ceo, monkeypatch):
-    class Down:
-        async def get(self, *_):
-            raise redis_module.RedisError("down")
-
-        exists = get
-
-    monkeypatch.setattr(redis_module, "token_blocklist", Down())
-    assert (await ceo.get(f"{API}/auth/me")).status_code == 503
-
-
-@pytest.mark.parametrize("kind", ["tampered", "expired", "garbage"])
-async def test_bad_tokens(anonymous, own, kind):
-    good = create_access_token({"username": "own-ceo"}, timedelta(hours=1))
-    token = {
-        "tampered": good[:-4] + ("AAAA" if good[-4:] != "AAAA" else "BBBB"),
-        "expired": create_access_token({"username": "own-ceo"}, timedelta(hours=-1)),
-        "garbage": "not-a-token",
-    }[kind]
-    api = await anonymous.get(f"{API}/auth/me", headers=bearer(token))
-    assert api.status_code == 401
-    page = await anonymous.get("/home", headers={"Cookie": f"access_token={token}"})
-    assert page.status_code == 303
-    assert "/login" in page.headers["location"]
-
-
-@pytest.mark.parametrize("username", ["nobody", "own-ceo"])
-async def test_wrong_credentials(anonymous, own, username):
-    form = {"username": username, "password": "wrong"}
-    assert (await anonymous.post(f"{API}/auth/token", data=form)).status_code == 401
-    assert (await anonymous.post("/login", data=form)).status_code == 200
-
-
-async def test_inactive_user_cannot_log_in(anonymous, own, session):
-    user = own.users[UserTypes.TEACHER]
-    user.is_active = False
-    session.add(user)
-    await session.commit()
-    form = {"username": user.username, "password": "password"}
-    response = await anonymous.post(f"{API}/auth/token", data=form)
-    assert response.status_code == 401
-
-
-async def test_page_login_cookie_and_logout(anonymous, own):
-    form = {"username": "own-ceo", "password": "password"}
-    response = await anonymous.post("/login", data=form)
-    assert response.status_code == 303
-    cookie = response.headers["set-cookie"].lower()
-    assert "httponly" in cookie and "secure" in cookie and "samesite=lax" in cookie
-
-    token = response.cookies["access_token"]
-    headers = {"Cookie": f"access_token={token}"}
-    assert (await anonymous.get("/home", headers=headers)).status_code == 200
-    await anonymous.get("/logout", headers=headers)
-    assert (await anonymous.get("/home", headers=headers)).status_code == 303
-
-
-async def test_other_sites_are_not_allowed_by_cors(anonymous):
-    response = await anonymous.get("/", headers={"Origin": "https://evil.example"})
-    assert "access-control-allow-origin" not in response.headers
+@pytest.mark.parametrize("login", ["own-ceo", "+998901000000", "90 100 00 00"])
+async def test_log_in_by_username_or_phone(anonymous, own, login, session):
+    response = await log_in(anonymous, login)
+    assert response.status_code == 200
+    me = await anonymous.get("/auth/me", **bearer(response.json()["access_token"]))
+    assert me.json()["user"]["username"] == "own-ceo"
+    assert me.json()["centre"] == {"id": own.centre_id, "name": "own"}
+    statement = select(User.last_login_at).where(User.username == "own-ceo")
+    assert (await session.exec(statement)).one() is not None
 
 
 @pytest.mark.parametrize(
-    "host,status", [("tizm.qtest.uz", 200), ("evil.example", 400)]
+    "login, password", [("own-ceo", "wrong"), ("nobody", "password"), ("'", "")]
 )
-async def test_allowed_hosts(anonymous, host, status):
-    assert (await anonymous.get("/", headers={"Host": host})).status_code == status
+async def test_wrong_credentials(anonymous, own, login, password):
+    response = await log_in(anonymous, login, password)
+    assert response.status_code in (401, 422)
+    assert "access_token" not in response.text
+
+
+async def test_tokens_that_do_not_work(anonymous, own):
+    ids = {"membership": own.staff[RoleCode.CEO], "sub": str(uuid.uuid4())}
+    tokens = [
+        "garbage",
+        create_token("api", ids, timedelta(seconds=-1)),
+        create_token("admin", ids),
+        create_token("api", {**ids, "membership": str(uuid.uuid4())}),
+        create_token("api", {**ids, "membership": "x"}),
+        create_token("api", {}),
+    ]
+    for token in tokens:
+        response = await anonymous.get("/auth/me", **bearer(token))
+        assert response.status_code == 401, token
+
+
+async def test_log_out_ends_only_this_session(own, log_in):
+    first, second = await log_in(own), await log_in(own)
+    assert (await first.post("/auth/logout")).status_code == 204
+    assert (await first.get("/auth/me")).status_code == 401
+    assert (await second.get("/auth/me")).status_code == 200
+
+
+async def test_no_session_store_means_no_access(ceo, monkeypatch):
+    class Broken:
+        async def exists(self, *args):
+            raise redis_module.RedisError
+
+    monkeypatch.setattr(redis_module, "token_blocklist", Broken())
+    assert (await ceo.get("/auth/me")).status_code == 503
+
+
+async def test_dismissed_person_is_locked_out_at_once(ceo, own, log_in):
+    teacher = await log_in(own, RoleCode.TEACHER)
+    path = f"/staff/{own.staff[RoleCode.TEACHER]}"
+    assert (await ceo.patch(path, json={"is_active": False})).status_code == 200
+    assert (await teacher.get("/auth/me")).status_code == 401
+
+
+async def test_person_in_two_centres(anonymous, ceo, own, foreign, log_in):
+    """A teacher of `foreign` gets a second job in `own`."""
+    body = {"phone_number": "+998902000004", "role_ids": [own.roles[RoleCode.ADMIN]]}
+    statement_owner = await log_in(foreign, RoleCode.TEACHER)
+    phone = (await statement_owner.get("/auth/me")).json()["user"]["phone_number"]
+    body["phone_number"] = phone
+    added = await ceo.post("/staff/existing", json=body)
+    assert added.status_code == 201, added.text
+
+    client = await log_in(foreign, RoleCode.TEACHER)
+    me = (await client.get("/auth/me")).json()
+    assert me["centre"]["name"] == "foreign"  # the first one is the default
+    assert [m["centre"]["name"] for m in me["memberships"]] == ["foreign", "own"]
+
+    target = next(m for m in me["memberships"] if m["centre"]["name"] == "own")
+    switched = await client.post(
+        "/auth/switch", json={"membership_id": target["membership_id"]}
+    )
+    token = switched.json()["access_token"]
+    me = (await anonymous.get("/auth/me", **bearer(token))).json()
+    assert (me["centre"]["name"], me["roles"][0]["name"]) == ("own", "Administrator")
+    students = (await anonymous.get("/students", **bearer(token))).json()
+    assert own.free_student in str(students) and foreign.free_student not in str(
+        students
+    )
+
+    stranger = {"membership_id": own.staff[RoleCode.CEO]}
+    assert (await client.post("/auth/switch", json=stranger)).status_code == 404
+    # Neither centre may now change the name and phone number behind the other's back.
+    path = f"/staff/{added.json()['id']}"
+    assert (await ceo.patch(path, json={"first_name": "Other"})).status_code == 403
+    assert (await ceo.patch(path, json={"is_active": False})).status_code == 200
+
+
+async def test_one_person_with_two_roles(ceo, own, anonymous, log_in):
+    person = own.staff[RoleCode.TEACHER]
+    roles = [own.roles[RoleCode.TEACHER], own.roles[RoleCode.FINANCE]]
+    response = await ceo.patch(f"/staff/{person}", json={"role_ids": roles})
+    assert response.status_code == 200
+
+    both = await log_in(own, RoleCode.TEACHER)
+    me = (await both.get("/auth/me")).json()
+    assert {"attendance.mark", "finance.read"} <= set(me["permissions"])
+    assert me["own_groups_only"] is False
+
+    body = {"membership_id": person, "role_id": roles[0]}
+    token = (await both.post("/auth/switch", json=body)).json()["access_token"]
+    me = (await anonymous.get("/auth/me", **bearer(token))).json()
+    assert "finance.read" not in me["permissions"]
+    assert me["own_groups_only"] is True
+    assert (await anonymous.get("/cash-entries", **bearer(token))).status_code == 403
+
+    body["role_id"] = own.roles[RoleCode.CEO]
+    assert (await both.post("/auth/switch", json=body)).status_code == 404
+
+
+# --- roles ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("role", list(RoleCode))
+async def test_role_matrix(own, log_in, role):
+    """403 exactly where the role has no permission, on every route."""
+    client = await log_in(own, role)
+    allowed = DEFAULT_ROLES[role].permissions
+    wrong = []
+    for route in routes.ROUTES:
+        checks = [
+            d.call.permissions
+            for d in route.dependant.dependencies
+            if isinstance(d.call, PermissionCheck)
+        ]
+        for method in route.methods:
+            path = route.path.removeprefix(routes.API_PREFIX)
+            if path in ("/auth/token", "/auth/logout"):
+                continue
+            url = routes.fill_with(path.replace("{day}", "2026-12-01"), uuid.uuid4())
+            status = (await client.request(method, url)).status_code
+            may = all(set(check) & allowed for check in checks)
+            if (status == 403) is may or status >= 500:
+                wrong.append((method, path, status))
+    assert not wrong
+
+
+EVERYDAY = {RoleCode.CEO, RoleCode.MANAGER, RoleCode.ADMIN}
+MONEY = {RoleCode.CEO, RoleCode.MANAGER, RoleCode.FINANCE}
+
+
+@pytest.mark.parametrize(
+    "method, path, roles",
+    [
+        ("POST", "/payments", EVERYDAY | MONEY),
+        ("POST", "/payments/refund", MONEY),
+        ("POST", "/payments/{id}/cancel", MONEY),
+        ("POST", "/students/{id}/ledger", MONEY),
+        ("POST", "/enrollments/{id}/discounts", MONEY),
+        ("GET", "/cash-entries", MONEY),
+        ("GET", "/payrolls", {RoleCode.CEO, RoleCode.FINANCE, RoleCode.HR}),
+        ("POST", "/payrolls/{id}/pay", {RoleCode.CEO, RoleCode.FINANCE}),
+        ("POST", "/staff", {RoleCode.CEO, RoleCode.HR}),
+        ("POST", "/roles", {RoleCode.CEO}),
+        ("PATCH", "/centre/settings", {RoleCode.CEO}),
+        ("GET", "/audit-log", {RoleCode.CEO}),
+        ("POST", "/students", EVERYDAY),
+        ("PUT", "/lessons/{id}/attendance", EVERYDAY | {RoleCode.TEACHER}),
+        ("POST", "/leads", EVERYDAY | {RoleCode.MARKETING}),
+    ],
+)
+def test_who_may_do_what(method, path, roles):
+    """Written by hand, so that a wrong permission on a route does not go unnoticed."""
+    for route in routes.ROUTES:
+        template = routes.fill_with(route.path.removeprefix(routes.API_PREFIX), "{id}")
+        if template == path and method in route.methods:
+            [check] = [
+                d.call
+                for d in route.dependant.dependencies
+                if isinstance(d.call, PermissionCheck)
+            ]
+            found = {
+                code
+                for code, role in DEFAULT_ROLES.items()
+                if set(check.permissions) & role.permissions
+            }
+            assert found == roles
+            return
+    pytest.fail("No such route")
+
+
+async def test_permissions_are_changed_in_the_database(ceo, own, log_in):
+    marketing = await log_in(own, RoleCode.MARKETING)
+    assert (await marketing.get("/students")).status_code == 403
+    path = f"/roles/{own.roles[RoleCode.MARKETING]}"
+    body = {"permissions": ["leads.read", "students.read"]}
+    assert (await ceo.patch(path, json=body)).status_code == 200
+    assert (await marketing.get("/students")).status_code == 200  # the same token
+    assert (await marketing.post("/leads", json={})).status_code == 403
+
+
+async def test_own_role(ceo, own):
+    body = {"name": "Qabulxona", "permissions": ["leads.read"]}
+    role = (await ceo.post("/roles", json=body)).json()
+    assert (await ceo.post("/roles", json=body)).status_code == 409
+    assert (
+        await ceo.post("/roles", json={"name": "X1", "permissions": ["fly"]})
+    ).status_code == 422
+    person = f"/staff/{own.staff[RoleCode.TEACHER]}"
+    await ceo.patch(person, json={"role_ids": [role["id"]]})
+    assert (await ceo.delete(f"/roles/{role['id']}")).status_code == 409
+    await ceo.patch(person, json={"role_ids": [own.roles[RoleCode.TEACHER]]})
+    assert (await ceo.delete(f"/roles/{role['id']}")).status_code == 204
+
+
+async def test_built_in_roles_stay(ceo, own):
+    director = f"/roles/{own.roles[RoleCode.CEO]}"
+    assert (await ceo.patch(director, json={"permissions": []})).status_code == 403
+    assert (await ceo.delete(f"/roles/{own.roles[RoleCode.HR]}")).status_code == 409
+
+
+async def test_nobody_gives_more_than_they_have(ceo, own, log_in):
+    hr_role = own.roles[RoleCode.HR]
+    permissions = [p.value for p in DEFAULT_ROLES[RoleCode.HR].permissions]
+    body = {"permissions": [*permissions, Permission.ROLES_MANAGE.value]}
+    assert (await ceo.patch(f"/roles/{hr_role}", json=body)).status_code == 200
+
+    hr = await log_in(own, RoleCode.HR)
+    body = {"name": "Super", "permissions": ["finance.manage"]}
+    assert (await hr.post("/roles", json=body)).status_code == 403
+    own_role = {"permissions": [*body["permissions"], *permissions]}
+    assert (await hr.patch(f"/roles/{hr_role}", json=own_role)).status_code == 403
+
+
+async def test_hr_cannot_touch_the_director(own, log_in):
+    hr = await log_in(own, RoleCode.HR)
+    director = f"/staff/{own.staff[RoleCode.CEO]}"
+    assert (await hr.patch(director, json={"first_name": "New"})).status_code == 403
+    assert (await hr.delete(director)).status_code == 403
+
+    ceo_role = {"role_ids": [own.roles[RoleCode.CEO]]}
+    myself = f"/staff/{own.staff[RoleCode.HR]}"
+    assert (await hr.patch(myself, json=ceo_role)).status_code == 403
+    teacher = f"/staff/{own.staff[RoleCode.TEACHER]}"
+    assert (await hr.patch(teacher, json=ceo_role)).status_code == 403
+    admin_role = {"role_ids": [own.roles[RoleCode.ADMIN]]}
+    assert (await hr.patch(teacher, json=admin_role)).status_code == 200
+    assert (await hr.patch(myself, json={"first_name": "Me"})).status_code == 200

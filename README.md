@@ -16,8 +16,23 @@ make migrate
 make run                    # http://localhost:8000, API: /api/v1/docs
 ```
 
-Birinchi markaz va uning direktori `/admin` da yaratiladi (`ADMIN_USERNAME`, `ADMIN_PASSWORD`).
+Bo'sh bazani demo ma'lumot bilan to'ldirish (2 ta markaz, 90 kunlik ish, yarim daqiqa):
+
+```bash
+make demo                   # login: demo, parol: password
+```
+
+Haqiqiy markaz va uning direktori `/admin` da yaratiladi (`ADMIN_USERNAME`, `ADMIN_PASSWORD`).
 Agar brauzer `http://localhost` da login'ni saqlamasa, `.env` ga `COOKIE_SECURE=false` yozing.
+
+**Baza foydalanuvchisi.** Migratsiya `tizm_centre` rolini yaratadi, so'rovlar shu rol nomidan
+ishlaydi. Shuning uchun `DB_USER` da `CREATEROLE` huquqi bo'lishi kerak. Bo'lmasa, rolni
+administrator oldindan yaratadi:
+
+```sql
+CREATE ROLE tizm_centre NOLOGIN;
+GRANT tizm_centre TO <DB_USER>;
+```
 
 ## Testlar
 
@@ -31,8 +46,30 @@ TEST_DB_PORT=55432 make test
 
 Boshqa sozlamalar: `TEST_DB_HOST`, `TEST_DB_USER`, `TEST_DB_PASSWORD`, `TEST_DB_NAME`.
 
-## API qoidalari
+## Kod qoidalari
 
-- Barcha endpointlar token talab qiladi. Ochiqlari faqat `public_api_router` da (`apps/routes.py`).
-- Yo'ldagi `id` `apps/auth/tenancy.py` dagi `Owned...` turlari orqali olinadi: boshqa markazniki 404 beradi.
-- So'rov ichida kelgan `id` lar `tenant.check(...)` bilan tekshiriladi.
+**Markazlarni ajratish**
+
+- Har bir jadvalda `centre_id` va PostgreSQL Row Level Security bor. Login'dan keyin sessiya bitta markazga bog'lanadi (`apps/db/session.py`), filtr unutilsa ham boshqa markaz ma'lumoti chiqmaydi. `centre_id` ni qo'lda yozish shart emas.
+- Yangi jadval qo'shilsa, migratsiyasida RLS siyosati ham yoziladi. Unutilsa, test yiqiladi.
+- Bog'lanmagan sessiya (`AsyncSessionLocal()` o'zi) **hamma markazni ko'radi**. U faqat login, `/admin` va fon vazifalari uchun.
+
+**Endpointlar**
+
+- Hamma endpoint token talab qiladi. Ochiqlari faqat `public_api_router` da (`apps/routes.py`).
+- Har bir endpointda huquq yoziladi: `can(Permission....)` yoki `EVERYBODY`. Unutilsa, test yiqiladi.
+- Yo'ldagi `id`: `owned(Model, "model_id")`. So'rov ichidagi `id` lar: `tenant.check(...)`. Ro'yxatlar: `tenant.select(Model)`. Uchalasi filial va "faqat o'z guruhlari" chegarasini ham qo'llaydi.
+- Huquqlar ro'yxati kodda (`apps/auth/permissions.py`), qaysi rolda qaysi huquq borligi bazada (`role.permissions`).
+
+**Pul**
+
+- Balans = `ledger_entry` yig'indisi, manfiy bo'lsa qarz. Alohida saqlanadigan balans yo'q.
+- `ledger_entry`, `cash_entry` va `audit_log` ga faqat qator qo'shiladi. Xato teskari yozuv bilan tuzatiladi, o'zgartirish va o'chirishni baza rad etadi.
+- Hisoblash `apps/payments/billing.py` da: davomat belgilanganda `settle` qilinishi kerak bo'lgan summa bilan ledger'dagi farqni yozadi. Takror chaqirish hech narsani o'zgartirmaydi.
+
+**Model va so'rovlar**
+
+- "Bugun" va "hozir" faqat `apps/clock.py` dan olinadi (`Asia/Tashkent`).
+- Bog'langan obyektlar avtomatik yuklanmaydi (`lazy="raise"`): kerakligini so'rovda `joinedload` yoki `selectinload` bilan yozing.
+- O'chirilgan qatorlar (`deleted_at`) so'rovdan o'zi tushib qoladi, lekin `join` qilingan jadvalda shartni qo'lda yozish kerak.
+- O'zgarishlar `audit_log` ga o'zi yoziladi. Bog'lovchi jadvallar uchun `apps.audit.recorder.record` chaqiriladi.

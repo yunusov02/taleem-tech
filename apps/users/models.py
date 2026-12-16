@@ -1,33 +1,27 @@
-import uuid
-from sqlmodel import Field, Relationship
-from apps.db.basemodel import SoftDelete
-from apps.centre.models import Centre
-from apps.types import PhoneNumberType, UserTypes
+from datetime import datetime
+
+from sqlmodel import Field
+
+from apps.db.basemodel import TIMESTAMP, SoftDelete, Table
 
 
-class Users(SoftDelete, table=True):
-    id: uuid.UUID | None = Field(
-        default_factory=uuid.uuid4, primary_key=True, nullable=False
-    )
+class User(Table, SoftDelete, table=True):
+    """A person who can log in. What they may do depends on their memberships."""
 
-    first_name: str = Field(nullable=False, min_length=2, max_length=50)
-    last_name: str = Field(nullable=False, min_length=2, max_length=50)
+    __tablename__ = "users"
 
-    username: str = Field(
-        nullable=False, min_length=2, max_length=50, unique=True, index=True
-    )
-    password_hash: str
+    first_name: str = Field(max_length=50, nullable=False)
+    last_name: str = Field(max_length=50, nullable=False)
+    phone_number: str = Field(max_length=20, nullable=False, unique=True)
+    username: str | None = Field(default=None, max_length=50, unique=True)
+    email: str | None = Field(default=None, max_length=254)
 
-    email: str | None = Field(nullable=True, default=None)
-    phone_number: PhoneNumberType
+    # Empty for people who only log in through qtest.
+    password_hash: str | None = Field(default=None)
+    qtest_user_id: str | None = Field(default=None, max_length=64, unique=True)
 
-    centre_id: uuid.UUID = Field(foreign_key="centre.id")
-    centre: Centre = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    is_active: bool = Field(default=True, nullable=False)
+    last_login_at: datetime | None = Field(default=None, sa_type=TIMESTAMP)
 
-    title: str = Field(default=UserTypes.TEACHER, nullable=False, index=True)
-
-    is_active: bool = Field(default=True, nullable=False, index=True)
-    is_verified: bool = Field(default=False, nullable=False, index=True)
-
-    def __repr__(self):
-        return f"User: {self.username}"
+    def __str__(self) -> str:
+        return f"{self.first_name} {self.last_name}"

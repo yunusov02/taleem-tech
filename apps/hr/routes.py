@@ -1,217 +1,270 @@
+import uuid
+from datetime import date
+from typing import Annotated
+
 from fastapi import APIRouter, status
+from sqlmodel import select
 
-from apps.auth.dependencies import PAYROLL_READERS, STAFF_READERS, STAFFING
-from apps.auth.tenancy import (
-    OwnedAttendance,
-    OwnedEmployee,
-    OwnedWorkDay,
-    TenantDependency,
+from apps import clock
+from apps.auth.models import Membership, MembershipBranch, MembershipRole
+from apps.auth.permissions import Permission
+from apps.auth.tenancy import TenantDependency, can, owned
+from apps.crud import PageParameters, matches, paginate, save, soft_delete
+from apps.errors import bad_request, not_found
+from apps.group.models import Group
+from apps.hr import service
+from apps.hr.models import SalaryRule, StaffAttendance, WorkHours
+from apps.hr.schemas import (
+    ExistingStaffInput,
+    SalaryRuleInput,
+    SalaryRuleRead,
+    SalaryRuleUpdate,
+    StaffAttendanceInput,
+    StaffAttendanceRead,
+    StaffInput,
+    StaffRead,
+    StaffUpdate,
+    WorkHoursInput,
+    WorkHoursRead,
 )
-from apps.branch.models import Branch
-from apps.dependencies import SessionDependency
-from apps.finance.schemas import SalaryDetailSchema
-from apps.finance.service import SalaryService
-from apps.users.models import Users
+from apps.schemas import Page
+from apps.types import Weekday
+from apps.users.models import User
 
-from .models import BranchEmployees
-from .schemas import (
-    AttendanceCreateSchema,
-    AttendanceReadSchema,
-    AttendanceUpdateSchema,
-    BranchEmployeeCreateSchema,
-    BranchEmployeeDetailSchema,
-    BranchEmployeeReadSchema,
-    BranchEmployeeUpdateSchema,
-    WorkDaysCreateSchema,
-    WorkDaysReadSchema,
-    WorkDaysUpdateSchema,
-)
-from .service import AttendancService, BranchEmployeesService, WorkDaysService
+staff = APIRouter()
+salary_rules = APIRouter()
+staff_attendance = APIRouter()
 
-branchemployees = APIRouter()
-workdays = APIRouter()
-attendances = APIRouter()
+READ = can(Permission.STAFF_READ)
+MANAGE = can(Permission.STAFF_MANAGE)
+ACCOUNTS = can(Permission.ACCOUNTS_MANAGE)
+PAYROLL_READ = can(Permission.PAYROLL_READ)
+PAYROLL_MANAGE = can(Permission.PAYROLL_MANAGE)
+
+OwnedStaff = Annotated[Membership, owned(Membership, "staff_id")]
+DetailedStaff = Annotated[
+    Membership, owned(Membership, "staff_id", *service.WITH_DETAILS)
+]
+OwnedRule = Annotated[SalaryRule, owned(SalaryRule, "salary_rule_id")]
 
 
-@branchemployees.post(
-    "/",
-    response_model=BranchEmployeeReadSchema,
-    status_code=status.HTTP_201_CREATED,
-    dependencies=[STAFFING],
-)
-async def create_branch_employee(
-    branch_employee_data: BranchEmployeeCreateSchema,
-    session: SessionDependency,
+@staff.get("", response_model=Page[StaffRead], dependencies=[READ])
+async def list_staff(
     tenant: TenantDependency,
+    page: PageParameters,
+    role_id: uuid.UUID | None = None,
+    branch_id: uuid.UUID | None = None,
+    is_active: bool | None = None,
 ):
-    await tenant.check(
-        (Branch, branch_employee_data.branch_id),
-        (Users, branch_employee_data.employee_id),
+    statement = (
+        tenant.select(Membership)
+        .join(User, User.id == Membership.user_id)
+        .where(
+            *matches(
+                page.q,
+                User.first_name + " " + User.last_name,
+                User.last_name + " " + User.first_name,
+                User.phone_number,
+            )
+        )
+        .options(*service.WITH_DETAILS)
     )
-    return await BranchEmployeesService.create(branch_employee_data, session)
+    if role_id is not None:
+        holders = select(MembershipRole.membership_id).where(
+            MembershipRole.role_id == role_id
+        )
+        statement = statement.where(Membership.id.in_(holders))
+    if branch_id is not None:
+        there = select(MembershipBranch.membership_id).where(
+            MembershipBranch.branch_id == branch_id
+        )
+        statement = statement.where(Membership.all_branches | Membership.id.in_(there))
+    if is_active is not None:
+        statement = statement.where(Membership.is_active == is_active)
+    result = await paginate(
+        tenant.session, statement, page, User.first_name, User.last_name, Membership.id
+    )
+    return {**result, "items": await service.read_staff(tenant, result["items"])}
 
 
-@branchemployees.put(
-    "/{branch_employee_id}",
-    response_model=BranchEmployeeReadSchema,
-    dependencies=[STAFFING],
+@staff.post(
+    "",
+    response_model=StaffRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[ACCOUNTS],
 )
-async def update_branch_employee(
-    branch_employee: OwnedEmployee,
-    branch_employee_data: BranchEmployeeUpdateSchema,
-    session: SessionDependency,
+async def create_staff(data: StaffInput, tenant: TenantDependency):
+    member = await service.create_staff(tenant, data)
+    return await service.get_detail(tenant, member.id)
+
+
+@staff.post(
+    "/existing",
+    response_model=StaffRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[ACCOUNTS],
+)
+async def add_existing_account(data: ExistingStaffInput, tenant: TenantDependency):
+    """For somebody who already has an account: they keep their password."""
+    member = await service.add_existing(tenant, data)
+    return await service.get_detail(tenant, member.id)
+
+
+@staff.get("/{staff_id}", response_model=StaffRead, dependencies=[READ])
+async def get_staff(member: OwnedStaff, tenant: TenantDependency):
+    return await service.get_detail(tenant, member.id)
+
+
+@staff.patch("/{staff_id}", response_model=StaffRead, dependencies=[ACCOUNTS])
+async def update_staff(
+    member: DetailedStaff, data: StaffUpdate, tenant: TenantDependency
 ):
-    return await BranchEmployeesService.update(
-        branch_employee.id, branch_employee_data, session
+    await service.update_staff(tenant, member, data)
+    return await service.get_detail(tenant, member.id)
+
+
+@staff.delete(
+    "/{staff_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[ACCOUNTS]
+)
+async def delete_staff(member: DetailedStaff, tenant: TenantDependency) -> None:
+    await service.delete_staff(tenant, member)
+
+
+# --- salary rules ---------------------------------------------------------
+
+
+@staff.get(
+    "/{staff_id}/salary-rules",
+    response_model=list[SalaryRuleRead],
+    dependencies=[PAYROLL_READ],
+)
+async def list_salary_rules(member: OwnedStaff, tenant: TenantDependency):
+    statement = (
+        select(SalaryRule)
+        .where(SalaryRule.membership_id == member.id)
+        .order_by(SalaryRule.valid_from.desc(), SalaryRule.created_at.desc())
     )
+    return (await tenant.session.exec(statement)).all()
 
 
-@branchemployees.delete(
-    "/{branch_employee_id}",
+@staff.post(
+    "/{staff_id}/salary-rules",
+    response_model=SalaryRuleRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[PAYROLL_MANAGE],
+)
+async def add_salary_rule(
+    member: OwnedStaff, data: SalaryRuleInput, tenant: TenantDependency
+):
+    await tenant.check((Group, data.group_id))
+    rule = SalaryRule(
+        **data.model_dump(exclude={"valid_from"}),
+        valid_from=data.valid_from or clock.today(),
+        membership_id=member.id,
+    )
+    if rule.valid_to is not None and rule.valid_to < rule.valid_from:
+        raise bad_request("`valid_to` is earlier than `valid_from`")
+    await save(tenant.session, rule)
+    return rule
+
+
+@salary_rules.patch(
+    "/{salary_rule_id}", response_model=SalaryRuleRead, dependencies=[PAYROLL_MANAGE]
+)
+async def end_salary_rule(
+    rule: OwnedRule, data: SalaryRuleUpdate, tenant: TenantDependency
+):
+    """A rule is ended and replaced, not edited: past months keep their numbers."""
+    if data.valid_to is not None and data.valid_to < rule.valid_from:
+        raise bad_request("`valid_to` is earlier than `valid_from`")
+    rule.valid_to = data.valid_to
+    await save(tenant.session, rule)
+    return rule
+
+
+@salary_rules.delete(
+    "/{salary_rule_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=[STAFFING],
+    dependencies=[PAYROLL_MANAGE],
 )
-async def delete_branch_employee(
-    branch_employee: OwnedEmployee, session: SessionDependency
-) -> None:
-    await BranchEmployeesService.delete(branch_employee.id, session)
+async def delete_salary_rule(rule: OwnedRule, tenant: TenantDependency) -> None:
+    await soft_delete(tenant.session, rule)
 
 
-@branchemployees.get(
-    "/{branch_employee_id}",
-    response_model=BranchEmployeeDetailSchema,
-    dependencies=[STAFF_READERS],
+# --- working time ---------------------------------------------------------
+
+
+async def _work_hours(tenant: TenantDependency, member: Membership) -> list[WorkHours]:
+    statement = select(WorkHours).where(WorkHours.membership_id == member.id)
+    rows = (await tenant.session.exec(statement)).all()
+    return sorted(rows, key=lambda row: list(Weekday).index(row.weekday))
+
+
+@staff.get(
+    "/{staff_id}/work-hours", response_model=list[WorkHoursRead], dependencies=[READ]
 )
-async def get_branch_employee_by_id(branch_employee: OwnedEmployee):
-    return branch_employee
+async def get_work_hours(member: OwnedStaff, tenant: TenantDependency):
+    return await _work_hours(tenant, member)
 
 
-@branchemployees.get(
-    "/{branch_employee_id}/work_days",
-    response_model=list[WorkDaysReadSchema],
-    dependencies=[STAFF_READERS],
+@staff.put(
+    "/{staff_id}/work-hours", response_model=list[WorkHoursRead], dependencies=[MANAGE]
 )
-async def get_employee_work_days(
-    branch_employee: OwnedEmployee, session: SessionDependency
+async def set_work_hours(
+    member: OwnedStaff, data: WorkHoursInput, tenant: TenantDependency
 ):
-    return await WorkDaysService.employee_work_days(branch_employee.id, session)
+    await service.set_work_hours(tenant, member.id, data.days)
+    return await _work_hours(tenant, member)
 
 
-@branchemployees.get(
-    "/{branch_employee_id}/attendance",
-    response_model=list[AttendanceReadSchema],
-    dependencies=[STAFF_READERS],
-)
-async def get_employee_attendance(
-    branch_employee: OwnedEmployee, session: SessionDependency
+@staff_attendance.get("", response_model=Page[StaffAttendanceRead], dependencies=[READ])
+async def list_staff_attendance(
+    tenant: TenantDependency,
+    page: PageParameters,
+    staff_id: uuid.UUID | None = None,
+    day_from: date | None = None,
+    day_to: date | None = None,
 ):
-    return await AttendancService.employee_attendance(branch_employee.id, session)
-
-
-@branchemployees.get(
-    "/{branch_employee_id}/salaries",
-    response_model=list[SalaryDetailSchema],
-    dependencies=[PAYROLL_READERS],
-)
-async def get_employee_salary(
-    branch_employee: OwnedEmployee, session: SessionDependency
-):
-    return await SalaryService.get_salaries_by_branch_employee(
-        branch_employee.id, session
+    colleagues = select(Membership.id).where(*tenant.visible(Membership))
+    statement = select(StaffAttendance).where(
+        StaffAttendance.membership_id.in_(colleagues)
+    )
+    if staff_id is not None:
+        statement = statement.where(StaffAttendance.membership_id == staff_id)
+    if day_from is not None:
+        statement = statement.where(StaffAttendance.day >= day_from)
+    if day_to is not None:
+        statement = statement.where(StaffAttendance.day <= day_to)
+    return await paginate(
+        tenant.session, statement, page, StaffAttendance.day.desc(), StaffAttendance.id
     )
 
 
-# ===========================================================
-# Work Days
-# ===========================================================
-
-
-@workdays.get(
-    "/{work_day_id}", response_model=WorkDaysReadSchema, dependencies=[STAFF_READERS]
+@staff.put(
+    "/{staff_id}/attendance/{day}",
+    response_model=StaffAttendanceRead,
+    dependencies=[MANAGE],
 )
-async def get_work_day_by_id(work_day: OwnedWorkDay):
-    return work_day
-
-
-@workdays.post(
-    "/",
-    response_model=WorkDaysReadSchema,
-    status_code=status.HTTP_201_CREATED,
-    dependencies=[STAFFING],
-)
-async def create_work_day(
-    work_day_data: WorkDaysCreateSchema,
-    session: SessionDependency,
-    tenant: TenantDependency,
+async def set_staff_attendance(
+    member: OwnedStaff, day: date, data: StaffAttendanceInput, tenant: TenantDependency
 ):
-    await tenant.check((BranchEmployees, work_day_data.branchemployee_id))
-    return await WorkDaysService.create(work_day_data, session)
+    """One row per day: sending it again corrects it."""
+    return await service.set_attendance(tenant, member.id, day, data)
 
 
-@workdays.put(
-    "/{work_day_id}", response_model=WorkDaysReadSchema, dependencies=[STAFFING]
-)
-async def update_work_day(
-    work_day: OwnedWorkDay,
-    work_day_data: WorkDaysUpdateSchema,
-    session: SessionDependency,
-):
-    return await WorkDaysService.update(work_day.id, work_day_data, session)
-
-
-@workdays.delete(
-    "/{work_day_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[STAFFING]
-)
-async def delete_work_day(work_day: OwnedWorkDay, session: SessionDependency) -> None:
-    await WorkDaysService.delete(work_day.id, session)
-
-
-# ==================================================================
-# Attendance
-# ==================================================================
-
-
-@attendances.get(
-    "/{attendance_id}",
-    response_model=AttendanceReadSchema,
-    dependencies=[STAFF_READERS],
-)
-async def get_attendance_by_id(attendance: OwnedAttendance):
-    return attendance
-
-
-@attendances.post(
-    "/",
-    response_model=AttendanceReadSchema,
-    status_code=status.HTTP_201_CREATED,
-    dependencies=[STAFFING],
-)
-async def create_attendance(
-    attendance_data: AttendanceCreateSchema,
-    session: SessionDependency,
-    tenant: TenantDependency,
-):
-    await tenant.check((BranchEmployees, attendance_data.branchemployee_id))
-    return await AttendancService.create(attendance_data, session)
-
-
-@attendances.put(
-    "/{attendance_id}", response_model=AttendanceReadSchema, dependencies=[STAFFING]
-)
-async def update_attendance(
-    attendance: OwnedAttendance,
-    attendance_data: AttendanceUpdateSchema,
-    session: SessionDependency,
-):
-    return await AttendancService.update(attendance.id, attendance_data, session)
-
-
-@attendances.delete(
-    "/{attendance_id}",
+@staff.delete(
+    "/{staff_id}/attendance/{day}",
     status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=[STAFFING],
+    dependencies=[MANAGE],
 )
-async def delete_attendance(
-    attendance: OwnedAttendance, session: SessionDependency
+async def delete_staff_attendance(
+    member: OwnedStaff, day: date, tenant: TenantDependency
 ) -> None:
-    await AttendancService.delete(attendance.id, session)
+    statement = select(StaffAttendance).where(
+        StaffAttendance.membership_id == member.id, StaffAttendance.day == day
+    )
+    row = (await tenant.session.exec(statement)).first()
+    if row is None:
+        raise not_found("Attendance")
+    await tenant.session.delete(row)
+    await save(tenant.session)

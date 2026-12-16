@@ -1,119 +1,86 @@
-from datetime import date
-from decimal import Decimal
 import uuid
-from pydantic import BaseModel, ConfigDict, Field
+from datetime import datetime
 
-from apps.group.groups.schemas import GroupReadSchema
-from apps.student.schemas import StudentReadSchema
-from apps.types import AttendanceType
-from apps.users.schemas import UserReadOnlySchema
+from pydantic import AwareDatetime, Field, field_validator, model_validator
+
+from apps.schemas import Input, Output, Reference, partial
+from apps.types import AttendanceStatus, LessonStatus
 
 
-class LessonBaseSchema(BaseModel):
+class LessonInput(Input):
     group_id: uuid.UUID
-    teacher_id: uuid.UUID
-    author_id: uuid.UUID | None = None  # set by the server to the current user
-    bonus: bool = False
+    starts_at: AwareDatetime
+    ends_at: AwareDatetime
+    room_id: uuid.UUID | None = None
+    teacher_id: uuid.UUID | None = None  # staff; left out: the group's teacher
+    topic_id: uuid.UUID | None = None
+    is_bonus: bool = False
+
+    @model_validator(mode="after")
+    def _ends_later(self):
+        if self.ends_at <= self.starts_at:
+            raise ValueError("`ends_at` must be later than `starts_at`")
+        return self
 
 
-class LessonCreateSchema(LessonBaseSchema):
-    pass
+class _LessonChanges(Input):
+    room_id: uuid.UUID | None
+    substitute_teacher_id: uuid.UUID | None
+    topic_id: uuid.UUID | None
+    is_bonus: bool
 
 
-class LessonUpdateSchema(LessonBaseSchema):
-    pass
+LessonUpdate = partial("LessonUpdate", _LessonChanges)
 
 
-class LessonReadSchema(LessonBaseSchema):
+class LessonRead(Output):
     id: uuid.UUID
-    # Nullable in the database.
-    group_id: uuid.UUID | None
-    teacher_id: uuid.UUID | None
-    lesson_date: date | None
+    group: Reference
+    starts_at: datetime
+    ends_at: datetime
+    status: LessonStatus
+    cancel_reason: str | None
+    is_bonus: bool
+    room: Reference | None
+    teacher: Reference | None
+    substitute_teacher: Reference | None
+    topic: Reference | None
 
 
-class LessonStudentBaseSchema(BaseModel):
-    lesson_id: uuid.UUID
+class RosterRow(Output):
+    student: Reference
+    status: AttendanceStatus | None  # empty: not marked yet
+    note: str | None
+
+
+class LessonDetail(LessonRead):
+    roster: list[RosterRow] = []
+
+
+class CancelInput(Input):
+    reason: str = Field(min_length=1, max_length=500)
+
+
+class Mark(Input):
     student_id: uuid.UUID
-    here: AttendanceType
-    amount: Decimal
-    paid: bool
+    status: AttendanceStatus
+    note: str | None = None
 
 
-class LessonStudentsCreateSchema(LessonStudentBaseSchema):
-    pass
+class AttendanceInput(Input):
+    marks: list[Mark] = Field(min_length=1)
+
+    @field_validator("marks")
+    @classmethod
+    def _one_mark_each(cls, marks: list[Mark]) -> list[Mark]:
+        if len({mark.student_id for mark in marks}) != len(marks):
+            raise ValueError("A student is listed twice")
+        return marks
 
 
-class LessonStudentsUpdateSchema(BaseModel):
-    here: AttendanceType
-    amount: Decimal
-    paid: bool
-    gived_teacher: bool
-
-
-class LessonStudentsReadSchema(LessonStudentBaseSchema):
-    id: uuid.UUID
-
-
-class LessonStudentDetailSchema(BaseModel):
-
-    id: uuid.UUID
-    student: StudentReadSchema
-    here: AttendanceType
-    amount: Decimal
-    paid: bool
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class LessonDetailSchema(BaseModel):
-    id: uuid.UUID
-    group: GroupReadSchema
-    teacher: UserReadOnlySchema | None
-    author: UserReadOnlySchema | None
-    lesson_date: date | None
-    bonus: bool
-    lesson_students: list[LessonStudentDetailSchema] = []
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class LessonAttendanceStudentSchema(BaseModel):
-    student_id: uuid.UUID
-    here: AttendanceType
-    paid: bool
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class GroupLessonAttendanceSchema(BaseModel):
-    """One lesson of a group with everybody who was marked in it."""
-
-    id: uuid.UUID
-    lesson_date: date | None
-    teacher_id: uuid.UUID | None
-    made: bool
-    students: list[LessonAttendanceStudentSchema] = Field(
-        validation_alias="lesson_students"
-    )
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class AttendanceStudentSchema(BaseModel):
-    student_id: uuid.UUID
-    here: AttendanceType
-
-
-class AttendanceCreateSchema(BaseModel):
+class StudentAttendanceRead(Output):
     lesson_id: uuid.UUID
-    teacher_id: uuid.UUID
-    bonus: bool
-    students: list[AttendanceStudentSchema]
-
-
-class AttendanceUpdateSchema(BaseModel):
-    lesson_id: uuid.UUID
-    teacher_id: uuid.UUID
-    bonus: bool
-    students: list[AttendanceStudentSchema]
+    group: Reference
+    starts_at: datetime
+    status: AttendanceStatus
+    note: str | None

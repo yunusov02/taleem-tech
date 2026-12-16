@@ -1,172 +1,160 @@
-from datetime import datetime
-from fastapi import HTTPException, status
-from sqlalchemy.exc import IntegrityError
-from sqlmodel import func, select
+import uuid
 
+from sqlalchemy.orm import joinedload
+from sqlmodel import select, update
+
+from apps.auth.permissions import Permission
+from apps.auth.tenancy import Tenant
 from apps.branch.models import Branch
-from apps.dependencies import SessionDependency, CommonParametersDependency
-from apps.db.commands import custom_select, custom_delete, custom_update
-from apps.group.studentgroup.service import StudentGroupService
-from apps.lessons.models import LessonStudents
-from apps.service import BaseService
-from apps.types import StudentType
-from apps.errors import ResourceNotFound
-
-from .models import Student, StudentInfo
-from .schemas import (
-    StudentCreateSchema,
-    StudentUpdateSchema,
-    StudentReadSchema,
-    StudentInfoCreateSchema,
-    StudentInfoUpdateSchema,
-    StudentInfoReadSchema,
+from apps.centre.service import check_custom_values
+from apps.crud import apply, save, soft_delete
+from apps.enrollment.models import Enrollment
+from apps.errors import conflict, not_found
+from apps.group.service import TAKES_PLACE
+from apps.payments.billing import get_balance
+from apps.student.models import Guardian, Student, StudentGuardian
+from apps.student.schemas import (
+    GuardianInput,
+    GuardianRead,
+    GuardianUpdate,
+    StudentDetail,
+    StudentInput,
+    StudentUpdate,
 )
+from apps.types import CustomFieldEntity
 
 
-class StudentService(BaseService[Student, StudentCreateSchema, StudentUpdateSchema]):
+async def create_student(tenant: Tenant, data: StudentInput) -> Student:
+    await tenant.check((Branch, data.branch_id))
+    student = Student(**data.model_dump(exclude={"guardians"}))
+    student.custom_values = await check_custom_values(
+        tenant.session, CustomFieldEntity.STUDENT, data.custom_values
+    )
+    await save(tenant.session, student, commit=False)
+    for guardian in data.guardians:
+        await _link_guardian(tenant, student.id, guardian)
+    await save(tenant.session)
+    return student
 
-    model = Student
 
-    @classmethod
-    async def get_students_by_branch(
-        cls,
-        branch_id: str,
-        session: SessionDependency,
-        commons: CommonParametersDependency,
-        status: StudentType | None
-    ) -> list[Student] | None:
-
-        statement = custom_select(
-            Student, 
-            commons, 
-            Student.branch_id == branch_id,
-            Student.status == status if status is not None else True
+async def update_student(tenant: Tenant, student: Student, data: StudentUpdate) -> None:
+    await tenant.check((Branch, data.branch_id))
+    apply(student, data)
+    if data.custom_values is not None:
+        student.custom_values = await check_custom_values(
+            tenant.session, CustomFieldEntity.STUDENT, data.custom_values
         )
+    await save(tenant.session, student)
 
-        students = await session.exec(statement)
-        return students.all()
 
-    @classmethod
-    async def get_students_by_centre(
-        cls,
-        centre: str,
-        session: SessionDependency,
-        commons: CommonParametersDependency,
-        status: StudentType | None
-    ) -> list[Student] | None:
-                
-        statement = (
-            custom_select(Student, commons)
-            .join(Branch)
-            .where(Branch.centre_id == centre)
-            .where(Student.status == status if status is not None else True) 
+async def delete_student(tenant: Tenant, student: Student) -> None:
+    current = select(Enrollment.id).where(
+        Enrollment.student_id == student.id, Enrollment.status.in_(TAKES_PLACE)
+    )
+    if (await tenant.session.exec(current.limit(1))).first():
+        raise conflict("The student is still in a group")
+    if await get_balance(tenant.session, student.id):
+        raise conflict("The student's balance is not zero")
+    await soft_delete(tenant.session, student)
+
+
+async def get_detail(tenant: Tenant, student_id: uuid.UUID) -> StudentDetail:
+    student = await tenant.get(
+        Student, student_id, joinedload(Student.branch), fresh=True
+    )
+    detail = StudentDetail.model_validate(student)
+    if tenant.can(Permission.PAYMENTS_READ):
+        detail.balance = await get_balance(tenant.session, student.id)
+    detail.guardians = await get_guardians(tenant, student.id)
+    return detail
+
+
+# --- guardians ------------------------------------------------------------
+
+
+async def get_guardians(tenant: Tenant, student_id: uuid.UUID) -> list[GuardianRead]:
+    links = await tenant.session.exec(
+        select(StudentGuardian)
+        .join(Guardian, Guardian.id == StudentGuardian.guardian_id)
+        .where(StudentGuardian.student_id == student_id)
+        .options(joinedload(StudentGuardian.guardian))
+        .order_by(StudentGuardian.is_primary.desc(), Guardian.full_name)
+    )
+    return [
+        GuardianRead(
+            id=link.guardian.id,
+            full_name=link.guardian.full_name,
+            phone_number=link.guardian.phone_number,
+            relation=link.relation,
+            is_primary=link.is_primary,
         )
-
-        students = await session.exec(statement)
-        return students.all()
-    
-
-    @classmethod
-    async def get_debtor_students_by_branch(
-        cls,
-        branch_id,
-        session: SessionDependency,
-        commons: CommonParametersDependency
-    ) -> list[Student] | None:
-        
-        statement = (
-            select(Student, func.sum(LessonStudents.amount).label("amount"))
-            .join(LessonStudents, LessonStudents.student_id == Student.id)
-            .where(LessonStudents.paid == False)
-            .where(Student.branch_id == branch_id)
-            .group_by(Student.id)
-            .having(func.sum(LessonStudents.amount) > 0)
-            .offset(commons.skip)
-            .limit(commons.limit)
-        )
-
-        debtors = await session.exec(statement)
-        return debtors.all()
-    
-    
-    @classmethod
-    async def get_debtor_students_by_centre(
-        cls,
-        centre_id: str,
-        session: SessionDependency,
-        commons: CommonParametersDependency
-    ) -> list[Student] | None:
-        
-        statement = (
-            select(Student, func.sum(LessonStudents.amount).label("amount"))
-            .join(Branch)
-            .join(LessonStudents, LessonStudents.student_id == Student.id)
-            .where(Branch.centre_id == centre_id)
-            .where(LessonStudents.paid == False)
-            .group_by(Student.id)
-            .having(func.sum(LessonStudents.amount) > 0)
-            .offset(commons.skip)
-            .limit(commons.limit)
-        )
-
-        debtors = await session.exec(statement)
-
-        return debtors.all()
-    
-
-    @classmethod
-    async def delete(cls, student_id: str, session: SessionDependency):
-
-        student = await cls.get_by_id(student_id, session)
-
-        if not student:
-            raise ResourceNotFound("Student")
-        
-        studentgroups = await StudentGroupService.get_student_groups(student_id, session, None)
-
-        if studentgroups:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Cannot delete student with existing student groups. Please remove the student from all groups first."
-            )
-
-            # for sgr in studentgroups:
-            #     # custom_delete(sgr)
-            #     custom_delete(sgr)
-            #     session.add(sgr)
-            
-        custom_delete(student)
-        session.add(student)
-
-        await session.commit()
-
-        return True
+        for link in links
+    ]
 
 
+async def _demote_primary(tenant: Tenant, student_id: uuid.UUID) -> None:
+    """Before another guardian becomes the main contact."""
+    await tenant.session.exec(
+        update(StudentGuardian)
+        .where(StudentGuardian.student_id == student_id)
+        .values(is_primary=False)
+    )
 
-class StudentInfoService(
-    BaseService[StudentInfo, StudentInfoCreateSchema, StudentInfoUpdateSchema]
-):
-    model = StudentInfo
 
-    @classmethod
-    async def create(
-        cls, obj_in: StudentInfoCreateSchema, session: SessionDependency
-    ) -> StudentInfo:
+async def _link_guardian(
+    tenant: Tenant, student_id: uuid.UUID, data: GuardianInput
+) -> None:
+    session = tenant.session
+    known = select(Guardian).where(Guardian.phone_number == data.phone_number)
+    guardian = (await session.exec(known)).first()
+    if guardian is None:
+        guardian = Guardian(full_name=data.full_name, phone_number=data.phone_number)
+        await save(session, guardian, commit=False)
+    elif await session.get(StudentGuardian, (student_id, guardian.id)):
+        raise conflict("This guardian has already been added")
 
-        if await cls.get_student_info(obj_in.student_id, session):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Student info already exists",
-            )
+    if data.is_primary:
+        await _demote_primary(tenant, student_id)
+    link = StudentGuardian(
+        student_id=student_id,
+        guardian_id=guardian.id,
+        relation=data.relation,
+        is_primary=data.is_primary,
+    )
+    await save(session, link, commit=False)
 
-        return await super().create(obj_in, session)
 
-    @classmethod
-    async def get_student_info(
-        cls, student_id: str, session: SessionDependency
-    ) -> StudentInfo | None:
+async def _get_link(
+    tenant: Tenant, student_id: uuid.UUID, guardian_id: uuid.UUID
+) -> StudentGuardian:
+    link = await tenant.session.get(StudentGuardian, (student_id, guardian_id))
+    if link is None:
+        raise not_found("Guardian")
+    return link
 
-        statement = select(StudentInfo).where(StudentInfo.student_id == student_id)
-        studentinfo = await session.exec(statement)
-        return studentinfo.first()
+
+async def add_guardian(tenant: Tenant, student: Student, data: GuardianInput) -> None:
+    await _link_guardian(tenant, student.id, data)
+    await save(tenant.session)
+
+
+async def update_guardian(
+    tenant: Tenant, student: Student, guardian_id: uuid.UUID, data: GuardianUpdate
+) -> None:
+    """The name and the phone number change for all children of this person."""
+    link = await _get_link(tenant, student.id, guardian_id)
+    guardian = await tenant.session.get_one(Guardian, guardian_id)
+    if data.is_primary:
+        await _demote_primary(tenant, student.id)
+    for key, value in data.model_dump(exclude_unset=True).items():
+        setattr(link if key in ("relation", "is_primary") else guardian, key, value)
+    await save(tenant.session, link, guardian)
+
+
+async def remove_guardian(
+    tenant: Tenant, student: Student, guardian_id: uuid.UUID
+) -> None:
+    """Only the link: the guardian may have other children here."""
+    link = await _get_link(tenant, student.id, guardian_id)
+    await tenant.session.delete(link)
+    await save(tenant.session)

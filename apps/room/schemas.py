@@ -1,29 +1,21 @@
 import uuid
-from pydantic import BaseModel, ConfigDict, Field
-from typing import Optional
 
-from apps.branch.schemas import BranchOnlyReadSchema
+from pydantic import Field
 
-
-class RoomBaseSchema(BaseModel):
-    name: str = Field(min_length=2, max_length=30)
-    capacity: int | None = None
+from apps.schemas import Input, Output, Reference, partial
 
 
-class RoomCreateSchema(RoomBaseSchema):
+class RoomInput(Input):
     branch_id: uuid.UUID
+    name: str = Field(min_length=1, max_length=50)
+    capacity: int | None = Field(default=None, gt=0)
 
 
-class RoomUpdateSchema(RoomBaseSchema):
-    pass
+RoomUpdate = partial("RoomUpdate", RoomInput, exclude={"branch_id"})
 
 
-class RoomReadSchema(RoomBaseSchema):
+class RoomRead(Output):
     id: uuid.UUID
-    branch: BranchOnlyReadSchema
-
-
-class RoomOnlyReadSchema(RoomBaseSchema):
-    id: uuid.UUID
-
-    model_config = ConfigDict(from_attributes=True)
+    name: str
+    capacity: int | None
+    branch: Reference

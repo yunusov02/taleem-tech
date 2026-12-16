@@ -1,433 +1,224 @@
+import uuid
 from datetime import date
-from decimal import Decimal
-from sqlmodel import select
-from sqlalchemy.orm import selectinload
-from apps.db.commands import custom_select
-from apps.dependencies import CommonParametersDependency, SessionDependency
-from apps.group.groups.service import GroupService
-from apps.group.studentgroup.service import DiscountStudentGroupService, StudentGroupService
-from apps.service import BaseService
-from apps.types import AttendanceType
-from apps.errors import ResourceNotFound
-from apps.users.service import UserService
 
-from .schemas import (
-    AttendanceCreateSchema,
-    AttendanceUpdateSchema,
-    LessonCreateSchema,
-    LessonUpdateSchema,
-    LessonStudentsCreateSchema,
-    LessonStudentsUpdateSchema,
+from sqlalchemy import or_
+from sqlalchemy.orm import joinedload, selectinload
+from sqlmodel import select
+
+from apps import clock
+from apps.auth.models import Membership
+from apps.auth.tenancy import Tenant
+from apps.centre.service import get_settings
+from apps.course.models import Curriculum
+from apps.crud import apply, save
+from apps.enrollment.models import Enrollment
+from apps.errors import bad_request, conflict
+from apps.group.models import Group, GroupTeacher, GroupTime
+from apps.group.schedule import slots
+from apps.lessons.models import Lesson, LessonAttendance
+from apps.lessons.schemas import AttendanceInput, LessonInput, LessonUpdate
+from apps.payments.billing import (
+    discount_on,
+    is_charged,
+    lock_group,
+    price_of,
+    settle,
+)
+from apps.room.models import Room
+from apps.student.models import Student
+from apps.types import EnrollmentStatus, LessonStatus
+
+# Everything LessonRead shows, in the same query.
+WITH_DETAILS = (
+    joinedload(Lesson.group),
+    joinedload(Lesson.room),
+    joinedload(Lesson.topic),
+    joinedload(Lesson.teacher).joinedload(Membership.user),
+    joinedload(Lesson.substitute_teacher).joinedload(Membership.user),
 )
 
 
-from .models import LessonStudents, Lessons
+def _billed_on(lesson: Lesson) -> date:
+    return clock.local_date(lesson.scheduled_for or lesson.starts_at)
 
 
-class LessonsService(BaseService[Lessons, LessonCreateSchema, LessonUpdateSchema]):
-    model = Lessons
+async def _check_references(tenant: Tenant, group: Group, data: LessonInput) -> None:
+    if data.room_id is not None:
+        room = await tenant.get(Room, data.room_id)
+        if room.branch_id != group.branch_id:
+            raise bad_request("The room is in another branch")
+    if data.topic_id is not None:
+        topic = await tenant.get(Curriculum, data.topic_id)
+        if topic.course_id != group.course_id:
+            raise bad_request("The topic belongs to another course")
 
-    @classmethod
-    async def generate_lesson_day(
-        cls,
-        session: SessionDependency,
-    ) -> None:
-        """
-        Every day at 01:00 generate lessons for groups that have lessons on that day of the week.
-        Returns:
-            True if lessons were generated, False otherwise.
-        """
 
-        groups = await GroupService.get_groups_by_current_day(session=session)
-        
-        created: list[Lessons] = []
+async def create_lesson(tenant: Tenant, data: LessonInput) -> Lesson:
+    group = await tenant.get(Group, data.group_id)
+    await _check_references(tenant, group, data)
+    await tenant.check((Membership, data.teacher_id))
+    group = await lock_group(tenant.session, group.id)
+    day = clock.local_date(data.starts_at)
 
-        for group in groups:
-            lesson_obj = cls.model(
-                group_id=group.id,
-                teacher_id=group.teacher_id,
-                author_id=group.author_id,
-                curriculum_id=None,
-                bonus=False,
-            )
+    lesson = Lesson(**data.model_dump(), created_by_id=tenant.id)
+    if lesson.teacher_id is None:
+        teacher = select(GroupTeacher.membership_id).where(
+            GroupTeacher.group_id == group.id,
+            GroupTeacher.valid_from <= day,
+            or_(GroupTeacher.valid_to.is_(None), GroupTeacher.valid_to >= day),
+        )
+        lesson.teacher_id = (await tenant.session.exec(teacher)).first()
 
-            session.add(lesson_obj)
-            created.append(lesson_obj)
+    times = await tenant.session.exec(
+        select(GroupTime).where(GroupTime.group_id == group.id)
+    )
+    if any(slot.starts_at == lesson.starts_at for slot in slots(times, day, day)):
+        lesson.scheduled_for = lesson.starts_at
 
-        await session.commit()
+    # One more lesson in the month makes each of them cheaper.
+    await _settle(tenant, group, lesson)
+    return lesson
 
-        for lesson in created:
-            await session.refresh(lesson)
 
-    @classmethod
-    async def get_unmade_lessons(
-        cls,
-        session: SessionDependency,
-        commons: CommonParametersDependency,
-    ) -> list[Lessons] | None:
-        
-        statement = custom_select(cls.model, commons, cls.model.made == False).order_by(cls.model.lesson_date)
+async def update_lesson(tenant: Tenant, lesson: Lesson, data: LessonUpdate) -> None:
+    group = await lock_group(tenant.session, lesson.group_id)
+    await _check_references(tenant, group, data)
+    await tenant.check((Membership, data.substitute_teacher_id))
+    apply(lesson, data)
+    await _settle(tenant, group, lesson)
 
-        results = await session.exec(statement)
-        return results.all()
-    
-    @classmethod
-    async def get_today_lesson(
-        cls,
-        group_id: str,
-        session: SessionDependency,
+
+async def cancel_lesson(tenant: Tenant, lesson: Lesson, reason: str) -> None:
+    """Nobody pays for it. The rest of the month then costs the whole price."""
+    group = await lock_group(tenant.session, lesson.group_id)
+    await tenant.session.refresh(lesson, ["status"])
+    if lesson.status is LessonStatus.CANCELLED:
+        raise conflict("The lesson has already been cancelled")
+    lesson.status = LessonStatus.CANCELLED
+    lesson.cancel_reason = reason
+    await _settle(tenant, group, lesson)
+
+
+async def delete_lesson(tenant: Tenant, lesson: Lesson) -> None:
+    """Only a lesson that was added by mistake. Others are cancelled."""
+    group = await lock_group(tenant.session, lesson.group_id)
+    marked = select(LessonAttendance.id).where(LessonAttendance.lesson_id == lesson.id)
+    if (await tenant.session.exec(marked.limit(1))).first():
+        raise conflict("Attendance has been marked: cancel the lesson instead")
+    lesson.deleted_at = clock.now()
+    await _settle(tenant, group, lesson)
+
+
+async def _settle(tenant: Tenant, group: Group, lesson: Lesson) -> None:
+    await save(tenant.session, lesson, commit=False)
+    await settle(
+        tenant.session,
+        group,
+        _billed_on(lesson),
+        created_by_id=tenant.id,
+        lesson_id=lesson.id,
+    )
+    await save(tenant.session)
+
+
+# --- attendance -----------------------------------------------------------
+
+
+async def _expected(tenant: Tenant, lesson: Lesson) -> list[Enrollment]:
+    """Students who were in the group on the day of the lesson."""
+    day = clock.local_date(lesson.starts_at)
+    statement = (
+        select(Enrollment)
+        .join(Student, Student.id == Enrollment.student_id)
+        .where(
+            Enrollment.group_id == lesson.group_id,
+            Enrollment.status != EnrollmentStatus.FROZEN,
+            Enrollment.joined_on <= day,
+            or_(Enrollment.left_on.is_(None), Enrollment.left_on >= day),
+        )
+        .options(joinedload(Enrollment.student), selectinload(Enrollment.discounts))
+        .order_by(Student.last_name, Student.first_name)
+    )
+    return (await tenant.session.exec(statement)).all()
+
+
+async def _marked(tenant: Tenant, lesson: Lesson) -> dict[uuid.UUID, LessonAttendance]:
+    statement = (
+        select(LessonAttendance)
+        .where(LessonAttendance.lesson_id == lesson.id)
+        .options(joinedload(LessonAttendance.student))
+        .execution_options(populate_existing=True)
+    )
+    return {row.student_id: row for row in (await tenant.session.exec(statement)).all()}
+
+
+async def get_roster(tenant: Tenant, lesson: Lesson) -> list[dict]:
+    """Who should be at the lesson, and who has been marked."""
+    marked = await _marked(tenant, lesson)
+    rows = [
+        {
+            "student": enrollment.student,
+            "status": mark.status if mark else None,
+            "note": mark.note if mark else None,
+        }
+        for enrollment in await _expected(tenant, lesson)
+        for mark in [marked.pop(enrollment.student_id, None)]
+    ]
+    # Marked earlier, but frozen since then.
+    rows += [
+        {"student": mark.student, "status": mark.status, "note": mark.note}
+        for mark in marked.values()
+    ]
+    return rows
+
+
+async def mark_attendance(
+    tenant: Tenant, lesson: Lesson, data: AttendanceInput
+) -> None:
+    """Save the marks and charge for the lesson, all in one transaction.
+
+    Can be repeated: a corrected mark corrects the charge. Students who are not
+    listed stay as they were.
+    """
+    session = tenant.session
+    group = await lock_group(session, lesson.group_id)
+    await session.refresh(lesson, ["status"])
+    if lesson.status is LessonStatus.CANCELLED:
+        raise conflict("The lesson has been cancelled")
+    day = clock.local_date(lesson.starts_at)
+    if day > clock.today():
+        raise conflict("The lesson has not taken place yet")
+
+    rules = await get_settings(session)
+    enrollments = {row.student_id: row for row in await _expected(tenant, lesson)}
+    marked = await _marked(tenant, lesson)
+    if (
+        unknown := {m.student_id for m in data.marks}
+        - enrollments.keys()
+        - marked.keys()
     ):
-        today = date.today()
+        listed = ", ".join(sorted(map(str, unknown)))
+        raise bad_request(f"Not in the group on that day: {listed}")
 
-        statement =  (
-            select(cls.model)
-            .where(cls.model.group_id == group_id)
-            .where(cls.model.lesson_date == today)
-            .where(cls.model.deleted_at == None)
-            .where(cls.model.made == False)
-        )
-
-        results = await session.exec(statement)
-        return results.first()
-
-    
-    @classmethod
-    async def get_lessons_by_group(
-        cls,
-        group_id: str,
-        session: SessionDependency,
-    ) -> list[Lessons] | None:
-        
-        statement =  (
-            select(cls.model)
-            .options(selectinload(cls.model.lesson_students))
-            .where(cls.model.group_id == group_id)
-            .where(cls.model.deleted_at == None)
-            .order_by(cls.model.lesson_date)
-        )
-
-        results = await session.exec(statement)
-        return results.all()
-    
-
-class LessonStudentService(
-    BaseService[LessonStudents, LessonStudentsCreateSchema, LessonStudentsUpdateSchema]
-):
-    model = LessonStudents
-
-    @classmethod
-    async def late_lesson_student(
-        cls,
-        lesson_student_id: str,
-        session: SessionDependency
-    ) -> LessonStudents:
-
-        lesson_student = await cls.get_by_id(lesson_student_id, session)
-    
-        if not lesson_student:
-            raise ResourceNotFound("Lesson Student")
-        lesson_student.here = AttendanceType.LATE
-
-        await session.commit()
-
-        return lesson_student
-
-    @classmethod
-    async def get_lesson_students(
-        cls,
-        lesson_id: str,
-        session: SessionDependency,
-        commons: CommonParametersDependency,
-    ) -> list[LessonStudents] | None:
-
-        statement = (
-            custom_select(cls.model, commons, cls.model.lesson_id == lesson_id)
-            .options(selectinload(cls.model.student))
-        )
-
-        results = await session.exec(statement)
-        return results.all()
-    
-
-    @classmethod
-    async def get_student_attendances(
-        cls,
-        student_id: str,
-        session: SessionDependency,
-        commons: CommonParametersDependency
-    ) -> list[LessonStudents] | None:
-        
-        statement = custom_select(cls.model, commons, cls.model.student_id == student_id)
-
-        results = await session.exec(statement)
-        return results.all()
-
-
-class AttendanceService:
-
-    @classmethod
-    async def make_attendance(
-        cls,
-        attendance_data: AttendanceCreateSchema,
-        session: SessionDependency
-    ) -> None:
-        
-        lesson = await LessonsService.get_by_id(attendance_data.lesson_id, session)
-        if not lesson:
-            raise ResourceNotFound("Lesson")
-        
-        teacher = await UserService.get_by_id(attendance_data.teacher_id, session)
-        if not teacher:
-            raise ResourceNotFound("Teacher")
-        
-        lesson.teacher_id = teacher.id
-        await LessonsService.update(lesson.id, lesson, session)
-
-        group = await GroupService.get_by_id(lesson.group_id, session)
-        if not group:
-            raise ResourceNotFound("Group")
-
-
-        for student_attendance in attendance_data.students:
-            lesson_student = await session.exec(
-                select(LessonStudents)
-                .where(LessonStudents.lesson_id == lesson.id)
-                .where(LessonStudents.student_id == student_attendance.student_id)
+    for mark in data.marks:
+        row = marked.get(mark.student_id)
+        if row is None:
+            enrollment = enrollments[mark.student_id]
+            price = price_of(enrollment, group)
+            row = LessonAttendance(
+                lesson_id=lesson.id,
+                student_id=mark.student_id,
+                enrollment_id=enrollment.id,
+                price=price,
+                discount=discount_on(enrollment.discounts, price, day),
             )
-            lesson_student_obj = lesson_student.first()
+        else:
+            row.updated_at = clock.now()
+        row.status = mark.status
+        row.note = mark.note
+        row.is_charged = is_charged(mark.status, group.price_type, rules)
+        row.marked_by_id = tenant.id
+        session.add(row)
 
-            if lesson_student_obj:
-                lesson_student_obj.here = student_attendance.here
-                lesson_student_obj.amount = lesson_student_obj.amount
-                await LessonStudentService.update(lesson_student_obj.id, lesson_student_obj, session)
-            else:
-                
-                amount = 0
-                if not lesson.bonus:
-            
-                    discount = await DiscountStudentGroupService.get_discount_student_and_group(
-                        student_id=student_attendance.student_id,
-                        group_id=lesson.group_id,
-                        session=session
-                    )
-
-                    if discount:
-                        amount = Decimal((discount.amount / 12)).quantize(Decimal('0.01'))
-                    else:
-                        amount = Decimal(group.amount / 12).quantize(Decimal('0.01'))
-
-                new_lesson_student = LessonStudents(
-                    lesson_id=lesson.id,
-                    student_id=student_attendance.student_id,
-                    here=student_attendance.here,
-                    amount=amount,
-                    paid=False,
-                    gived_teacher=False
-                )
-
-                session.add(new_lesson_student)
-        
-        lesson.made = True
-        await session.commit()
-
-
-    @classmethod
-    async def update_attendance(
-        cls,
-        attendance_data: AttendanceUpdateSchema,
-        session: SessionDependency
-    ) -> None:
-        
-        statement = (
-            select(Lessons)
-            .options(selectinload(Lessons.lesson_students))
-            .options(selectinload(Lessons.teacher))
-            .where(Lessons.id == attendance_data.lesson_id)
-            .where(Lessons.deleted_at == None)
-        )
-
-        lesson = await session.exec(statement)
-        lesson = lesson.first()
-
-        if not lesson:
-            raise ResourceNotFound("Lesson")
-        
-        if lesson.teacher_id != attendance_data.teacher_id:
-
-            changeble = any(ls.gived_teacher == True or ls.paid == True for ls in lesson.lesson_students)
-            if changeble:
-                raise Exception("Cannot change teacher after payments have been made to the teacher.")
-
-            teacher = await UserService.get_by_id(attendance_data.teacher_id, session)
-            if not teacher:
-                raise ResourceNotFound("Teacher")
-            lesson.teacher_id = teacher.id
-            await LessonsService.update(lesson.id, lesson, session)
-
-
-        for student_attendance in attendance_data.students:
-
-            lesson_student_obj = next(
-                (ls for ls in lesson.lesson_students 
-                if ls.student_id == student_attendance.student_id \
-                and ls.lesson_id == attendance_data.lesson_id),
-                None
-            )
-
-            if not lesson_student_obj:
-                raise ResourceNotFound("Lesson Student")            
-            
-            if attendance_data.bonus == True:
-                lesson_student_obj.amount = 0
-                lesson_student_obj.paid = True
-                lesson_student_obj.gived_teacher = True
-            
-            lesson_student_obj.here = student_attendance.here
-            await LessonStudentService.update(lesson_student_obj.id, lesson_student_obj, session)
-
-        await session.commit()
-
-
-    @classmethod
-    async def get_attendance_table(
-        cls,
-        group_id: str,
-        start_date: date | None,
-        end_date: date | None,
-        session: SessionDependency
-    ) -> dict:
-        
-        lessons = await LessonsService.get_lessons_by_group(
-            group_id=group_id,
-            session=session,
-            # add date filtering later
-        )
-
-        attendance_table = {
-            "days": lessons, # list[Lesson],
-            "students": {}, # dict[str, list[int | None]]
-            "teachers": [], # dict[str, list[int | None]]
-            "lesson_count": len(lessons)
-        }
-        
-        counter = 0
-        for lesson in lessons:
-            lesson_students = lesson.lesson_students
-
-            if len(lesson_students) == 0:
-                # Get active students from the group when no lesson_students exist
-                student_groups = await StudentGroupService.get_group_students_active(
-                    group_id=lesson.group_id,
-                    session=session,
-                    commons=None
-                )
-                
-                for student_group in student_groups:
-                    student_name = f"{student_group.student.first_name} {student_group.student.last_name}"
-                    
-                    if student_name not in attendance_table["students"]:
-                        attendance_table["students"][student_name] = []
-                    
-                    attendance_table["students"][student_name].append({"here": None, "id": None}) # null
-
-            attendance_table["teachers"].append({
-                "lesson_id": lesson.id if len(lesson_students) == 0 else None,
-                "id" : lesson.teacher.id,
-                "full_name": f"{lesson.teacher.first_name} {lesson.teacher.last_name}"
-            })
-
-            for lesson_student in lesson_students:
-                student_name = f"{lesson_student.student.first_name} {lesson_student.student.last_name}"
-                if student_name not in attendance_table["students"]:
-                    attendance_table["students"][student_name] = []
-
-                    # current_date = lesson.lesson_date
-                    # lessons_before = [l for l in lessons if l.lesson_date < current_date]
-                    # attendance_table["students"][student_name]  = [{"here": None, "id": None}] * len(lessons_before)
- 
-                    attendance_table["students"][student_name]  = [{"here": None, "id": None}] * counter
-
-                if lesson_student.here == AttendanceType.HERE:
-                    attendance_table["students"][student_name].append({"here": 1, "id": lesson_student.id}) # here
-                elif lesson_student.here == AttendanceType.ABSENT:
-                    attendance_table["students"][student_name].append({"here": 0, "id": lesson_student.id}) # absent
-                elif lesson_student.here == AttendanceType.LATE:
-                    attendance_table["students"][student_name].append({"here": -1, "id": None}) # late
-                else:
-                    attendance_table["students"][student_name].append({"here": None, "id": None}) # null
-
-            counter += 1
-
-        # for student_name, attendance_list in attendance_table["students"].items():
-        #     print(
-        #         f"Student: {student_name}, Attendance: {[entry['here'] for entry in attendance_list]}"
-        #     )
-           
-        return attendance_table
-
-
-    @classmethod
-    async def get_student_attendance_table(
-        cls,
-        student_id: str,
-        session: SessionDependency,
-        start_date: date | None,
-        end_date: date | None,
-    ) -> dict:
-        
-        statement = (
-            select(LessonStudents)
-            .options(selectinload(LessonStudents.lesson).selectinload(Lessons.group))
-            .where(LessonStudents.student_id == student_id)
-            .where(LessonStudents.deleted_at == None)
-        )
-
-        # Apply date filters if provided
-        if start_date:
-            statement = statement.where(LessonStudents.lesson.lesson_date >= start_date)
-        if end_date:
-            statement = statement.where(LessonStudents.lesson.lesson_date <= end_date)
-
-        results = await session.exec(statement)
-        lesson_students = results.all()
-    
-        attendance_table = {
-            "days": [], 
-            "attendance": {} # dict[str, list[dict | None]]
-        }
-
-        dates_set = set()
-        for ls in lesson_students:
-            dates_set.add(ls.lesson.lesson_date)
-        
-        attendance_table["days"] = sorted(list(dates_set))
-
-        groups_set = set()
-        for ls in lesson_students:
-            groups_set.add(ls.lesson.group.name)
-        
-        for group_name in groups_set:
-            attendance_table["attendance"][group_name] = [{"here": None, "id": None} for _ in attendance_table["days"]]
-
-        for ls in lesson_students:
-            group_name = ls.lesson.group.name
-            lesson_date = ls.lesson.lesson_date
-            
-            try:
-                date_index = attendance_table["days"].index(lesson_date)
-            except ValueError:
-                continue  # Skip if date not found (shouldn't happen)
-            
-            if ls.here == AttendanceType.HERE:
-                attendance_value = {"here": 1, "id": ls.id, "paid": ls.paid}
-            elif ls.here == AttendanceType.ABSENT:
-                attendance_value = {"here": 0, "id": ls.id, "paid": ls.paid}
-            elif ls.here == AttendanceType.LATE:
-                attendance_value = {"here": -1, "id": None, "paid": ls.paid}
-            else:
-                attendance_value = {"here": None, "id": None, "paid": None}
-            
-            attendance_table["attendance"][group_name][date_index] = attendance_value
-
-
-        return attendance_table
+    lesson.status = LessonStatus.HELD
+    await _settle(tenant, group, lesson)

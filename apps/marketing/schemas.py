@@ -1,61 +1,69 @@
-from datetime import datetime
 import uuid
-from pydantic import BaseModel, ConfigDict
+from datetime import datetime
+from typing import Any
 
-from apps.branch.schemas import BranchOnlyReadSchema
-from apps.course.schemas import CourseReadSchema
-from apps.types import LeadSource, LeadStatus
-from apps.users.schemas import UserReadOnlySchema
+from pydantic import Field
+
+from apps.schemas import Input, Output, Reference, partial
+from apps.types import LeadSource, LeadStageKind, LostReason, PhoneNumber
 
 
-class LeadBaseSchema(BaseModel):
-    source: LeadSource
-    phone_number: str
-    name: str | None = None
-    notes: str | None = None
-    status: LeadStatus = LeadStatus.NEW
-    invalid: bool = False
-    lost: bool = False
-
-class LeadReadSchema(LeadBaseSchema):
+class StageRead(Output):
     id: uuid.UUID
-    author: UserReadOnlySchema | None
-    branch: BranchOnlyReadSchema
-    course: CourseReadSchema | None
-
-    model_config = ConfigDict(from_attributes=True)
+    name: str
+    position: int
+    kind: LeadStageKind
 
 
-class LeadCreateSchema(LeadBaseSchema):
-    author_id: uuid.UUID | None = None  # set by the server to the current user
+class LeadInput(Input):
+    name: str | None = Field(default=None, max_length=200)
+    phone_number: PhoneNumber
+    notes: str | None = None
+    source: LeadSource
     branch_id: uuid.UUID
     course_id: uuid.UUID | None = None
+    campaign_id: uuid.UUID | None = None
+    assigned_to_id: uuid.UUID | None = None  # staff
+    custom_values: dict[str, Any] = {}
 
 
-
-class LeadUpdateSchema(BaseModel):
-    source: LeadSource | None = None
-    phone_number: str | None = None
-    name: str | None = None
-    notes: str | None = None
-    status: LeadStatus | None = None
-    course_id: uuid.UUID | None = None
+# The stage changes only through /stage, so that the history is complete.
+LeadUpdate = partial("LeadUpdate", LeadInput)
 
 
-class LeadLifeCycleBaseSchema(BaseModel):
-    lead_id: uuid.UUID
-    old_status: LeadStatus
-    new_status: LeadStatus
+class MoveInput(Input):
+    stage_id: uuid.UUID
+    # Required for a stage of the kind "lost".
+    lost_reason: LostReason | None = None
+    lost_comment: str | None = None
 
 
-class LeadLifeCycleCreateSchema(LeadLifeCycleBaseSchema):
-    pass
-
-class LeadLifeCycleReadSchema(LeadLifeCycleBaseSchema):
+class LeadRead(Output):
     id: uuid.UUID
+    name: str | None
+    phone_number: str
+    notes: str | None
+    source: LeadSource
+    branch: Reference
+    stage: StageRead
+    course: Reference | None
+    assigned_to: Reference | None
+    campaign_id: uuid.UUID | None
+    student_id: uuid.UUID | None
+    lost_reason: LostReason | None
+    lost_comment: str | None
+    custom_values: dict[str, Any]
     created_at: datetime
-    model_config = ConfigDict(from_attributes=True)
 
 
-class LeadLifeCycleUpdateSchema(LeadLifeCycleBaseSchema):
-    pass
+class StageChangeRead(Output):
+    from_stage_id: uuid.UUID | None
+    to_stage_id: uuid.UUID
+    created_by_id: uuid.UUID | None
+    created_at: datetime
+
+
+class FunnelRow(Output):
+    stage: StageRead
+    reached: int  # leads that have ever been in this stage or a later one
+    now: int

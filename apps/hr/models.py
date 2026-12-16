@@ -1,51 +1,68 @@
-from datetime import datetime, time
-from typing import List
 import uuid
-from sqlmodel import Field, Relationship
+from datetime import date, datetime, time
+from decimal import Decimal
 
-from apps.db.basemodel import SoftDelete
-from apps.types import AttendanceType, SalaryTypes, WeekDays
-from apps.branch.models import Branch
-from apps.users.models import Users
+from sqlalchemy import CheckConstraint, Index
+from sqlmodel import Field
 
-
-class BranchEmployees(SoftDelete, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-
-    employee_id: uuid.UUID = Field(foreign_key="users.id")
-    employee: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-
-    salary_type: str = Field(default=SalaryTypes.FIXED)
-    base_salary: int = Field(default=0)
-    percentage: int = Field(default=0)
-
-    branch_id: uuid.UUID = Field(foreign_key="branch.id")
-    branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-
-    workdays: List["WorkDays"] = Relationship(back_populates="branchemployee")
+from apps import clock
+from apps.db.basemodel import (
+    MONEY,
+    TIMESTAMP,
+    CentreOwned,
+    SoftDelete,
+    Table,
+    choice,
+    reference,
+)
+from apps.types import AttendanceStatus, SalaryKind, Weekday
 
 
-class WorkDays(SoftDelete, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    day: str = Field(default=WeekDays.MONDAY, nullable=False)
-    start_time: time
-    end_time: time
+class SalaryRule(Table, CentreOwned, SoftDelete, table=True):
+    """How somebody is paid. A person may have several rules at the same time."""
 
-    branchemployee_id: uuid.UUID = Field(foreign_key="branchemployees.id")
-    branchemployee: BranchEmployees = Relationship(
-        back_populates='workdays'
+    __tablename__ = "salary_rule"
+    __table_args__ = (
+        CheckConstraint("value > 0", name="value"),
+        CheckConstraint("kind <> 'percent' OR value <= 100", name="percent"),
+        CheckConstraint("valid_to >= valid_from", name="dates"),
     )
 
+    membership_id: uuid.UUID = reference("membership.id")
+    # Empty: all groups of the teacher that have no rule of their own.
+    group_id: uuid.UUID | None = reference("groups.id", optional=True)
+    kind: SalaryKind = Field(sa_type=choice(SalaryKind), nullable=False)
+    value: Decimal = Field(sa_type=MONEY, nullable=False)  # money or percent
+    valid_from: date = Field(default_factory=clock.today, nullable=False)
+    valid_to: date | None = Field(default=None)  # the last day, inclusive
 
-class Attendance(SoftDelete, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    here: str = Field(default=AttendanceType.HERE, nullable=False)
 
-    day: str = Field(default=WeekDays.MONDAY, nullable=False)
-    start_time: time | None = None
-    end_time: time | None = None
+class WorkHours(Table, CentreOwned, table=True):
+    """Weekly working hours."""
 
-    branchemployee_id: uuid.UUID = Field(foreign_key="branchemployees.id")
-    branchemployee: BranchEmployees = Relationship(
-        sa_relationship_kwargs={"lazy": "selectin"}
+    __tablename__ = "work_hours"
+    __table_args__ = (
+        Index("uq_work_hours_day", "membership_id", "weekday", unique=True),
+        CheckConstraint("end_time > start_time", name="times"),
     )
+
+    membership_id: uuid.UUID = reference("membership.id", index=False)
+    weekday: Weekday = Field(sa_type=choice(Weekday), nullable=False)
+    start_time: time = Field(nullable=False)
+    end_time: time = Field(nullable=False)
+
+
+class StaffAttendance(Table, CentreOwned, table=True):
+    __tablename__ = "staff_attendance"
+    __table_args__ = (
+        Index("uq_staff_attendance_day", "membership_id", "day", unique=True),
+        Index("ix_staff_attendance_list", "centre_id", "day"),
+        CheckConstraint("check_out >= check_in", name="times"),
+    )
+
+    membership_id: uuid.UUID = reference("membership.id", index=False)
+    day: date = Field(nullable=False)
+    status: AttendanceStatus = Field(sa_type=choice(AttendanceStatus), nullable=False)
+    check_in: datetime | None = Field(default=None, sa_type=TIMESTAMP)
+    check_out: datetime | None = Field(default=None, sa_type=TIMESTAMP)
+    note: str | None = Field(default=None)

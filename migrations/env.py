@@ -1,13 +1,13 @@
 import asyncio
 from logging.config import fileConfig
 
+from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
-
-from alembic import context
-from apps.settings import settings
 from sqlmodel import SQLModel
+
+from apps.settings import settings
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -20,25 +20,7 @@ config.set_main_option("sqlalchemy.url", settings.database_url)
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# add your model's MetaData object here
-# for 'autogenerate' support
-# from myapp import mymodel
-# target_metadata = mymodel.Base.metadata
-
-from apps.centre.models import Centre
-from apps.branch.models import Branch
-from apps.room.models import Room
-from apps.course.models import Course, Curriculum
-from apps.users.models import Users
-from apps.student.models import Student, StudentInfo
-from apps.group.groups.models import Group, GroupTimes
-from apps.group.studentgroup.models import StudentGroup, DiscountStudentGroup
-from apps.lessons.models import Lessons, LessonStudents
-from apps.hr.models import BranchEmployees, WorkDays, Attendance
-from apps.finance.models import Invoice, Salary, Expense
-from apps.marketing.models import Leads, LeadLifeCycle
-from apps.payments.payment.models import Payment
-
+import apps.models  # noqa: F401  (registers every table)
 
 target_metadata = SQLModel.metadata
 

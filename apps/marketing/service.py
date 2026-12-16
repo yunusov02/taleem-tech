@@ -1,266 +1,150 @@
-from typing import List
-from datetime import datetime
-from sqlmodel import select, func
+import uuid
+from datetime import date
+
+from sqlalchemy.orm import joinedload
+from sqlmodel import func, select
+
+from apps import clock
+from apps.auth.models import Membership
+from apps.auth.tenancy import Tenant
 from apps.branch.models import Branch
-from apps.dependencies import CommonParametersDependency, SessionDependency
-from apps.errors import ResourceNotFound
-from apps.service import BaseService
-from apps.types import LeadStatus
+from apps.centre.service import check_custom_values
+from apps.course.models import Course
+from apps.crud import apply, save
+from apps.errors import bad_request
+from apps.marketing.models import Campaign, Lead, LeadStage, LeadStageChange
+from apps.marketing.schemas import LeadInput, LeadUpdate, MoveInput
+from apps.types import CustomFieldEntity, LeadStageKind
 
-from .models import LeadLifeCycle, Leads
-
-from .schemas import (
-    LeadCreateSchema, 
-    LeadUpdateSchema, 
-    LeadReadSchema,
-    
-    LeadLifeCycleCreateSchema,
-    LeadLifeCycleReadSchema,
-    LeadLifeCycleUpdateSchema
+WITH_DETAILS = (
+    joinedload(Lead.branch),
+    joinedload(Lead.stage),
+    joinedload(Lead.course),
+    joinedload(Lead.assigned_to).joinedload(Membership.user),
 )
 
 
-class LeadService(BaseService[Leads, LeadCreateSchema, LeadUpdateSchema]):
-    model = Leads
+async def get_stages(tenant: Tenant) -> list[LeadStage]:
+    statement = select(LeadStage).order_by(LeadStage.position, LeadStage.created_at)
+    return (await tenant.session.exec(statement)).all()
 
-    @classmethod
-    async def get_branch_leads(
-        cls,
-        branch_id: str,
-        session: SessionDependency,
-        commons: CommonParametersDependency,
-        lead_status: LeadStatus | None = None,
-        active: bool = True # only non-invalid and non-lost leads
-    ) -> List[LeadReadSchema]:
-        
-        statement = (
-            select(Leads)
-            .where(cls.model.branch_id == branch_id)
-            .where(cls.model.name == commons.q if commons.q else True)
-            .where(cls.model.deleted_at == None)
-            .where(cls.model.status == lead_status if lead_status is not None else True)
-            .where(cls.model.invalid == False if active else True)
-            .where(cls.model.lost == False if active else True)
-            .order_by(func.coalesce(cls.model.updated_at, cls.model.created_at).desc())
-            .offset(commons.skip).limit(commons.limit)
+
+async def _check_references(tenant: Tenant, data: LeadInput | LeadUpdate) -> None:
+    await tenant.check(
+        (Branch, data.branch_id),
+        (Course, data.course_id),
+        (Campaign, data.campaign_id),
+        (Membership, data.assigned_to_id),
+    )
+
+
+async def create_lead(tenant: Tenant, data: LeadInput) -> Lead:
+    """A new lead starts in the first stage."""
+    await _check_references(tenant, data)
+    stages = await get_stages(tenant)
+    lead = Lead(**data.model_dump(), stage_id=stages[0].id, created_by_id=tenant.id)
+    lead.custom_values = await check_custom_values(
+        tenant.session, CustomFieldEntity.LEAD, data.custom_values
+    )
+    await save(tenant.session, lead, commit=False)
+    change = LeadStageChange(
+        lead_id=lead.id, to_stage_id=lead.stage_id, created_by_id=tenant.id
+    )
+    await save(tenant.session, change)
+    return lead
+
+
+async def update_lead(tenant: Tenant, lead: Lead, data: LeadUpdate) -> None:
+    await _check_references(tenant, data)
+    apply(lead, data)
+    if data.custom_values is not None:
+        lead.custom_values = await check_custom_values(
+            tenant.session, CustomFieldEntity.LEAD, data.custom_values
         )
-
-        leads = await session.exec(statement)
-
-        return leads.all()
-
-    @classmethod
-    async def get_centre_leads(
-        cls,
-        centre_id: str,
-        session: SessionDependency,
-        commons: CommonParametersDependency,
-        lead_status: LeadStatus | None = None,
-        active: bool = True # only non-invalid and non-lost leads
-    ) -> List[LeadReadSchema]:
-        
-
-        statement = (
-            select(Leads)
-            .join(Branch)
-            .where(Branch.centre_id == centre_id)
-            .where(cls.model.name == commons.q if commons.q else True)
-            .where(cls.model.deleted_at == None)
-            .where(cls.model.status == lead_status if lead_status is not None else True)
-            .where(cls.model.invalid == False if active else True)
-            .where(cls.model.lost == False if active else True)
-            .order_by(func.coalesce(cls.model.updated_at, cls.model.created_at).desc())
-            .offset(commons.skip).limit(commons.limit)
-        )
-
-        leads = await session.exec(statement)
-
-        return leads.all()
-    
-
-    @classmethod
-    async def update_lead_status(
-        cls,
-        lead_id: str,
-        session: SessionDependency
-    ) -> LeadReadSchema:
-        
-        lead = await cls.get_by_id(lead_id, session)
-
-        if not lead:
-            raise ResourceNotFound("Lead")
-
-        old_status = LeadStatus(lead.status)
-        new_status = LeadStatus.next_status(old_status)
-                
-        # Create lifecycle record
-        lifecycle = LeadLifeCycle(
-            lead_id=lead.id,
-            old_status=old_status,
-            new_status=new_status
-        )
-        session.add(lifecycle)
-        
-        # Update lead status
-        lead.status = new_status
-        lead.updated_at = datetime.now()
-        session.add(lead)
-
-        await session.commit()
-        await session.refresh(lead)
-
-        return lead
-    
-
-    @classmethod
-    async def create(
-        cls,
-        obj_in: LeadCreateSchema,
-        session: SessionDependency
-    ) -> Leads:
-        
-        new_lead = Leads.model_validate(obj_in)
-        session.add(new_lead)
-        await session.flush()
-        
-        # Create initial lifecycle record
-        lifecycle = LeadLifeCycle(
-            lead_id=new_lead.id,
-            old_status=LeadStatus.NEW,
-            new_status=LeadStatus.NEW
-        )
-        session.add(lifecycle)
-        
-        await session.commit()
-        await session.refresh(new_lead)
-        return new_lead
-    
-
-    @classmethod
-    async def invalid_lead(
-        cls,
-        lead_id: str,
-        session: SessionDependency
-    ) -> LeadReadSchema:
-        
-        lead = await cls.get_by_id(lead_id, session)
-
-        if not lead:
-            raise ValueError("Lead not found")
-
-        if lead.lost:
-            raise ValueError("Cannot mark a lost lead as invalid")
-        
-        lead.invalid = True
-        session.add(lead)
-        
-        await session.commit()
-        await session.refresh(lead)
-
-        return lead
-    
-    @classmethod
-    async def lose_lead(
-        cls,
-        lead_id: str,
-        session: SessionDependency
-    ) -> LeadReadSchema:
-        
-        lead = await cls.get_by_id(lead_id, session)
-
-        if not lead:
-            raise ValueError("Lead not found")
-        
-        if lead.invalid:
-            raise ValueError("Cannot mark an invalid lead as lost")
-
-        lead.lost = True
-        session.add(lead)
-        
-        await session.commit()
-        await session.refresh(lead)
-
-        return lead
-    
-
-    @classmethod
-    async def lead_converted_source(
-        cls,
-        branch_id: str,
-        session: SessionDependency
-    ) -> dict[str, int]:
-        
-        source_counts = {}
-        
-        statement = (
-            select(cls.model.source, func.count(cls.model.id))
-            .where(cls.model.status == LeadStatus.CONVERTED)
-            .where(cls.model.branch_id == branch_id)
-            .where(cls.model.deleted_at == None)
-            .group_by(cls.model.source)
-        )
-
-        results = await session.exec(statement)
-
-        for source, count in results.all():
-            source_counts[source] = count
-
-        return source_counts
+    await save(tenant.session, lead)
 
 
-class LeadLifeCycleService(BaseService[LeadLifeCycle, LeadLifeCycleCreateSchema, LeadLifeCycleUpdateSchema]):
-    model = LeadLifeCycle
-    
+async def move_lead(tenant: Tenant, lead_id: uuid.UUID, data: MoveInput) -> None:
+    stage = await tenant.get(LeadStage, data.stage_id)
+    is_lost = stage.kind is LeadStageKind.LOST
+    if is_lost and data.lost_reason is None:
+        raise bad_request("`lost_reason` is required")
 
-
-    @classmethod
-    async def get_lead_lifecycles(
-        cls,
-        lead_id: str,
-        session: SessionDependency
-    ) -> List[LeadLifeCycleReadSchema]:
-        
-        """
-        (new, new) -> (new, contacted) -> (contacted, trial_booked) -> (trial_booked, trial_attended) -> (trial_attended, converted)
-        """
-        
-        statement = (
-            select(LeadLifeCycle)
-            .where(cls.model.lead_id == lead_id)
-            .order_by(cls.model.created_at)
-        )
-
-        lifecycles = await session.exec(statement)
-
-        return lifecycles.all()
-    
-
-    @classmethod
-    async def lead_funnel(
-        cls,
-        branch_id: str,
-        session: SessionDependency,
-        start_date: datetime | None = None,
-        end_date: datetime | None = None
-    ) -> dict[str, int]:
-
-        funnel = {status.value: 0 for status in LeadStatus}
-        
-        for status in LeadStatus:
-            # Count DISTINCT leads that have reached this status
-            statement = (
-                select(func.count(func.distinct(LeadLifeCycle.lead_id)))
-                .join(Leads, LeadLifeCycle.lead_id == Leads.id)
-                .where(Leads.branch_id == branch_id)
-                .where(Leads.deleted_at == None)
-                .where(Leads.invalid == False)
-                .where(Leads.lost == False)
-                .where(LeadLifeCycle.new_status == status)
+    lead = await tenant.get(Lead, lead_id, lock=True)
+    lead.lost_reason = data.lost_reason if is_lost else None
+    lead.lost_comment = data.lost_comment if is_lost else None
+    if lead.stage_id != stage.id:
+        tenant.session.add(
+            LeadStageChange(
+                lead_id=lead.id,
+                from_stage_id=lead.stage_id,
+                to_stage_id=stage.id,
+                created_by_id=tenant.id,
             )
+        )
+        lead.stage_id = stage.id
+    await save(tenant.session, lead)
 
-            result = await session.exec(statement)
-            count = result.one()
-            funnel[status.value] = count
 
-        return funnel
-    
+async def get_history(tenant: Tenant, lead: Lead) -> list[LeadStageChange]:
+    statement = (
+        select(LeadStageChange)
+        .where(LeadStageChange.lead_id == lead.id)
+        .order_by(LeadStageChange.created_at)
+    )
+    return (await tenant.session.exec(statement)).all()
+
+
+async def get_funnel(
+    tenant: Tenant,
+    branch_id: uuid.UUID | None,
+    day_from: date | None,
+    day_to: date | None,
+) -> list[dict]:
+    """How far the leads that came in this period have got.
+
+    A lead that skipped a stage counts as having passed it. "Lost" is not a step
+    towards anything, so it is counted by itself.
+    """
+    conditions = [Lead.deleted_at.is_(None), *tenant.visible(Lead)]
+    if branch_id is not None:
+        conditions.append(Lead.branch_id == branch_id)
+    if day_from is not None:
+        conditions.append(Lead.created_at >= clock.at(day_from))
+    if day_to is not None:
+        conditions.append(Lead.created_at < clock.at(day_to + clock.DAY))
+
+    furthest = (
+        select(func.max(LeadStage.position).label("position"))
+        .select_from(LeadStageChange)
+        .join(Lead, Lead.id == LeadStageChange.lead_id)
+        .join(LeadStage, LeadStage.id == LeadStageChange.to_stage_id)
+        .where(LeadStage.kind != LeadStageKind.LOST, *conditions)
+        .group_by(LeadStageChange.lead_id)
+        .subquery()
+    )
+    by_position = dict(
+        (
+            await tenant.session.exec(
+                select(furthest.c.position, func.count()).group_by(furthest.c.position)
+            )
+        ).all()
+    )
+    now = dict(
+        (
+            await tenant.session.exec(
+                select(Lead.stage_id, func.count())
+                .where(*conditions)
+                .group_by(Lead.stage_id)
+            )
+        ).all()
+    )
+    rows = []
+    for stage in await get_stages(tenant):
+        here = now.get(stage.id, 0)
+        reached = sum(n for pos, n in by_position.items() if pos >= stage.position)
+        is_lost = stage.kind is LeadStageKind.LOST
+        rows.append(
+            {"stage": stage, "reached": here if is_lost else reached, "now": here}
+        )
+    return rows

@@ -1,0 +1,39 @@
+"""Imports every model, so that SQLModel.metadata describes the whole database."""
+
+from apps.audit.models import AuditLog  # noqa: F401
+from apps.auth.models import (  # noqa: F401
+    Membership,
+    MembershipBranch,
+    MembershipRole,
+    Role,
+)
+from apps.branch.models import Branch  # noqa: F401
+from apps.centre.models import Centre, CentreSettings, CustomField  # noqa: F401
+from apps.course.models import Course, Curriculum  # noqa: F401
+from apps.enrollment.models import Discount, Enrollment  # noqa: F401
+from apps.finance.models import (  # noqa: F401
+    CashEntry,
+    CashShift,
+    ExpenseTemplate,
+    Payroll,
+    PayrollLine,
+)
+from apps.group.models import (  # noqa: F401
+    Group,
+    GroupTeacher,
+    GroupTime,
+    WaitlistEntry,
+)
+from apps.hr.models import SalaryRule, StaffAttendance, WorkHours  # noqa: F401
+from apps.lessons.models import Lesson, LessonAttendance  # noqa: F401
+from apps.marketing.models import (  # noqa: F401
+    Campaign,
+    Lead,
+    LeadStage,
+    LeadStageChange,
+    LeadTask,
+)
+from apps.payments.models import LedgerEntry, Payment  # noqa: F401
+from apps.room.models import Room  # noqa: F401
+from apps.student.models import Guardian, Student, StudentGuardian  # noqa: F401
+from apps.users.models import User  # noqa: F401

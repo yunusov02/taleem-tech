@@ -1,11 +1,9 @@
-import logging
 import time
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
-#starlette
-from starlette.middleware.sessions import SessionMiddleware
-from .settings import jwt_settings, settings
+from .settings import settings
 
 """To see only Log info """
 # logger = logging.getLogger("uvicorn.access")
@@ -30,9 +28,3 @@ def register_middleware(app: FastAPI):
     # No CORS: the frontend and the API share one origin (tizm.qtest.uz).
 
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.ALLOWED_HOSTS)
-
-    app.add_middleware(
-        SessionMiddleware,
-        secret_key=jwt_settings.SECRET_KEY,
-        https_only=settings.COOKIE_SECURE,
-    )

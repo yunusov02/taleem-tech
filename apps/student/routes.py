@@ -1,142 +1,220 @@
+import uuid
+from typing import Annotated
+
 from fastapi import APIRouter, status
+from sqlalchemy.orm import joinedload
+from sqlmodel import select
 
-from apps.auth.dependencies import CASHIERS, OFFICE, OFFICE_AND_TEACHERS
-from apps.auth.tenancy import OwnedStudent, OwnedStudentInfo, TenantDependency
-from apps.branch.models import Branch
-from apps.dependencies import CommonParametersDependency, SessionDependency
-from apps.group.groups.schemas import GroupReadSchema
-from apps.group.studentgroup.service import StudentGroupService
-from apps.lessons.schemas import LessonStudentsReadSchema
-from apps.lessons.service import LessonStudentService
-from apps.payments.payment.schemas import PaymentReadSchema
-from apps.payments.payment.service import PaymentService
-
-from .models import Student
-from .schemas import (
-    StudentCreateSchema,
-    StudentDetailSchema,
-    StudentInfoCreateSchema,
-    StudentInfoReadSchema,
-    StudentInfoUpdateSchema,
-    StudentReadSchema,
-    StudentUpdateSchema,
+from apps.auth.permissions import Permission
+from apps.auth.tenancy import TenantDependency, can, owned
+from apps.crud import PageParameters, matches, paginate
+from apps.enrollment.models import Enrollment
+from apps.lessons.models import Lesson, LessonAttendance
+from apps.lessons.schemas import StudentAttendanceRead
+from apps.payments.billing import balance_of
+from apps.payments.routes import get_statement
+from apps.payments.schemas import CorrectionInput, Statement
+from apps.payments.service import correct
+from apps.schemas import Page
+from apps.student import service
+from apps.student.models import Student
+from apps.student.schemas import (
+    GuardianInput,
+    GuardianRead,
+    GuardianUpdate,
+    StudentDetail,
+    StudentInput,
+    StudentRead,
+    StudentUpdate,
 )
-from .service import StudentInfoService, StudentService
+from apps.types import StudentStatus
 
-studentrouter = APIRouter()
+router = APIRouter()
+
+READ = can(Permission.STUDENTS_READ)
+MANAGE = can(Permission.STUDENTS_MANAGE)
+OwnedStudent = Annotated[Student, owned(Student, "student_id")]
 
 
-@studentrouter.post(
-    "/",
-    response_model=StudentReadSchema,
-    status_code=status.HTTP_201_CREATED,
-    dependencies=[OFFICE],
-)
-async def create_student(
-    student_data: StudentCreateSchema,
-    session: SessionDependency,
+@router.get("", response_model=Page[StudentRead], dependencies=[READ])
+async def list_students(
     tenant: TenantDependency,
+    page: PageParameters,
+    branch_id: uuid.UUID | None = None,
+    group_id: uuid.UUID | None = None,
+    status: StudentStatus | None = None,
+    debtors: bool = False,
 ):
-    await tenant.check((Branch, student_data.branch_id))
-    return await StudentService.create(student_data, session)
+    """`debtors=true`: only students who owe money, the largest debt first."""
+    sees_money = tenant.can(Permission.PAYMENTS_READ)
+    if debtors:
+        tenant.require(Permission.PAYMENTS_READ)
+
+    balance = balance_of(Student.id)
+    statement = (
+        tenant.select(Student, balance.label("balance"))
+        .where(
+            *matches(
+                page.q,
+                Student.first_name + " " + Student.last_name,
+                Student.last_name + " " + Student.first_name,
+                Student.phone_number,
+                Student.code,
+            )
+        )
+        .options(joinedload(Student.branch))
+    )
+    order = (Student.created_at.desc(), Student.id)
+    if branch_id is not None:
+        statement = statement.where(Student.branch_id == branch_id)
+    if group_id is not None:
+        members = select(Enrollment.student_id).where(
+            Enrollment.group_id == group_id, Enrollment.deleted_at.is_(None)
+        )
+        statement = statement.where(Student.id.in_(members))
+    if status is not None:
+        statement = statement.where(Student.status == status)
+    if debtors:
+        statement = statement.where(balance < 0)
+        order = (balance, Student.id)
+
+    result = await paginate(tenant.session, statement, page, *order)
+    items = []
+    for student, amount in result["items"]:
+        item = StudentRead.model_validate(student)
+        item.balance = amount if sees_money else None
+        items.append(item)
+    return {"items": items, "total": result["total"]}
 
 
-@studentrouter.put(
-    "/{student_id}", response_model=StudentReadSchema, dependencies=[OFFICE]
+@router.post(
+    "",
+    response_model=StudentDetail,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[MANAGE],
 )
+async def create_student(data: StudentInput, tenant: TenantDependency):
+    student = await service.create_student(tenant, data)
+    return await service.get_detail(tenant, student.id)
+
+
+@router.get("/{student_id}", response_model=StudentDetail, dependencies=[READ])
+async def get_student(student: OwnedStudent, tenant: TenantDependency):
+    return await service.get_detail(tenant, student.id)
+
+
+@router.patch("/{student_id}", response_model=StudentDetail, dependencies=[MANAGE])
 async def update_student(
-    student: OwnedStudent,
-    student_data: StudentUpdateSchema,
-    session: SessionDependency,
-    tenant: TenantDependency,
+    student: OwnedStudent, data: StudentUpdate, tenant: TenantDependency
 ):
-    await tenant.check((Branch, student_data.branch_id))
-    return await StudentService.update(student.id, student_data, session)
+    await service.update_student(tenant, student, data)
+    return await service.get_detail(tenant, student.id)
 
 
-@studentrouter.delete(
-    "/{student_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[OFFICE]
+@router.delete(
+    "/{student_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[MANAGE]
 )
-async def delete_student(student: OwnedStudent, session: SessionDependency) -> None:
-    await StudentService.delete(student.id, session)
+async def delete_student(student: OwnedStudent, tenant: TenantDependency) -> None:
+    await service.delete_student(tenant, student)
 
 
-@studentrouter.get(
-    "/{student_id}",
-    response_model=StudentDetailSchema,
-    dependencies=[OFFICE_AND_TEACHERS],
-)
-async def get_student_by_id(student: OwnedStudent):
-    return student
-
-
-@studentrouter.get(
-    "/{student_id}/payments",
-    response_model=list[PaymentReadSchema],
-    dependencies=[CASHIERS],
-)
-async def get_student_payments(
-    student: OwnedStudent,
-    session: SessionDependency,
-    commons: CommonParametersDependency,
-):
-    return await PaymentService.get_payments_by_student(student.id, session, commons)
-
-
-@studentrouter.get(
-    "/{student_id}/groups",
-    response_model=list[GroupReadSchema],
-    dependencies=[OFFICE_AND_TEACHERS],
-)
-async def get_student_groups(
-    student: OwnedStudent,
-    session: SessionDependency,
-    commons: CommonParametersDependency,
-):
-    studentgroups = await StudentGroupService.get_student_groups(
-        student.id, session, commons
-    )
-    return [studentgroup.group for studentgroup in studentgroups]
-
-
-@studentrouter.get(
-    "/{student_id}/attendances",
-    response_model=list[LessonStudentsReadSchema],
-    dependencies=[OFFICE_AND_TEACHERS],
-)
-async def get_student_attendances(
-    student: OwnedStudent,
-    session: SessionDependency,
-    commons: CommonParametersDependency,
-):
-    return await LessonStudentService.get_student_attendances(
-        student.id, session, commons
-    )
-
-
-@studentrouter.post(
-    "/info/",
-    response_model=StudentInfoReadSchema,
+@router.post(
+    "/{student_id}/guardians",
+    response_model=list[GuardianRead],
     status_code=status.HTTP_201_CREATED,
-    dependencies=[OFFICE],
+    dependencies=[MANAGE],
 )
-async def create_student_info(
-    student_info_data: StudentInfoCreateSchema,
-    session: SessionDependency,
+async def add_guardian(
+    student: OwnedStudent, data: GuardianInput, tenant: TenantDependency
+):
+    await service.add_guardian(tenant, student, data)
+    return await service.get_guardians(tenant, student.id)
+
+
+@router.patch(
+    "/{student_id}/guardians/{guardian_id}",
+    response_model=list[GuardianRead],
+    dependencies=[MANAGE],
+)
+async def update_guardian(
+    student: OwnedStudent,
+    guardian_id: uuid.UUID,
+    data: GuardianUpdate,
     tenant: TenantDependency,
 ):
-    await tenant.check((Student, student_info_data.student_id))
-    return await StudentInfoService.create(student_info_data, session)
+    await service.update_guardian(tenant, student, guardian_id, data)
+    return await service.get_guardians(tenant, student.id)
 
 
-@studentrouter.put(
-    "/info/{student_info_id}",
-    response_model=StudentInfoReadSchema,
-    dependencies=[OFFICE],
+@router.delete(
+    "/{student_id}/guardians/{guardian_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[MANAGE],
 )
-async def update_student_info(
-    student_info: OwnedStudentInfo,
-    student_info_data: StudentInfoUpdateSchema,
-    session: SessionDependency,
+async def remove_guardian(
+    student: OwnedStudent, guardian_id: uuid.UUID, tenant: TenantDependency
+) -> None:
+    await service.remove_guardian(tenant, student, guardian_id)
+
+
+@router.get(
+    "/{student_id}/attendance",
+    response_model=Page[StudentAttendanceRead],
+    dependencies=[READ],
+)
+async def get_attendance(
+    student: OwnedStudent,
+    tenant: TenantDependency,
+    page: PageParameters,
+    group_id: uuid.UUID | None = None,
 ):
-    return await StudentInfoService.update(student_info.id, student_info_data, session)
+    statement = (
+        select(LessonAttendance)
+        .join(Lesson, Lesson.id == LessonAttendance.lesson_id)
+        .where(LessonAttendance.student_id == student.id, *tenant.visible(Lesson))
+        .options(joinedload(LessonAttendance.lesson).joinedload(Lesson.group))
+    )
+    if group_id is not None:
+        statement = statement.where(Lesson.group_id == group_id)
+    result = await paginate(
+        tenant.session, statement, page, Lesson.starts_at.desc(), Lesson.id
+    )
+    items = [
+        {
+            "lesson_id": row.lesson_id,
+            "group": row.lesson.group,
+            "starts_at": row.lesson.starts_at,
+            "status": row.status,
+            "note": row.note,
+        }
+        for row in result["items"]
+    ]
+    return {"items": items, "total": result["total"]}
+
+
+@router.get(
+    "/{student_id}/ledger",
+    response_model=Statement,
+    dependencies=[can(Permission.PAYMENTS_READ)],
+)
+async def get_ledger(
+    student: OwnedStudent, tenant: TenantDependency, page: PageParameters
+):
+    """Every change of the balance, the newest first."""
+    return await get_statement(tenant, student, page)
+
+
+@router.post(
+    "/{student_id}/ledger",
+    response_model=Statement,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[can(Permission.PRICES_MANAGE)],
+)
+async def correct_balance(
+    student: OwnedStudent,
+    data: CorrectionInput,
+    tenant: TenantDependency,
+    page: PageParameters,
+):
+    await correct(tenant, student, data)
+    return await get_statement(tenant, student, page)

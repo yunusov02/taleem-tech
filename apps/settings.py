@@ -1,10 +1,9 @@
 import os
 import urllib.parse
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
-from passlib.context import CryptContext
 from fastapi.security import OAuth2PasswordBearer
-
+from passlib.context import CryptContext
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -42,7 +41,7 @@ class Settings(BaseSettings):
             f"postgresql+asyncpg://{self.DB_USER}:{password}"
             f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
         )
-    
+
     @property
     def redis_url(self):
         # redis://localhost:6173

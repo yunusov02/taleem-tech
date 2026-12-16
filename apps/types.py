@@ -1,27 +1,74 @@
-from enum import Enum, IntEnum
-from typing import Annotated, Union
-from dataclasses import dataclass
-import phonenumbers
-from pydantic import BeforeValidator
-from apps.validator import uz_phone_validator
+from enum import Enum
+from typing import Annotated
+
+from pydantic import AfterValidator
+
+from apps.validator import phone_validator
+
+PhoneNumber = Annotated[str, AfterValidator(phone_validator)]
 
 
-PhoneNumberType = Annotated[str, BeforeValidator(uz_phone_validator)]
+class RoleCode(str, Enum):
+    """Roles every centre starts with. A centre may add its own (code is empty)."""
+
+    CEO = "ceo"
+    MANAGER = "manager"
+    ADMIN = "admin"
+    TEACHER = "teacher"
+    FINANCE = "finance"
+    HR = "hr"
+    MARKETING = "marketing"
+    TECH_STAFF = "tech_staff"
 
 
-class GenderType(str, Enum):
+class Gender(str, Enum):
     FEMALE = "female"
     MALE = "male"
 
 
-class StudentType(str, Enum):
+class Weekday(str, Enum):
+    """Declared in the order of `date.weekday()`."""
+
+    MONDAY = "monday"
+    TUESDAY = "tuesday"
+    WEDNESDAY = "wednesday"
+    THURSDAY = "thursday"
+    FRIDAY = "friday"
+    SATURDAY = "saturday"
+    SUNDAY = "sunday"
+
+
+# --- students and groups --------------------------------------------------
+
+
+class StudentStatus(str, Enum):
     ACTIVE = "active"
-    FREEZE = "freeze"
+    FROZEN = "frozen"
     GRADUATED = "graduated"
-    DROPPED_OUT = "dropped_out"
+    LEFT = "left"
 
 
-class StudentLeftReason(str, Enum):
+class GuardianRelation(str, Enum):
+    MOTHER = "mother"
+    FATHER = "father"
+    OTHER = "other"
+
+
+class GroupStatus(str, Enum):
+    FORMING = "forming"
+    ACTIVE = "active"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
+class EnrollmentStatus(str, Enum):
+    ACTIVE = "active"
+    FROZEN = "frozen"
+    COMPLETED = "completed"
+    LEFT = "left"
+
+
+class LeftReason(str, Enum):
     MOVED_TO_ANOTHER_CENTER = "moved_to_another_center"
     PERSONAL_REASONS = "personal_reasons"
     FINANCIAL_ISSUES = "financial_issues"
@@ -34,87 +81,81 @@ class StudentLeftReason(str, Enum):
     UNKNOWN = "unknown"
 
 
-class UserTypes(str, Enum):
-    TEACHER = "teacher"
-    ADMIN = "admin"
-    MANAGER = "manager"
-    HR = "hr"
-    FINANCE = "finance"
-    MARKETING = "marketing"
-    TECH_STAFF = "tech_staff"
-    CEO = "ceo"
+class WaitlistStatus(str, Enum):
+    WAITING = "waiting"
+    ENROLLED = "enrolled"
+    CANCELLED = "cancelled"
 
 
-class Days(str, Enum):
-    ALL_DAYS = "all_days"
-    ODD_DAYS = "odd_days"
-    EVEN_DAYS = "even_days"
-    CUSTOM = "custom"
+class LessonStatus(str, Enum):
+    PLANNED = "planned"
+    HELD = "held"
+    CANCELLED = "cancelled"
 
 
-class WeekDays(str, Enum):
-    MONDAY = "monday"
-    TUESDAY = "tuesday"
-    WEDNESDAY = "wednesday"
-    THURSDAY = "thursday"
-    FRIDAY = "friday"
-    SATURDAY = "saturday"
-    SUNDAY = "sunday"
+class AttendanceStatus(str, Enum):
+    """Used for students and for staff."""
 
-    @classmethod
-    def from_int(cls, day_int: int) -> 'WeekDays | None':
-        mapping = {
-            0: WeekDays.MONDAY,
-            1: WeekDays.TUESDAY,
-            2: WeekDays.WEDNESDAY,
-            3: WeekDays.THURSDAY,
-            4: WeekDays.FRIDAY,
-            5: WeekDays.SATURDAY,
-            6: WeekDays.SUNDAY,
-        }
-        return mapping.get(day_int)
+    PRESENT = "present"
+    LATE = "late"
+    ABSENT = "absent"
+    EXCUSED = "excused"
 
 
-class GroupPaymentTypes(str, Enum):
+# --- money ----------------------------------------------------------------
+
+
+class PriceType(str, Enum):
     FREE = "free"
     MONTHLY = "monthly"
+    COURSE = "course"
+    LESSON = "lesson"
 
 
-class AttendanceTypes(str, Enum):
-    HERE = "here"
-    NOT_HERE = "not_here"
-    BONUS = "bonus"
+class DiscountKind(str, Enum):
+    PERCENT = "percent"
+    AMOUNT = "amount"  # taken off the price once per month, course or lesson
 
 
-class PaymentTypes(str, Enum):
+class PaymentKind(str, Enum):
+    PAYMENT = "payment"
+    REFUND = "refund"
+
+
+class PaymentMethod(str, Enum):
     CASH = "cash"
     TERMINAL = "terminal"
+    TRANSFER = "transfer"
     PAYME = "payme"
     CLICK = "click"
+    UZUM = "uzum"
 
 
 class PaymentStatus(str, Enum):
     APPROVED = "approved"
-    CANCELED = "canceled"
+    CANCELLED = "cancelled"
 
 
-class SalaryTypes(str, Enum):
-    FIXED = "fixed"
-    PERCENTAGE = "percentage"
+class LedgerKind(str, Enum):
+    """Why a student's balance changed."""
+
+    CHARGE = "charge"
+    DISCOUNT = "discount"
+    PAYMENT = "payment"
+    REFUND = "refund"
+    BONUS = "bonus"
+    ADJUSTMENT = "adjustment"
 
 
-class AttendanceType(str, Enum):
-    HERE = "here"
-    ABSENT = "absent"
-    LATE = "late"
+class CashCategory(str, Enum):
+    """Why the centre's own money changed.
 
+    The first two are written by payments and payrolls, the rest by hand.
+    """
 
-class InvoiceTypes(str, Enum):
-    INCOME = "income"
-    OUTCOME = "outcome"
-
-
-class ExpenseCategory(str, Enum):
+    STUDENT_PAYMENT = "student_payment"
+    SALARY = "salary"
+    OTHER_INCOME = "other_income"
     RENT = "rent"
     TAX = "tax"
     INTERNET = "internet"
@@ -127,7 +168,8 @@ class ExpenseCategory(str, Enum):
     CLEANING = "cleaning"
     AMORTIZATION = "amortization"
     SOFTWARE = "software"
-    OTHER = "other"
+    MARKETING = "marketing"
+    OTHER_EXPENSE = "other_expense"
 
 
 class ExpenseFrequency(str, Enum):
@@ -138,20 +180,28 @@ class ExpenseFrequency(str, Enum):
     ANNUAL = "annual"
 
 
-class LeadStatus(str, Enum):
-    NEW = "new"
-    CONTACTED = "contacted"
-    TRIAL_BOOKED = "trial_booked"
-    TRIAL_ATTENDED = "trial_attended"
-    CONVERTED = "converted"
+class SalaryKind(str, Enum):
+    FIXED = "fixed"
+    PERCENT = "percent"
+    PER_LESSON = "per_lesson"
+    PER_STUDENT = "per_student"
+    PER_HOUR = "per_hour"
 
-    
-    @classmethod
-    def next_status(cls, old_status: 'LeadStatus') -> 'LeadStatus':
-        current_index  = list(cls).index(old_status)
-        if current_index + 1 < len(list(cls)):
-            return list(cls)[current_index + 1]
-        return old_status
+
+class PayrollStatus(str, Enum):
+    DRAFT = "draft"
+    APPROVED = "approved"
+    PAID = "paid"
+
+
+class PayrollLineKind(str, Enum):
+    BASE = "base"
+    BONUS = "bonus"
+    PENALTY = "penalty"
+    ADVANCE = "advance"
+
+
+# --- marketing ------------------------------------------------------------
 
 
 class LeadSource(str, Enum):
@@ -165,9 +215,47 @@ class LeadSource(str, Enum):
     EVENT = "event"
 
 
-# MyNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator() ]
-# USNumberType = Annotated[ Union[str, phonenumbers.PhoneNumber], PhoneNumberValidator(supported_regions=['US'], default_region='US') ]
+class LeadStageKind(str, Enum):
+    OPEN = "open"
+    WON = "won"
+    LOST = "lost"
 
-# class SomeModel(BaseModel):
-#     phone_number: MyNumberType
-#     us_number: USNumberType
+
+class LostReason(str, Enum):
+    PRICE = "price"
+    SCHEDULE = "schedule"
+    LOCATION = "location"
+    NO_ANSWER = "no_answer"
+    COMPETITOR = "competitor"
+    NOT_READY = "not_ready"
+    INVALID_CONTACT = "invalid_contact"
+    OTHER = "other"
+
+
+class LeadTaskKind(str, Enum):
+    CALL = "call"
+    MESSAGE = "message"
+    MEETING = "meeting"
+    TRIAL = "trial"
+
+
+# --- settings -------------------------------------------------------------
+
+
+class CustomFieldEntity(str, Enum):
+    STUDENT = "student"
+    LEAD = "lead"
+
+
+class CustomFieldType(str, Enum):
+    TEXT = "text"
+    NUMBER = "number"
+    DATE = "date"
+    BOOLEAN = "boolean"
+    SELECT = "select"
+
+
+class AuditAction(str, Enum):
+    CREATE = "create"
+    UPDATE = "update"
+    DELETE = "delete"

@@ -1,60 +1,96 @@
-from decimal import Decimal
+import secrets
+import string
 import uuid
-from datetime import datetime, date
-from sqlmodel import Field, SQLModel, Relationship
+from datetime import date
+from typing import Any
 
-from apps.db.basemodel import SoftDelete
+from sqlalchemy import Index, text
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlmodel import Field, SQLModel
+
 from apps.branch.models import Branch
-from apps.types import PhoneNumberType, StudentType, GenderType
+from apps.db.basemodel import (
+    CentreOwned,
+    SoftDelete,
+    Table,
+    choice,
+    reference,
+    related,
+)
+from apps.types import Gender, GuardianRelation, StudentStatus
 
-from .utils import student_unique_identifier_factory
 
-class Student(SoftDelete, table=True):
+def new_student_code() -> str:
+    letters = "".join(secrets.choice(string.ascii_uppercase) for _ in range(3))
+    return f"{letters}{secrets.randbelow(10**6):06}"
 
-    # add field to generate UNIQUE Student Identifier
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    sui: str = Field(default_factory=student_unique_identifier_factory, unique=True, nullable=False)
 
-    first_name: str = Field(min_length=2, max_length=100, nullable=False, index=True)
-    last_name: str = Field(min_length=2, max_length=100, nullable=False, index=True)
-    phone_number: PhoneNumberType
+class Student(Table, CentreOwned, SoftDelete, table=True):
+    """The balance is not stored here: it is the sum of ledger_entry."""
 
-    balance: Decimal = Field(default=0)
-
-    branch_id: uuid.UUID = Field(foreign_key="branch.id", nullable=False)
-    branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-
-    status: str = Field(default=StudentType.ACTIVE, nullable=False, index=True)
-
-    info: "StudentInfo" = Relationship(
-        back_populates="student", 
-        sa_relationship_kwargs={"lazy": "selectin"}
+    __table_args__ = (
+        Index("uq_student_code", "centre_id", "code", unique=True),
+        Index("ix_student_list", "centre_id", "created_at"),
+        Index("ix_student_phone", "centre_id", "phone_number"),
     )
 
-    def __repr__(self) -> str:
-        return f"<Student {self.first_name} {self.last_name}>"
+    code: str = Field(default_factory=new_student_code, max_length=20, nullable=False)
+    first_name: str = Field(max_length=100, nullable=False)
+    last_name: str = Field(max_length=100, nullable=False)
+    # Often a child without a phone: then the guardians' numbers are used.
+    phone_number: str | None = Field(default=None, max_length=20)
+
+    branch_id: uuid.UUID = reference("branch.id")
+    status: StudentStatus = Field(
+        default=StudentStatus.ACTIVE, sa_type=choice(StudentStatus), nullable=False
+    )
+
+    birthday: date | None = Field(default=None)
+    gender: Gender | None = Field(default=None, sa_type=choice(Gender))
+    address: str | None = Field(default=None)
+    latitude: float | None = Field(default=None)
+    longitude: float | None = Field(default=None)
+    notes: str | None = Field(default=None)
+
+    custom_values: dict[str, Any] = Field(
+        default_factory=dict, sa_type=JSONB, nullable=False
+    )
+
+    branch: Branch = related()
+
+    @property
+    def name(self) -> str:
+        return f"{self.first_name} {self.last_name}"
 
 
-class StudentInfo(SoftDelete, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+class Guardian(Table, CentreOwned, SoftDelete, table=True):
+    """A parent. Two students with the same guardian are siblings."""
 
-    student_id: uuid.UUID = Field(foreign_key="student.id", nullable=False)
-    student: Student = Relationship(back_populates="info")
+    __table_args__ = (
+        Index(
+            "uq_guardian_phone",
+            "centre_id",
+            "phone_number",
+            unique=True,
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
+    )
 
-    # address
-    address: str | None = None
-    longitude: float | None = None
-    latitude: float | None = None
+    full_name: str = Field(max_length=200, nullable=False)
+    phone_number: str = Field(max_length=20, nullable=False)
+    telegram_id: str | None = Field(default=None, max_length=32)
 
-    # Additional info
-    birthday: date | None = None
-    gender: str | None = None
-    guardian_name: str | None = None
-    guardian_phone: PhoneNumberType | None = None
-    notes: str | None = None
 
-    left_reason: str | None = None
-    left_text: str | None = None
+class StudentGuardian(CentreOwned, SQLModel, table=True):
+    __tablename__ = "student_guardian"
 
-    def __repr__(self) -> str:
-        return f"<StudentInfo {self.student_id}>"
+    student_id: uuid.UUID = Field(foreign_key="student.id", primary_key=True)
+    guardian_id: uuid.UUID = Field(
+        foreign_key="guardian.id", primary_key=True, index=True
+    )
+    relation: GuardianRelation = Field(
+        default=GuardianRelation.OTHER, sa_type=choice(GuardianRelation), nullable=False
+    )
+    is_primary: bool = Field(default=False, nullable=False)
+
+    guardian: Guardian = related()

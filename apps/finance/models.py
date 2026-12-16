@@ -1,71 +1,164 @@
 import uuid
-from datetime import datetime
-from sqlmodel import Field, Relationship
+from datetime import date, datetime
+from decimal import Decimal
+
+from sqlalchemy import CheckConstraint, Index, text
+from sqlmodel import Field
+
+from apps import clock
+from apps.auth.models import Membership
+from apps.db.basemodel import (
+    MONEY,
+    TIMESTAMP,
+    CentreOwned,
+    SoftDelete,
+    Table,
+    choice,
+    reference,
+    related,
+)
+from apps.types import (
+    CashCategory,
+    ExpenseFrequency,
+    PaymentMethod,
+    PayrollLineKind,
+    PayrollStatus,
+)
 
 
-from apps.branch.models import Branch
-from apps.db.basemodel import SoftDelete
-from apps.types import ExpenseCategory, ExpenseFrequency, InvoiceTypes
-from apps.users.models import Users
+class CashShift(Table, CentreOwned, table=True):
+    """From the moment a cashier opens the cash box until it is counted."""
 
-
-class Invoice(SoftDelete, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-
-    manager_id: uuid.UUID = Field(foreign_key="users.id")
-    manager: Users = Relationship(
-        sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Invoice.manager_id"}
+    __tablename__ = "cash_shift"
+    __table_args__ = (
+        Index(
+            "uq_cash_shift_open",
+            "branch_id",
+            "cashier_id",
+            unique=True,
+            postgresql_where=text("closed_at IS NULL"),
+        ),
     )
 
-    approved: bool = False
-    amount: int = 0
-    type: str = Field(default=InvoiceTypes.INCOME, nullable=False)
-    description: str
+    branch_id: uuid.UUID = reference("branch.id")
+    cashier_id: uuid.UUID = reference("membership.id")
+    opened_at: datetime = Field(
+        default_factory=clock.now, sa_type=TIMESTAMP, nullable=False
+    )
+    opening_cash: Decimal = Field(default=Decimal(0), sa_type=MONEY, nullable=False)
 
-    branch_id: uuid.UUID = Field(foreign_key="branch.id")
-    branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    closed_at: datetime | None = Field(default=None, sa_type=TIMESTAMP)
+    expected_cash: Decimal | None = Field(default=None, sa_type=MONEY)
+    counted_cash: Decimal | None = Field(default=None, sa_type=MONEY)
+    note: str | None = Field(default=None)
 
-    author_id: uuid.UUID = Field(foreign_key="users.id")
-    author: Users = Relationship(
-        sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Invoice.author_id"}
+    cashier: Membership = related()
+
+
+class ExpenseTemplate(Table, CentreOwned, SoftDelete, table=True):
+    """A repeating expense, e.g. rent. Money actually spent is in cash_entry."""
+
+    __tablename__ = "expense_template"
+    __table_args__ = (CheckConstraint("amount > 0", name="amount"),)
+
+    branch_id: uuid.UUID = reference("branch.id")
+    name: str = Field(max_length=100, nullable=False)
+    amount: Decimal = Field(sa_type=MONEY, nullable=False)
+    frequency: ExpenseFrequency = Field(
+        default=ExpenseFrequency.MONTHLY,
+        sa_type=choice(ExpenseFrequency),
+        nullable=False,
+    )
+    category: CashCategory = Field(
+        default=CashCategory.OTHER_EXPENSE, sa_type=choice(CashCategory), nullable=False
+    )
+    description: str | None = Field(default=None)
+    is_active: bool = Field(default=True, nullable=False)
+
+
+class CashEntry(Table, CentreOwned, table=True):
+    """Every movement of the centre's own money: plus is income, minus is expense.
+
+    Rows are never changed or deleted (the database rejects it). A mistake is
+    corrected by a row with the opposite amount and `reverses_id`.
+    """
+
+    __tablename__ = "cash_entry"
+    __table_args__ = (
+        Index("ix_cash_entry_report", "centre_id", "occurred_at"),
+        Index("uq_cash_entry_reverses_id", "reverses_id", unique=True),
+        CheckConstraint("amount <> 0", name="amount"),
     )
 
+    branch_id: uuid.UUID = reference("branch.id")
+    shift_id: uuid.UUID | None = reference("cash_shift.id", optional=True)
+    amount: Decimal = Field(sa_type=MONEY, nullable=False)
+    method: PaymentMethod = Field(sa_type=choice(PaymentMethod), nullable=False)
+    category: CashCategory = Field(sa_type=choice(CashCategory), nullable=False)
+    occurred_at: datetime = Field(
+        default_factory=clock.now, sa_type=TIMESTAMP, nullable=False
+    )
+    description: str | None = Field(default=None)
 
-class Expense(SoftDelete, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    
-    name: str
-    amount: int = Field(default=0)
-    frequency: str = Field(default=ExpenseFrequency.MONTHLY, nullable=False)
-    category: str = Field(default=ExpenseCategory.OTHER, nullable=False)
-    description: str | None = None
-    active: bool = True
-    
-    branch_id: uuid.UUID = Field(foreign_key="branch.id")
-    branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    payment_id: uuid.UUID | None = reference("payment.id", optional=True)
+    payroll_id: uuid.UUID | None = reference("payroll.id", optional=True)
+    expense_template_id: uuid.UUID | None = reference(
+        "expense_template.id", optional=True
+    )
+    reverses_id: uuid.UUID | None = reference(
+        "cash_entry.id", optional=True, index=False
+    )
+    created_by_id: uuid.UUID | None = reference("membership.id", optional=True)
 
 
-class Salary(SoftDelete, table=True):
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+class Payroll(Table, CentreOwned, SoftDelete, table=True):
+    """Pay of one person for one month: the sum of its lines."""
 
-    employee_id: uuid.UUID = Field(foreign_key="users.id")
-    employee: Users = Relationship(
-        sa_relationship_kwargs={
-            "lazy": "selectin",
-            "foreign_keys": "Salary.employee_id",
-        }
+    __table_args__ = (
+        Index(
+            "uq_payroll_period",
+            "membership_id",
+            "period",
+            unique=True,
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
+        CheckConstraint("extract(day from period) = 1", name="period"),
     )
 
-    appr_emp: bool = False  # approved by employee
-    appr_man: bool = False  # approved by manager
+    membership_id: uuid.UUID = reference("membership.id", index=False)
+    period: date = Field(nullable=False)  # the first day of the month
+    status: PayrollStatus = Field(
+        default=PayrollStatus.DRAFT, sa_type=choice(PayrollStatus), nullable=False
+    )
+    approved_by_id: uuid.UUID | None = reference("membership.id", optional=True)
+    approved_at: datetime | None = Field(default=None, sa_type=TIMESTAMP)
+    paid_at: datetime | None = Field(default=None, sa_type=TIMESTAMP)
 
-    amount: int = 0
-    bonus: int = 0
-
-    manager_id: uuid.UUID = Field(foreign_key="users.id")
-    manager: Users = Relationship(
-        sa_relationship_kwargs={"lazy": "selectin", "foreign_keys": "Salary.manager_id"}
+    membership: Membership = related(foreign_keys="Payroll.membership_id")
+    lines: list["PayrollLine"] = related(
+        back_populates="payroll",
+        cascade="all, delete-orphan",
+        order_by="PayrollLine.created_at",
     )
 
-    branch_id: uuid.UUID = Field(foreign_key="branch.id")
-    branch: Branch = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
+    @property
+    def staff(self) -> Membership:
+        return self.membership
+
+    @property
+    def total(self) -> Decimal:
+        """Needs `lines` to be loaded."""
+        return sum((line.amount for line in self.lines), Decimal(0))
+
+
+class PayrollLine(Table, CentreOwned, table=True):
+    __tablename__ = "payroll_line"
+    __table_args__ = (CheckConstraint("amount <> 0", name="amount"),)
+
+    payroll_id: uuid.UUID = reference("payroll.id")
+    kind: PayrollLineKind = Field(sa_type=choice(PayrollLineKind), nullable=False)
+    amount: Decimal = Field(sa_type=MONEY, nullable=False)  # minus: penalty, advance
+    group_id: uuid.UUID | None = reference("groups.id", optional=True)
+    description: str | None = Field(default=None)
+
+    payroll: Payroll = related(back_populates="lines")

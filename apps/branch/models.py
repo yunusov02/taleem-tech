@@ -1,29 +1,25 @@
-from typing import Optional
 import uuid
 
-from sqlmodel import Field, Relationship
+from sqlalchemy import Index, text
+from sqlmodel import Field
 
-from apps.db.basemodel import SoftDelete
-
-from apps.centre.models import Centre
-from apps.users.models import Users
+from apps.auth.models import Membership
+from apps.db.basemodel import CentreOwned, SoftDelete, Table, reference, related
 
 
-class Branch(SoftDelete, table=True):
+class Branch(Table, CentreOwned, SoftDelete, table=True):
+    __table_args__ = (
+        Index(
+            "uq_branch_name",
+            "centre_id",
+            "name",
+            unique=True,
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
+    )
 
-    # uuid.UUID - Universally Unique Identifier
+    name: str = Field(max_length=50, nullable=False)
+    location: str | None = Field(default=None)
+    manager_id: uuid.UUID | None = reference("membership.id", optional=True)
 
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    name: str = Field(nullable=False, min_length=2, max_length=30)
-    location: Optional[str] = Field(default=None)
-
-    centre_id: uuid.UUID = Field(foreign_key="centre.id")
-    centre: Centre = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-
-    manager_id: uuid.UUID = Field(foreign_key="users.id")
-    manager: Users = Relationship(sa_relationship_kwargs={"lazy": "selectin"})
-
-    # rooms: list["Room"] = Relationship(back_populates="rooms")
-
-    def __repr__(self):
-        return f"<Branch {self.name}>"
+    manager: Membership | None = related()

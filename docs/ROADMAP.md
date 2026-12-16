@@ -8,12 +8,13 @@ Auditdagi faktlar alohida Docker muhitida, repo nusxasi va fake data ustida **is
 
 ## Holat (2026-12-16)
 
-**0-bosqich kodi tayyor, ish shu yerda to'xtatildi.** Keyingi qadam: 1-bosqich.
+**0- va 1-bosqich kodi tayyor.** Keyingi qadam: 2-bosqich (API v1).
 
-- O'zgarishlar `feat/stage-0-hardening` branchida, **hali commit qilinmagan**.
-- Testlar: eski kodda 525 tadan 373 tasi yiqilgan edi, hozir 522 tadan 522 tasi o'tadi.
-- **Hali serverga qo'yib bo'lmaydi:** eski Jinja sahifalarida S3, S5, S6 va S7 ochiq. Ular 1-bosqichda Jinja bilan birga o'chadi.
-- 1-bosqichdan oldin Q2 ga javob kerak: kirish qtest akkaunti orqalimi?
+- 0-bosqich: `feat/stage-0-hardening` (`6d06fde`). 1-bosqich uning ustida: `feat/stage-1-erd-ledger`.
+- Testlar: 141 tadan 141 tasi o'tadi, 40 soniyacha ketadi.
+- 3.2 dagi ssenariy ishlab turgan serverda, demo ma'lumot ustida ham tekshirildi: 12 darsdan keyin balans −600 000, 600 000 to'lovdan keyin 0, o'quvchi qarzdorlar ro'yxatida yo'q.
+- Jinja o'chirilgani uchun S3, S5, S6 va S7 yopildi. React chiqquncha (3-bosqich) interfeys yo'q: faqat `/admin` va Swagger (`/api/v1/docs`).
+- Serverga qo'yish 3-bosqichdagi deploy bandini kutadi (DNS, HTTPS, backup).
 
 Quyidagi 1- va 3-bo'limlar tuzatishdan **oldingi** kodni (`main`) tasvirlaydi.
 
@@ -254,7 +255,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - `GET /lessons/generate_day` olib tashlandi. Darslar 2-bosqichdagi Celery vazifasigacha **avtomatik yaratilmaydi**.
 - Redis endi majburiy: u ishlamasa API 503 qaytaradi, chunki logout qilingan tokenni ajratib bo'lmaydi.
 
-**Vaqtinchalik rollar** (1-bosqichda bazadagi ruxsatlarga o'tadi):
+**Rollar** (1-bosqichdan boshlab bazada sozlanadi, bu standart qiymatlar):
 
 | Bo'lim | Ko'radi | O'zgartiradi |
 | --- | --- | --- |
@@ -268,44 +269,69 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 
 **Keyingi bosqichlarga qoldi:**
 
-- O'qituvchi hozir markazdagi barcha guruhlarni ko'radi, faqat o'zinikini emas. Filial bo'yicha cheklov ham yo'q (1-bosqich).
+- ~~O'qituvchi markazdagi barcha guruhlarni ko'radi, filial bo'yicha cheklov yo'q.~~ 1-bosqichda tuzatildi.
 - CI fayli (`.github/workflows/tests.yml`) yozildi, lekin GitHub'da hali ishlamagan: PR ochilganda yoki `main` ga push'da ishga tushadi.
-- To'lovni bir vaqtda ikki marta bekor qilishdan himoya yo'q (1-bosqich, ledger bilan).
+- ~~To'lovni bir vaqtda ikki marta bekor qilishdan himoya yo'q.~~ 1-bosqichda tuzatildi.
 - 3.4 dagi nomlar, `total` va jadval kamchiliklari (2-bosqich).
 
-### Bosqich 1 — ERD va pul yadrosi
+### Bosqich 1 — ERD va pul yadrosi (kod tayyor)
 
-- [ ] Jinja (`apps/frontend`) o'chiriladi. Landing matni va tuzilishi 3-bosqich uchun saqlab qo'yiladi.
-- [ ] E1–E20 bo'yicha modellar. Eski 23 ta migratsiya o'rniga bitta toza migratsiya.
-- [ ] `fake_data` yangi ERD'ga moslanadi: test va demo uchun kerak.
-- [ ] `membership`, `role`, `permission`. Ruxsat kod emas, baza orqali sozlanadi.
-- [ ] `ledger_entry`, `payment`, `cash_shift`.
-- [ ] Hisoblash: oylik (oydagi haqiqiy darslar soni bo'yicha), kurs uchun, darsbay. Oy o'rtasida kelgan uchun proporsional.
-- [ ] Sozlamalar: kelmagan dars yechiladimi, chegirma turi, to'lov kuni.
-- [ ] `audit_log`, RLS, `timestamptz`.
-- [ ] Maxsus maydonlar asosi: `custom_field` + `JSONB` qiymatlar.
+- [x] Jinja (`apps/frontend`) o'chirildi. Landing matni va tuzilishi: [landing.md](landing.md).
+- [x] E1–E20 bo'yicha modellar (39 ta jadval). Eski 23 ta migratsiya o'rniga bitta toza migratsiya.
+- [x] `fake_data` yangi ERD'da: `make demo` 2 ta markaz va 90 kunlik ish yaratadi. Testlar uchun alohida kichik markaz bor.
+- [x] `membership`, `role`, ruxsatlar. Ruxsat baza orqali sozlanadi.
+- [x] `ledger_entry`, `payment`, `cash_shift`.
+- [x] Hisoblash: oylik (oydagi haqiqiy darslar soni bo'yicha), kurs uchun, darsbay. Oy o'rtasida kelgan uchun proporsional.
+- [x] Sozlamalar: kelmagan dars yechiladimi, chegirma turi, to'lov kuni. To'lov kuni hozircha faqat saqlanadi, undan eslatmalar (4-bosqich) foydalanadi.
+- [x] `audit_log`, RLS, `timestamptz`.
+- [x] Maxsus maydonlar asosi: `custom_field` + `JSONB` qiymatlar.
 
-**Tayyor mezoni:** 3.2 dagi ssenariy to'g'ri ishlaydi (to'lovdan keyin qarz 0). Istalgan o'quvchida balans = ledger yig'indisi.
+**Tayyor mezoni:** 3.2 dagi ssenariy to'g'ri ishlaydi (to'lovdan keyin qarz 0). Istalgan o'quvchida balans = ledger yig'indisi. **Bajarildi.**
+
+**Qanday ishlaydi:**
+
+- **Oylik to'lov davomat bilan birga yechiladi:** har bir belgilangan dars uchun `narx / oydagi darslar soni`. Oyda 8, 12 yoki 13 dars bo'lsa ham jami oylik narxga teng. Oldindan to'lagan o'quvchining balansi musbat bo'lib turadi va darsma-dars kamayadi.
+- **Davomat belgilanmagan dars uchun pul yechilmaydi.** Shuning uchun belgilanmay qolgan darslarni ko'rsatish 2-bosqichdagi dashboardga kiradi.
+- **Bekor qilingan darsga hech kim to'lamaydi,** lekin oyning qolgan darslari to'liq oylik narxni beradi. Bonus dars bepul.
+- **Narx o'zgarsa,** faqat keyin belgilangan darslarga ta'sir qiladi. Chegirma esa boshlanish sanasidan qayta hisoblanadi.
+- **To'lov faqat shu kuni va kassa smenasi yopilmagan bo'lsa bekor qilinadi,** keyin refund. Refund balansdan oshmaydi.
+- **O'qituvchi faqat o'z guruhlarini ko'radi** (o'rinbosar bo'lgan darsini ham), balansni ko'rmaydi. Xodimni filiallar bilan cheklash mumkin.
+- **Bir kishi bir nechta markaz va rolda** ishlaydi: `POST /auth/switch`.
+
+**Rejadan farqlar:**
+
+- `permission` jadvali yo'q: huquqlar ro'yxati kodda, chunki har birini endpoint tekshiradi. Qaysi rolda qaysi huquq borligi bazada (`role.permissions`).
+- `expense` o'rniga bitta kassa kitobi: `cash_entry`. To'lov, refund, xarajat va ish haqi shu yerda, P&L (M7) undan hisoblanadi. Takrorlanuvchi xarajat alohida: `expense_template`.
+- 2-bosqichning bir qismi oldinroq tayyor bo'ldi: yangi yo'llar (`/branches`, `/enrollments`), `PATCH`, `{items, total}`, `UUID`. ERD o'zgargani uchun endpointlar baribir qayta yozildi.
+
+**Keyingi bosqichlarga qoldi:**
+
+- Darslar hali avtomatik yaratilmaydi: `POST /lessons` bilan qo'lda (2-bosqich).
+- `waitlist`, `lead_task` va o'quv rejasi (`curriculum`) jadvallari bor, endpointlari yo'q (2-bosqich).
+- Bir martalik dars xona va o'qituvchi to'qnashuviga tekshirilmaydi, faqat haftalik jadval va xona tekshiriladi (2-bosqich).
+- Parolni foydalanuvchi o'zi almashtira olmaydi, faqat `/admin` orqali (3-bosqich, kirish ekrani bilan).
+- Ish haqi qoidalari va vedomost saqlanadi, summani tizim hisoblamaydi (5-bosqich).
+- qtest bilan kirish: `users.qtest_user_id` ustuni tayyor, ulash Q2 ga bog'liq.
 
 ### Bosqich 2 — API v1
 
-- [ ] Yagona uslub: `/branches`, `/enrollments`, `PATCH`, `{items, total}`, bir xil xato formati, `UUID` tur.
-- [ ] Markaz va filial tokendan olinadi, so'rov ichidan emas.
-- [ ] N+1 va `selectin` zanjiri tuzatiladi, so'rovlar soni testda tekshiriladi (3.5).
+- [ ] Yagona uslub: ~~`/branches`, `/enrollments`, `PATCH`, `{items, total}`, `UUID` tur~~ (1-bosqichda tayyor), bir xil xato formati.
+- [x] Markaz va filial tokendan olinadi, so'rov ichidan emas (1-bosqichda tayyor).
+- [ ] ~~N+1 va `selectin` zanjiri tuzatiladi~~ (1-bosqichda: avtomatik yuklash taqiqlangan), so'rovlar soni testda tekshiriladi (3.5).
 - [ ] Dars generatsiyasi Celery'da: takrorlanmaydi, bayramlarni hisobga oladi.
 - [ ] To'qnashuv: xona **va** o'qituvchi. Ko'chirish, bekor qilish, o'rinbosar, bo'sh vaqt qidirish.
 - [ ] CRM: vazifalar, takroriy telefon, rad sababi, sinov darsi, lid → o'quvchi.
-- [ ] Guruhdan guruhga o'tkazish, kutish ro'yxati, guruhni yopish, dashboard endpointi.
+- [ ] Guruhdan guruhga o'tkazish, kutish ro'yxati, guruhni yopish, dashboard endpointi (belgilanmagan darslar bilan).
 
 **Tayyor mezoni:** 3.5 dagi maqsadlar bajarilgan, OpenAPI'dan TypeScript mijoz xatosiz chiqadi.
 
 ### Bosqich 3 — Frontend MVP
 
 - [ ] Asos: Vite, TypeScript, router, API mijozi, uz-lotin / uz-kirill / rus tillari, qtest ranglari va shriftlari. Interfeys va landingda nom: tizm.qtest.uz.
-- [ ] Kirish, markaz va rol almashtirish, huquqqa qarab menyu.
+- [ ] Kirish, parolni almashtirish, markaz va rol almashtirish, huquqqa qarab menyu.
 - [ ] Ekranlar: dashboard, lidlar (kanban, ro'yxat, kartochka, vazifalar), o'quvchilar (ro'yxat, filtr, profil), kurslar, guruhlar, jadval (kun, hafta, oy), davomat, to'lovlar, qarzdorlar, xodimlar, filial va xonalar, sozlamalar.
 - [ ] Telefonda ishlaydi: davomat va to'lov qabul qilish birinchi navbatda.
-- [ ] Landing: o'zbekcha, qtest uslubida, ariza formasi → CRM'ga lid. Hozirgisidagi soxta raqamlar ("500+ Active Centers", "50K+ Students"), noto'g'ri valyuta belgisi (₸) va ishlamaydigan "Watch Demo" olib tashlanadi.
+- [ ] Landing: o'zbekcha, qtest uslubida, ariza formasi → CRM'ga lid. Matn va tuzilish: [landing.md](landing.md).
 - [ ] Deploy: DNS, HTTPS, nginx, kunlik backup, xatolar monitoringi.
 
 **Tayyor mezoni:** administrator lid → o'quvchi → guruh → davomat → to'lov yo'lini yangi interfeysda to'liq bajaradi.
@@ -358,6 +384,6 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 | # | Savol | Tavsiya | Qachongacha |
 | --- | --- | --- | --- |
 | ~~Q1~~ | Hozirgi bazada haqiqiy markaz ma'lumoti bormi? | **Hal qilindi (2026-12-16):** yo'q, hammasi fake. Baza noldan quriladi | — |
-| Q2 | Kirish qtest akkaunti orqalimi yoki alohida? | qtest orqali. Buning uchun qtest kodi kerak, u bu kompyuterda topilmadi | Bosqich 1 |
-| Q3 | Kelmagan dars uchun pul yechiladimi? | Markaz sozlamasi, standart: oylikda ha, darsbayda yo'q | Bosqich 1 |
+| Q2 | Kirish qtest akkaunti orqalimi yoki alohida? | qtest orqali. Buning uchun qtest kodi kerak, u bu kompyuterda topilmadi. Hozir login va parol ishlaydi, baza ikkalasiga tayyor | Bosqich 3 |
+| Q3 | Kelmagan dars uchun pul yechiladimi? | Markaz sozlamasi. Tavsiya qilingan standart qo'yildi: oylikda ha, darsbayda yo'q, sababli kelmagan uchun yo'q. Boshqacha kerak bo'lsa, ayting | Pilotgacha |
 | Q4 | Click, Payme va SMS shartnomalari kimning nomidan? | Arizani hoziroq boshlash: javob muddati bizga bog'liq emas | Bosqich 4–5 |

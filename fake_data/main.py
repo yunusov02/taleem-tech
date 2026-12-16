@@ -1,67 +1,335 @@
+"""Fills an empty database with a demo centre that has worked for three months.
+
+    python -m fake_data.main
+
+The same services are used as in the API, day by day, so balances, the cash book and
+the audit log are as consistent as in a real centre.
+"""
+
 import asyncio
+import random
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from datetime import date, time, timedelta
+from decimal import ROUND_CEILING, Decimal
+from itertools import count, product
 
-from .apps_data.centre import generate_fake_centre
-from .apps_data.branch import generate_fake_branch
-from .apps_data.course import generate_fake_course
-from .apps_data.room import generate_fake_room
+from faker import Faker
+from sqlmodel import select
 
-from .apps_data.users import generate_fake_users
-from .apps_data.students import generate_fake_students
-from .apps_data.groups import generate_fake_groups
-from .apps_data.studentgroups import generate_fake_student_groups
+import apps.models  # noqa: F401  (relationships refer to each other by name)
+from apps import clock
+from apps.auth.models import Role
+from apps.auth.tenancy import Tenant, load_tenant
+from apps.branch.models import Branch
+from apps.centre.models import Centre
+from apps.centre.schemas import CentreInput, Owner
+from apps.centre.service import create_centre
+from apps.course.models import Course
+from apps.crud import save
+from apps.db.session import AsyncSessionLocal, engine
+from apps.enrollment.models import Enrollment
+from apps.enrollment.schemas import DiscountInput, EnrollmentInput
+from apps.enrollment.service import add_discount, enroll
+from apps.finance.schemas import CashEntryInput, PayInput, PayrollInput
+from apps.finance.service import approve, create_entry, create_payroll, pay
+from apps.group.models import Group, GroupTime
+from apps.group.schedule import slots
+from apps.group.schemas import GroupInput
+from apps.group.service import create_group
+from apps.hr.schemas import StaffInput
+from apps.hr.service import create_staff
+from apps.lessons.schemas import AttendanceInput, LessonInput
+from apps.lessons.service import create_lesson, get_roster, mark_attendance
+from apps.marketing.schemas import LeadInput, MoveInput
+from apps.marketing.service import create_lead, get_stages, move_lead
+from apps.payments.billing import get_balance
+from apps.payments.schemas import PaymentInput
+from apps.payments.service import record
+from apps.room.models import Room
+from apps.student.models import Student
+from apps.student.schemas import StudentInput
+from apps.student.service import create_student
+from apps.types import LeadSource, LeadStageKind, LostReason, PaymentKind, RoleCode
 
-from .apps_data.hr import generate_fake_hr_data
-from .apps_data.marketing import generate_fake_marketing_data
-from .apps_data.finance import generate_fake_finance_data
-from .apps_data.payments import generate_fake_payment_data
-from .apps_data.lessons import generate_fake_lessons
+PASSWORD = "password"
+DAYS = 90
+STUDENTS_PER_GROUP = 8
 
-async def main():
+COURSES = [("Ingliz tili", 600_000), ("Matematika", 500_000), ("IT asoslari", 800_000)]
+STAFF = [
+    ("menejer", RoleCode.MANAGER),
+    ("admin", RoleCode.ADMIN),
+    ("moliya", RoleCode.FINANCE),
+    ("hr", RoleCode.HR),
+    ("marketing", RoleCode.MARKETING),
+    ("ustoz1", RoleCode.TEACHER),
+    ("ustoz2", RoleCode.TEACHER),
+    ("ustoz3", RoleCode.TEACHER),
+]
+ODD = ("monday", "wednesday", "friday")
+EVEN = ("tuesday", "thursday", "saturday")
+ATTENDANCE = {"present": 85, "late": 6, "absent": 6, "excused": 3}
 
-    print("\n\nGenerating fake data...\n\n")
-    
-    await generate_fake_centre()
-    print("✅ Centres created.")
+fake = Faker("uz_UZ")
+phones = (f"+99890{number:07}" for number in count(1_000_001))
 
-    await generate_fake_users()
-    print("✅ Users created.")
 
-    await generate_fake_branch()
-    print("✅ Branches created.")
+def travel(day: date, at: time = time(9)) -> None:
+    """Everything that happens next is written down as if it were that day."""
+    start, ticks = clock.at(day, at), count()
+    clock._system_time = lambda: start + timedelta(milliseconds=next(ticks))
 
-    await generate_fake_room()
-    print("✅ Rooms created.")
 
-    await generate_fake_course()
-    print("✅ Courses created.")
+def pick(weights: dict[str, int]) -> str:
+    return random.choices(list(weights), list(weights.values()))[0]
 
-    await generate_fake_students()
-    print("✅ Students created.")
 
-    await generate_fake_groups()
-    print("✅ Groups created.")
+def person() -> dict[str, str]:
+    return {"first_name": fake.first_name(), "last_name": fake.last_name()}
 
-    await generate_fake_student_groups()
-    print("✅ Student Groups created.")
 
-    await generate_fake_hr_data()
-    print("✅ HR Data created.")
+class Demo:
+    def __init__(self, name: str, login: str):
+        self.name, self.login = name, login
+        self.staff = {}
+        self.groups = []
 
-    await generate_fake_marketing_data()
-    print("✅ Marketing Data created.")
+    @asynccontextmanager
+    async def work(self) -> AsyncIterator[Tenant]:
+        async with AsyncSessionLocal() as session:
+            yield await load_tenant(session, self.staff[self.login])
 
-    await generate_fake_finance_data()
-    print("✅ Finance Data created.")
+    async def open(self) -> None:
+        """Branches, rooms, courses and people."""
+        owner = Owner(
+            **person(),
+            phone_number=next(phones),
+            username=self.login,
+            password=PASSWORD,
+        )
+        async with AsyncSessionLocal() as session:
+            _, ceo = await create_centre(session, CentreInput(name=self.name), owner)
+            await session.commit()
+        self.staff[self.login] = ceo.id
 
-    await generate_fake_payment_data()
-    print("✅ Payment Data created.")
-    
-    await generate_fake_lessons()
-    print("✅ Lessons created.")
-     
-    print("\n\nFake data generated successfully!\n\n")
-    
+        async with self.work() as tenant:
+            self.branches = [Branch(name=name) for name in ("Markaziy", "Chilonzor")]
+            self.courses = [
+                Course(name=name, price=Decimal(price)) for name, price in COURSES
+            ]
+            await save(tenant.session, *self.branches, *self.courses, commit=False)
+            self.rooms = [
+                Room(name=f"{number}-xona", capacity=12, branch_id=branch.id)
+                for branch, number in product(self.branches, (1, 2))
+            ]
+            await save(tenant.session, *self.rooms)
+
+            roles = await tenant.session.exec(select(Role))
+            roles = {role.code: role.id for role in roles}
+            for login, code in STAFF:
+                login = f"{self.login}-{login}"
+                data = StaffInput(
+                    **person(),
+                    phone_number=next(phones),
+                    username=login,
+                    password=PASSWORD,
+                    role_ids=[roles[code]],
+                )
+                self.staff[login] = (await create_staff(tenant, data)).id
+
+    async def start_groups(self, number: int) -> None:
+        """Every group gets its own room and time, so nothing clashes."""
+        places = list(product((ODD, EVEN), (9, 14, 17), self.rooms))
+        teachers = [key for key in self.staff if "ustoz" in key]
+        for index, (days, hour, room) in enumerate(places[:number]):
+            course = self.courses[index % len(self.courses)]
+            times = [
+                {
+                    "weekday": day,
+                    "start_time": time(hour),
+                    "end_time": time(hour + 1, 30),
+                    "room_id": room.id,
+                }
+                for day in days
+            ]
+            async with self.work() as tenant:
+                group = GroupInput(
+                    name=f"{course.name} {index + 1}",
+                    branch_id=room.branch_id,
+                    course_id=course.id,
+                    max_students=12,
+                    started_on=clock.today(),
+                    teacher_id=self.staff[teachers[index % len(teachers)]],
+                    times=times,
+                )
+                self.groups.append((await create_group(tenant, group)).id)
+            for _ in range(STUDENTS_PER_GROUP):
+                await self.add_student(self.groups[-1], room.branch_id)
+
+    async def add_student(self, group_id, branch_id) -> None:
+        guardian = {
+            "full_name": fake.name(),
+            "phone_number": next(phones),
+            "relation": random.choice(["father", "mother"]),
+            "is_primary": True,
+        }
+        data = StudentInput(
+            **person(),
+            phone_number=next(phones),
+            branch_id=branch_id,
+            birthday=fake.date_of_birth(minimum_age=9, maximum_age=22),
+            gender=random.choice(["male", "female"]),
+            guardians=[guardian],
+        )
+        async with self.work() as tenant:
+            student = await create_student(tenant, data)
+            place = EnrollmentInput(student_id=student.id, group_id=group_id)
+            enrollment = await enroll(tenant, place)
+            if random.random() < 0.15:
+                discount = DiscountInput(
+                    kind="percent", value=Decimal(10), reason="Aka-uka chegirmasi"
+                )
+                await add_discount(tenant, enrollment, discount)
+            # Most people pay for the first month when they join.
+            if random.random() < 0.8:
+                group = await tenant.session.get_one(Group, group_id)
+                await self.take_money(tenant, student, group.price)
+
+    async def take_money(self, tenant: Tenant, student, amount: Decimal) -> None:
+        payment = PaymentInput(
+            student_id=student.id,
+            amount=amount,
+            method=pick({"cash": 60, "terminal": 25, "click": 10, "payme": 5}),
+        )
+        await record(tenant, PaymentKind.PAYMENT, payment)
+
+    # --- one day ----------------------------------------------------------
+
+    async def teach(self, *, mark: bool = True) -> None:
+        today = clock.today()
+        for group_id in self.groups:
+            async with self.work() as tenant:
+                times = await tenant.session.exec(
+                    select(GroupTime).where(GroupTime.group_id == group_id)
+                )
+                for slot in slots(times, today, today):
+                    data = LessonInput(
+                        group_id=group_id,
+                        starts_at=slot.starts_at,
+                        ends_at=slot.ends_at,
+                        room_id=slot.room_id,
+                    )
+                    lesson = await create_lesson(tenant, data)
+                    if mark:
+                        await self.mark(tenant, lesson)
+
+    async def mark(self, tenant: Tenant, lesson) -> None:
+        marks = [
+            {"student_id": row["student"].id, "status": pick(ATTENDANCE)}
+            for row in await get_roster(tenant, lesson)
+        ]
+        if marks:
+            await mark_attendance(tenant, lesson, AttendanceInput(marks=marks))
+
+    async def collect_payments(self) -> None:
+        """Most pay in advance, some only what they owe, some not at all."""
+        async with self.work() as tenant:
+            statement = (
+                select(Student, Group.price)
+                .join(Enrollment, Enrollment.student_id == Student.id)
+                .join(Group, Group.id == Enrollment.group_id)
+            )
+            for student, price in (await tenant.session.exec(statement)).all():
+                debt = -await get_balance(tenant.session, student.id)
+                habit = pick({"in advance": 75, "debt": 15, "nothing": 10})
+                amount = debt + price if habit == "in advance" else debt
+                # Nobody pays tiyins: the rest stays on the balance.
+                amount = (amount / 1000).to_integral_value(ROUND_CEILING) * 1000
+                if amount > 0 and habit != "nothing":
+                    await self.take_money(tenant, student, amount)
+
+    async def pay_bills(self) -> None:
+        async with self.work() as tenant:
+            for category, amount in (("rent", 4_000_000), ("internet", 250_000)):
+                bill = CashEntryInput(
+                    branch_id=self.branches[0].id,
+                    category=category,
+                    amount=Decimal(amount),
+                    method="transfer",
+                )
+                await create_entry(tenant, bill)
+            month = clock.month_of(clock.month_of(clock.today()) - clock.DAY)
+            for login, staff_id in self.staff.items():
+                amount = 6_000_000 if "ustoz" in login else 4_000_000
+                if login == self.login:
+                    continue
+                line = {"kind": "base", "amount": Decimal(amount)}
+                data = PayrollInput(staff_id=staff_id, period=month, lines=[line])
+                payroll = await create_payroll(tenant, data)
+                await approve(tenant, payroll.id)
+                money = PayInput(branch_id=self.branches[0].id, method="transfer")
+                await pay(tenant, payroll.id, money)
+
+    async def receive_lead(self) -> None:
+        async with self.work() as tenant:
+            data = LeadInput(
+                name=fake.name(),
+                phone_number=next(phones),
+                source=random.choice(list(LeadSource)),
+                branch_id=random.choice(self.branches).id,
+                course_id=random.choice(self.courses).id,
+                assigned_to_id=self.staff[f"{self.login}-marketing"],
+            )
+            lead = await create_lead(tenant, data)
+            for stage in (await get_stages(tenant))[1:]:
+                if random.random() < 0.35:
+                    break
+                lost = stage.kind is LeadStageKind.LOST
+                reason = random.choice(list(LostReason)) if lost else None
+                move = MoveInput(stage_id=stage.id, lost_reason=reason)
+                await move_lead(tenant, lead.id, move)
+                if stage.kind is LeadStageKind.WON:
+                    break
+
+
+async def main() -> None:
+    random.seed(1)
+    Faker.seed(1)
+    async with AsyncSessionLocal() as session:
+        if (await session.exec(select(Centre.id).limit(1))).first():
+            raise SystemExit("The database is not empty. Nothing was changed.")
+
+    real_time = clock._system_time
+    first = clock.today() - timedelta(days=DAYS)
+    travel(first)
+    big, small = Demo("Demo Akademiya", "demo"), Demo("Kichik markaz", "kichik")
+    for centre, groups in ((big, 12), (small, 3)):
+        await centre.open()
+        await centre.start_groups(groups)
+
+    for offset in range(DAYS):
+        day = first + timedelta(days=offset)
+        print(f"\r{day}", end="", flush=True)
+        for centre in (big, small):
+            travel(day, time(10))
+            if day.day == 5:
+                await centre.collect_payments()
+                await centre.pay_bills()
+            if centre is big or day.day % 4 == 0:
+                await centre.receive_lead()
+            travel(day, time(19))
+            await centre.teach()
+
+    clock._system_time = real_time
+    for centre in (big, small):
+        await centre.teach(mark=False)  # today's attendance is left for you to try
+    await engine.dispose()
+
+    print(f"\n\nThe password of every account is '{PASSWORD}':")
+    for centre in (big, small):
+        print(f"  {centre.name}: {', '.join(centre.staff)}")
+
 
 if __name__ == "__main__":
     asyncio.run(main())
-

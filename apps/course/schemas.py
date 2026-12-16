@@ -1,43 +1,35 @@
 import uuid
+from decimal import Decimal
 
-from typing import Optional
+from pydantic import Field
 
-from pydantic import BaseModel, ConfigDict, Field
+from apps.schemas import Input, Money, Output, Price, partial
+from apps.types import PriceType
 
-from apps.centre.schemas import CentreReadSchema
 
-
-class CourseBaseSchema(BaseModel):
+class CourseInput(Input):
     name: str = Field(min_length=1, max_length=50)
+    description: str | None = None
+    level: str | None = Field(default=None, max_length=50)
     parent_id: uuid.UUID | None = None
+    price: Price = Decimal(0)
+    price_type: PriceType = PriceType.MONTHLY
+    duration_months: int | None = Field(default=None, gt=0)
+    lessons_count: int | None = Field(default=None, gt=0)
+    is_active: bool = True
 
 
-class CourseCreateSchema(CourseBaseSchema):
-    centre_id: uuid.UUID
+CourseUpdate = partial("CourseUpdate", CourseInput)
 
 
-class CourseUpdateSchema(CourseBaseSchema):
-    pass
-
-
-class CourseReadSchema(CourseBaseSchema):
+class CourseRead(Output):
     id: uuid.UUID
-    centre: CentreReadSchema
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class ChildReadOnlyReadSchema(BaseModel):
-    id: uuid.UUID
-    name: str = Field(min_length=1, max_length=50)
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class CentreCourses(BaseModel):
-    id: uuid.UUID
-    name: str = Field(min_length=1, max_length=50)
-    centre: CentreReadSchema
-    childs: list[ChildReadOnlyReadSchema]
-
-    model_config = ConfigDict(from_attributes=True)
+    name: str
+    description: str | None
+    level: str | None
+    parent_id: uuid.UUID | None
+    price: Money
+    price_type: PriceType
+    duration_months: int | None
+    lessons_count: int | None
+    is_active: bool
