@@ -1,0 +1,29 @@
+import '@fontsource-variable/archivo/standard.css';
+import '@fontsource-variable/archivo/standard-italic.css';
+import '@fontsource-variable/golos-text';
+import './styles/base.css';
+import './styles/ui.css';
+import './styles/layout.css';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { RouterProvider } from 'react-router';
+import { queryClient } from '@/api/query';
+import { loadLanguage } from '@/i18n';
+import { Overlays } from '@/ui/overlays';
+
+const root = document.getElementById('root');
+if (!root) throw new Error('No #root in index.html');
+
+await loadLanguage();
+// The texts are in memory now, and the pages may use them while they load.
+const { router } = await import('./router');
+
+createRoot(root).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+      <Overlays />
+    </QueryClientProvider>
+  </StrictMode>,
+);

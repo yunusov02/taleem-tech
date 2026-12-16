@@ -513,3 +513,16 @@ async def test_enrollment_history_is_kept(ceo, own, session):
     await ok(ceo.post(f"{path}/leave", json={"completed": True}))
     row = (await session.exec(select(Enrollment))).one()
     assert (row.status.value, row.left_on) == ("completed", date(2026, 12, 16))
+
+
+async def test_colleagues_are_only_names(ceo, own, log_in):
+    """An administrator chooses a teacher without seeing the staff list."""
+    admin = await log_in(own, RoleCode.ADMIN)
+    assert (await admin.get("/staff")).status_code == 403
+    rows = (await admin.get("/colleagues")).json()
+    assert all(row.keys() == {"id", "name", "is_teacher"} for row in rows)
+    teacher = own.staff[RoleCode.TEACHER]
+    assert {r["id"] for r in rows if r["is_teacher"]} == {teacher, own.ids["staff_id"]}
+    path = f"/staff/{own.staff[RoleCode.HR]}"
+    await ceo.patch(path, json={"is_active": False})
+    assert len((await admin.get("/colleagues")).json()) == len(rows) - 1

@@ -13,7 +13,7 @@ from apps.dashboard.routes import router as dashboard
 from apps.enrollment.routes import discounts, enrollments
 from apps.finance.routes import cash_entries, cash_shifts, expense_templates, payrolls
 from apps.group.routes import group_times, groups, timetable, waitlist_entries
-from apps.hr.routes import salary_rules, staff, staff_attendance
+from apps.hr.routes import colleagues, salary_rules, staff, staff_attendance
 from apps.lessons.routes import holidays
 from apps.lessons.routes import router as lessons
 from apps.marketing.applications import router as applications
@@ -43,6 +43,7 @@ for path, router, tag in (
     ("/rooms", rooms, "Branches"),
     ("/courses", courses, "Courses"),
     ("/staff", staff, "Staff"),
+    ("/colleagues", colleagues, "Staff"),
     ("/salary-rules", salary_rules, "Staff"),
     ("/staff-attendance", staff_attendance, "Staff"),
     ("/students", students, "Students"),

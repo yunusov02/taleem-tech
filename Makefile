@@ -12,6 +12,17 @@ worker:
 	$(VENV_DIR)/bin/celery -A apps.worker worker --beat --schedule /tmp/tizm-beat --loglevel info
 
 
+# The interface: http://localhost:5173, the API must be running.
+web:
+	cd frontend && npm run dev
+
+
+# The TypeScript client of the API. Run it after every change of the API.
+client:
+	$(PYTHON) -m scripts.openapi frontend/openapi.json
+	cd frontend && npm run client
+
+
 migrate:
 	$(PYTHON) -m alembic upgrade head
 

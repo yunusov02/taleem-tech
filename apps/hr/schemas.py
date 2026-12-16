@@ -66,6 +66,14 @@ class StaffRead(Output):
     left_on: date | None
 
 
+class ColleagueRead(Output):
+    """A name to choose from. Everything else about a person needs `staff.read`."""
+
+    id: uuid.UUID
+    name: str
+    is_teacher: bool
+
+
 class SalaryRuleInput(Input):
     kind: SalaryKind
     value: PositiveMoney  # money, or percent

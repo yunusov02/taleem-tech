@@ -1,0 +1,168 @@
+import { KeyRound, LogOut } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { api } from '@/api/client';
+import { chooseBranch } from '@/api/lists';
+import { startSession, useMe } from '@/api/me';
+import { send } from '@/api/query';
+import { LANGUAGES, language, setLanguage, t, type Language } from '@/i18n';
+import { Button } from '@/ui/button';
+import { Dialog } from '@/ui/dialog';
+import { Field, FormBody, TextField, useForm } from '@/ui/form';
+import { toast, useAction } from '@/ui/overlays';
+
+export function Account() {
+  const { user, roles } = useMe();
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="account" onClick={() => setOpen(true)}>
+        <span className="account__initials" aria-hidden>
+          {user.first_name.charAt(0)}
+          {user.last_name.charAt(0)}
+        </span>
+        <span className="account__text">
+          <strong>
+            {user.first_name} {user.last_name}
+          </strong>
+          <small>{roles.map((role) => role.name).join(', ')}</small>
+        </span>
+      </button>
+      {isOpen && <AccountDialog onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function AccountDialog({ onClose }: { onClose: () => void }) {
+  const me = useMe();
+  const navigate = useNavigate();
+  const { run, isBusy } = useAction();
+  const [isChangingPassword, setChangingPassword] = useState(false);
+  if (isChangingPassword) return <PasswordDialog onClose={onClose} />;
+
+  async function switchTo(membershipId: string, roleId: string | null) {
+    await run(async () => {
+      await send(
+        api.PUT('/auth/session', { body: { membership_id: membershipId, role_id: roleId } }),
+      );
+      if (membershipId !== me.membership_id) chooseBranch(null);
+      navigate('/today');
+      await startSession();
+    });
+  }
+
+  async function logOut() {
+    await run(async () => {
+      await send(api.DELETE('/auth/session'));
+      navigate('/login');
+      await startSession();
+    });
+  }
+
+  const here = me.memberships.find(({ membership_id }) => membership_id === me.membership_id);
+  const activeRole = me.roles.length === 1 ? me.roles[0]?.id : '';
+  return (
+    <Dialog title={t('menu.account')} onClose={onClose}>
+      <div className="form">
+        {me.memberships.length > 1 && (
+          <Field label={t('account.centre')}>
+            {(attributes) => (
+              <select
+                {...attributes}
+                disabled={isBusy}
+                value={me.membership_id}
+                onChange={(event) => switchTo(event.target.value, null)}
+              >
+                {me.memberships.map(({ membership_id, centre }) => (
+                  <option key={membership_id} value={membership_id}>
+                    {centre.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        )}
+        {here && here.roles.length > 1 && (
+          <Field label={t('account.role')}>
+            {(attributes) => (
+              <select
+                {...attributes}
+                disabled={isBusy}
+                value={activeRole}
+                onChange={(event) => switchTo(me.membership_id, event.target.value || null)}
+              >
+                <option value="">{t('account.allRoles')}</option>
+                {here.roles.map(({ id, name }) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        )}
+        <LanguageField />
+        <div className="form-actions">
+          <Button icon={KeyRound} onClick={() => setChangingPassword(true)}>
+            {t('account.password')}
+          </Button>
+          <Button icon={LogOut} isBusy={isBusy} onClick={logOut}>
+            {t('account.logout')}
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+export function LanguageField() {
+  return (
+    <Field label={t('account.language')}>
+      {(attributes) => (
+        <select
+          {...attributes}
+          value={language}
+          onChange={(event) => setLanguage(event.target.value as Language)}
+        >
+          {Object.entries(LANGUAGES).map(([code, name]) => (
+            <option key={code} value={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  );
+}
+
+function PasswordDialog({ onClose }: { onClose: () => void }) {
+  const form = useForm({ current: '', new: '' }, async (body) => {
+    await send(api.PUT('/auth/password', { body }));
+    // The session is new, and so is its CSRF token.
+    await startSession();
+    toast(t('account.passwordChanged'));
+    onClose();
+  });
+  return (
+    <Dialog title={t('account.password')} onClose={onClose}>
+      <FormBody form={form} action={t('account.password')} onCancel={onClose}>
+        <TextField
+          form={form}
+          name="current"
+          label={t('account.currentPassword')}
+          type="password"
+          autoComplete="current-password"
+        />
+        <TextField
+          form={form}
+          name="new"
+          label={t('account.newPassword')}
+          hint={t('account.passwordHint')}
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+        />
+      </FormBody>
+    </Dialog>
+  );
+}

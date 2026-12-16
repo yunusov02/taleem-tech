@@ -1,0 +1,40 @@
+import { useQuery } from '@tanstack/react-query';
+import { createContext, useContext } from 'react';
+import { api, setCsrfToken, type Schema } from './client';
+import { ME, queryClient } from './query';
+
+export type Me = Schema['Me'];
+export type Permission = Schema['Permission'];
+
+/** `null`: nobody is logged in. */
+export function useSession() {
+  return useQuery({
+    queryKey: ME,
+    queryFn: async (): Promise<Me | null> => {
+      const { data, error, response } = await api.GET('/auth/me');
+      if (response.status === 401) return null;
+      if (!data) throw error;
+      setCsrfToken(data.csrf_token);
+      return data;
+    },
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** After another person, centre or role has come in, nothing old may stay. */
+export async function startSession(): Promise<void> {
+  await queryClient.resetQueries();
+}
+
+export const MeContext = createContext<Me | null>(null);
+
+export function useMe(): Me {
+  const me = useContext(MeContext);
+  if (!me) throw new Error('Only for pages behind the login');
+  return me;
+}
+
+export function useCan() {
+  const { permissions } = useMe();
+  return (permission: Permission) => permissions.includes(permission);
+}

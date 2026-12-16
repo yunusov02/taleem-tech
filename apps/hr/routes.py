@@ -8,13 +8,14 @@ from sqlmodel import select
 from apps import clock
 from apps.auth.models import Membership, MembershipBranch, MembershipRole
 from apps.auth.permissions import Permission
-from apps.auth.tenancy import TenantDependency, can, owned
+from apps.auth.tenancy import EVERYBODY, TenantDependency, can, owned
 from apps.crud import PageParameters, matches, paginate, save, soft_delete
 from apps.errors import ApiError, ErrorCode, not_found
 from apps.group.models import Group
 from apps.hr import service
 from apps.hr.models import SalaryRule, StaffAttendance, WorkHours
 from apps.hr.schemas import (
+    ColleagueRead,
     ExistingStaffInput,
     SalaryRuleInput,
     SalaryRuleRead,
@@ -29,10 +30,11 @@ from apps.hr.schemas import (
     WorkHoursRead,
 )
 from apps.schemas import Page
-from apps.types import Weekday
+from apps.types import RoleCode, Weekday
 from apps.users.models import User
 
 staff = APIRouter()
+colleagues = APIRouter()
 salary_rules = APIRouter()
 staff_attendance = APIRouter()
 
@@ -47,6 +49,29 @@ DetailedStaff = Annotated[
     Membership, owned(Membership, "staff_id", *service.WITH_DETAILS)
 ]
 OwnedRule = Annotated[SalaryRule, owned(SalaryRule, "salary_rule_id")]
+
+
+@colleagues.get("", response_model=list[ColleagueRead], dependencies=[EVERYBODY])
+async def list_colleagues(tenant: TenantDependency):
+    """Who works here now: to choose a teacher or who answers for a lead."""
+    statement = (
+        tenant.select(Membership)
+        .join(User, User.id == Membership.user_id)
+        .where(Membership.is_active)
+        .options(*service.WITH_DETAILS)
+        .order_by(User.first_name, User.last_name, Membership.id)
+    )
+    return [
+        ColleagueRead(
+            id=member.id,
+            name=member.name,
+            is_teacher=any(
+                role.code is RoleCode.TEACHER or role.own_groups_only
+                for role in member.roles
+            ),
+        )
+        for member in await tenant.session.exec(statement)
+    ]
 
 
 @staff.get("", response_model=Page[StaffRead], dependencies=[READ])
