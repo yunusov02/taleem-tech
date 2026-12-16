@@ -4,12 +4,19 @@ from typing import Annotated
 from fastapi import APIRouter, status
 from sqlmodel import select
 
+from apps import clock
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import EVERYBODY, TenantDependency, can, owned
-from apps.course.models import Course
-from apps.course.schemas import CourseInput, CourseRead, CourseUpdate
+from apps.course.models import Course, Curriculum
+from apps.course.schemas import (
+    CourseInput,
+    CourseRead,
+    CourseUpdate,
+    TopicRead,
+    TopicsInput,
+)
 from apps.crud import PageParameters, apply, matches, paginate, save, soft_delete
-from apps.errors import bad_request, conflict
+from apps.errors import ApiError, ErrorCode, not_found
 from apps.group.models import Group
 from apps.schemas import Page
 
@@ -60,7 +67,7 @@ async def update_course(
     ancestor_id = data.parent_id
     while ancestor_id is not None:
         if ancestor_id == course.id:
-            raise bad_request("A course cannot be inside itself")
+            raise ApiError(ErrorCode.COURSE_INSIDE_ITSELF)
         ancestor_id = (await tenant.get(Course, ancestor_id)).parent_id
     apply(course, data)
     await save(tenant.session, course)
@@ -76,5 +83,44 @@ async def delete_course(course: OwnedCourse, tenant: TenantDependency) -> None:
         (select(Course.id).where(Course.parent_id == course.id), "courses inside it"),
     ):
         if (await tenant.session.exec(statement.limit(1))).first():
-            raise conflict(f"The course still has {message}")
+            raise ApiError(ErrorCode.COURSE_IN_USE, what=message)
     await soft_delete(tenant.session, course)
+
+
+# --- curriculum -----------------------------------------------------------
+
+
+async def _topics(tenant: TenantDependency, course: Course) -> list[Curriculum]:
+    statement = (
+        select(Curriculum)
+        .where(Curriculum.course_id == course.id)
+        .order_by(Curriculum.position)
+    )
+    return (await tenant.session.exec(statement)).all()
+
+
+@router.get(
+    "/{course_id}/topics", response_model=list[TopicRead], dependencies=[EVERYBODY]
+)
+async def list_topics(course: OwnedCourse, tenant: TenantDependency):
+    return await _topics(tenant, course)
+
+
+@router.put(
+    "/{course_id}/topics", response_model=list[TopicRead], dependencies=[MANAGE]
+)
+async def set_topics(course: OwnedCourse, data: TopicsInput, tenant: TenantDependency):
+    """The whole plan in the right order. Topics that are not listed are removed."""
+    old = {topic.id: topic for topic in await _topics(tenant, course)}
+    for position, item in enumerate(data.topics, start=1):
+        if item.id is None:
+            topic = Curriculum(course_id=course.id, name=item.name, position=position)
+            tenant.session.add(topic)
+        elif (topic := old.pop(item.id, None)) is None:
+            raise not_found("Topic")
+        topic.name, topic.description = item.name, item.description
+        topic.position = position
+    for topic in old.values():  # lessons that were about it still show its name
+        topic.deleted_at = clock.now()
+    await save(tenant.session)
+    return await _topics(tenant, course)

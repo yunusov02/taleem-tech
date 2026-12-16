@@ -19,6 +19,7 @@ from apps.db.basemodel import (
     related,
 )
 from apps.room.models import Room
+from apps.student.models import Student
 from apps.types import GroupStatus, PriceType, WaitlistStatus, Weekday
 
 
@@ -122,6 +123,15 @@ class WaitlistEntry(Table, CentreOwned, SoftDelete, table=True):
     __tablename__ = "waitlist_entry"
     __table_args__ = (
         CheckConstraint("num_nonnulls(group_id, course_id) = 1", name="target"),
+        Index(
+            "uq_waitlist_entry_waiting",
+            "student_id",
+            "group_id",
+            "course_id",
+            unique=True,
+            postgresql_nulls_not_distinct=True,
+            postgresql_where=text("deleted_at IS NULL AND status = 'waiting'"),
+        ),
     )
 
     student_id: uuid.UUID = reference("student.id")
@@ -131,3 +141,7 @@ class WaitlistEntry(Table, CentreOwned, SoftDelete, table=True):
         default=WaitlistStatus.WAITING, sa_type=choice(WaitlistStatus), nullable=False
     )
     note: str | None = Field(default=None)
+
+    student: Student = related()
+    group: Group | None = related()
+    course: Course | None = related()

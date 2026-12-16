@@ -38,6 +38,11 @@ class Office:
         return response.json() if response.content else None
 
     async def lesson(self, day: date, hour=9, **extra) -> str:
+        """The planned lesson of this day, or a new one."""
+        query = f"/lessons?group_id={self.group}&day_from={day}&day_to={day}"
+        planned = (await self.call("GET", query))["items"]
+        if planned and not extra:
+            return planned[0]["id"]
         body = {
             "group_id": self.group,
             "starts_at": f"{day}T{hour:02}:00+05:00",

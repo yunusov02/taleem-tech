@@ -8,7 +8,7 @@ from apps.auth.models import Membership
 from apps.auth.tenancy import Tenant
 from apps.branch.models import Branch
 from apps.crud import save
-from apps.errors import conflict
+from apps.errors import ApiError, ErrorCode
 from apps.finance.models import CashEntry
 from apps.finance.service import get_shift, reverse_cash_entry
 from apps.payments.billing import get_balance
@@ -31,7 +31,7 @@ async def record(tenant: Tenant, kind: PaymentKind, data: PaymentInput) -> Payme
     # The lock keeps two refunds from spending the same balance.
     student = await tenant.get(Student, data.student_id, lock=is_refund)
     if is_refund and data.amount > await get_balance(session, student.id):
-        raise conflict("The refund is more than the student's balance")
+        raise ApiError(ErrorCode.REFUND_TOO_LARGE)
 
     branch = await tenant.get(Branch, data.branch_id or student.branch_id)
     shift = await get_shift(tenant, branch.id, data.method)
@@ -77,9 +77,9 @@ async def cancel(tenant: Tenant, payment_id: uuid.UUID, reason: str) -> None:
     session = tenant.session
     payment = await tenant.get(Payment, payment_id, lock=True)
     if payment.status is PaymentStatus.CANCELLED:
-        raise conflict("The payment has already been cancelled")
+        raise ApiError(ErrorCode.PAYMENT_CANCELLED)
     if clock.local_date(payment.paid_at) != clock.today():
-        raise conflict("Only today's payments can be cancelled: make a refund")
+        raise ApiError(ErrorCode.PAYMENT_TOO_OLD)
 
     payment.status = PaymentStatus.CANCELLED
     payment.cancelled_at = clock.now()
@@ -120,9 +120,9 @@ async def correct(tenant: Tenant, student: Student, data: CorrectionInput) -> No
 
 async def reverse_correction(tenant: Tenant, entry: LedgerEntry, reason: str) -> None:
     if entry.kind not in MANUAL or entry.reverses_id is not None:
-        raise conflict("Only a bonus or an adjustment can be reversed by hand")
+        raise ApiError(ErrorCode.ENTRY_AUTOMATIC)
     reversed_by = select(LedgerEntry.id).where(LedgerEntry.reverses_id == entry.id)
     if (await tenant.session.exec(reversed_by)).first():
-        raise conflict("The entry has already been reversed")
+        raise ApiError(ErrorCode.ENTRY_REVERSED)
     await _reverse(tenant, entry, reason)
     await save(tenant.session)

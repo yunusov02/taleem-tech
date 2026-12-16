@@ -9,7 +9,7 @@ from apps.auth.tenancy import EVERYBODY, TenantDependency, can, owned
 from apps.branch.models import Branch
 from apps.branch.schemas import BranchInput, BranchRead, BranchUpdate
 from apps.crud import PageParameters, apply, matches, paginate, save, soft_delete
-from apps.errors import conflict
+from apps.errors import ApiError, ErrorCode
 from apps.group.models import Group
 from apps.schemas import Page
 from apps.student.models import Student
@@ -67,5 +67,5 @@ async def delete_branch(branch: OwnedBranch, tenant: TenantDependency) -> None:
             model.branch_id == branch.id, model.status.not_in(finished)
         )
         if (await tenant.session.exec(statement.limit(1))).first():
-            raise conflict("The branch still has active students or groups")
+            raise ApiError(ErrorCode.BRANCH_IN_USE)
     await soft_delete(tenant.session, branch)

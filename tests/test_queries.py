@@ -1,0 +1,128 @@
+"""How many SQL statements one request costs. The number must not grow with the rows.
+
+Two statements belong to every request: who is asking, and binding the session to
+the centre. A list adds two more: the total and the rows.
+"""
+
+from contextlib import contextmanager
+
+import pytest
+from sqlalchemy import event
+
+from apps.db.session import engine
+from tests import routes
+
+# Roadmap, section 3.5.
+LIST = 4
+LONGER = {
+    "/payrolls": 5,  # lines
+    "/staff": 6,  # roles and branches
+    "/leads/funnel": 5,  # stages, where the leads are, how far they have got
+    "/timetable/free": 5,  # the branch, what is busy, rooms
+}
+PAGES = {
+    "/groups/{group_id}": 8,
+    "/groups/{group_id}/journal": 6,
+    "/lessons/{lesson_id}": 6,
+    "/students/{student_id}": 6,
+}
+ATTENDANCE = 23  # with the page that is shown afterwards
+
+
+@contextmanager
+def counted():
+    statements = []
+
+    def remember(connection, cursor, statement, *args):
+        statements.append(statement)
+
+    event.listen(engine.sync_engine, "before_cursor_execute", remember)
+    yield statements
+    event.remove(engine.sync_engine, "before_cursor_execute", remember)
+
+
+async def cost(call) -> list[str]:
+    with counted() as statements:
+        response = await call
+    assert response.status_code == 200, response.text
+    return statements
+
+
+async def fill(ceo, own, number: int) -> list[str]:
+    """More students in the same group, more lessons, leads and people."""
+    students = []
+    for index in range(number):
+        student = {
+            "first_name": f"Student{index}",
+            "last_name": "New",
+            "branch_id": own.ids["branch_id"],
+        }
+        students.append((await ceo.post("/students", json=student)).json()["id"])
+        place = {"student_id": students[-1], "group_id": own.ids["group_id"]}
+        place["joined_on"] = "2026-09-01"
+        assert (await ceo.post("/enrollments", json=place)).status_code == 201
+        person = {
+            "first_name": f"Person{index}",
+            "last_name": "New",
+            "phone_number": f"+99890555{index:04}",
+            "password": "password",
+            "role_ids": [own.roles["admin"]],
+        }
+        assert (await ceo.post("/staff", json=person)).status_code == 201
+        lead = {
+            "phone_number": f"+99890666{index:04}",
+            "source": "telegram",
+            "branch_id": own.ids["branch_id"],
+        }
+        assert (await ceo.post("/leads", json=lead)).status_code == 201
+        group = {
+            "name": f"Group {index}",
+            "branch_id": own.ids["branch_id"],
+            "course_id": own.ids["course_id"],
+            "teacher_id": own.ids["staff_id"],
+        }
+        assert (await ceo.post("/groups", json=group)).status_code == 201
+        lesson = {
+            "group_id": own.ids["group_id"],
+            "starts_at": f"2026-12-0{index + 3}T09:00+05:00",
+            "ends_at": f"2026-12-0{index + 3}T10:30+05:00",
+        }
+        assert (await ceo.post("/lessons", json=lesson)).status_code == 201
+    return students
+
+
+async def test_reading_does_not_depend_on_the_number_of_rows(ceo, own):
+    paths = [routes.fill(path, own.ids) for _, path in routes.GET]
+    before = {path: len(await cost(ceo.get(path))) for path in paths}
+    await fill(ceo, own, 5)
+    after = {path: len(await cost(ceo.get(path))) for path in paths}
+    grown = {p: (before[p], after[p]) for p in paths if after[p] > before[p]}
+    assert not grown
+
+
+@pytest.mark.parametrize("path", routes.LISTS)
+async def test_lists_are_cheap(ceo, own, path):
+    statements = await cost(ceo.get(routes.fill(path, own.ids)))
+    assert len(statements) <= LONGER.get(path, LIST), "\n\n".join(statements)
+
+
+@pytest.mark.parametrize("path, limit", PAGES.items())
+async def test_pages_are_cheap(ceo, own, path, limit):
+    statements = await cost(ceo.get(routes.fill(path, own.ids)))
+    assert len(statements) <= limit, "\n\n".join(statements)
+
+
+async def test_attendance_is_saved_in_bulk(ceo, own):
+    """It used to be 89 statements for one student and 1423 for twenty."""
+    students = [own.ids["student_id"], *await fill(ceo, own, 6)]
+    path = f"/lessons/{own.ids['lesson_id']}/attendance"
+
+    async def save(ids: list[str], status: str) -> list[str]:
+        marks = [{"student_id": x, "status": status} for x in ids]
+        return await cost(ceo.put(path, json={"marks": marks}))
+
+    one = await save(students[:1], "present")
+    many = await save(students, "present")
+    again = await save(students, "excused")
+    assert max(len(one), len(many), len(again)) <= ATTENDANCE, "\n\n".join(again)
+    assert len(many) <= len(one) + 1

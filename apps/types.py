@@ -65,6 +65,7 @@ class EnrollmentStatus(str, Enum):
     ACTIVE = "active"
     FROZEN = "frozen"
     COMPLETED = "completed"
+    TRANSFERRED = "transferred"  # to another group: the centre has not lost them
     LEFT = "left"
 
 
@@ -78,6 +79,7 @@ class LeftReason(str, Enum):
     HEALTH_ISSUES = "health_issues"
     DID_NOT_LIKE_TEACHER = "did_not_like_teacher"
     DID_NOT_LIKE_GROUP = "did_not_like_group"
+    GROUP_CLOSED = "group_closed"
     UNKNOWN = "unknown"
 
 

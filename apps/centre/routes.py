@@ -17,7 +17,7 @@ from apps.centre.schemas import (
 )
 from apps.centre.service import get_settings
 from apps.crud import apply, save, soft_delete
-from apps.errors import bad_request
+from apps.errors import ApiError, ErrorCode
 from apps.types import CustomFieldEntity, CustomFieldType
 
 # New centres are created by the platform owner in /admin, not through the API.
@@ -86,7 +86,7 @@ async def update_custom_field(
 ):
     apply(field, data)
     if (field.type is CustomFieldType.SELECT) != bool(field.options):
-        raise bad_request("`options` are required for a select field and only for it")
+        raise ApiError(ErrorCode.FIELD_OPTIONS)
     await save(tenant.session, field)
     return field
 

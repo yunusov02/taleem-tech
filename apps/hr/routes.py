@@ -10,7 +10,7 @@ from apps.auth.models import Membership, MembershipBranch, MembershipRole
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import TenantDependency, can, owned
 from apps.crud import PageParameters, matches, paginate, save, soft_delete
-from apps.errors import bad_request, not_found
+from apps.errors import ApiError, ErrorCode, not_found
 from apps.group.models import Group
 from apps.hr import service
 from apps.hr.models import SalaryRule, StaffAttendance, WorkHours
@@ -163,7 +163,7 @@ async def add_salary_rule(
         membership_id=member.id,
     )
     if rule.valid_to is not None and rule.valid_to < rule.valid_from:
-        raise bad_request("`valid_to` is earlier than `valid_from`")
+        raise ApiError(ErrorCode.WRONG_DATES)
     await save(tenant.session, rule)
     return rule
 
@@ -176,7 +176,7 @@ async def end_salary_rule(
 ):
     """A rule is ended and replaced, not edited: past months keep their numbers."""
     if data.valid_to is not None and data.valid_to < rule.valid_from:
-        raise bad_request("`valid_to` is earlier than `valid_from`")
+        raise ApiError(ErrorCode.WRONG_DATES)
     rule.valid_to = data.valid_to
     await save(tenant.session, rule)
     return rule

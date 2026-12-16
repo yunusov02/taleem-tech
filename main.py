@@ -1,9 +1,7 @@
-from fastapi import FastAPI, Request, Response
-from fastapi.exception_handlers import http_exception_handler
-from sqlalchemy.exc import IntegrityError
+from fastapi import FastAPI
 
 from apps.admin_setup import admin_setup
-from apps.errors import integrity_error
+from apps.errors import ErrorBody, register_errors
 from apps.middleware_setup import register_middleware
 from apps.routes import API_PREFIX, api_router, public_api_router
 
@@ -12,15 +10,12 @@ app = FastAPI(
     docs_url=f"{API_PREFIX}/docs",
     redoc_url=f"{API_PREFIX}/redoc",
     openapi_url=f"{API_PREFIX}/openapi.json",
+    # Every error has the same shape, see apps/errors.py.
+    responses={"4XX": {"model": ErrorBody}, 422: {"model": ErrorBody}},
 )
 
 
-@app.exception_handler(IntegrityError)
-async def broken_rule(request: Request, error: IntegrityError) -> Response:
-    """A database rule that was broken before `save` could explain it."""
-    return await http_exception_handler(request, integrity_error(error))
-
-
+register_errors(app)
 register_middleware(app)
 app.include_router(public_api_router)
 app.include_router(api_router)

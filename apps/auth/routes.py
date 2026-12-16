@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from apps.auth import service
@@ -8,6 +8,7 @@ from apps.auth.schemas import CurrentUser, Me, SwitchInput, Token
 from apps.auth.security import revoke
 from apps.auth.tenancy import EVERYBODY, TenantDependency, TokenDependency
 from apps.db.session import SessionDependency
+from apps.errors import ApiError, ErrorCode
 from apps.schemas import Reference
 
 # Works without a token. Everything else in the API requires one (apps/routes.py).
@@ -22,11 +23,7 @@ async def log_in(
     """`username` is a username or a phone number."""
     user = await service.authenticate(session, form.username, form.password)
     if user is None:
-        raise HTTPException(
-            status.HTTP_401_UNAUTHORIZED,
-            "Incorrect username or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise ApiError(ErrorCode.WRONG_PASSWORD, headers={"WWW-Authenticate": "Bearer"})
     token = await service.issue_token(user.id)
     await session.commit()
     return Token(access_token=token)

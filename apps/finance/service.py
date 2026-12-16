@@ -10,7 +10,7 @@ from apps.auth.tenancy import Tenant
 from apps.branch.models import Branch
 from apps.centre.service import get_settings
 from apps.crud import save
-from apps.errors import conflict
+from apps.errors import ApiError, ErrorCode
 from apps.finance.models import (
     CashEntry,
     CashShift,
@@ -41,7 +41,7 @@ async def open_shift(tenant: Tenant, data: OpenShiftInput) -> CashShift:
         CashShift.closed_at.is_(None),
     )
     if (await tenant.session.exec(already)).first():
-        raise conflict("Your cash shift in this branch is already open")
+        raise ApiError(ErrorCode.SHIFT_OPEN)
     shift = CashShift(**data.model_dump(), cashier_id=tenant.id)
     await save(tenant.session, shift)
     return shift
@@ -64,7 +64,7 @@ async def get_shift(
     shift = (await tenant.session.exec(statement)).first()
     if shift is None and method is PaymentMethod.CASH:
         if (await get_settings(tenant.session)).require_cash_shift:
-            raise conflict("Open a cash shift first")
+            raise ApiError(ErrorCode.SHIFT_REQUIRED)
     return shift
 
 
@@ -75,7 +75,7 @@ async def close_shift(
     if shift.cashier_id != tenant.id:
         tenant.require(Permission.FINANCE_MANAGE)
     if shift.closed_at is not None:
-        raise conflict("The shift has already been closed")
+        raise ApiError(ErrorCode.SHIFT_CLOSED)
 
     cash = select(func.coalesce(func.sum(CashEntry.amount), 0)).where(
         CashEntry.shift_id == shift.id, CashEntry.method == PaymentMethod.CASH
@@ -111,10 +111,10 @@ async def reverse_cash_entry(
     """The caller commits."""
     session = tenant.session
     if entry.reverses_id is not None:
-        raise conflict("This entry is a correction itself")
+        raise ApiError(ErrorCode.ENTRY_REVERSED)
     reversed_by = select(CashEntry.id).where(CashEntry.reverses_id == entry.id)
     if (await session.exec(reversed_by)).first():
-        raise conflict("The entry has already been reversed")
+        raise ApiError(ErrorCode.ENTRY_REVERSED)
     if entry.shift_id is not None:
         closed_at = (
             select(CashShift.closed_at)
@@ -122,7 +122,7 @@ async def reverse_cash_entry(
             .with_for_update(read=True)
         )
         if (await session.exec(closed_at)).one() is not None:
-            raise conflict("The cash shift of this entry has already been closed")
+            raise ApiError(ErrorCode.SHIFT_CLOSED)
 
     copied = entry.model_dump(
         include={
@@ -148,7 +148,7 @@ async def reverse_cash_entry(
 
 async def reverse_by_hand(tenant: Tenant, entry: CashEntry, reason: str) -> CashEntry:
     if entry.payment_id is not None or entry.payroll_id is not None:
-        raise conflict("This entry belongs to a payment or a payroll")
+        raise ApiError(ErrorCode.ENTRY_AUTOMATIC)
     correction = await reverse_cash_entry(tenant, entry, reason)
     await save(tenant.session)
     return correction
@@ -167,7 +167,7 @@ async def _make_lines(
 ) -> list[PayrollLine]:
     await tenant.check(*((Group, line.group_id) for line in lines))
     if sum(line.amount for line in lines) <= 0:
-        raise conflict("Nothing is left to pay")
+        raise ApiError(ErrorCode.NOTHING_TO_PAY)
     return [PayrollLine(**line.model_dump()) for line in lines]
 
 
@@ -186,7 +186,7 @@ async def _lock(
         Payroll, payroll_id, selectinload(Payroll.lines), lock=True
     )
     if payroll.status is not status:
-        raise conflict(f"The payroll is already {payroll.status.value}")
+        raise ApiError(ErrorCode.PAYROLL_STATUS, status=payroll.status.value)
     return payroll
 
 

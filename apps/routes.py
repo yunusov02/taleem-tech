@@ -9,12 +9,14 @@ from apps.auth.tenancy import get_tenant
 from apps.branch.routes import router as branches
 from apps.centre.routes import centre, custom_fields
 from apps.course.routes import router as courses
+from apps.dashboard.routes import router as dashboard
 from apps.enrollment.routes import discounts, enrollments
 from apps.finance.routes import cash_entries, cash_shifts, expense_templates, payrolls
-from apps.group.routes import group_times, groups, timetable
+from apps.group.routes import group_times, groups, timetable, waitlist_entries
 from apps.hr.routes import salary_rules, staff, staff_attendance
+from apps.lessons.routes import holidays
 from apps.lessons.routes import router as lessons
-from apps.marketing.routes import lead_stages, leads
+from apps.marketing.routes import lead_stages, lead_tasks, leads
 from apps.payments.routes import ledger, payments
 from apps.room.routes import router as rooms
 from apps.student.routes import router as students
@@ -30,6 +32,7 @@ api_router = APIRouter(prefix=API_PREFIX, dependencies=[Depends(get_tenant)])
 
 for path, router, tag in (
     ("/auth", auth, "Auth"),
+    ("/dashboard", dashboard, "Dashboard"),
     ("/centre", centre, "Centre"),
     ("/custom-fields", custom_fields, "Centre"),
     ("/roles", roles, "Centre"),
@@ -44,9 +47,11 @@ for path, router, tag in (
     ("/groups", groups, "Groups"),
     ("/group-times", group_times, "Groups"),
     ("/timetable", timetable, "Groups"),
+    ("/waitlist", waitlist_entries, "Groups"),
     ("/enrollments", enrollments, "Enrollments"),
     ("/discounts", discounts, "Enrollments"),
     ("/lessons", lessons, "Lessons"),
+    ("/holidays", holidays, "Lessons"),
     ("/payments", payments, "Payments"),
     ("/ledger", ledger, "Payments"),
     ("/cash-shifts", cash_shifts, "Finance"),
@@ -55,5 +60,6 @@ for path, router, tag in (
     ("/payrolls", payrolls, "Finance"),
     ("/leads", leads, "Leads"),
     ("/lead-stages", lead_stages, "Leads"),
+    ("/lead-tasks", lead_tasks, "Leads"),
 ):
     api_router.include_router(router, prefix=path, tags=[tag])

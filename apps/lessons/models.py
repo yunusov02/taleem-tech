@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import CheckConstraint, Index, text
@@ -21,6 +21,16 @@ from apps.group.models import Group
 from apps.room.models import Room
 from apps.student.models import Student
 from apps.types import AttendanceStatus, LessonStatus
+
+
+class Holiday(Table, CentreOwned, SoftDelete, table=True):
+    """Days without lessons, for the whole centre. `ends_on` is inclusive."""
+
+    __table_args__ = (CheckConstraint("ends_on >= starts_on", name="dates"),)
+
+    name: str = Field(max_length=100, nullable=False)
+    starts_on: date = Field(nullable=False)
+    ends_on: date = Field(nullable=False)
 
 
 class Lesson(Table, CentreOwned, SoftDelete, table=True):
@@ -59,6 +69,8 @@ class Lesson(Table, CentreOwned, SoftDelete, table=True):
         default=LessonStatus.PLANNED, sa_type=choice(LessonStatus), nullable=False
     )
     cancel_reason: str | None = Field(default=None)
+    # Cancelled because of it: comes back when the holiday is deleted.
+    holiday_id: uuid.UUID | None = reference("holiday.id", optional=True)
     is_bonus: bool = Field(default=False, nullable=False)  # free for everybody
     created_by_id: uuid.UUID | None = reference("membership.id", optional=True)
 
@@ -70,6 +82,11 @@ class Lesson(Table, CentreOwned, SoftDelete, table=True):
         foreign_keys="Lesson.substitute_teacher_id"
     )
     attendance: list["LessonAttendance"] = related(back_populates="lesson")
+
+    @property
+    def is_off(self) -> bool:
+        """Cancelled, or gone from the schedule: nobody should come."""
+        return self.deleted_at is not None or self.status is LessonStatus.CANCELLED
 
 
 class LessonAttendance(Table, CentreOwned, table=True):

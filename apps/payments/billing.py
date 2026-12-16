@@ -29,6 +29,7 @@ from apps.centre.models import CentreSettings
 from apps.enrollment.models import Discount, Enrollment
 from apps.group.models import Group, GroupTime
 from apps.group.schedule import slots
+from apps.lessons.holidays import get_holidays
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.payments.models import LedgerEntry
 from apps.types import (
@@ -111,10 +112,12 @@ async def lessons_in_period(
 
     if period is None:
         statement = select(func.count(Lesson.id)).where(
-            Lesson.group_id == group.id, *_is_billable()
+            Lesson.group_id == group.id,
+            Lesson.status == LessonStatus.HELD,
+            *_is_billable(),
         )
-        held_or_planned = (await session.exec(statement)).one()
-        return max(group.lessons_total or 1, held_or_planned)
+        held = (await session.exec(statement)).one()
+        return max(group.lessons_total or 1, held)
 
     lessons = await session.exec(
         select(BILLED_AT, Lesson.status, Lesson.is_bonus).where(
@@ -137,8 +140,12 @@ async def lessons_in_period(
             GroupTime.group_id == group.id, GroupTime.deleted_at.is_(None)
         )
     )
-    month = slots(times, period, clock.next_month(period) - clock.DAY)
-    planned = Counter(clock.local_date(slot.starts_at) for slot in month)
+    last = clock.next_month(period) - clock.DAY
+    planned = Counter(
+        clock.local_date(slot.starts_at) for slot in slots(times, period, last)
+    )
+    for day in await get_holidays(session, period, last):
+        del planned[day]
     return max(count + (planned - existing).total(), 1)
 
 

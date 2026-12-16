@@ -48,7 +48,9 @@ async def paginate(
         statement.order_by(*order_by).offset(page.skip).limit(page.limit)
     )
     single = len(statement.column_descriptions) == 1
-    return {"items": rows.scalars().all() if single else rows.all(), "total": total}
+    # `unique`: a collection that is loaded in the same query repeats its parent.
+    items = rows.scalars().unique().all() if single else rows.all()
+    return {"items": items, "total": total}
 
 
 async def save(session: AsyncSession, *rows: SQLModel, commit: bool = True) -> None:
@@ -63,6 +65,14 @@ async def save(session: AsyncSession, *rows: SQLModel, commit: bool = True) -> N
     except IntegrityError as error:
         await session.rollback()
         raise integrity_error(error) from error
+
+
+async def one_at_a_time(session: AsyncSession, what: str) -> None:
+    """Others in this centre who want the same `what` wait until we have committed."""
+    name = f"{session.info['scope'].centre_id}:{what}"
+    await session.exec(
+        select(func.pg_advisory_xact_lock(func.hashtextextended(name, 0)))
+    )
 
 
 def apply(row: SQLModel, data: BaseModel, *, exclude: set[str] | None = None) -> None:

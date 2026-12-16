@@ -27,6 +27,12 @@ class LeaveInput(Input):
     completed: bool = False  # finished the course instead of leaving it
 
 
+class TransferInput(Input):
+    group_id: uuid.UUID
+    since: date | None = None  # the first day in the new group; today
+    comment: str | None = None
+
+
 class DiscountInput(Input):
     kind: DiscountKind
     value: PositiveMoney
@@ -63,5 +69,6 @@ class EnrollmentRead(Output):
     left_on: date | None
     left_reason: LeftReason | None
     left_comment: str | None
+    transferred_from_id: uuid.UUID | None
     price: Money | None
     discounts: list[DiscountRead]

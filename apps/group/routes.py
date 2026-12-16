@@ -1,21 +1,26 @@
 import uuid
-from datetime import date
+from datetime import date, time
 from typing import Annotated
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Query, status
 from sqlalchemy.orm import joinedload, selectinload
-from sqlmodel import select
+from sqlmodel import func, select
 
 from apps import clock
 from apps.auth.models import Membership
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import TenantDependency, can, owned
-from apps.crud import PageParameters, matches, paginate, save
+from apps.branch.models import Branch
+from apps.crud import PageParameters, apply, matches, paginate, save, soft_delete
 from apps.enrollment.models import Enrollment
-from apps.group import service
-from apps.group.models import Group, GroupTeacher, GroupTime
+from apps.errors import ApiError, ErrorCode
+from apps.group import service, waitlist
+from apps.group.conflicts import busy_on, busy_weekly, free_gaps
+from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
 from apps.group.schedule import in_use
 from apps.group.schemas import (
+    CloseInput,
+    FreePlace,
     GroupDetail,
     GroupInput,
     GroupRead,
@@ -27,20 +32,28 @@ from apps.group.schemas import (
     Journal,
     TeacherInput,
     TimetableRow,
+    WaitlistInput,
+    WaitlistRead,
+    WaitlistUpdate,
 )
 from apps.lessons.models import Lesson
+from apps.lessons.schemas import LessonRead
+from apps.lessons.service import WITH_DETAILS as LESSON_DETAILS
+from apps.room.models import Room
 from apps.schemas import Page
 from apps.student.models import Student
-from apps.types import GroupStatus, Weekday
+from apps.types import GroupStatus, WaitlistStatus, Weekday
 
 groups = APIRouter()
 group_times = APIRouter()
 timetable = APIRouter()
+waitlist_entries = APIRouter()
 
 READ = can(Permission.GROUPS_READ)
 MANAGE = can(Permission.GROUPS_MANAGE)
 
 OwnedGroup = Annotated[Group, owned(Group, "group_id")]
+OwnedEntry = Annotated[WaitlistEntry, owned(WaitlistEntry, "waitlist_entry_id")]
 OwnedTime = Annotated[
     GroupTime, owned(GroupTime, "group_time_id", joinedload(GroupTime.room))
 ]
@@ -50,7 +63,9 @@ async def _detail(tenant: TenantDependency, group_id: uuid.UUID) -> GroupDetail:
     options = (*service.WITH_DETAILS, service.WITH_TIMES)
     group = await tenant.get(Group, group_id, *options, fresh=True)
     detail = GroupDetail.model_validate(group)
-    detail.students_count = await service.count_students(tenant, group.id)
+    detail.students_count, detail.waiting_count = await service.count_people(
+        tenant, group.id
+    )
     return detail
 
 
@@ -103,6 +118,13 @@ async def create_group(data: GroupInput, tenant: TenantDependency):
 
 @groups.get("/{group_id}", response_model=GroupDetail, dependencies=[READ])
 async def get_group(group: OwnedGroup, tenant: TenantDependency):
+    return await _detail(tenant, group.id)
+
+
+@groups.post("/{group_id}/close", response_model=GroupDetail, dependencies=[MANAGE])
+async def close_group(group: OwnedGroup, data: CloseInput, tenant: TenantDependency):
+    """To open it again, change its status to `active`. The students are added anew."""
+    await service.close_group(tenant, group.id, data)
     return await _detail(tenant, group.id)
 
 
@@ -184,9 +206,7 @@ async def get_journal(
 async def add_group_time(
     group: OwnedGroup, data: GroupTimeInput, tenant: TenantDependency
 ):
-    time = await service.add_time(tenant, group, data)
-    await save(tenant.session)
-    return time
+    return await service.add_time(tenant, group, data)
 
 
 @group_times.patch(
@@ -243,3 +263,154 @@ async def get_timetable(
         }
         for row in rows
     ]
+
+
+CalendarDays = Query(description="At most 42 days: a month with its edges")
+
+
+@timetable.get("/calendar", response_model=list[LessonRead], dependencies=[READ])
+async def get_calendar(
+    tenant: TenantDependency,
+    day_from: date,
+    day_to: Annotated[date, CalendarDays],
+    branch_id: uuid.UUID | None = None,
+    group_id: uuid.UUID | None = None,
+    room_id: uuid.UUID | None = None,
+    teacher_id: uuid.UUID | None = None,
+):
+    """Every lesson between two days, for the views by day, week and month."""
+    if not 0 <= (day_to - day_from).days < 42:
+        raise ApiError(ErrorCode.WRONG_DATES)
+    statement = (
+        tenant.select(Lesson)
+        .where(
+            Lesson.starts_at >= clock.at(day_from),
+            Lesson.starts_at < clock.at(day_to + clock.DAY),
+        )
+        .options(*LESSON_DETAILS)
+        .order_by(Lesson.starts_at, Lesson.id)
+    )
+    if branch_id is not None:
+        groups_there = select(Group.id).where(Group.branch_id == branch_id)
+        statement = statement.where(Lesson.group_id.in_(groups_there))
+    if group_id is not None:
+        statement = statement.where(Lesson.group_id == group_id)
+    if room_id is not None:
+        statement = statement.where(Lesson.room_id == room_id)
+    if teacher_id is not None:
+        # The substitute, if there is one.
+        teacher = func.coalesce(Lesson.substitute_teacher_id, Lesson.teacher_id)
+        statement = statement.where(teacher == teacher_id)
+    return (await tenant.session.exec(statement)).all()
+
+
+@timetable.get("/free", response_model=list[FreePlace], dependencies=[READ])
+async def find_free_places(
+    tenant: TenantDependency,
+    branch_id: uuid.UUID,
+    minutes: Annotated[int, Query(ge=15, le=600)],
+    weekday: Weekday | None = None,
+    day: date | None = None,
+    teacher_id: uuid.UUID | None = None,
+    group_id: uuid.UUID | None = None,
+    opens_at: time = time(8),
+    closes_at: time = time(21),
+):
+    """When is there a free room, and also the teacher and the group are free?
+
+    `weekday` searches the weekly schedule (for a group), `day` one day (to move a
+    lesson).
+    """
+    if (weekday is None) == (day is None):
+        raise ApiError(ErrorCode.DAY_OR_WEEKDAY)
+    await tenant.check((Branch, branch_id))
+    if day is not None:
+        busy = await busy_on(tenant.session, day)
+    else:
+        busy = await busy_weekly(tenant.session, weekday)
+    rooms = await tenant.session.exec(
+        select(Room).where(Room.branch_id == branch_id).order_by(Room.name)
+    )
+    return [
+        {"room": room, "start_time": start, "end_time": end}
+        for room in rooms.all()
+        for start, end in free_gaps(
+            [
+                (other.start, other.end)
+                for other in busy
+                if other.room_id == room.id
+                or (teacher_id is not None and other.teacher_id == teacher_id)
+                or other.group_id == group_id
+            ],
+            opens_at,
+            closes_at,
+            minutes,
+        )
+    ]
+
+
+# --- waitlist -------------------------------------------------------------
+
+
+async def _entry(tenant: TenantDependency, entry_id: uuid.UUID) -> WaitlistEntry:
+    return await tenant.get(WaitlistEntry, entry_id, *waitlist.WITH_DETAILS, fresh=True)
+
+
+@waitlist_entries.get("", response_model=Page[WaitlistRead], dependencies=[MANAGE])
+async def list_waiting(
+    tenant: TenantDependency,
+    page: PageParameters,
+    group_id: uuid.UUID | None = None,
+    course_id: uuid.UUID | None = None,
+    student_id: uuid.UUID | None = None,
+    status: WaitlistStatus | None = WaitlistStatus.WAITING,
+):
+    """First come, first served. `course_id` also finds those who wait for its groups."""
+    statement = tenant.select(WaitlistEntry).options(*waitlist.WITH_DETAILS)
+    if page.q:
+        name = Student.first_name + " " + Student.last_name
+        found = select(Student.id).where(*matches(page.q, name, Student.phone_number))
+        statement = statement.where(WaitlistEntry.student_id.in_(found))
+    if group_id is not None:
+        statement = statement.where(WaitlistEntry.group_id == group_id)
+    if course_id is not None:
+        statement = statement.where(waitlist.interested_in(course_id))
+    if student_id is not None:
+        statement = statement.where(WaitlistEntry.student_id == student_id)
+    if status is not None:
+        statement = statement.where(WaitlistEntry.status == status)
+    return await paginate(
+        tenant.session, statement, page, WaitlistEntry.created_at, WaitlistEntry.id
+    )
+
+
+@waitlist_entries.post(
+    "",
+    response_model=WaitlistRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[MANAGE],
+)
+async def add_waiting(data: WaitlistInput, tenant: TenantDependency):
+    entry = await waitlist.add(tenant, data)
+    return await _entry(tenant, entry.id)
+
+
+@waitlist_entries.patch(
+    "/{waitlist_entry_id}", response_model=WaitlistRead, dependencies=[MANAGE]
+)
+async def update_waiting(
+    entry: OwnedEntry, data: WaitlistUpdate, tenant: TenantDependency
+):
+    """They are taken off the list by `POST /enrollments`, not here."""
+    apply(entry, data)
+    await save(tenant.session, entry)
+    return await _entry(tenant, entry.id)
+
+
+@waitlist_entries.delete(
+    "/{waitlist_entry_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[MANAGE],
+)
+async def delete_waiting(entry: OwnedEntry, tenant: TenantDependency) -> None:
+    await soft_delete(tenant.session, entry)

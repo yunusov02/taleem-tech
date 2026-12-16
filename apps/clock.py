@@ -24,6 +24,10 @@ def local_date(moment: datetime) -> date:
     return moment.astimezone(TIMEZONE).date()
 
 
+def local_time(moment: datetime) -> time:
+    return moment.astimezone(TIMEZONE).time()
+
+
 def at(day: date, clock_time: time = time.min) -> datetime:
     """The instant at which this wall-clock time happens in Tashkent."""
     return datetime.combine(day, clock_time, tzinfo=TIMEZONE)

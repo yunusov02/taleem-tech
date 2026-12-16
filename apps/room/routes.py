@@ -9,7 +9,7 @@ from apps.auth.permissions import Permission
 from apps.auth.tenancy import EVERYBODY, TenantDependency, can, owned
 from apps.branch.models import Branch
 from apps.crud import PageParameters, apply, matches, paginate, save, soft_delete
-from apps.errors import conflict
+from apps.errors import ApiError, ErrorCode
 from apps.group.models import GroupTime
 from apps.group.schedule import in_use
 from apps.room.models import Room
@@ -68,5 +68,5 @@ async def update_room(room: OwnedRoom, data: RoomUpdate, tenant: TenantDependenc
 async def delete_room(room: OwnedRoom, tenant: TenantDependency) -> None:
     statement = select(GroupTime.id).where(GroupTime.room_id == room.id, *in_use())
     if (await tenant.session.exec(statement.limit(1))).first():
-        raise conflict("The room is still in the schedule of a group")
+        raise ApiError(ErrorCode.ROOM_IN_USE)
     await soft_delete(tenant.session, room)

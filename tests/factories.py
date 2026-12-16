@@ -13,7 +13,7 @@ from apps.branch.models import Branch
 from apps.centre.models import CustomField
 from apps.centre.schemas import CentreInput, Owner
 from apps.centre.service import create_centre
-from apps.course.models import Course
+from apps.course.models import Course, Curriculum
 from apps.db.session import AsyncSessionLocal, Scope, enter_centre
 from apps.enrollment.models import Discount, Enrollment
 from apps.finance.models import (
@@ -23,10 +23,10 @@ from apps.finance.models import (
     Payroll,
     PayrollLine,
 )
-from apps.group.models import Group, GroupTeacher, GroupTime
+from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
 from apps.hr.models import SalaryRule, StaffAttendance
-from apps.lessons.models import Lesson
-from apps.marketing.models import Lead, LeadStage, LeadStageChange
+from apps.lessons.models import Holiday, Lesson
+from apps.marketing.models import Lead, LeadStage, LeadStageChange, LeadTask
 from apps.payments.models import LedgerEntry, Payment
 from apps.room.models import Room
 from apps.student.models import Guardian, Student, StudentGuardian
@@ -212,6 +212,21 @@ async def build_centre(name: str, number: int) -> World:
             )
         )
         await add(LeadStageChange(lead_id=lead.id, to_stage_id=stages[0].id))
+        waiting = await add(WaitlistEntry(student_id=free.id, course_id=course.id))
+        await add(Curriculum(course_id=course.id, position=1, name="Alphabet"))
+        task = await add(
+            LeadTask(
+                lead_id=lead.id,
+                assigned_to_id=staff[RoleCode.MARKETING].id,
+                kind="call",
+                due_at=clock.at(date(2026, 12, 16), time(15)),
+            )
+        )
+        holiday = await add(
+            Holiday(
+                name="Yangi yil", starts_on=date(2027, 1, 1), ends_on=date(2027, 1, 2)
+            )
+        )
         custom_field = await add(
             CustomField(entity="student", key="school", label="Maktab", type="text")
         )
@@ -238,6 +253,7 @@ async def build_centre(name: str, number: int) -> World:
         "enrollment_id": str(enrollment.id),
         "discount_id": str(discount.id),
         "lesson_id": str(lesson.id),
+        "holiday_id": str(holiday.id),
         "payment_id": str(payment.id),
         "entry_id": str(entry.id),
         "cash_entry_id": str(expense.id),
@@ -245,5 +261,7 @@ async def build_centre(name: str, number: int) -> World:
         "template_id": str(template.id),
         "payroll_id": str(payroll.id),
         "lead_id": str(lead.id),
+        "waitlist_entry_id": str(waiting.id),
+        "task_id": str(task.id),
     }
     return w

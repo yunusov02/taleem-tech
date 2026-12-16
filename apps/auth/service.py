@@ -10,7 +10,7 @@ from apps.auth.schemas import MembershipSummary
 from apps.auth.security import create_token, verify_password
 from apps.auth.tenancy import membership_query
 from apps.db.session import AsyncSessionLocal, SessionDependency
-from apps.errors import forbidden, not_found
+from apps.errors import ApiError, ErrorCode, not_found
 from apps.schemas import Reference
 from apps.types import PhoneNumber
 from apps.users.models import User
@@ -65,7 +65,7 @@ async def issue_token(
     """A token for one membership, the oldest one by default."""
     available = await memberships(user_id)
     if not available:
-        raise forbidden("This account does not belong to any active centre")
+        raise ApiError(ErrorCode.NO_ACTIVE_CENTRE)
 
     chosen = available[0]
     if membership_id is not None:

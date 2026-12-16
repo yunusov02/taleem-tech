@@ -20,6 +20,7 @@ from apps.db.basemodel import (
     reference,
     related,
 )
+from apps.lessons.models import Lesson
 from apps.types import LeadSource, LeadStageKind, LeadTaskKind, LostReason
 
 
@@ -103,6 +104,8 @@ class LeadStageChange(Table, CentreOwned, table=True):
 
 
 class LeadTask(Table, CentreOwned, SoftDelete, table=True):
+    """Something to do about a lead. A trial also has the lesson they will visit."""
+
     __tablename__ = "lead_task"
     __table_args__ = (
         Index(
@@ -120,3 +123,8 @@ class LeadTask(Table, CentreOwned, SoftDelete, table=True):
     note: str | None = Field(default=None)
     done_at: datetime | None = Field(default=None, sa_type=TIMESTAMP)
     result: str | None = Field(default=None)
+    lesson_id: uuid.UUID | None = reference("lesson.id", optional=True)
+
+    lead: Lead = related()
+    assigned_to: Membership = related()
+    lesson: Lesson | None = related()

@@ -10,7 +10,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Annotated, Any, TypeVar
 
-from fastapi import Depends, HTTPException, Path, status
+from fastapi import Depends, Path
 from sqlalchemy import ColumnElement, or_
 from sqlalchemy.orm.interfaces import ORMOption
 from sqlmodel import SQLModel, func, select
@@ -24,11 +24,11 @@ from apps.branch.models import Branch
 from apps.centre.models import Centre
 from apps.db.session import Scope, SessionDependency, enter_centre
 from apps.enrollment.models import Discount, Enrollment
-from apps.errors import forbidden, not_found
+from apps.errors import ApiError, ErrorCode, not_found
 from apps.finance.models import CashEntry, CashShift, ExpenseTemplate
-from apps.group.models import Group, GroupTeacher, GroupTime
+from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
 from apps.lessons.models import Lesson
-from apps.marketing.models import Lead
+from apps.marketing.models import Lead, LeadTask
 from apps.payments.models import LedgerEntry, Payment
 from apps.room.models import Room
 from apps.settings import oauth2_scheme
@@ -92,7 +92,7 @@ class Tenant:
 
     def require(self, permission: Permission) -> None:
         if not self.can(permission):
-            raise forbidden()
+            raise ApiError(ErrorCode.FORBIDDEN)
 
     @property
     def own_groups_only(self) -> bool:
@@ -119,6 +119,12 @@ class Tenant:
             elif model is Discount:
                 allowed = select(Enrollment.id).where(*self.visible(Enrollment))
                 rules.append(Discount.enrollment_id.in_(allowed))
+            elif model is WaitlistEntry:
+                allowed = select(Student.id).where(*self.visible(Student))
+                rules.append(WaitlistEntry.student_id.in_(allowed))
+            elif model is LeadTask:
+                allowed = select(Lead.id).where(*self.visible(Lead))
+                rules.append(LeadTask.lead_id.in_(allowed))
             elif model is Membership:
                 colleagues = select(MembershipBranch.membership_id).where(
                     MembershipBranch.branch_id.in_(self.branch_ids)
@@ -273,11 +279,7 @@ async def get_tenant(token: TokenDependency, session: SessionDependency) -> Tena
         role_id = _as_uuid(payload.get("role"))
         tenant = await load_tenant(session, membership_id, role_id)
     if tenant is None:
-        raise HTTPException(
-            status.HTTP_401_UNAUTHORIZED,
-            "Could not validate credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise ApiError(ErrorCode.UNAUTHORIZED, headers={"WWW-Authenticate": "Bearer"})
     return tenant
 
 
@@ -292,7 +294,7 @@ class PermissionCheck:
 
     def __call__(self, tenant: TenantDependency) -> None:
         if not any(tenant.can(permission) for permission in self.permissions):
-            raise forbidden()
+            raise ApiError(ErrorCode.FORBIDDEN)
 
 
 def can(*permissions: Permission) -> Any:

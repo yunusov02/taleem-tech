@@ -1,8 +1,9 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import AwareDatetime, Field, field_validator, model_validator
 
+from apps import clock
 from apps.schemas import Input, Output, Reference, partial
 from apps.types import AttendanceStatus, LessonStatus
 
@@ -18,9 +19,16 @@ class LessonInput(Input):
 
     @model_validator(mode="after")
     def _ends_later(self):
-        if self.ends_at <= self.starts_at:
-            raise ValueError("`ends_at` must be later than `starts_at`")
+        same_day = clock.local_date(self.starts_at) == clock.local_date(self.ends_at)
+        if self.ends_at <= self.starts_at or not same_day:
+            raise ValueError("`ends_at` must be later than `starts_at`, the same day")
         return self
+
+
+class MoveLessonInput(Input):
+    starts_at: AwareDatetime
+    ends_at: AwareDatetime | None = None  # left out: as long as before
+    room_id: uuid.UUID | None = None  # left out: the same room
 
 
 class _LessonChanges(Input):
@@ -53,8 +61,14 @@ class RosterRow(Output):
     note: str | None
 
 
+class Guest(Output):
+    name: str | None
+    note: str | None
+
+
 class LessonDetail(LessonRead):
     roster: list[RosterRow] = []
+    guests: list[Guest] = []  # leads who come to a trial
 
 
 class CancelInput(Input):
@@ -84,3 +98,22 @@ class StudentAttendanceRead(Output):
     starts_at: datetime
     status: AttendanceStatus
     note: str | None
+
+
+class HolidayInput(Input):
+    name: str = Field(min_length=2, max_length=100)
+    starts_on: date
+    ends_on: date  # inclusive
+
+    @model_validator(mode="after")
+    def _reasonable(self):
+        if not 0 <= (self.ends_on - self.starts_on).days < 100:
+            raise ValueError("`ends_on` must be within 100 days after `starts_on`")
+        return self
+
+
+class HolidayRead(Output):
+    id: uuid.UUID
+    name: str
+    starts_on: date
+    ends_on: date

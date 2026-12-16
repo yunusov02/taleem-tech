@@ -9,7 +9,7 @@ from apps.auth.permissions import DEFAULT_ROLES
 from apps.auth.security import hash_password
 from apps.centre.models import Centre, CentreSettings, CustomField
 from apps.centre.schemas import CentreInput, Owner
-from apps.errors import bad_request
+from apps.errors import ApiError, ErrorCode
 from apps.marketing.models import LeadStage
 from apps.types import CustomFieldEntity, CustomFieldType, LeadStageKind, RoleCode
 from apps.users.models import User
@@ -107,10 +107,10 @@ async def check_custom_values(
     values = {key: value for key, value in values.items() if value not in (None, "")}
 
     if unknown := values.keys() - fields.keys():
-        raise bad_request(f"Unknown custom fields: {', '.join(sorted(unknown))}")
+        raise ApiError(ErrorCode.FIELD_UNKNOWN, keys=", ".join(sorted(unknown)))
     for key, field in fields.items():
         if key in values and not _is_valid(field, values[key]):
-            raise bad_request(f"Wrong value for the custom field '{key}'")
+            raise ApiError(ErrorCode.FIELD_WRONG_VALUE, key=key)
         if field.is_required and key not in values:
-            raise bad_request(f"The custom field '{key}' is required")
+            raise ApiError(ErrorCode.FIELD_REQUIRED, key=key)
     return values

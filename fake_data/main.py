@@ -25,7 +25,7 @@ from apps.branch.models import Branch
 from apps.centre.models import Centre
 from apps.centre.schemas import CentreInput, Owner
 from apps.centre.service import create_centre
-from apps.course.models import Course
+from apps.course.models import Course, Curriculum
 from apps.crud import save
 from apps.db.session import AsyncSessionLocal, engine
 from apps.enrollment.models import Enrollment
@@ -33,16 +33,26 @@ from apps.enrollment.schemas import DiscountInput, EnrollmentInput
 from apps.enrollment.service import add_discount, enroll
 from apps.finance.schemas import CashEntryInput, PayInput, PayrollInput
 from apps.finance.service import approve, create_entry, create_payroll, pay
-from apps.group.models import Group, GroupTime
-from apps.group.schedule import slots
-from apps.group.schemas import GroupInput
+from apps.group.models import Group
+from apps.group.schemas import GroupInput, WaitlistInput
 from apps.group.service import create_group
+from apps.group.waitlist import add as add_waiting
 from apps.hr.schemas import StaffInput
 from apps.hr.service import create_staff
-from apps.lessons.schemas import AttendanceInput, LessonInput
-from apps.lessons.service import create_lesson, get_roster, mark_attendance
-from apps.marketing.schemas import LeadInput, MoveInput
-from apps.marketing.service import create_lead, get_stages, move_lead
+from apps.lessons.models import Holiday, Lesson
+from apps.lessons.planner import plan_centre
+from apps.lessons.schemas import AttendanceInput
+from apps.lessons.service import get_roster, mark_attendance
+from apps.marketing.models import Lead
+from apps.marketing.schemas import (
+    ConvertInput,
+    LeadInput,
+    MoveInput,
+    TaskInput,
+    TaskUpdate,
+)
+from apps.marketing.service import convert_lead, create_lead, get_stages, move_lead
+from apps.marketing.tasks import create_task, update_task
 from apps.payments.billing import get_balance
 from apps.payments.schemas import PaymentInput
 from apps.payments.service import record
@@ -50,7 +60,14 @@ from apps.room.models import Room
 from apps.student.models import Student
 from apps.student.schemas import StudentInput
 from apps.student.service import create_student
-from apps.types import LeadSource, LeadStageKind, LostReason, PaymentKind, RoleCode
+from apps.types import (
+    LeadSource,
+    LeadStageKind,
+    LessonStatus,
+    LostReason,
+    PaymentKind,
+    RoleCode,
+)
 
 PASSWORD = "password"
 DAYS = 90
@@ -69,6 +86,15 @@ STAFF = [
 ]
 ODD = ("monday", "wednesday", "friday")
 EVEN = ("tuesday", "thursday", "saturday")
+HOLIDAYS = [
+    ("Yangi yil", 1, 1),
+    ("Xotin-qizlar kuni", 3, 8),
+    ("Navro'z", 3, 21),
+    ("Xotira va qadrlash kuni", 5, 9),
+    ("Mustaqillik kuni", 9, 1),
+    ("O'qituvchi va murabbiylar kuni", 10, 1),
+    ("Konstitutsiya kuni", 12, 8),
+]
 ATTENDANCE = {"present": 85, "late": 6, "absent": 6, "excused": 3}
 
 fake = Faker("uz_UZ")
@@ -119,6 +145,16 @@ class Demo:
                 Course(name=name, price=Decimal(price)) for name, price in COURSES
             ]
             await save(tenant.session, *self.branches, *self.courses, commit=False)
+            for course in self.courses:
+                tenant.session.add_all(
+                    Curriculum(course_id=course.id, position=n, name=f"{n}-mavzu")
+                    for n in range(1, 13)
+                )
+            for name, month, day in HOLIDAYS:
+                for year in {clock.today().year, clock.today().year + 1}:
+                    starts_on = date(year, month, day)
+                    holiday = Holiday(name=name, starts_on=starts_on, ends_on=starts_on)
+                    tenant.session.add(holiday)
             self.rooms = [
                 Room(name=f"{number}-xona", capacity=12, branch_id=branch.id)
                 for branch, number in product(self.branches, (1, 2))
@@ -139,9 +175,10 @@ class Demo:
                 self.staff[login] = (await create_staff(tenant, data)).id
 
     async def start_groups(self, number: int) -> None:
-        """Every group gets its own room and time, so nothing clashes."""
-        places = list(product((ODD, EVEN), (9, 14, 17), self.rooms))
+        """As many lessons at a time as there are teachers, so nothing clashes."""
         teachers = [key for key in self.staff if "ustoz" in key]
+        rooms = self.rooms[: len(teachers)]
+        places = list(product((ODD, EVEN), (9, 14, 17), rooms))
         for index, (days, hour, room) in enumerate(places[:number]):
             course = self.courses[index % len(self.courses)]
             times = [
@@ -206,23 +243,27 @@ class Demo:
 
     # --- one day ----------------------------------------------------------
 
-    async def teach(self, *, mark: bool = True) -> None:
+    async def plan(self) -> None:
+        """What the worker does every night."""
+        async with self.work() as tenant:
+            await plan_centre(tenant.session)
+
+    async def teach(self) -> None:
         today = clock.today()
-        for group_id in self.groups:
-            async with self.work() as tenant:
-                times = await tenant.session.exec(
-                    select(GroupTime).where(GroupTime.group_id == group_id)
+        async with self.work() as tenant:
+            lessons = await tenant.session.exec(
+                select(Lesson.id).where(
+                    Lesson.starts_at >= clock.at(today),
+                    Lesson.starts_at < clock.at(today + clock.DAY),
+                    Lesson.status == LessonStatus.PLANNED,
                 )
-                for slot in slots(times, today, today):
-                    data = LessonInput(
-                        group_id=group_id,
-                        starts_at=slot.starts_at,
-                        ends_at=slot.ends_at,
-                        room_id=slot.room_id,
-                    )
-                    lesson = await create_lesson(tenant, data)
-                    if mark:
-                        await self.mark(tenant, lesson)
+            )
+            ids = lessons.all()
+        for lesson_id in ids:
+            if random.random() < 0.01:
+                continue  # forgotten: the first page reminds of it
+            async with self.work() as tenant:
+                await self.mark(tenant, await tenant.get(Lesson, lesson_id))
 
     async def mark(self, tenant: Tenant, lesson) -> None:
         marks = [
@@ -284,13 +325,33 @@ class Demo:
             lead = await create_lead(tenant, data)
             for stage in (await get_stages(tenant))[1:]:
                 if random.random() < 0.35:
+                    await self.call_back(tenant, lead)
+                    break
+                if stage.kind is LeadStageKind.WON:
+                    await self.sign_up(tenant, lead)
                     break
                 lost = stage.kind is LeadStageKind.LOST
                 reason = random.choice(list(LostReason)) if lost else None
                 move = MoveInput(stage_id=stage.id, lost_reason=reason)
                 await move_lead(tenant, lead.id, move)
-                if stage.kind is LeadStageKind.WON:
-                    break
+
+    async def call_back(self, tenant: Tenant, lead: Lead) -> None:
+        due_at = clock.at(clock.today() + clock.DAY, time(random.randint(10, 17)))
+        kind = random.choice(["call", "message", "meeting"])
+        task = await create_task(tenant, lead, TaskInput(kind=kind, due_at=due_at))
+        if random.random() < 0.8:
+            done = TaskUpdate(is_done=True, result="Gaplashildi")
+            await update_task(tenant, task, done)
+
+    async def sign_up(self, tenant: Tenant, lead: Lead) -> None:
+        """There is no place in a group yet, so the new student waits for one."""
+        student = StudentInput(
+            **person(), phone_number=lead.phone_number, branch_id=lead.branch_id
+        )
+        await convert_lead(tenant, lead.id, ConvertInput(student=student))
+        await tenant.session.refresh(lead)
+        waiting = WaitlistInput(student_id=lead.student_id, course_id=lead.course_id)
+        await add_waiting(tenant, waiting)
 
 
 async def main() -> None:
@@ -312,6 +373,8 @@ async def main() -> None:
         day = first + timedelta(days=offset)
         print(f"\r{day}", end="", flush=True)
         for centre in (big, small):
+            travel(day, time(0, 10))
+            await centre.plan()
             travel(day, time(10))
             if day.day == 5:
                 await centre.collect_payments()
@@ -323,7 +386,7 @@ async def main() -> None:
 
     clock._system_time = real_time
     for centre in (big, small):
-        await centre.teach(mark=False)  # today's attendance is left for you to try
+        await centre.plan()  # today's attendance is left for you to try
     await engine.dispose()
 
     print(f"\n\nThe password of every account is '{PASSWORD}':")

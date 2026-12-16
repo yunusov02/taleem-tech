@@ -7,10 +7,8 @@ from datetime import date, datetime, timedelta
 
 from sqlalchemy import ColumnElement, or_
 from sqlmodel import select
-from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
-from apps.errors import conflict
 from apps.group.models import Group, GroupTime
 from apps.types import GroupStatus, Weekday
 
@@ -57,35 +55,3 @@ def in_use() -> list[ColumnElement[bool]]:
         or_(GroupTime.valid_to.is_(None), GroupTime.valid_to >= clock.today()),
         GroupTime.group_id.in_(running),
     ]
-
-
-async def check_free(session: AsyncSession, time: GroupTime) -> None:
-    """The room, and the group itself, must not have another lesson at this time."""
-    same_place = [GroupTime.group_id == time.group_id]
-    if time.room_id is not None:
-        same_place.append(GroupTime.room_id == time.room_id)
-
-    statement = (
-        select(Group.name, GroupTime.start_time, GroupTime.end_time)
-        .join(GroupTime, GroupTime.group_id == Group.id)
-        .where(
-            GroupTime.id != time.id,
-            or_(*same_place),
-            GroupTime.weekday == time.weekday,
-            GroupTime.start_time < time.end_time,
-            GroupTime.end_time > time.start_time,
-            *in_use(),
-        )
-        .limit(1)
-    )
-    if time.valid_from is not None:
-        statement = statement.where(
-            or_(GroupTime.valid_to.is_(None), GroupTime.valid_to >= time.valid_from)
-        )
-    busy = (await session.exec(statement)).first()
-    if busy:
-        name, start, end = busy
-        raise conflict(
-            f"{time.weekday.value.capitalize()} {start:%H:%M}-{end:%H:%M} "
-            f"is already taken by the group {name}"
-        )

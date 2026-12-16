@@ -1,9 +1,10 @@
 """Nothing without a token, nothing from another centre, a permission on every route."""
 
+import re
 import uuid
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import Enum, text
 from sqlalchemy.exc import DBAPIError
 from sqlmodel import SQLModel, select
 
@@ -75,7 +76,7 @@ async def test_lists_hide_foreign_rows(ceo, own, foreign):
     foreign_ids = {*foreign.ids.values(), *foreign.staff.values(), *foreign.stages}
     foreign_ids |= {*foreign.roles.values(), foreign.other_branch, foreign.centre_id}
     for path in routes.LISTS:
-        response = await ceo.get(path)
+        response = await ceo.get(routes.fill(path, own.ids))
         assert response.status_code == 200, path
         found = [value for value in foreign_ids if value in response.text]
         assert not found, path
@@ -95,7 +96,10 @@ def bodies(own, other):
     )
     payment = dict(student_id=own.ids["student_id"], amount="1000", method="cash")
     lead = dict(
-        phone_number="+998901112233", source="telegram", branch_id=own.ids["branch_id"]
+        phone_number="+998901112233",
+        source="telegram",
+        branch_id=own.ids["branch_id"],
+        allow_duplicate=True,
     )
     staff = dict(
         first_name="New",
@@ -262,6 +266,25 @@ async def test_every_table_is_protected(session):
     )
     expected = set(SQLModel.metadata.tables)
     assert expected - protected == set()
+
+
+async def test_every_enum_value_is_allowed_by_the_database(session):
+    """Alembic does not notice a value that was added to an enum only in Python."""
+    rows = await session.execute(
+        text(
+            "SELECT conrelid::regclass::text, conname, pg_get_constraintdef(oid) "
+            "FROM pg_constraint WHERE contype = 'c'"
+        )
+    )
+    rules = {
+        (table.strip('"'), name): set(re.findall(r"'(\w+)'", definition))
+        for table, name, definition in rows
+    }
+    for table in SQLModel.metadata.tables.values():
+        for column in table.columns:
+            if isinstance(column.type, Enum):
+                name = f"ck_{table.name}_{column.type.name}"
+                assert rules[table.name, name] == set(column.type.enums), name
 
 
 async def bound(world) -> AsyncSessionLocal:

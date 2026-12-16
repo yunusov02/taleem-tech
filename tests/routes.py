@@ -26,10 +26,19 @@ GET = [r for r in PROTECTED if r[0] == "GET"]
 LISTS = [path for _, path in GET if "{" not in path]
 
 
+# Queries that some lists cannot do without.
+QUERY = {
+    "/timetable/calendar": "?day_from=2026-12-01&day_to=2026-12-31",
+    "/leads/same-phone": "?phone_number=901112233",
+    "/timetable/free": "?branch_id={branch_id}&minutes=60&weekday=monday",
+}
+
+
 def fill(path: str, ids: dict[str, str]) -> str:
     """Put real ids into the path. A new parameter name fails loudly."""
     if path.startswith("/cash-entries"):
         ids = {**ids, "entry_id": ids["cash_entry_id"]}
+    path += QUERY.get(path, "")
     return re.sub(r"\{(\w+)\}", lambda m: {**ids, "day": "2026-12-15"}[m[1]], path)
 
 

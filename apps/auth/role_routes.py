@@ -9,7 +9,7 @@ from apps.auth.models import Membership, MembershipRole, Role
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import EVERYBODY, Tenant, TenantDependency, can, owned
 from apps.crud import apply, save, soft_delete
-from apps.errors import conflict, forbidden
+from apps.errors import ApiError, ErrorCode
 from apps.schemas import Input, Output, partial
 from apps.types import RoleCode
 
@@ -38,7 +38,7 @@ class RoleRead(Output):
 
 def _check_permissions(tenant: Tenant, permissions: list[Permission] | None) -> None:
     if not set(permissions or []) <= tenant.permissions:
-        raise forbidden("You cannot give a permission that you do not have")
+        raise ApiError(ErrorCode.PERMISSION_ABOVE_YOURS)
 
 
 @router.get("", response_model=list[RoleRead], dependencies=[EVERYBODY])
@@ -69,7 +69,7 @@ async def create_role(data: RoleInput, tenant: TenantDependency):
 @router.patch("/{role_id}", response_model=RoleRead, dependencies=[MANAGE])
 async def update_role(role: OwnedRole, data: RoleUpdate, tenant: TenantDependency):
     if role.code is RoleCode.CEO:
-        raise forbidden("The director's role always has every permission")
+        raise ApiError(ErrorCode.DIRECTOR_PROTECTED)
     _check_permissions(tenant, data.permissions)
     apply(role, data)
     await save(tenant.session, role)
@@ -81,7 +81,7 @@ async def update_role(role: OwnedRole, data: RoleUpdate, tenant: TenantDependenc
 )
 async def delete_role(role: OwnedRole, tenant: TenantDependency) -> None:
     if role.code is not None:
-        raise conflict("A built-in role cannot be deleted, only changed")
+        raise ApiError(ErrorCode.ROLE_BUILT_IN)
     used = (
         select(Membership.id)
         .join(MembershipRole, MembershipRole.membership_id == Membership.id)
@@ -89,5 +89,5 @@ async def delete_role(role: OwnedRole, tenant: TenantDependency) -> None:
         .limit(1)
     )
     if (await tenant.session.exec(used)).first():
-        raise conflict("Somebody still has this role")
+        raise ApiError(ErrorCode.ROLE_IN_USE)
     await soft_delete(tenant.session, role)

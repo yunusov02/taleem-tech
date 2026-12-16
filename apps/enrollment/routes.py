@@ -16,6 +16,7 @@ from apps.enrollment.schemas import (
     EnrollmentRead,
     EnrollmentUpdate,
     LeaveInput,
+    TransferInput,
 )
 from apps.schemas import Page
 from apps.types import EnrollmentStatus
@@ -27,11 +28,8 @@ READ = can(Permission.GROUPS_READ)
 MANAGE = can(Permission.GROUPS_MANAGE)
 PRICES = can(Permission.PRICES_MANAGE)
 
-WITH_DETAILS = (
-    joinedload(Enrollment.student),
-    joinedload(Enrollment.group),
-    selectinload(Enrollment.discounts),
-)
+WITH_PEOPLE = (joinedload(Enrollment.student), joinedload(Enrollment.group))
+WITH_DETAILS = (*WITH_PEOPLE, selectinload(Enrollment.discounts))
 OwnedEnrollment = Annotated[Enrollment, owned(Enrollment, "enrollment_id")]
 OwnedDiscount = Annotated[Discount, owned(Discount, "discount_id")]
 
@@ -49,7 +47,10 @@ async def list_enrollments(
     status: EnrollmentStatus | None = None,
 ):
     """The students of a group, or the groups of a student."""
-    statement = tenant.select(Enrollment).options(*WITH_DETAILS)
+    # In one query: the list is the page of every group.
+    statement = tenant.select(Enrollment).options(
+        *WITH_PEOPLE, joinedload(Enrollment.discounts)
+    )
     if group_id is not None:
         statement = statement.where(Enrollment.group_id == group_id)
     if student_id is not None:
@@ -96,6 +97,20 @@ async def leave_group(
 ):
     await service.leave(tenant, enrollment, data)
     return await _detail(tenant, enrollment.id)
+
+
+@enrollments.post(
+    "/{enrollment_id}/transfer",
+    response_model=EnrollmentRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[MANAGE],
+)
+async def transfer(
+    enrollment: OwnedEnrollment, data: TransferInput, tenant: TenantDependency
+):
+    """To another group. The answer is the place in the new group."""
+    moved = await service.transfer(tenant, enrollment, data)
+    return await _detail(tenant, moved.id)
 
 
 @enrollments.delete(

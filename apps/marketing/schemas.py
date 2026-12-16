@@ -1,11 +1,18 @@
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import AwareDatetime, Field, model_validator
 
 from apps.schemas import Input, Output, Reference, partial
-from apps.types import LeadSource, LeadStageKind, LostReason, PhoneNumber
+from apps.student.schemas import StudentInput, StudentRead
+from apps.types import (
+    LeadSource,
+    LeadStageKind,
+    LeadTaskKind,
+    LostReason,
+    PhoneNumber,
+)
 
 
 class StageRead(Output):
@@ -25,10 +32,12 @@ class LeadInput(Input):
     campaign_id: uuid.UUID | None = None
     assigned_to_id: uuid.UUID | None = None  # staff
     custom_values: dict[str, Any] = {}
+    # One phone number, another person: a parent asks about a second child.
+    allow_duplicate: bool = False
 
 
 # The stage changes only through /stage, so that the history is complete.
-LeadUpdate = partial("LeadUpdate", LeadInput)
+LeadUpdate = partial("LeadUpdate", LeadInput, exclude={"allow_duplicate"})
 
 
 class MoveInput(Input):
@@ -54,6 +63,80 @@ class LeadRead(Output):
     lost_comment: str | None
     custom_values: dict[str, Any]
     created_at: datetime
+
+
+class BoardColumn(Output):
+    stage: StageRead
+    total: int  # all leads of the stage; `leads` has only the newest
+    leads: list[LeadRead]
+
+
+class SamePhone(Output):
+    leads: list[LeadRead]
+    students: list[StudentRead]  # also by the phone number of a guardian
+
+
+class ConvertInput(Input):
+    """Either a new student, or one who is already here."""
+
+    student: StudentInput | None = None
+    student_id: uuid.UUID | None = None
+    group_id: uuid.UUID | None = None  # enroll at once
+
+    @model_validator(mode="after")
+    def _one_student(self):
+        if (self.student is None) == (self.student_id is None):
+            raise ValueError("Send either `student` or `student_id`")
+        return self
+
+
+class TaskInput(Input):
+    kind: Literal[LeadTaskKind.CALL, LeadTaskKind.MESSAGE, LeadTaskKind.MEETING]
+    due_at: AwareDatetime
+    note: str | None = None
+    assigned_to_id: uuid.UUID | None = None  # whoever takes care of the lead
+
+
+class _TaskChanges(Input):
+    due_at: AwareDatetime
+    assigned_to_id: uuid.UUID
+    note: str | None = None
+    is_done: bool
+    result: str | None = None
+
+
+TaskUpdate = partial("TaskUpdate", _TaskChanges)
+
+
+class TrialInput(Input):
+    lesson_id: uuid.UUID
+    note: str | None = None
+    assigned_to_id: uuid.UUID | None = None
+
+
+class TaskLead(Output):
+    id: uuid.UUID
+    name: str | None
+    phone_number: str
+
+
+class TaskLesson(Output):
+    id: uuid.UUID
+    starts_at: datetime
+    group: Reference
+    is_off: bool  # cancelled or removed: agree on another lesson
+
+
+class TaskRead(Output):
+    id: uuid.UUID
+    kind: LeadTaskKind
+    due_at: datetime
+    note: str | None
+    done_at: datetime | None
+    result: str | None
+    lead: TaskLead
+    assigned_to: Reference
+    lesson: TaskLesson | None  # of a trial
 
 
 class StageChangeRead(Output):

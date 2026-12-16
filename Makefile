@@ -7,6 +7,11 @@ run:
 	$(UVICORN) main:app --reload --host localhost --port 8000
 
 
+# Creates the coming lessons every night.
+worker:
+	$(VENV_DIR)/bin/celery -A apps.worker worker --beat --schedule /tmp/tizm-beat --loglevel info
+
+
 migrate:
 	$(PYTHON) -m alembic upgrade head
 

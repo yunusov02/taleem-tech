@@ -25,7 +25,7 @@ from apps.group.models import (  # noqa: F401
     WaitlistEntry,
 )
 from apps.hr.models import SalaryRule, StaffAttendance, WorkHours  # noqa: F401
-from apps.lessons.models import Lesson, LessonAttendance  # noqa: F401
+from apps.lessons.models import Holiday, Lesson, LessonAttendance  # noqa: F401
 from apps.marketing.models import (  # noqa: F401
     Campaign,
     Lead,

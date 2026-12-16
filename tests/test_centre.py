@@ -205,8 +205,8 @@ async def test_enrollment_rules(ceo, own):
     )
     await ok(ceo.post("/enrollments", json=body))  # came back later
     assert await status(ceo.delete(f"/groups/{own.ids['group_id']}")) == 409
-    closed = {"status": "completed"}
-    assert await status(ceo.patch(f"/groups/{own.ids['group_id']}", json=closed)) == 409
+    closed = {"status": "completed"}  # closing is an action of its own
+    assert await status(ceo.patch(f"/groups/{own.ids['group_id']}", json=closed)) == 422
 
 
 async def test_special_price_needs_a_permission(own, log_in):
@@ -301,7 +301,7 @@ async def test_branch_manager_stays_inside_the_branch(ceo, own, log_in):
 
 
 async def test_lead_moves_through_the_funnel(ceo, own):
-    body = {"phone_number": "901112233", "branch_id": own.ids["branch_id"]}
+    body = {"phone_number": "901112244", "branch_id": own.ids["branch_id"]}
     lead = await ok(ceo.post("/leads", json={**body, "source": "telegram"}))
     assert lead["stage"]["id"] == own.stages[0]
     path = f"/leads/{lead['id']}"

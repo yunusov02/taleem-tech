@@ -1,6 +1,6 @@
 # tizm.qtest.uz
 
-O'quv markazlarini boshqarish tizimi. Backend: FastAPI, SQLModel, PostgreSQL, Redis.
+O'quv markazlarini boshqarish tizimi. Backend: FastAPI, SQLModel, PostgreSQL, Redis, Celery.
 
 Reja va bosqichlar: [docs/ROADMAP.md](docs/ROADMAP.md)
 
@@ -14,7 +14,12 @@ venv/bin/pip install -r requirements-dev.txt
 cp .env.example .env        # qiymatlarni to'ldiring
 make migrate
 make run                    # http://localhost:8000, API: /api/v1/docs
+make worker                 # alohida terminalda: fon vazifalari
 ```
+
+`make worker` har kecha 00:10 da (Toshkent vaqti) kelgusi 35 kunning darslarini yaratadi. U
+to'xtab qolsa ham jadval o'zgarganda darslar darhol yaratiladi, lekin kalendar oldinga
+surilmaydi. Serverda beat bitta nusxada ishlashi kerak.
 
 Bo'sh bazani demo ma'lumot bilan to'ldirish (2 ta markaz, 90 kunlik ish, yarim daqiqa):
 
@@ -67,7 +72,20 @@ Boshqa sozlamalar: `TEST_DB_HOST`, `TEST_DB_USER`, `TEST_DB_PASSWORD`, `TEST_DB_
 - `ledger_entry`, `cash_entry` va `audit_log` ga faqat qator qo'shiladi. Xato teskari yozuv bilan tuzatiladi, o'zgartirish va o'chirishni baza rad etadi.
 - Hisoblash `apps/payments/billing.py` da: davomat belgilanganda `settle` qilinishi kerak bo'lgan summa bilan ledger'dagi farqni yozadi. Takror chaqirish hech narsani o'zgartirmaydi.
 
+**Xatolar**
+
+- Hamma xato bitta ko'rinishda: `{code, message, details, fields}`. Frontend `code` ga qarab o'z tilida yozadi.
+- `raise ApiError(ErrorCode.GROUP_FULL)`. Yangi xato `apps/errors.py` ga qo'shiladi, ishlatilmagan kod testni yiqitadi.
+
+**Jadval**
+
+- Darslarni `apps/lessons/planner.py` yaratadi. Takror ishga tushirish hech narsani o'zgartirmaydi: jadvaldagi har bir o'ringa bitta dars, buni baza tekshiradi.
+- Xona, o'qituvchi va guruh bandligi `apps/group/conflicts.py` da. Tekshirishdan oldin `lock_schedule` chaqiriladi.
+
 **Model va so'rovlar**
+
+- So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.
+- `choice(...)` enum'iga yangi qiymat qo'shilsa, migratsiyada CHECK qo'lda almashtiriladi: Alembic buni sezmaydi, test sezadi.
 
 - "Bugun" va "hozir" faqat `apps/clock.py` dan olinadi (`Asia/Tashkent`).
 - Bog'langan obyektlar avtomatik yuklanmaydi (`lazy="raise"`): kerakligini so'rovda `joinedload` yoki `selectinload` bilan yozing.

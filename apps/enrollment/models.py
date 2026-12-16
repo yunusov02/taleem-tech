@@ -50,6 +50,9 @@ class Enrollment(Table, CentreOwned, SoftDelete, table=True):
     left_reason: LeftReason | None = Field(default=None, sa_type=choice(LeftReason))
     left_comment: str | None = Field(default=None)
 
+    # The group they came from, when they were moved.
+    transferred_from_id: uuid.UUID | None = reference("enrollment.id", optional=True)
+
     # Agreed with this student. Empty: the price of the group.
     price: Decimal | None = Field(default=None, sa_type=MONEY)
     created_by_id: uuid.UUID | None = reference("membership.id", optional=True)

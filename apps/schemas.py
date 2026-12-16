@@ -5,12 +5,29 @@ from copy import copy
 from decimal import Decimal
 from typing import Annotated, Any, Generic, Optional, TypeVar, get_args
 
-from pydantic import BaseModel, ConfigDict, Field, create_model, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    create_model,
+    field_validator,
+)
 
 Item = TypeVar("Item")
 
+
+def _two_places(amount: Decimal) -> str:
+    """An empty sum is "0.00" like every other amount, not "0"."""
+    return f"{amount:.2f}"
+
+
 # NUMERIC(14, 2) in the database.
-Money = Annotated[Decimal, Field(max_digits=14, decimal_places=2)]
+Money = Annotated[
+    Decimal,
+    Field(max_digits=14, decimal_places=2),
+    PlainSerializer(_two_places, return_type=str, when_used="json"),
+]
 Price = Annotated[Decimal, Field(ge=0, max_digits=14, decimal_places=2)]
 PositiveMoney = Annotated[Decimal, Field(gt=0, max_digits=14, decimal_places=2)]
 

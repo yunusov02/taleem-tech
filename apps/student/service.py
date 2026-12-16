@@ -9,7 +9,7 @@ from apps.branch.models import Branch
 from apps.centre.service import check_custom_values
 from apps.crud import apply, save, soft_delete
 from apps.enrollment.models import Enrollment
-from apps.errors import conflict, not_found
+from apps.errors import ApiError, ErrorCode, not_found
 from apps.group.service import TAKES_PLACE
 from apps.payments.billing import get_balance
 from apps.student.models import Guardian, Student, StudentGuardian
@@ -24,7 +24,9 @@ from apps.student.schemas import (
 from apps.types import CustomFieldEntity
 
 
-async def create_student(tenant: Tenant, data: StudentInput) -> Student:
+async def create_student(
+    tenant: Tenant, data: StudentInput, *, commit: bool = True
+) -> Student:
     await tenant.check((Branch, data.branch_id))
     student = Student(**data.model_dump(exclude={"guardians"}))
     student.custom_values = await check_custom_values(
@@ -33,7 +35,7 @@ async def create_student(tenant: Tenant, data: StudentInput) -> Student:
     await save(tenant.session, student, commit=False)
     for guardian in data.guardians:
         await _link_guardian(tenant, student.id, guardian)
-    await save(tenant.session)
+    await save(tenant.session, commit=commit)
     return student
 
 
@@ -52,9 +54,9 @@ async def delete_student(tenant: Tenant, student: Student) -> None:
         Enrollment.student_id == student.id, Enrollment.status.in_(TAKES_PLACE)
     )
     if (await tenant.session.exec(current.limit(1))).first():
-        raise conflict("The student is still in a group")
+        raise ApiError(ErrorCode.STUDENT_IN_GROUP)
     if await get_balance(tenant.session, student.id):
-        raise conflict("The student's balance is not zero")
+        raise ApiError(ErrorCode.BALANCE_NOT_ZERO)
     await soft_delete(tenant.session, student)
 
 
@@ -111,7 +113,7 @@ async def _link_guardian(
         guardian = Guardian(full_name=data.full_name, phone_number=data.phone_number)
         await save(session, guardian, commit=False)
     elif await session.get(StudentGuardian, (student_id, guardian.id)):
-        raise conflict("This guardian has already been added")
+        raise ApiError(ErrorCode.GUARDIAN_ADDED)
 
     if data.is_primary:
         await _demote_primary(tenant, student_id)

@@ -13,7 +13,7 @@ from apps.auth.tenancy import Tenant
 from apps.branch.models import Branch
 from apps.crud import save
 from apps.db.session import AsyncSessionLocal
-from apps.errors import bad_request, conflict, forbidden, not_found
+from apps.errors import ApiError, ErrorCode, not_found
 from apps.group.models import Group, GroupTeacher
 from apps.group.schedule import RUNNING
 from apps.hr.models import StaffAttendance, WorkHours
@@ -68,10 +68,10 @@ def _check_power(tenant: Tenant, roles: list[Role]) -> None:
     """Nobody can hand out, or take over, more power than they have themselves."""
     for role in roles:
         if role.code is RoleCode.CEO:
-            raise forbidden("The director's account cannot be assigned or changed here")
+            raise ApiError(ErrorCode.DIRECTOR_PROTECTED)
         sensitive = {p.value for p in SENSITIVE} & set(role.permissions)
         if not sensitive <= tenant.permissions:
-            raise forbidden(f"You cannot manage people with the role {role.name}")
+            raise ApiError(ErrorCode.ROLE_ABOVE_YOURS, role=role.name)
 
 
 async def _get_roles(tenant: Tenant, role_ids: list[uuid.UUID]) -> list[Role]:
@@ -105,10 +105,10 @@ async def _set_branches(
     tenant: Tenant, member: Membership, branch_ids: list[uuid.UUID] | None
 ) -> None:
     if branch_ids is None and tenant.branch_ids is not None:
-        raise forbidden("You can only give access to your own branches")
+        raise ApiError(ErrorCode.ONLY_OWN_BRANCHES)
     if branch_ids is not None:
         if not branch_ids:
-            raise bad_request("Choose at least one branch, or null for all of them")
+            raise ApiError(ErrorCode.NO_BRANCH_CHOSEN)
         await tenant.check(*((Branch, branch_id) for branch_id in branch_ids))
     removed = await tenant.session.exec(
         delete(MembershipBranch)
@@ -192,13 +192,13 @@ async def update_staff(tenant: Tenant, member: Membership, data: StaffUpdate) ->
     sent = data.model_fields_set
     is_self = member.id == tenant.id
     if is_self and sent - PERSONAL:
-        raise forbidden("You cannot change your own job")
+        raise ApiError(ErrorCode.OWN_JOB)
     if not is_self:
         _check_power(tenant, member.roles)
 
     if personal := sent & PERSONAL:
         if not is_self and await _works_elsewhere(tenant, member.user_id):
-            raise forbidden("This person also works in another centre")
+            raise ApiError(ErrorCode.WORKS_ELSEWHERE)
         for key, value in data.model_dump(include=personal).items():
             setattr(member.user, key, value)
     for key in sent & {"is_active", "hired_on", "left_on"}:
@@ -214,10 +214,10 @@ async def update_staff(tenant: Tenant, member: Membership, data: StaffUpdate) ->
 async def delete_staff(tenant: Tenant, member: Membership) -> None:
     """The account itself stays: other centres and the history may need it."""
     if member.id == tenant.id:
-        raise forbidden("You cannot delete yourself")
+        raise ApiError(ErrorCode.OWN_JOB)
     _check_power(tenant, member.roles)
     if await _teaches(tenant, member.id):
-        raise conflict("The person still teaches a group")
+        raise ApiError(ErrorCode.STILL_TEACHES)
     member.is_active = False
     member.left_on = member.left_on or clock.today()
     member.deleted_at = clock.now()
@@ -241,7 +241,7 @@ async def set_attendance(
     tenant: Tenant, member_id: uuid.UUID, day: date, data: StaffAttendanceInput
 ) -> StaffAttendance:
     if data.check_in and data.check_out and data.check_out < data.check_in:
-        raise bad_request("`check_out` is earlier than `check_in`")
+        raise ApiError(ErrorCode.WRONG_DATES)
     statement = select(StaffAttendance).where(
         StaffAttendance.membership_id == member_id, StaffAttendance.day == day
     )

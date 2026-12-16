@@ -4,11 +4,11 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from fastapi import HTTPException, status
 from fastapi.concurrency import run_in_threadpool
 from jwt.exceptions import InvalidTokenError
 
 from apps.db.redis import RedisError, is_token_revoked, revoke_token
+from apps.errors import ApiError, ErrorCode
 from apps.settings import jwt_settings, pwd_context
 
 
@@ -67,9 +67,7 @@ async def read_token(token: str) -> dict | None:
         revoked = await is_token_revoked(payload["jti"])
     except RedisError as error:
         # Without the store a logged-out token would be accepted again.
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "Session store is unavailable"
-        ) from error
+        raise ApiError(ErrorCode.SESSION_STORE_DOWN) from error
 
     return None if revoked else payload
 

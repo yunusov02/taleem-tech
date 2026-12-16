@@ -8,15 +8,15 @@ Auditdagi faktlar alohida Docker muhitida, repo nusxasi va fake data ustida **is
 
 ## Holat (2026-12-16)
 
-**0- va 1-bosqich kodi tayyor.** Keyingi qadam: 2-bosqich (API v1).
+**0-, 1- va 2-bosqich kodi tayyor.** Keyingi qadam: 3-bosqich (Frontend MVP).
 
-- 0-bosqich: `feat/stage-0-hardening` (`6d06fde`). 1-bosqich uning ustida: `feat/stage-1-erd-ledger`.
-- Testlar: 141 tadan 141 tasi o'tadi, 40 soniyacha ketadi.
+- 0-bosqich: `feat/stage-0-hardening` (`6d06fde`). 1-bosqich uning ustida: `feat/stage-1-erd-ledger` (`766fd28`). 2-bosqich: `feat/stage-2-api-v1`.
+- Testlar: 266 tadan 266 tasi o'tadi, 80 soniyacha ketadi.
 - 3.2 dagi ssenariy ishlab turgan serverda, demo ma'lumot ustida ham tekshirildi: 12 darsdan keyin balans −600 000, 600 000 to'lovdan keyin 0, o'quvchi qarzdorlar ro'yxatida yo'q.
 - Jinja o'chirilgani uchun S3, S5, S6 va S7 yopildi. React chiqquncha (3-bosqich) interfeys yo'q: faqat `/admin` va Swagger (`/api/v1/docs`).
 - Serverga qo'yish 3-bosqichdagi deploy bandini kutadi (DNS, HTTPS, backup).
 
-Quyidagi 1- va 3-bo'limlar tuzatishdan **oldingi** kodni (`main`) tasvirlaydi.
+Quyidagi 1-, 3- va 4-bo'limlar tuzatishdan **oldingi** kodni (`main`) tasvirlaydi.
 
 ## 1. Qisqa xulosa
 
@@ -37,7 +37,7 @@ Shuning uchun tartib: **xavfsizlik → ERD va pul → API → frontend → bot v
 | API mijozi | OpenAPI'dan avtomatik generatsiya | Backend o'zgarsa, frontend kompilyatsiyada xato beradi |
 | Manzil | `tizm.qtest.uz` — SPA, `tizm.qtest.uz/api/v1` — FastAPI | Bitta domen: CORS kerak emas, cookie xavfsizroq |
 | Sessiya | httpOnly + Secure cookie + CSRF token | Token JavaScript'dan o'qilmaydi |
-| Fon vazifalari | Celery + Redis | Ikkalasi `requirements.txt` da bor, hozir ishlatilmaydi |
+| Fon vazifalari | Celery + Redis | 2-bosqichdan beri har kecha darslarni yaratadi (`apps/worker.py`) |
 | Jinja | 1-bosqich boshida butunlay o'chiriladi | Yangi ERD uni baribir buzadi, tuzatish behuda ish. React chiqquncha API Swagger orqali sinaladi |
 | Baza | Noldan, bitta toza migratsiya | Hozirgi ma'lumotlarning hammasi fake, ko'chiriladigan narsa yo'q |
 | Mobil | Shu SPA Telegram Mini App va PWA bo'ladi | Spetsifikatsiya talabi: bitta kod bazasi |
@@ -184,14 +184,17 @@ Xuddi shunday sikllar: lidlar kanbani (har bosqichga alohida), voronka, guruh xo
 
 **B. `selectin` zanjiri.** Modellarda 44 ta `lazy="selectin"` bor. Har bir so'rov guruh → kurs → markaz → filial → menejer zanjirini to'liq tortadi. So'rovlar soni qatorlar soniga bog'liq emas (20 va 100 qatorda bir xil), lekin juda ko'p:
 
-| Sahifa yoki endpoint | So'rov | Maqsad |
-| --- | --- | --- |
-| Davomatni tahrirlash sahifasi | 99 | ≤ 6 |
-| Guruh sahifasi | 74 | ≤ 8 |
-| Lidlar kanbani | 43 | ≤ 4 |
-| `GET /lessons/` | 29 | ≤ 4 |
-| `GET /studentgroup/` | 27 | ≤ 4 |
-| `GET /groups/` | 17 | ≤ 4 |
+| Sahifa yoki endpoint | So'rov | Maqsad | 2-bosqichdan keyin |
+| --- | --- | --- | --- |
+| Davomatni tahrirlash sahifasi (`GET /lessons/{id}`) | 99 | ≤ 6 | 6 |
+| Guruh sahifasi | 74 | ≤ 8 | 6 |
+| Lidlar kanbani (`GET /leads/board`) | 43 | ≤ 4 | 4 |
+| `GET /lessons/` | 29 | ≤ 4 | 4 |
+| `GET /studentgroup/` (endi `/enrollments`) | 27 | ≤ 4 | 4 |
+| `GET /groups/` | 17 | ≤ 4 | 4 |
+| Davomatni saqlash, 20 o'quvchi: birinchi / qayta | 146 / 1423 | soniga bog'liq emas | 23 / 22 |
+
+Har bir so'rovning 2 tasi kirish uchun: kim so'rayapti va sessiyani markazga bog'lash.
 
 Yechim: modelda `lazy="raise"`, kerakli bog'lanish har so'rovda aniq yoziladi (`joinedload` / `selectinload`). Davomat bitta tranzaksiyada, bulk upsert bilan saqlanadi. Testlar so'rovlar sonini tekshiradi, shunda muammo qaytib kelmaydi.
 
@@ -272,7 +275,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - ~~O'qituvchi markazdagi barcha guruhlarni ko'radi, filial bo'yicha cheklov yo'q.~~ 1-bosqichda tuzatildi.
 - CI fayli (`.github/workflows/tests.yml`) yozildi, lekin GitHub'da hali ishlamagan: PR ochilganda yoki `main` ga push'da ishga tushadi.
 - ~~To'lovni bir vaqtda ikki marta bekor qilishdan himoya yo'q.~~ 1-bosqichda tuzatildi.
-- 3.4 dagi nomlar, `total` va jadval kamchiliklari (2-bosqich).
+- ~~3.4 dagi nomlar, `total` va jadval kamchiliklari.~~ 1- va 2-bosqichda tuzatildi.
 
 ### Bosqich 1 — ERD va pul yadrosi (kod tayyor)
 
@@ -306,24 +309,48 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 
 **Keyingi bosqichlarga qoldi:**
 
-- Darslar hali avtomatik yaratilmaydi: `POST /lessons` bilan qo'lda (2-bosqich).
-- `waitlist`, `lead_task` va o'quv rejasi (`curriculum`) jadvallari bor, endpointlari yo'q (2-bosqich).
-- Bir martalik dars xona va o'qituvchi to'qnashuviga tekshirilmaydi, faqat haftalik jadval va xona tekshiriladi (2-bosqich).
+- ~~Darslar hali avtomatik yaratilmaydi.~~ 2-bosqichda tuzatildi.
+- ~~`waitlist`, `lead_task` va o'quv rejasi (`curriculum`) jadvallarining endpointlari yo'q.~~ 2-bosqichda qo'shildi.
+- ~~Bir martalik dars xona va o'qituvchi to'qnashuviga tekshirilmaydi.~~ 2-bosqichda tuzatildi.
 - Parolni foydalanuvchi o'zi almashtira olmaydi, faqat `/admin` orqali (3-bosqich, kirish ekrani bilan).
 - Ish haqi qoidalari va vedomost saqlanadi, summani tizim hisoblamaydi (5-bosqich).
 - qtest bilan kirish: `users.qtest_user_id` ustuni tayyor, ulash Q2 ga bog'liq.
 
-### Bosqich 2 — API v1
+### Bosqich 2 — API v1 (kod tayyor)
 
-- [ ] Yagona uslub: ~~`/branches`, `/enrollments`, `PATCH`, `{items, total}`, `UUID` tur~~ (1-bosqichda tayyor), bir xil xato formati.
+- [x] Yagona uslub: `/branches`, `/enrollments`, `PATCH`, `{items, total}`, `UUID` tur (1-bosqichda tayyor), bir xil xato formati.
 - [x] Markaz va filial tokendan olinadi, so'rov ichidan emas (1-bosqichda tayyor).
-- [ ] ~~N+1 va `selectin` zanjiri tuzatiladi~~ (1-bosqichda: avtomatik yuklash taqiqlangan), so'rovlar soni testda tekshiriladi (3.5).
-- [ ] Dars generatsiyasi Celery'da: takrorlanmaydi, bayramlarni hisobga oladi.
-- [ ] To'qnashuv: xona **va** o'qituvchi. Ko'chirish, bekor qilish, o'rinbosar, bo'sh vaqt qidirish.
-- [ ] CRM: vazifalar, takroriy telefon, rad sababi, sinov darsi, lid → o'quvchi.
-- [ ] Guruhdan guruhga o'tkazish, kutish ro'yxati, guruhni yopish, dashboard endpointi (belgilanmagan darslar bilan).
+- [x] N+1 va `selectin` zanjiri tuzatildi (1-bosqichda: avtomatik yuklash taqiqlangan), so'rovlar soni testda tekshiriladi (3.5).
+- [x] Dars generatsiyasi Celery'da: takrorlanmaydi, bayramlarni hisobga oladi.
+- [x] To'qnashuv: xona **va** o'qituvchi. Ko'chirish, bekor qilish, o'rinbosar, bo'sh vaqt qidirish.
+- [x] CRM: vazifalar, takroriy telefon, rad sababi, sinov darsi, lid → o'quvchi. Kanban bitta so'rovda.
+- [x] Guruhdan guruhga o'tkazish, kutish ro'yxati, guruhni yopish, dashboard endpointi (belgilanmagan darslar bilan).
+- [x] O'quv rejasi (`/courses/{id}/topics`), kalendar (kun, hafta, oy), bayramlar.
 
-**Tayyor mezoni:** 3.5 dagi maqsadlar bajarilgan, OpenAPI'dan TypeScript mijoz xatosiz chiqadi.
+**Tayyor mezoni:** 3.5 dagi maqsadlar bajarilgan, OpenAPI'dan TypeScript mijoz xatosiz chiqadi. **Bajarildi:** `openapi-typescript` bilan 143 ta amal uchun mijoz chiqdi va `tsc --strict` dan xatosiz o'tdi.
+
+**Qanday ishlaydi:**
+
+- **Darslar 35 kun oldinga yaratiladi:** har kecha 00:10 da va jadval o'zgarganda darhol. Worker bir hafta ishlamay qolsa, o'tgan darslar ham tiklanadi. O'tilgan, ko'chirilgan va bekor qilingan darslarga tegilmaydi.
+- **Bayramda dars bekor bo'ladi, oylik narx o'zgarmaydi:** qolgan darslar shuncha qimmatlashadi (12 o'rniga 10 dars bo'lsa, har biri 600 000 / 10). Bayram o'chirilsa, darslar qaytadi.
+- **Ko'chirilgan dars o'z oyida hisoblanadi.** Fevral darsi martda o'tilsa ham, puli fevralga yoziladi.
+- **Bitta telefon raqamida bitta ochiq lid.** Ikkinchisi 409 va mavjud lidning `id` si bilan qaytadi. Ikkinchi farzand uchun `allow_duplicate` yuboriladi.
+- **Sinov darsi haqiqiy darsga bog'lanadi:** dars ko'chsa, vazifa vaqti ham ko'chadi. O'qituvchi davomat sahifasida mehmonning faqat ismini ko'radi.
+- **Guruhdan o'tkazishda** kelishilgan narx va chegirma o'quvchi bilan birga ketadi. Holati `left` emas, `transferred`: ketganlar soni buzilmaydi.
+- **Guruh faqat `/close` orqali yopiladi.** O'tib ketgan, lekin belgilanmagan darslar qoladi: ularni keyin ham belgilash mumkin.
+
+**Rejadan farqlar:**
+
+- Celery natijalarni saqlamaydi va Redis'ning 1-bazasida ishlaydi. Chiqarilgan tokenlar 0-bazada.
+- Dars sahifasi `GET /lessons/{id}` endi sinov darsiga keladiganlarni ham qaytaradi.
+
+**Keyingi bosqichlarga qoldi:**
+
+- Lid bosqichlarini markaz o'zi sozlaydigan endpoint yo'q: hamma markazda standart 6 ta bosqich (3-bosqich, sozlamalar ekrani bilan).
+- Lid sinov darsiga yozilganda bosqichi o'zi o'zgarmaydi, uni xodim suradi.
+- `campaign` jadvalining endpointi yo'q (4-bosqich, `?start=` va UTM bilan birga).
+- Joy bo'shaganda yoki dars ko'chganda xabar yuborilmaydi (4-bosqich).
+- Marketing roli darslarni ko'rmaydi, shuning uchun sinov darsini administrator yoki menejer belgilaydi. Kerak bo'lsa, rolga `groups.read` qo'shiladi.
 
 ### Bosqich 3 — Frontend MVP
 
