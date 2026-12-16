@@ -3,7 +3,15 @@ from datetime import date, datetime, time
 
 from pydantic import EmailStr, Field, field_validator, model_validator
 
-from apps.schemas import Input, Money, Output, PositiveMoney, Reference, partial
+from apps.schemas import (
+    Input,
+    Money,
+    NewPassword,
+    Output,
+    PositiveMoney,
+    Reference,
+    partial,
+)
 from apps.types import AttendanceStatus, PhoneNumber, SalaryKind, Weekday
 
 
@@ -22,7 +30,7 @@ class StaffInput(_Job):
     phone_number: PhoneNumber
     username: str | None = Field(default=None, min_length=2, max_length=50)
     email: EmailStr | None = None
-    password: str = Field(min_length=8, max_length=72)  # bcrypt reads 72 bytes
+    password: NewPassword
 
 
 class ExistingStaffInput(_Job):
@@ -37,6 +45,10 @@ class _StaffChanges(StaffInput):
 
 
 StaffUpdate = partial("StaffUpdate", _StaffChanges, exclude={"password"})
+
+
+class StaffPasswordInput(Input):
+    password: NewPassword
 
 
 class StaffRead(Output):

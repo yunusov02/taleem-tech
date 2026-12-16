@@ -1,5 +1,6 @@
 import os
 import urllib.parse
+import uuid
 
 from fastapi.security import OAuth2PasswordBearer
 from passlib.context import CryptContext
@@ -28,6 +29,10 @@ class Settings(BaseSettings):
     ADMIN_PASSWORD: str
 
     ALLOWED_HOSTS: list[str] = ["localhost", "127.0.0.1", "tizm.qtest.uz"]
+
+    # The centre whose leads are the applications from the landing page: the team of
+    # Tizm works in Tizm too. Empty: the form is closed.
+    APPLICATIONS_CENTRE_ID: uuid.UUID | None = None
 
     # Cookies are sent over HTTPS only. Browsers treat http://localhost as secure
     # too, so this rarely needs to be turned off in development.
@@ -67,7 +72,7 @@ class JWTSettings(BaseSettings):
 
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token", auto_error=False)
 
 
 settings = Settings()

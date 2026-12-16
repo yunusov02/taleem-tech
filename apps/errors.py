@@ -36,6 +36,13 @@ class ErrorCode(str, Enum):
     BAD_REQUEST = "bad_request", 400, "Bad request"
     UNAUTHORIZED = "unauthorized", 401, "Could not validate credentials"
     WRONG_PASSWORD = "wrong_password", 401, "Incorrect username or password"
+    CSRF = "csrf", 403, "The CSRF token is missing or wrong"
+    TOO_MANY_ATTEMPTS = "too_many_attempts", 429, "Too many attempts, try again later"
+    WRONG_CURRENT_PASSWORD = (
+        "wrong_current_password",
+        400,
+        "The current password is wrong",
+    )
     FORBIDDEN = "forbidden", 403, "You are not allowed to do this"
     NOT_FOUND = "not_found", 404, "{resource} not found"
     METHOD_NOT_ALLOWED = "method_not_allowed", 405, "Method not allowed"
@@ -153,6 +160,13 @@ class ErrorCode(str, Enum):
 
     # --- leads ---
     LOST_REASON_REQUIRED = "lost_reason_required", 400, "Say why the lead is lost"
+    STAGE_IN_USE = "stage_in_use", 409, "There are leads in the stage {name}"
+    STAGES_INCOMPLETE = (
+        "stages_incomplete",
+        400,
+        "The first stage must be open; a stage of success and of loss are needed",
+    )
+    APPLICATIONS_CLOSED = "applications_closed", 503, "Applications are not accepted"
     LEAD_EXISTS = (
         "lead_exists",
         409,

@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Any
 
 from pydantic import ValidationError
@@ -106,4 +107,5 @@ class UserAdmin(ModelView, model=User):
         password = data.pop("password_hash", None)
         if password:
             data["password_hash"] = hash_password(password)
+            data["password_changed_at"] = datetime.now(timezone.utc)
         data["username"] = data.get("username") or None

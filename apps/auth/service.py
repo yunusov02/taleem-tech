@@ -1,15 +1,24 @@
 import uuid
+from datetime import timedelta
 
 from pydantic import TypeAdapter, ValidationError
 from sqlalchemy import or_
 from sqlmodel import select
+from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
 from apps.auth.models import Membership
-from apps.auth.schemas import MembershipSummary
-from apps.auth.security import create_token, verify_password
-from apps.auth.tenancy import membership_query
-from apps.db.session import AsyncSessionLocal, SessionDependency
+from apps.auth.schemas import MembershipSummary, PasswordInput
+from apps.auth.security import (
+    create_token,
+    password_version,
+    set_password,
+    verify_password,
+)
+from apps.auth.tenancy import Tenant, membership_query
+from apps.crud import save
+from apps.db.redis import RedisError, attempts, count_attempt
+from apps.db.session import AsyncSessionLocal
 from apps.errors import ApiError, ErrorCode, not_found
 from apps.schemas import Reference
 from apps.types import PhoneNumber
@@ -18,9 +27,36 @@ from apps.users.models import User
 _phone = TypeAdapter(PhoneNumber)
 
 
-async def authenticate(
-    session: SessionDependency, login: str, password: str
-) -> User | None:
+async def log_in(
+    session: AsyncSession, address: str, login: str, password: str
+) -> User:
+    """Guessing is slowed down: for one account, for one address, and together.
+
+    An address may be a whole centre, so it gets more attempts than one person.
+    """
+    login = login.strip()
+    limits = {
+        f"login:{address}:{login}": 10,
+        f"login:{login}": 50,
+        f"login:{address}": 100,
+    }
+    try:
+        for name, limit in limits.items():
+            if await attempts(name) >= limit:
+                raise ApiError(ErrorCode.TOO_MANY_ATTEMPTS)
+        user = await authenticate(session, login, password)
+        if user is None:
+            for name in limits:
+                await count_attempt(name, 15 * 60)
+            raise ApiError(
+                ErrorCode.WRONG_PASSWORD, headers={"WWW-Authenticate": "Bearer"}
+            )
+    except RedisError as error:
+        raise ApiError(ErrorCode.SESSION_STORE_DOWN) from error
+    return user
+
+
+async def authenticate(session: AsyncSession, login: str, password: str) -> User | None:
     """Find a person by username or phone number. None: wrong credentials."""
     conditions = [User.username == login]
     try:
@@ -58,12 +94,13 @@ async def memberships(user_id: uuid.UUID) -> list[MembershipSummary]:
 
 
 async def issue_token(
-    user_id: uuid.UUID,
+    user: User,
     membership_id: uuid.UUID | None = None,
     role_id: uuid.UUID | None = None,
+    expires_in: timedelta | None = None,
 ) -> str:
     """A token for one membership, the oldest one by default."""
-    available = await memberships(user_id)
+    available = await memberships(user.id)
     if not available:
         raise ApiError(ErrorCode.NO_ACTIVE_CENTRE)
 
@@ -78,8 +115,19 @@ async def issue_token(
     return create_token(
         "api",
         {
-            "sub": str(user_id),
+            "sub": str(user.id),
+            "password": password_version(user),
             "membership": str(chosen.membership_id),
             "role": str(role_id) if role_id else None,
         },
+        expires_in,
     )
+
+
+async def change_password(tenant: Tenant, data: PasswordInput) -> None:
+    """Every other session of this person ends."""
+    user = tenant.user
+    if not await verify_password(data.current, user.password_hash):
+        raise ApiError(ErrorCode.WRONG_CURRENT_PASSWORD)
+    set_password(user, data.new)
+    await save(tenant.session, user)

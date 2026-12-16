@@ -8,7 +8,11 @@ from apps.routes import API_PREFIX
 from main import app
 
 # The only endpoints that work without a token. Adding one here is a decision.
-PUBLIC = {("POST", "/auth/token")}
+PUBLIC = {
+    ("POST", "/auth/token"),
+    ("POST", "/auth/session"),
+    ("POST", "/applications"),
+}
 
 ROUTES = [
     route

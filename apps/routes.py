@@ -16,6 +16,7 @@ from apps.group.routes import group_times, groups, timetable, waitlist_entries
 from apps.hr.routes import salary_rules, staff, staff_attendance
 from apps.lessons.routes import holidays
 from apps.lessons.routes import router as lessons
+from apps.marketing.applications import router as applications
 from apps.marketing.routes import lead_stages, lead_tasks, leads
 from apps.payments.routes import ledger, payments
 from apps.room.routes import router as rooms
@@ -26,6 +27,7 @@ API_PREFIX = "/api/v1"
 # Endpoints without a token. tests/routes.py lists every one of them.
 public_api_router = APIRouter(prefix=API_PREFIX)
 public_api_router.include_router(public_auth, prefix="/auth", tags=["Auth"])
+public_api_router.include_router(applications, prefix="/applications", tags=["Landing"])
 
 # Everything else requires a valid token, including endpoints added later.
 api_router = APIRouter(prefix=API_PREFIX, dependencies=[Depends(get_tenant)])

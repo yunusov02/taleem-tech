@@ -15,9 +15,15 @@ from apps.course.models import Course
 from apps.crud import apply, one_at_a_time, save
 from apps.enrollment.schemas import EnrollmentInput
 from apps.enrollment.service import enroll
-from apps.errors import ApiError, ErrorCode
+from apps.errors import ApiError, ErrorCode, not_found
 from apps.marketing.models import Campaign, Lead, LeadStage, LeadStageChange
-from apps.marketing.schemas import ConvertInput, LeadInput, LeadUpdate, MoveInput
+from apps.marketing.schemas import (
+    ConvertInput,
+    LeadInput,
+    LeadUpdate,
+    MoveInput,
+    StagesInput,
+)
 from apps.student.models import Guardian, Student, StudentGuardian
 from apps.student.service import create_student
 from apps.types import CustomFieldEntity, LeadStageKind
@@ -33,6 +39,30 @@ WITH_DETAILS = (
 async def get_stages(tenant: Tenant) -> list[LeadStage]:
     statement = select(LeadStage).order_by(LeadStage.position, LeadStage.created_at)
     return (await tenant.session.exec(statement)).all()
+
+
+async def set_stages(tenant: Tenant, data: StagesInput) -> None:
+    """The whole board from left to right. Stages that are not listed are removed."""
+    await one_at_a_time(tenant.session, "lead stages")
+    old = {stage.id: stage for stage in await get_stages(tenant)}
+    new = []
+    for position, item in enumerate(data.stages):
+        if item.id is None:
+            stage = LeadStage(name=item.name, kind=item.kind, position=position)
+            tenant.session.add(stage)
+        elif (stage := old.pop(item.id, None)) is None:
+            raise not_found("LeadStage")
+        stage.name, stage.position = item.name, position
+        new.append(stage)
+    kinds = [stage.kind for stage in new]
+    if kinds[0] is not LeadStageKind.OPEN or set(kinds) != set(LeadStageKind):
+        raise ApiError(ErrorCode.STAGES_INCOMPLETE)
+    for stage in old.values():
+        here = select(Lead.id).where(Lead.stage_id == stage.id)
+        if (await tenant.session.exec(here.limit(1))).first():
+            raise ApiError(ErrorCode.STAGE_IN_USE, name=stage.name)
+        stage.deleted_at = clock.now()
+    await save(tenant.session)
 
 
 async def _check_references(tenant: Tenant, data: LeadInput | LeadUpdate) -> None:

@@ -22,6 +22,7 @@ from apps.hr.schemas import (
     StaffAttendanceInput,
     StaffAttendanceRead,
     StaffInput,
+    StaffPasswordInput,
     StaffRead,
     StaffUpdate,
     WorkHoursInput,
@@ -113,6 +114,18 @@ async def add_existing_account(data: ExistingStaffInput, tenant: TenantDependenc
 @staff.get("/{staff_id}", response_model=StaffRead, dependencies=[READ])
 async def get_staff(member: OwnedStaff, tenant: TenantDependency):
     return await service.get_detail(tenant, member.id)
+
+
+@staff.put(
+    "/{staff_id}/password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[ACCOUNTS],
+)
+async def reset_password(
+    member: DetailedStaff, data: StaffPasswordInput, tenant: TenantDependency
+) -> None:
+    """A new password for somebody who forgot theirs. It ends their sessions."""
+    await service.reset_password(tenant, member, data.password)
 
 
 @staff.patch("/{staff_id}", response_model=StaffRead, dependencies=[ACCOUNTS])

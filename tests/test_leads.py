@@ -1,11 +1,13 @@
 """CRM: tasks, trial lessons, one lead per phone number, from a lead to a student."""
 
+import uuid
 from datetime import date
 
 import pytest
 from sqlmodel import func, select
 
 from apps.marketing.models import Lead
+from apps.settings import settings
 from apps.student.models import Student
 from apps.types import RoleCode
 from apps.worker import plan_all
@@ -283,3 +285,49 @@ async def test_board(office, own, travel):
     await office.call("DELETE", f"/leads/{lead['id']}")
     board = await office.call("GET", "/leads/board")
     assert board[2]["total"] == 0
+
+
+# --- stages of the board --------------------------------------------------
+
+
+async def test_centre_arranges_its_board(office, own):
+    stages = await office.call("GET", "/lead-stages")
+    short = [{"id": s["id"], "name": s["name"]} for s in stages]
+    short[1]["name"] = "Qo'ng'iroq qilindi"
+    body = [short[1], short[0], {"name": "Shartnoma"}, short[4], short[5]]
+    new = await office.call("PUT", "/lead-stages", {"stages": body})
+    assert [s["name"] for s in new] == [
+        "Qo'ng'iroq qilindi",
+        "Yangi",
+        "Shartnoma",
+        "O'quvchi bo'ldi",
+        "Yo'qotildi",
+    ]
+    assert [s["kind"] for s in new[-2:]] == ["won", "lost"]  # as they were
+
+    for wrong, code in (
+        ([short[0], short[1], short[4]], "stages_incomplete"),  # nowhere to lose
+        ([short[4], short[0], short[5]], "stages_incomplete"),  # starts with success
+        ([short[1], short[4], short[5]], "stage_in_use"),  # the lead is there
+    ):
+        error = await office.call("PUT", "/lead-stages", {"stages": wrong}, (400, 409))
+        assert error["code"] == code
+    assert len(await office.call("GET", "/lead-stages")) == 5
+
+
+# --- the landing page -----------------------------------------------------
+
+
+async def test_application_becomes_a_lead(anonymous, office, own, monkeypatch):
+    body = {"name": "Nodira", "phone_number": "935550011", "centre_name": "Bilim"}
+    assert (await anonymous.post("/applications", json=body)).status_code == 503
+    centre = uuid.UUID(own.centre_id)
+    monkeypatch.setattr(settings, "APPLICATIONS_CENTRE_ID", centre)
+    robot = {**body, "website": "http://spam"}
+    for sent in (robot, body, body):
+        assert (await anonymous.post("/applications", json=sent)).status_code == 204
+    rows = (await office.call("GET", "/leads?source=website"))["items"]
+    assert [(r["name"], r["notes"]) for r in rows] == [("Nodira", "Bilim")] * 2
+    for _ in range(2):
+        await anonymous.post("/applications", json=body)
+    assert (await anonymous.post("/applications", json=body)).status_code == 429

@@ -10,6 +10,7 @@ from pydantic import (
     ConfigDict,
     Field,
     PlainSerializer,
+    StringConstraints,
     create_model,
     field_validator,
 )
@@ -30,6 +31,13 @@ Money = Annotated[
 ]
 Price = Annotated[Decimal, Field(ge=0, max_digits=14, decimal_places=2)]
 PositiveMoney = Annotated[Decimal, Field(gt=0, max_digits=14, decimal_places=2)]
+
+
+# Taken literally: a space at the end belongs to the password.
+Password = Annotated[str, StringConstraints(strip_whitespace=False, max_length=200)]
+NewPassword = Annotated[
+    str, StringConstraints(strip_whitespace=False, min_length=8, max_length=72)
+]  # bcrypt reads 72 bytes
 
 
 class Input(BaseModel):

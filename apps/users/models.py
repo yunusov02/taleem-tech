@@ -18,6 +18,8 @@ class User(Table, SoftDelete, table=True):
 
     # Empty for people who only log in through qtest.
     password_hash: str | None = Field(default=None)
+    # A new password ends every session that was opened with the old one.
+    password_changed_at: datetime | None = Field(default=None, sa_type=TIMESTAMP)
     qtest_user_id: str | None = Field(default=None, max_length=64, unique=True)
 
     is_active: bool = Field(default=True, nullable=False)

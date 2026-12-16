@@ -1,13 +1,23 @@
 import uuid
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from apps.schemas import Input, Output, Reference
+from apps.schemas import Input, NewPassword, Output, Password, Reference
 
 
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class LoginInput(Input):
+    login: str = Field(min_length=1, max_length=100)  # username or phone number
+    password: Password
+
+
+class PasswordInput(Input):
+    current: Password
+    new: NewPassword
 
 
 class SwitchInput(Input):
@@ -41,3 +51,5 @@ class Me(BaseModel):
     branch_ids: list[uuid.UUID] | None  # empty value: every branch
     own_groups_only: bool
     memberships: list[MembershipSummary]
+    # Goes into the X-CSRF-Token header of every request that changes something.
+    csrf_token: str

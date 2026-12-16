@@ -19,5 +19,17 @@ async def revoke_token(jti: str, expires_at: int) -> None:
         await token_blocklist.set(_key(jti), "", ex=remaining)
 
 
+async def count_attempt(name: str, seconds: int) -> None:
+    """Remember something that may not happen too often."""
+    async with token_blocklist.pipeline() as pipe:
+        pipe.incr(f"attempts:{name}")
+        pipe.expire(f"attempts:{name}", seconds, nx=True)
+        await pipe.execute()
+
+
+async def attempts(name: str) -> int:
+    return int(await token_blocklist.get(f"attempts:{name}") or 0)
+
+
 async def is_token_revoked(jti: str) -> bool:
     return bool(await token_blocklist.exists(_key(jti)))

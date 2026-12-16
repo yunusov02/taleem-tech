@@ -10,6 +10,7 @@ from jwt.exceptions import InvalidTokenError
 from apps.db.redis import RedisError, is_token_revoked, revoke_token
 from apps.errors import ApiError, ErrorCode
 from apps.settings import jwt_settings, pwd_context
+from apps.users.models import User
 
 
 def hash_password(password: str) -> str:
@@ -25,6 +26,17 @@ async def verify_password(password: str, password_hash: str | None) -> bool:
         await run_in_threadpool(pwd_context.dummy_verify)
         return False
     return await run_in_threadpool(pwd_context.verify, password, password_hash)
+
+
+def set_password(user: User, password: str) -> None:
+    user.password_hash = hash_password(password)
+    user.password_changed_at = datetime.now(timezone.utc)
+
+
+def password_version(user: User) -> str | None:
+    """Goes into the token: after a change it no longer matches."""
+    changed_at = user.password_changed_at
+    return changed_at.astimezone(timezone.utc).isoformat() if changed_at else None
 
 
 def create_token(kind: str, data: dict, expires_in: timedelta | None = None) -> str:

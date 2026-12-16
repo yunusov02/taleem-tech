@@ -23,6 +23,7 @@ os.environ.update(
     REDIS_HOST="localhost",
     REDIS_PORT="6379",
     SECRET_KEY="test-secret-key-that-is-long-enough-for-hs256",
+    COOKIE_SECURE="true",
     ADMIN_USERNAME="platform-admin",
     ADMIN_PASSWORD="platform-admin-password",
 )

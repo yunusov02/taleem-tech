@@ -22,6 +22,26 @@ class StageRead(Output):
     kind: LeadStageKind
 
 
+class StageInput(Input):
+    id: uuid.UUID | None = None  # left out: a new stage
+    name: str = Field(min_length=1, max_length=50)
+    kind: LeadStageKind = LeadStageKind.OPEN  # of an existing stage it stays
+
+
+class StagesInput(Input):
+    stages: list[StageInput] = Field(min_length=3, max_length=20)
+
+
+class ApplicationInput(Input):
+    """From the landing page."""
+
+    name: str = Field(min_length=2, max_length=100)
+    phone_number: PhoneNumber
+    centre_name: str = Field(min_length=2, max_length=100)
+    comment: str | None = Field(default=None, max_length=1000)
+    website: str = ""  # people do not see this field, robots fill it in
+
+
 class LeadInput(Input):
     name: str | None = Field(default=None, max_length=200)
     phone_number: PhoneNumber

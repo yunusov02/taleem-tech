@@ -1,14 +1,28 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from apps.auth import service
-from apps.auth.schemas import CurrentUser, Me, SwitchInput, Token
+from apps.auth.schemas import (
+    CurrentUser,
+    LoginInput,
+    Me,
+    PasswordInput,
+    SwitchInput,
+    Token,
+)
 from apps.auth.security import revoke
-from apps.auth.tenancy import EVERYBODY, TenantDependency, TokenDependency
+from apps.auth.session import (
+    COOKIE,
+    LIFETIME,
+    TokenDependency,
+    clear_cookie,
+    csrf_token,
+    set_cookie,
+)
+from apps.auth.tenancy import EVERYBODY, TenantDependency
 from apps.db.session import SessionDependency
-from apps.errors import ApiError, ErrorCode
 from apps.schemas import Reference
 
 # Works without a token. Everything else in the API requires one (apps/routes.py).
@@ -16,15 +30,71 @@ public_router = APIRouter()
 router = APIRouter(dependencies=[EVERYBODY])
 
 
+Form = Annotated[OAuth2PasswordRequestForm, Depends()]
+
+
+def _address(request: Request) -> str:
+    return request.client.host if request.client else ""
+
+
+# --- the browser: the token is in a cookie --------------------------------
+
+
+@public_router.post("/session", status_code=status.HTTP_204_NO_CONTENT)
+async def open_session(
+    data: LoginInput, request: Request, response: Response, session: SessionDependency
+) -> None:
+    """Log in with a username or a phone number. `GET /auth/me` says who it is."""
+    user = await service.log_in(session, _address(request), data.login, data.password)
+    set_cookie(response, await service.issue_token(user, expires_in=LIFETIME))
+    await session.commit()
+
+
+@router.put("/session", status_code=status.HTTP_204_NO_CONTENT)
+async def change_session(
+    data: SwitchInput,
+    response: Response,
+    token: TokenDependency,
+    tenant: TenantDependency,
+) -> None:
+    """Go on in another centre, or in one of the roles of the same centre."""
+    new = await service.issue_token(
+        tenant.user, data.membership_id, data.role_id, LIFETIME
+    )
+    await revoke(token)
+    set_cookie(response, new)
+
+
+@router.delete("/session", status_code=status.HTTP_204_NO_CONTENT)
+async def close_session(response: Response, token: TokenDependency) -> None:
+    await revoke(token)
+    clear_cookie(response)
+
+
+@router.put("/password", status_code=status.HTTP_204_NO_CONTENT)
+async def change_password(
+    data: PasswordInput,
+    request: Request,
+    response: Response,
+    tenant: TenantDependency,
+) -> None:
+    """This browser stays logged in, all other sessions of the person end."""
+    await service.change_password(tenant, data)
+    if COOKIE in request.cookies:
+        new = await service.issue_token(tenant.user, tenant.id, expires_in=LIFETIME)
+        set_cookie(response, new)
+
+
+# --- other clients: the token is in the Authorization header --------------
+
+
 @public_router.post("/token")
-async def log_in(
-    form: Annotated[OAuth2PasswordRequestForm, Depends()], session: SessionDependency
-) -> Token:
+async def log_in(form: Form, request: Request, session: SessionDependency) -> Token:
     """`username` is a username or a phone number."""
-    user = await service.authenticate(session, form.username, form.password)
-    if user is None:
-        raise ApiError(ErrorCode.WRONG_PASSWORD, headers={"WWW-Authenticate": "Bearer"})
-    token = await service.issue_token(user.id)
+    user = await service.log_in(
+        session, _address(request), form.username, form.password
+    )
+    token = await service.issue_token(user)
     await session.commit()
     return Token(access_token=token)
 
@@ -32,7 +102,7 @@ async def log_in(
 @router.post("/switch")
 async def switch(data: SwitchInput, tenant: TenantDependency) -> Token:
     """A token for another centre, or for one of the roles in the same centre."""
-    token = await service.issue_token(tenant.user.id, data.membership_id, data.role_id)
+    token = await service.issue_token(tenant.user, data.membership_id, data.role_id)
     return Token(access_token=token)
 
 
@@ -43,7 +113,7 @@ async def log_out(token: TokenDependency) -> None:
 
 
 @router.get("/me")
-async def me(tenant: TenantDependency) -> Me:
+async def me(token: TokenDependency, tenant: TenantDependency) -> Me:
     return Me(
         user=CurrentUser.model_validate(tenant.user),
         membership_id=tenant.id,
@@ -53,4 +123,5 @@ async def me(tenant: TenantDependency) -> Me:
         branch_ids=None if tenant.branch_ids is None else sorted(tenant.branch_ids),
         own_groups_only=tenant.own_groups_only,
         memberships=await service.memberships(tenant.user.id),
+        csrf_token=csrf_token(token),
     )

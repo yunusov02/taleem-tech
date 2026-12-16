@@ -8,7 +8,7 @@ from apps import clock
 from apps.audit.recorder import record
 from apps.auth.models import Membership, MembershipBranch, MembershipRole, Role
 from apps.auth.permissions import SENSITIVE
-from apps.auth.security import hash_password
+from apps.auth.security import hash_password, set_password
 from apps.auth.tenancy import Tenant
 from apps.branch.models import Branch
 from apps.crud import save
@@ -209,6 +209,22 @@ async def update_staff(tenant: Tenant, member: Membership, data: StaffUpdate) ->
     if "branch_ids" in sent:
         await _set_branches(tenant, member, data.branch_ids)
     await save(tenant.session, member)
+
+
+async def reset_password(tenant: Tenant, member: Membership, password: str) -> None:
+    """For somebody who has forgotten it. Your own is changed in /auth/password.
+
+    A person who also works in another centre would lose that account as well, so
+    only they themselves can change it.
+    """
+    if member.id == tenant.id:
+        raise ApiError(ErrorCode.OWN_JOB)
+    _check_power(tenant, member.roles)
+    if await _works_elsewhere(tenant, member.user_id):
+        raise ApiError(ErrorCode.WORKS_ELSEWHERE)
+    set_password(member.user, password)
+    record(tenant.session, member, AuditAction.UPDATE, {}, {"password": "***"})
+    await save(tenant.session, member.user)
 
 
 async def delete_staff(tenant: Tenant, member: Membership) -> None:

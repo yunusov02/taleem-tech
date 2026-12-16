@@ -21,6 +21,7 @@ from apps.marketing.schemas import (
     SamePhone,
     StageChangeRead,
     StageRead,
+    StagesInput,
     TaskInput,
     TaskRead,
     TaskUpdate,
@@ -64,6 +65,15 @@ def _lead_filters(
 
 
 LeadFilters = Annotated[list, Depends(_lead_filters)]
+
+
+@lead_stages.put(
+    "", response_model=list[StageRead], dependencies=[can(Permission.SETTINGS_MANAGE)]
+)
+async def set_stages(data: StagesInput, tenant: TenantDependency):
+    """The whole board in the new order. Only an empty stage can be removed."""
+    await service.set_stages(tenant, data)
+    return await service.get_stages(tenant)
 
 
 @leads.get("", response_model=Page[LeadRead], dependencies=[READ])

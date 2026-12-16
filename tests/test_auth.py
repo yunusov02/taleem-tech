@@ -3,6 +3,7 @@
 import uuid
 from datetime import timedelta
 
+import httpx
 import pytest
 from sqlmodel import select
 
@@ -12,6 +13,7 @@ from apps.auth.security import create_token
 from apps.auth.tenancy import PermissionCheck
 from apps.types import RoleCode
 from apps.users.models import User
+from main import app
 from tests import routes
 
 
@@ -138,6 +140,119 @@ async def test_one_person_with_two_roles(ceo, own, anonymous, log_in):
     assert (await both.post("/auth/switch", json=body)).status_code == 404
 
 
+# --- the browser ----------------------------------------------------------
+
+
+@pytest.fixture
+async def browser(own):
+    """Keeps cookies, like a real one. Cookies marked Secure need https."""
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="https://localhost/api/v1"
+    ) as client:
+        body = {"login": "own-ceo", "password": "password"}
+        assert (await client.post("/auth/session", json=body)).status_code == 204
+        yield client
+
+
+async def csrf(client) -> dict:
+    return {"X-CSRF-Token": (await client.get("/auth/me")).json()["csrf_token"]}
+
+
+async def test_cookie_is_out_of_reach_of_scripts(anonymous, own):
+    body = {"login": "+998901000000", "password": "password"}
+    response = await anonymous.post("/auth/session", json=body)
+    cookie = response.headers["set-cookie"]
+    assert {"HttpOnly", "Secure", "SameSite=strict"} <= set(cookie.split("; "))
+    assert response.content == b""
+
+
+async def test_changes_need_the_csrf_token(browser, own):
+    assert (await browser.get("/students")).status_code == 200
+    path, body = f"/rooms/{own.ids['room_id']}", {"name": "Changed"}
+    for headers in ({}, {"X-CSRF-Token": "guess"}):
+        response = await browser.patch(path, json=body, headers=headers)
+        assert (response.status_code, response.json()["code"]) == (403, "csrf")
+    headers = await csrf(browser)
+    assert (await browser.patch(path, json=body, headers=headers)).status_code == 200
+
+
+async def test_csrf_token_of_another_session_is_useless(browser, own, log_in):
+    other = await csrf(await log_in(own))
+    path = f"/rooms/{own.ids['room_id']}"
+    response = await browser.patch(path, json={"name": "X"}, headers=other)
+    assert response.status_code == 403
+
+
+async def test_browser_logs_out_and_switches(browser, own):
+    me = (await browser.get("/auth/me")).json()
+    old = browser.cookies["tizm_session"]
+    body = {"membership_id": me["membership_id"], "role_id": me["roles"][0]["id"]}
+    headers = await csrf(browser)
+    response = await browser.put("/auth/session", json=body, headers=headers)
+    assert response.status_code == 204
+    assert browser.cookies["tizm_session"] != old
+    headers = await csrf(browser)
+    assert (await browser.delete("/auth/session", headers=headers)).status_code == 204
+    assert "tizm_session" not in browser.cookies
+    assert (await browser.get("/auth/me")).status_code == 401
+
+
+# --- passwords ------------------------------------------------------------
+
+
+async def test_new_password_ends_other_sessions(browser, own, log_in, anonymous):
+    other = await log_in(own)
+    body = {"current": "wrong", "new": "new password "}
+    headers = await csrf(browser)
+    response = await browser.put("/auth/password", json=body, headers=headers)
+    assert (response.status_code, response.json()["code"]) == (
+        400,
+        "wrong_current_password",
+    )
+    body["current"] = "password"
+    response = await browser.put("/auth/password", json=body, headers=headers)
+    assert response.status_code == 204, response.text
+    assert (await browser.get("/auth/me")).status_code == 200
+    assert (await other.get("/auth/me")).status_code == 401
+    for password, status in (
+        ("password", 401),
+        ("new password", 401),  # the space at the end counts
+        ("new password ", 204),
+    ):
+        body = {"login": "own-ceo", "password": password}
+        response = await anonymous.post("/auth/session", json=body)
+        assert response.status_code == status, password
+
+
+async def test_forgotten_password_of_a_colleague(ceo, own, log_in, anonymous):
+    teacher = await log_in(own, RoleCode.TEACHER)
+    path = f"/staff/{own.staff[RoleCode.TEACHER]}/password"
+    body = {"password": "something new"}
+    assert (await teacher.put(path, json=body)).status_code == 403
+    assert (await ceo.put(path, json={"password": "short"})).status_code == 422
+    assert (await ceo.put(path, json=body)).status_code == 204
+    assert (await teacher.get("/auth/me")).status_code == 401
+    login = {"login": "own-teacher", "password": "something new"}
+    assert (await anonymous.post("/auth/session", json=login)).status_code == 204
+
+    hr = await log_in(own, RoleCode.HR)
+    director = f"/staff/{own.staff[RoleCode.CEO]}/password"
+    assert (await hr.put(director, json=body)).status_code == 403
+    log = await ceo.get("/audit-log", params={"limit": 100})
+    assert "$2b$" not in log.text  # no hash, not even in the log
+
+
+async def test_guessing_is_slowed_down(anonymous, own):
+    body = {"login": "own-ceo", "password": "wrong"}
+    for _ in range(10):
+        assert (await anonymous.post("/auth/session", json=body)).status_code == 401
+    body["password"] = "password"
+    response = await anonymous.post("/auth/session", json=body)
+    assert (response.status_code, response.json()["code"]) == (429, "too_many_attempts")
+    other = {"login": "own-hr", "password": "password"}  # colleagues are not punished
+    assert (await anonymous.post("/auth/session", json=other)).status_code == 204
+
+
 # --- roles ----------------------------------------------------------------
 
 
@@ -155,7 +270,7 @@ async def test_role_matrix(own, log_in, role):
         ]
         for method in route.methods:
             path = route.path.removeprefix(routes.API_PREFIX)
-            if path in ("/auth/token", "/auth/logout"):
+            if path in ("/auth/token", "/auth/logout", "/auth/session"):
                 continue
             url = routes.fill_with(path.replace("{day}", "2026-12-01"), uuid.uuid4())
             status = (await client.request(method, url)).status_code

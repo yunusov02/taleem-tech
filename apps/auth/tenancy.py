@@ -19,7 +19,8 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from apps import clock
 from apps.auth.models import Membership, MembershipBranch, MembershipRole, Role
 from apps.auth.permissions import Permission
-from apps.auth.security import read_token
+from apps.auth.security import password_version, read_token
+from apps.auth.session import TokenDependency
 from apps.branch.models import Branch
 from apps.centre.models import Centre
 from apps.db.session import Scope, SessionDependency, enter_centre
@@ -31,12 +32,10 @@ from apps.lessons.models import Lesson
 from apps.marketing.models import Lead, LeadTask
 from apps.payments.models import LedgerEntry, Payment
 from apps.room.models import Room
-from apps.settings import oauth2_scheme
 from apps.student.models import Student
 from apps.users.models import User
 
 Model = TypeVar("Model", bound=SQLModel)
-TokenDependency = Annotated[str, Depends(oauth2_scheme)]
 
 # Where a table says which branch or which group a row belongs to.
 BRANCH_COLUMN: dict[type[SQLModel], Any] = {
@@ -278,7 +277,7 @@ async def get_tenant(token: TokenDependency, session: SessionDependency) -> Tena
     if membership_id is not None:
         role_id = _as_uuid(payload.get("role"))
         tenant = await load_tenant(session, membership_id, role_id)
-    if tenant is None:
+    if tenant is None or payload.get("password") != password_version(tenant.user):
         raise ApiError(ErrorCode.UNAUTHORIZED, headers={"WWW-Authenticate": "Bearer"})
     return tenant
 
