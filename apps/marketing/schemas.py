@@ -27,9 +27,9 @@ class LeadReadSchema(LeadBaseSchema):
 
 
 class LeadCreateSchema(LeadBaseSchema):
-    author_id: uuid.UUID
+    author_id: uuid.UUID | None = None  # set by the server to the current user
     branch_id: uuid.UUID
-    course_id: uuid.UUID
+    course_id: uuid.UUID | None = None
 
 
 

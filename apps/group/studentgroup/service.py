@@ -132,14 +132,11 @@ class StudentGroupService(
         cls,
         studentgroup_id: str,
         session: SessionDependency
-    ):
+    ) -> bool:
         
         studentgroup = await cls.get_by_id(studentgroup_id, session)
         if not studentgroup:
             raise ResourceNotFound("StudentGroup")
-        
-        print(studentgroup.student_id)
-        print(studentgroup.group_id)
         
         discount = await DiscountStudentGroupService.get_discount_student_and_group(
             studentgroup.student_id,
@@ -153,6 +150,8 @@ class StudentGroupService(
         custom_delete(studentgroup)
         session.add(studentgroup)
         await session.commit()
+
+        return True
 
 
 class DiscountStudentGroupService(

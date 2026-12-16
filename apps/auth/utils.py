@@ -1,17 +1,17 @@
-from fastapi.responses import RedirectResponse
-from jose import JWTError
-import jwt
 import uuid
-from jwt.exceptions import InvalidTokenError, ExpiredSignatureError
-from fastapi import Depends, HTTPException, Path, Request, status
-from typing import Annotated
 from datetime import datetime, timedelta, timezone
-from apps.settings import settings, jwt_settings, pwd_context, oauth2_scheme
+from typing import Annotated
 
-from apps.dependencies import SessionDependency
-from apps.users.schemas import UserReadSchema
-from apps.users.service import UserService
+import jwt
+from fastapi import Depends, HTTPException, Request, status
+from fastapi.responses import RedirectResponse
+from jwt.exceptions import InvalidTokenError
+
+from apps.db.redis import RedisError, is_token_revoked, revoke_token
+from apps.dependencies import OAuth2PasswordBearerDependency, SessionDependency
+from apps.settings import jwt_settings, pwd_context
 from apps.users.models import Users
+from apps.users.service import UserService
 
 
 def get_password_hash(password: str) -> str:
@@ -24,110 +24,113 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return pwd_context.verify(plain_password, hashed_password)
 
 
-async def authenticate_user(session: SessionDependency, username: str, password: str):
+async def authenticate_user(
+    session: SessionDependency, username: str, password: str
+) -> Users | None:
+    """The user, or None if the credentials are wrong or the account is disabled."""
     user = await UserService.get_user_by_username(username, session)
 
-    if user is None:
-        return False
+    if user is None or not user.is_active:
+        return None
 
-    if not verify_password(plain_password=password, hashed_password=user.password_hash):
-        return False
+    if not verify_password(password, user.password_hash):
+        return None
 
-    return True
+    return user
 
 
-def create_access_token(data: dict, expires_delta: timedelta | None = None):
-    to_encode = data.copy()
-
-    if expires_delta:
-        expire = datetime.now(timezone.utc) + expires_delta
-    else:
-        expire = datetime.now(timezone.utc) + timedelta(minutes=15)
-
-    to_encode.update({"exp": expire})
-
-    encoded_jwt = jwt.encode(
-        to_encode, jwt_settings.SECRET_KEY, algorithm=jwt_settings.ALGORITHM
+def create_access_token(data: dict, expires_delta: timedelta = timedelta(minutes=15)):
+    payload = {
+        **data,
+        "jti": str(uuid.uuid4()),  # lets a single session be revoked on logout
+        "exp": datetime.now(timezone.utc) + expires_delta,
+    }
+    return jwt.encode(
+        payload, jwt_settings.SECRET_KEY, algorithm=jwt_settings.ALGORITHM
     )
 
-    return encoded_jwt
 
-def decode_access_token(token: str):
+def decode_access_token(token: str) -> dict | None:
+    """The payload, or None if the token is malformed, tampered with or expired."""
     try:
-        return jwt.decode(token, jwt_settings.SECRET_KEY, algorithms=[jwt_settings.ALGORITHM])
-    except JWTError:
+        return jwt.decode(
+            token,
+            jwt_settings.SECRET_KEY,
+            algorithms=[jwt_settings.ALGORITHM],
+            options={"require": ["exp", "jti"]},
+        )
+    except InvalidTokenError:
         return None
 
 
+async def read_access_token(token: str) -> dict | None:
+    """Like decode_access_token, but also None for a token that was logged out."""
+    payload = decode_access_token(token)
+    if payload is None:
+        return None
+
+    try:
+        revoked = await is_token_revoked(payload["jti"])
+    except RedisError as error:
+        # Without the store a logged-out token would be accepted again.
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Session store is unavailable",
+        ) from error
+
+    return None if revoked else payload
+
+
+async def revoke_access_token(token: str) -> None:
+    payload = decode_access_token(token)
+    if payload is not None:
+        await revoke_token(payload["jti"], payload["exp"])
+
+
 async def get_current_user(
-    token: Annotated[str, Depends(oauth2_scheme)], session: SessionDependency
-):
-    creditional_exception = HTTPException(
+    token: OAuth2PasswordBearerDependency, session: SessionDependency
+) -> Users:
+    credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate creditionals",
+        detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
 
-    try:
-        payload = jwt.decode(
-            token, jwt_settings.SECRET_KEY, algorithms=[jwt_settings.ALGORITHM]
-        )
+    payload = await read_access_token(token)
+    if payload is None or not payload.get("username"):
+        raise credentials_exception
 
-        username = payload.get("username")
-
-    except InvalidTokenError:
-        raise creditional_exception
-
-    user = await UserService.get_user_by_username(username, session)
-
+    user = await UserService.get_user_by_username(payload["username"], session)
     if user is None:
-        raise creditional_exception
+        raise credentials_exception
 
     return user
 
 
 async def get_current_active_user(
     current_user: Annotated[Users, Depends(get_current_user)],
-) -> Users | None:
+) -> Users:
     if not current_user.is_active:
-
-        raise HTTPException(status_code=400, detail="Inactive user")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Inactive user"
+        )
 
     return current_user
 
 
 async def get_current_user_jinja(request: Request):
+    """Session of the server-rendered pages. Removed together with them in stage 1."""
     token = request.cookies.get("access_token")
-
     if not token:
-        # No token at all → redirect to login
         return RedirectResponse(url="/login", status_code=303)
 
-    try:
-        payload: dict = decode_access_token(token)
-
-    except ExpiredSignatureError:
-        # Token expired → redirect + delete cookie
-        response = RedirectResponse(url="/login?expired=1", status_code=303)
-        response.delete_cookie("access_token")
-        return response
-
-    except JWTError:
-        # Invalid or corrupted token
+    payload = await read_access_token(token)
+    if payload is None or not payload.get("username"):
         response = RedirectResponse(url="/login", status_code=303)
         response.delete_cookie("access_token")
         return response
 
-    # Build user data
-    user_data = {
-        "id": payload.get("id"),
-        "username": payload.get("username"),
-        "title": payload.get("title"),
-        "centre_id": payload.get("centre_id"),
-        "branch_id": payload.get("branch_id"),
+    return {
+        key: payload.get(key)
+        for key in ("id", "username", "title", "centre_id", "branch_id")
     }
-
-    if not user_data["username"]:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
-
-    return user_data

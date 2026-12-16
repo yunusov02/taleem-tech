@@ -11,20 +11,20 @@ from apps.users.schemas import UserReadOnlySchema
 
 
 class PaymentBaseSchema(BaseModel):
+    """No status here: it only changes by cancelling the payment."""
+
     amount: Decimal
     type: PaymentTypes
-    status: PaymentStatus
-
+    author_id: uuid.UUID | None = None  # set by the server to the current user
 
 
 class PaymentCreateSchema(PaymentBaseSchema):
     student_id: uuid.UUID
-    author_id: uuid.UUID
     branch_id: uuid.UUID
 
 
 class PaymentUpdateSchema(PaymentBaseSchema):
-    author_id: uuid.UUID
+    pass
 
 
 class PaymentReadSchema(BaseModel):

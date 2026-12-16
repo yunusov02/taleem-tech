@@ -15,10 +15,10 @@ class GroupBaseSchema(BaseModel):
     course_id: uuid.UUID
     room_id: uuid.UUID
     teacher_id: uuid.UUID
-    author_id: uuid.UUID
+    author_id: uuid.UUID | None = None  # set by the server to the current user
 
-    started_date: date | None
-    end_date: date | None
+    started_date: date | None = None
+    end_date: date | None = None
 
     amount: int
     payment_type: GroupPaymentTypes
@@ -46,8 +46,8 @@ class GroupReadSchema(BaseModel):
 
 
 class GroupTimesBaseSchema(BaseModel):
-    start_time: time | None
-    end_time: time | None
+    start_time: time
+    end_time: time
 
     week_days: WeekDays
 

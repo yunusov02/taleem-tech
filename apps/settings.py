@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     ADMIN_USERNAME: str
     ADMIN_PASSWORD: str
 
+    ALLOWED_HOSTS: list[str] = ["localhost", "127.0.0.1", "tizm.qtest.uz"]
+
+    # Cookies are sent over HTTPS only. Browsers treat http://localhost as secure
+    # too, so this rarely needs to be turned off in development.
+    COOKIE_SECURE: bool = True
+
     @property
     def database_url(self):
         password = urllib.parse.quote_plus(self.DB_PASSWORD)
@@ -60,13 +66,9 @@ class JWTSettings(BaseSettings):
 
     SECRET_KEY: str
 
-    # For revoke tokens
-    REDIS_HOST: str
-    REDIS_PORT: str
-
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token")
 
 
 settings = Settings()

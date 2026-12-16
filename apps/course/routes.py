@@ -1,88 +1,47 @@
-from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, status
 
-from apps.auth.dependencies import RoleChecker
-from apps.course.utils import verify_course
-from apps.dependencies import SessionDependency, CommonParametersDependency
-from apps.errors import ResourceNotFound
-from apps.types import UserTypes
+from apps.auth.dependencies import MANAGEMENT
+from apps.auth.tenancy import OwnedCourse, TenantDependency
+from apps.centre.models import Centre
+from apps.dependencies import CommonParametersDependency, SessionDependency
 
-from .service import CourseService
+from .models import Course
 from .schemas import CourseCreateSchema, CourseReadSchema, CourseUpdateSchema
+from .service import CourseService
 
-router = APIRouter()
+router = APIRouter(dependencies=[MANAGEMENT])
 
 
-@router.get(
-    "/childs/{course_id}", 
-    response_model=list[CourseReadSchema],
-    dependencies=[
-        Depends(RoleChecker([UserTypes.CEO, UserTypes.MANAGER]))
-    ]
-)
+@router.get("/childs/{course_id}", response_model=list[CourseReadSchema])
 async def get_course_childs(
-    course_id: Annotated[str, Depends(verify_course)], 
-    session: SessionDependency, 
-    commons: CommonParametersDependency
-) -> list[CourseReadSchema] | None:
-
-    courses = await CourseService.get_courses_by_parent(course_id, session, commons)
-    return courses
+    course: OwnedCourse,
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+):
+    return await CourseService.get_courses_by_parent(course.id, session, commons)
 
 
-@router.post(
-    "/", 
-    response_model=CourseReadSchema, 
-    status_code=status.HTTP_201_CREATED,
-    dependencies=[
-        Depends(RoleChecker([UserTypes.CEO, UserTypes.MANAGER]))
-    ]
-)
+@router.post("/", response_model=CourseReadSchema, status_code=status.HTTP_201_CREATED)
 async def create_course(
-    course_data: CourseCreateSchema, 
-    session: SessionDependency
-) -> CourseReadSchema | None:
+    course_data: CourseCreateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check((Centre, course_data.centre_id), (Course, course_data.parent_id))
+    return await CourseService.create(course_data, session)
 
-    new_course = await CourseService.create(course_data, session)
 
-    return new_course
-
-
-@router.put(
-    "/{course_id}", 
-    response_model=CourseReadSchema,
-    dependencies=[
-        Depends(RoleChecker([UserTypes.CEO, UserTypes.MANAGER]))
-    ]
-)
+@router.put("/{course_id}", response_model=CourseReadSchema)
 async def update_course(
-    course_id: Annotated[str, Depends(verify_course)], 
-    course_data: CourseUpdateSchema, 
-    session: SessionDependency
-) -> CourseReadSchema | None:
-
-    course_to_update = await CourseService.update(course_id, course_data, session)
-
-    if course_to_update is None:
-        raise ResourceNotFound("Course")
-
-    return course_to_update
+    course: OwnedCourse,
+    course_data: CourseUpdateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check((Course, course_data.parent_id))
+    return await CourseService.update(course.id, course_data, session)
 
 
-@router.delete(
-    "/{course_id}", 
-    status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=[
-        Depends(RoleChecker([UserTypes.CEO, UserTypes.MANAGER]))
-    ]
-)
-async def delete_course(
-    course_id: Annotated[str, Depends(UserTypes)], 
-    session: SessionDependency
-) -> None:
-
-    course_to_delete = await CourseService.delete(course_id, session)
-
-    if course_to_delete is None:
-        raise ResourceNotFound("Course")
-
+@router.delete("/{course_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_course(course: OwnedCourse, session: SessionDependency) -> None:
+    await CourseService.delete(course.id, session)

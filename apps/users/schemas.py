@@ -15,7 +15,6 @@ class UserBaseSchema(BaseModel):
     title: UserTypes | None
     is_active: bool = True
     is_verified: bool = False
-    is_superuser: bool = False
 
 
 class UserCreateSchema(UserBaseSchema):

@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from apps.centre.routes import router as CentreRouter
 from apps.branch.routes import router as BranchRouter
@@ -6,7 +6,8 @@ from apps.room.routes import router as RoomRouter
 from apps.course.routes import router as CourseRouter
 from apps.student.routes import studentrouter as StudentRouter
 from apps.users.routes import router as UserRouter
-from apps.auth.routes import router as AuthRouter
+from apps.auth.routes import public_router as PublicAuthRouter, router as AuthRouter
+from apps.auth.utils import get_current_active_user
 from apps.group.groups.routes import groups as GroupRouter
 from apps.group.studentgroup.routes import studentgroups as StudentGroupRouter
 from apps.lessons.routes import lessonrouter as LessonRouter
@@ -30,7 +31,12 @@ VERSION = "v1"
 API_PREFIX = f"/api/{VERSION}"
 
 
-api_router = APIRouter()
+# Endpoints without a token. tests/routes.py lists every one of them.
+public_api_router = APIRouter()
+public_api_router.include_router(PublicAuthRouter, prefix=f"{API_PREFIX}/auth", tags=["Auth"])
+
+# Everything else requires a valid token, including endpoints added later.
+api_router = APIRouter(dependencies=[Depends(get_current_active_user)])
 
 
 # CORE

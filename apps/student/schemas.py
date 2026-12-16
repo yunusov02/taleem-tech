@@ -54,6 +54,8 @@ class StudentInfoReadSchema(StudentInfoBase):
     id: uuid.UUID
     student_id: uuid.UUID
 
+    model_config = ConfigDict(from_attributes=True)
+
 
 class StudentDetailSchema(StudentReadSchema):
     branch_id: uuid.UUID | None = Field(default=None, exclude=True)

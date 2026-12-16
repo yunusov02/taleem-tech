@@ -1,12 +1,12 @@
 from fastapi import FastAPI
-from apps.routes import api_router, API_PREFIX
+from apps.routes import api_router, public_api_router, API_PREFIX
 
 from apps.middleware_setup import register_middleware
 from apps.frontend_setup import frontend_setup
 from apps.admin_setup import admin_setup
 
 app = FastAPI(
-    title="The Taleem ERP",
+    title="tizm.qtest.uz",
     docs_url=f"{API_PREFIX}/docs",
     redoc_url=f"{API_PREFIX}/redoc",
     openapi_url=f"{API_PREFIX}/openapi.json"
@@ -16,6 +16,7 @@ app = FastAPI(
 register_middleware(app)
 
 # api
+app.include_router(public_api_router)
 app.include_router(api_router)
 
 # frontend

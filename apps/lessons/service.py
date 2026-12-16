@@ -1,7 +1,5 @@
-from ast import List
 from datetime import date
 from decimal import Decimal
-import random
 from sqlmodel import select
 from sqlalchemy.orm import selectinload
 from apps.db.commands import custom_select
@@ -163,42 +161,6 @@ class LessonStudentService(
 
         results = await session.exec(statement)
         return results.all()
-    
-    
-    @classmethod
-    async def create_lesson_students_for_lesson(
-        cls,
-        session: SessionDependency
-    ) -> None:
-        
-        lessons = await LessonsService.get_unmade_lessons(session, None)
-        for lesson in lessons:
-
-            studentgroups = await StudentGroupService.get_group_students(lesson.group_id, session, None)
-
-            for studentgroup in studentgroups:
-                attendance_status = random.choices(
-                    [AttendanceType.HERE, AttendanceType.ABSENT, AttendanceType.LATE],
-                    weights=[0.7, 0.2, 0.1],
-                    k=1
-                )[0]
-
-                amount = Decimal(studentgroup.group.amount / 12)
-                amount = amount.quantize(Decimal('0.01'))
-
-                lesson_student_obj = cls.model(
-                    lesson_id=lesson.id,
-                    student_id=studentgroup.student_id,
-                    here=attendance_status,
-                    amount=amount,
-                    paid=True,
-                    gived_teacher=False
-                )
-
-                session.add(lesson_student_obj)
-
-            lesson.made = True
-        await session.commit()
 
 
 class AttendanceService:

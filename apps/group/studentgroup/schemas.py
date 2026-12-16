@@ -1,9 +1,8 @@
 import uuid
 from datetime import datetime
 
-from pydantic import ConfigDict, Field, BaseModel
+from pydantic import BaseModel, ConfigDict
 
-from apps.db.basemodel import SoftDelete
 from apps.group.groups.schemas import GroupReadSchema
 from apps.student.schemas import StudentReadSchema
 from apps.users.schemas import UserReadOnlySchema
@@ -13,7 +12,7 @@ class StudentGroupBaseSchema(BaseModel):
     student_id: uuid.UUID
     group_id: uuid.UUID
     active: bool = True
-    author_id: uuid.UUID
+    author_id: uuid.UUID | None = None  # set by the server to the current user
 
 
 class StudentGroupCreateSchema(StudentGroupBaseSchema):
@@ -24,8 +23,8 @@ class StudentGroupReadSchema(StudentGroupBaseSchema):
     id: uuid.UUID
 
 
-class StudentGroupUpdateSchema(StudentGroupBaseSchema):
-    pass
+class StudentGroupUpdateSchema(BaseModel):
+    active: bool
 
 
 class StudentGroupOnlyReadSchema(BaseModel):

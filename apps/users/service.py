@@ -1,6 +1,4 @@
-from fastapi import HTTPException, status
-from sqlalchemy.exc import IntegrityError
-from apps.db.commands import custom_select, custom_update, custom_delete
+from apps.db.commands import custom_select
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.settings import pwd_context
 from apps.service import BaseService
@@ -26,16 +24,9 @@ class UserService(BaseService[Users, UserCreateSchema, UserUpdateSchema]):
         hashed_password = cls.get_password_hash(user_data_dict.pop("password"))
         user = Users(**user_data_dict, password_hash=hashed_password)
 
-        try:
-            session.add(user)
-            await session.commit()
-            await session.refresh(user)
-        except IntegrityError as e:
-            await session.rollback()
-            HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Threre are already a user with same username{e}",
-            )
+        session.add(user)
+        await cls._commit(session)
+        await session.refresh(user)
 
         return user
 

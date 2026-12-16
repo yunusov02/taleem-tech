@@ -23,10 +23,10 @@ shell:
 
 
 test:
-	pytest tests/ -v --cov=backend --cov-report=html
+	$(PYTHON) -m pytest
 
 
 database:
-	psql -U postgres -h localhost -p 5432 -d taleem
+	psql -U postgres -h localhost -p 5432 -d tizm
 
 # .PHONY: run activate migrate makemigrations shell test

@@ -1,14 +1,16 @@
-import asyncio
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from apps.dependencies import SessionDependency, CommonParametersDependency
 from apps.hr.service import BranchEmployeesService
-from apps.users.schemas import UserReadSchema
-from apps.users.service import UserService
-from apps.auth.utils import create_access_token, get_current_user_jinja, verify_password
-from apps.settings import jwt_settings
+from apps.auth.utils import (
+    authenticate_user,
+    create_access_token,
+    get_current_user_jinja,
+    revoke_access_token,
+)
+from apps.settings import jwt_settings, settings
 
 from ..config import templates
 
@@ -41,10 +43,10 @@ async def login_submit(request: Request, session: SessionDependency):
     username = form_data.get("username")
     password = form_data.get("password")
 
-    user = await UserService.get_user_by_username(username, session)
-    br_em = await BranchEmployeesService.get_employee_by_user_id(user.id, session)
+    user = await authenticate_user(session, username or "", password or "")
 
-    if user and verify_password(password, user.password_hash):
+    if user:
+        br_em = await BranchEmployeesService.get_employee_by_user_id(user.id, session)
 
         user_data = {
             "id": str(user.id),
@@ -68,14 +70,15 @@ async def login_submit(request: Request, session: SessionDependency):
             key="access_token", 
             value=token, 
             httponly=True, 
-            secure=False, 
+            secure=settings.COOKIE_SECURE,
+            samesite="lax",
             max_age=60 * jwt_settings.ACCESS_TOKEN_EXPIRES_MINUTES, 
             expires=datetime.now(timezone.utc) + timedelta(hours=8)
         )
 
         return response
 
-    message = "Incorrect password." if user else "User not found."
+    message = "Incorrect username or password."
 
     return templates.TemplateResponse(
         request=request,
@@ -85,7 +88,11 @@ async def login_submit(request: Request, session: SessionDependency):
 
 
 @auth.get("/logout")
-async def logout():
+async def logout(request: Request):
+    token = request.cookies.get("access_token")
+    if token:
+        await revoke_access_token(token)
+
     response = RedirectResponse(url="/login", status_code=303)
     response.delete_cookie("access_token")
     return response

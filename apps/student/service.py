@@ -150,6 +150,19 @@ class StudentInfoService(
     model = StudentInfo
 
     @classmethod
+    async def create(
+        cls, obj_in: StudentInfoCreateSchema, session: SessionDependency
+    ) -> StudentInfo:
+
+        if await cls.get_student_info(obj_in.student_id, session):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Student info already exists",
+            )
+
+        return await super().create(obj_in, session)
+
+    @classmethod
     async def get_student_info(
         cls, student_id: str, session: SessionDependency
     ) -> StudentInfo | None:

@@ -16,6 +16,7 @@ class BranchEmployeeBaseSchema(BaseModel):
 
 class BranchEmployeeCreateSchema(BranchEmployeeBaseSchema):
     employee_id: uuid.UUID
+    branch_id: uuid.UUID
 
 
 class BranchEmployeeUpdateSchema(BranchEmployeeBaseSchema):
@@ -65,18 +66,20 @@ class AttendanceBaseSchema(BaseModel):
     here: AttendanceType
 
     day: WeekDays
-    start_time: time
-    end_time: time
+    start_time: time | None = None
+    end_time: time | None = None
 
 
-class AttendanceCreateSchema(BaseModel):
-    pass
+class AttendanceCreateSchema(AttendanceBaseSchema):
+    branchemployee_id: uuid.UUID
 
 
-class AttendanceUpdateSchema(BaseModel):
+class AttendanceUpdateSchema(AttendanceBaseSchema):
     pass
 
 
 class AttendanceReadSchema(AttendanceBaseSchema):
     id: uuid.UUID
     branchemployee_id: uuid.UUID
+
+    model_config = ConfigDict(from_attributes=True)

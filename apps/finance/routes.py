@@ -1,90 +1,88 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 
+from apps.auth.dependencies import ACCOUNTING, PAYROLL, PAYROLL_READERS
+from apps.auth.tenancy import (
+    OwnedExpense,
+    OwnedInvoice,
+    OwnedSalary,
+    TenantDependency,
+)
+from apps.branch.models import Branch
 from apps.dependencies import CommonParametersDependency, SessionDependency
-from apps.errors import ResourceNotFound
+from apps.users.models import Users
 
-from .service import ExpenseService, SalaryService, InvoiceService
-
+from .models import Expense, Invoice, Salary
 from .schemas import (
-    InvoiceCreateSchema,
-    InvoiceReadSchema,
-    InvoiceUpdateSchema,
-
-    SalaryCreateSchema,
-    SalaryReadSchema,
-    SalaryUpdateSchema,
-
     ExpenseCreateSchema,
     ExpenseReadSchema,
     ExpenseUpdateSchema,
+    InvoiceCreateSchema,
+    InvoiceReadSchema,
+    InvoiceUpdateSchema,
+    SalaryCreateSchema,
+    SalaryReadSchema,
+    SalaryUpdateSchema,
 )
-
-from .models import Salary, Invoice, Expense
-
+from .service import ExpenseService, InvoiceService, SalaryService
 
 invoices = APIRouter()
 salaries = APIRouter()
 expenses = APIRouter()
 
 
-@invoices.get("/", response_model=list[InvoiceReadSchema])
+@invoices.get("/", response_model=list[InvoiceReadSchema], dependencies=[ACCOUNTING])
 async def get_all_invoices(
-    session: SessionDependency, common: CommonParametersDependency
-) -> list[InvoiceReadSchema] | None:
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+    tenant: TenantDependency,
+):
+    return await InvoiceService.get_all(session, commons, tenant.owns(Invoice))
 
-    all_invoices = await InvoiceService.get_all(session, common)
 
-    return all_invoices
-
-
-@invoices.get("/{invoice_id}", response_model=InvoiceReadSchema)
-async def get_invoice_by_id(
-    invoice_id: str, session: SessionDependency, common: CommonParametersDependency
-) -> InvoiceReadSchema | None:
-
-    invoice = await InvoiceService.get_by_id(invoice_id, session, common)
-
-    if invoice is None:
-        raise ResourceNotFound("Invoice")
+@invoices.get(
+    "/{invoice_id}", response_model=InvoiceReadSchema, dependencies=[ACCOUNTING]
+)
+async def get_invoice_by_id(invoice: OwnedInvoice):
+    return invoice
 
 
 @invoices.post(
-    "/", response_model=InvoiceReadSchema, status_code=status.HTTP_201_CREATED
+    "/",
+    response_model=InvoiceReadSchema,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[ACCOUNTING],
 )
 async def create_invoice(
-    invoice_data: InvoiceCreateSchema, session: SessionDependency
-) -> InvoiceReadSchema:
-
-    invoice_to_create = await InvoiceService.create(invoice_data, session)
-
-    if invoice_to_create is None:
-        raise ResourceNotFound("Invoice")
-
-    return invoice_to_create
+    invoice_data: InvoiceCreateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check(
+        (Branch, invoice_data.branch_id), (Users, invoice_data.manager_id)
+    )
+    invoice_data.author_id = tenant.user.id
+    return await InvoiceService.create(invoice_data, session)
 
 
 @invoices.put(
-    "/{invoice_id}",
-    response_model=InvoiceReadSchema,
-    status_code=status.HTTP_201_CREATED,
+    "/{invoice_id}", response_model=InvoiceReadSchema, dependencies=[ACCOUNTING]
 )
 async def update_invoice(
-    invoice_id: str, invoice_data: InvoiceUpdateSchema, session: SessionDependency
-) -> InvoiceReadSchema | None:
+    invoice: OwnedInvoice,
+    invoice_data: InvoiceUpdateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check((Users, invoice_data.manager_id))
+    invoice_data.author_id = invoice.author_id
+    return await InvoiceService.update(invoice.id, invoice_data, session)
 
-    invoice_to_update = await InvoiceService.update(invoice_id, invoice_data, session)
 
-    if invoice_to_update is None:
-        raise ResourceNotFound("Invoice")
-
-
-@invoices.delete("/{invoice_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_invoice(invoice_id: str, session: SessionDependency) -> None:
-
-    invoice_to_delete = await InvoiceService.delete(invoice_id, session)
-
-    if invoice_to_delete:
-        raise ResourceNotFound("Invoice")
+@invoices.delete(
+    "/{invoice_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[ACCOUNTING]
+)
+async def delete_invoice(invoice: OwnedInvoice, session: SessionDependency) -> None:
+    await InvoiceService.delete(invoice.id, session)
 
 
 # ==============================================================================
@@ -92,125 +90,110 @@ async def delete_invoice(invoice_id: str, session: SessionDependency) -> None:
 # ==============================================================================
 
 
-@salaries.get("/", response_model=list[SalaryReadSchema])
+@salaries.get(
+    "/", response_model=list[SalaryReadSchema], dependencies=[PAYROLL_READERS]
+)
 async def get_all_salaries(
-    session: SessionDependency, common: CommonParametersDependency
-) -> list[SalaryReadSchema] | None:
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+    tenant: TenantDependency,
+):
+    return await SalaryService.get_all(session, commons, tenant.owns(Salary))
 
-    all_salaries = await SalaryService.get_all(session, common)
 
-    return all_salaries
-
-
-@salaries.get("/{salary_id}", response_model=SalaryReadSchema)
-async def get_salary_by_id(
-    salary_id: str, session: SessionDependency, common: CommonParametersDependency
-) -> SalaryReadSchema | None:
-
-    salary = await SalaryService.get_by_id(salary_id, session)
-
-    if salary is None:
-        raise ResourceNotFound("Salary")
+@salaries.get(
+    "/{salary_id}", response_model=SalaryReadSchema, dependencies=[PAYROLL_READERS]
+)
+async def get_salary_by_id(salary: OwnedSalary):
+    return salary
 
 
 @salaries.post(
-    "/", response_model=SalaryReadSchema, status_code=status.HTTP_201_CREATED
+    "/",
+    response_model=SalaryReadSchema,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[PAYROLL],
 )
 async def create_salary(
-    salary_data: SalaryCreateSchema, session: SessionDependency
-) -> SalaryReadSchema | None:
+    salary_data: SalaryCreateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check(
+        (Branch, salary_data.branch_id),
+        (Users, salary_data.employee_id),
+        (Users, salary_data.manager_id),
+    )
+    return await SalaryService.create(salary_data, session)
 
-    salary = await SalaryService.create(salary_data, session)
 
-    if salary is None:
-        raise ResourceNotFound("Salary")
-
-    return salary
-
-
-@salaries.put(
-    "/{salary_id}", response_model=SalaryReadSchema, status_code=status.HTTP_200_OK
-)
+@salaries.put("/{salary_id}", response_model=SalaryReadSchema, dependencies=[PAYROLL])
 async def update_salary(
-    salary_id: str, salary_data: SalaryUpdateSchema, session: SessionDependency
-) -> SalaryReadSchema | None:
+    salary: OwnedSalary,
+    salary_data: SalaryUpdateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check(
+        (Users, salary_data.employee_id), (Users, salary_data.manager_id)
+    )
+    return await SalaryService.update(salary.id, salary_data, session)
 
-    salary = await SalaryService.update(salary_id, salary_data, session)
 
-    if salary is None:
-        raise ResourceNotFound("Salary")
+@salaries.delete(
+    "/{salary_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[PAYROLL]
+)
+async def delete_salary(salary: OwnedSalary, session: SessionDependency) -> None:
+    await SalaryService.delete(salary.id, session)
 
-    return salary
-
-
-@salaries.delete("/{salary_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_salary(salary_id: str, session: SessionDependency):
-
-    salary = await SalaryService.delete(salary_id, session)
-
-    if salary:
-        raise ResourceNotFound("Salary")
 
 # ==============================================================================
 # Expense
 # ==============================================================================
 
-@expenses.get("/", response_model=list[ExpenseReadSchema])
+
+@expenses.get("/", response_model=list[ExpenseReadSchema], dependencies=[ACCOUNTING])
 async def get_all_expenses(
-    session: SessionDependency, common: CommonParametersDependency
-) -> list[ExpenseReadSchema] | None:
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+    tenant: TenantDependency,
+):
+    return await ExpenseService.get_all(session, commons, tenant.owns(Expense))
 
-    all_expenses = await ExpenseService.get_all(session, common)
 
-    return all_expenses
-
-
-@expenses.get("/{expense_id}", response_model=ExpenseReadSchema)
-async def get_expense_by_id(
-    expense_id: str, session: SessionDependency, common: CommonParametersDependency
-) -> ExpenseReadSchema | None:
-
-    expense = await ExpenseService.get_by_id(expense_id, session)
-
-    if expense is None:
-        raise ResourceNotFound("Expense")
-    
-
-@expenses.post(
-    "/", response_model=ExpenseReadSchema, status_code=status.HTTP_201_CREATED
+@expenses.get(
+    "/{expense_id}", response_model=ExpenseReadSchema, dependencies=[ACCOUNTING]
 )
-async def create_expense(
-    expense_data: ExpenseCreateSchema, session: SessionDependency
-) -> ExpenseReadSchema | None:
-
-    expense = await ExpenseService.create(expense_data, session)
-
-    if expense is None:
-        raise ResourceNotFound("Expense")
-
+async def get_expense_by_id(expense: OwnedExpense):
     return expense
 
 
+@expenses.post(
+    "/",
+    response_model=ExpenseReadSchema,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[ACCOUNTING],
+)
+async def create_expense(
+    expense_data: ExpenseCreateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check((Branch, expense_data.branch_id))
+    return await ExpenseService.create(expense_data, session)
+
+
 @expenses.put(
-    "/{expense_id}", response_model=ExpenseReadSchema, status_code=status.HTTP_200_OK
+    "/{expense_id}", response_model=ExpenseReadSchema, dependencies=[ACCOUNTING]
 )
 async def update_expense(
-    expense_id: str, expense_data: ExpenseUpdateSchema, session: SessionDependency
-) -> ExpenseReadSchema | None:
-
-    expense = await ExpenseService.update(expense_id, expense_data, session)
-
-    if expense is None:
-        raise ResourceNotFound("Expense")
-
-    return expense  
+    expense: OwnedExpense, expense_data: ExpenseUpdateSchema, session: SessionDependency
+):
+    return await ExpenseService.update(expense.id, expense_data, session)
 
 
-@expenses.delete("/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_expense(expense_id: str, session: SessionDependency):
-
-    expense = await ExpenseService.delete(expense_id, session)
-
-    if expense:
-        raise ResourceNotFound("Expense")
-    
+@expenses.delete(
+    "/{expense_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[ACCOUNTING]
+)
+async def delete_expense(expense: OwnedExpense, session: SessionDependency) -> None:
+    await ExpenseService.delete(expense.id, session)

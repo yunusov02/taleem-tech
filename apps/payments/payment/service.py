@@ -143,7 +143,7 @@ class PaymentService(
         old_amount = payment.amount
         new_amount = Decimal(payment_data.amount)
 
-        for key, value in payment_data.model_dump().items():
+        for key, value in payment_data.model_dump(exclude_unset=True).items():
             setattr(payment, key, value)
 
         try:
@@ -176,7 +176,7 @@ class PaymentService(
         cls,
         payment_id: str,
         session: SessionDependency,
-    ) -> bool:
+    ) -> Payment:
         
         payment = await cls.get_by_id(payment_id, session)
 
@@ -208,7 +208,9 @@ class PaymentService(
             await session.commit()
         except Exception as e:
             await session.rollback()
-            raise HTTPException(status_code=400, detail="Payment could not be deleted") from e
+            raise HTTPException(status_code=400, detail="Payment could not be canceled") from e
 
-        return True
+        await session.refresh(payment)
+
+        return payment
     

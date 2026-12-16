@@ -1,72 +1,54 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 
+from apps.auth.dependencies import SALES
+from apps.auth.tenancy import OwnedLead, TenantDependency
+from apps.branch.models import Branch
+from apps.course.models import Course
 from apps.dependencies import CommonParametersDependency, SessionDependency
-from apps.errors import ResourceNotFound
-
 
 from .models import Leads
-from .schemas import (
-    LeadReadSchema,
-    LeadCreateSchema,
-    LeadUpdateSchema,
-)
-
+from .schemas import LeadCreateSchema, LeadReadSchema, LeadUpdateSchema
 from .service import LeadService
 
-
-leads = APIRouter()
+leads = APIRouter(dependencies=[SALES])
 
 
 @leads.get("/", response_model=list[LeadReadSchema])
 async def get_all_leads(
-    session: SessionDependency, commons: CommonParametersDependency
-) -> list[LeadReadSchema]:
-
-    leads = await LeadService.get_all(session, commons)
-
-    return leads
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+    tenant: TenantDependency,
+):
+    return await LeadService.get_all(session, commons, tenant.owns(Leads))
 
 
 @leads.get("/{lead_id}", response_model=LeadReadSchema)
-async def get_lead_by_id(
-    lead_id: str, session: SessionDependency
-) -> LeadReadSchema | None:
-
-    lead = await LeadService.get_by_id(lead_id, session)
-
-    if lead is None:
-        raise ResourceNotFound("Lead")
-
+async def get_lead_by_id(lead: OwnedLead):
     return lead
 
 
-@leads.post("/", response_model=LeadReadSchema)
+@leads.post("/", response_model=LeadReadSchema, status_code=status.HTTP_201_CREATED)
 async def create_lead(
-    lead_data: LeadCreateSchema, session: SessionDependency
-) -> LeadReadSchema | None:
+    lead_data: LeadCreateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check((Branch, lead_data.branch_id), (Course, lead_data.course_id))
+    lead_data.author_id = tenant.user.id
+    return await LeadService.create(lead_data, session)
 
-    lead = await LeadService.create(lead_data, session)
 
-    return lead
-
-
-@leads.put("/{lead_id}", response_model=LeadReadSchema, status_code=status.HTTP_200_OK)
+@leads.put("/{lead_id}", response_model=LeadReadSchema)
 async def update_lead(
-    lead_id: str, lead_data: LeadUpdateSchema, session: SessionDependency
-) -> LeadReadSchema | None:
-
-    lead = await LeadService.update(lead_id, lead_data, session)
-
-    if lead is None:
-        raise ResourceNotFound("Lead")
-
-    return lead
+    lead: OwnedLead,
+    lead_data: LeadUpdateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check((Course, lead_data.course_id))
+    return await LeadService.update(lead.id, lead_data, session)
 
 
 @leads.delete("/{lead_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_lead(lead_id: str, session: SessionDependency):
-
-    lead = await LeadService.delete(lead_id, session)
-
-    if not lead:
-        raise ResourceNotFound("Lead")
+async def delete_lead(lead: OwnedLead, session: SessionDependency) -> None:
+    await LeadService.delete(lead.id, session)

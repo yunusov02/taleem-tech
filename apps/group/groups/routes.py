@@ -1,174 +1,172 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 
-from apps.dependencies import SessionDependency, CommonParametersDependency
+from apps.auth.dependencies import OFFICE, OFFICE_AND_TEACHERS
+from apps.auth.tenancy import OwnedGroup, OwnedGroupTimes, TenantDependency
+from apps.branch.models import Branch
+from apps.course.models import Course
+from apps.dependencies import CommonParametersDependency, SessionDependency
+from apps.group.studentgroup.schemas import GroupStudentsOnlyReadSchema
+from apps.group.studentgroup.service import StudentGroupService
+from apps.lessons.schemas import GroupLessonAttendanceSchema
+from apps.lessons.service import LessonsService
+from apps.room.models import Room
+from apps.users.models import Users
 
-
-from apps.errors import ResourceNotFound
-from apps.group.groups.models import Group, GroupTimes
-from apps.group.studentgroup.schemas import StudentGroupOnlyReadSchema
-from apps.group.groups.service import GroupService, GroupTimesService
-from apps.group.groups.schemas import (
+from .models import Group
+from .schemas import (
+    GroupCreateSchema,
     GroupDetailSchema,
     GroupReadSchema,
-    GroupCreateSchema,
-    GroupUpdateSchema,
-    GroupTimesReadSchema,
     GroupTimesCreateSchema,
+    GroupTimesReadSchema,
     GroupTimesUpdateSchema,
+    GroupUpdateSchema,
 )
-from apps.group.studentgroup.service import StudentGroupService
-
+from .service import GroupService, GroupTimesService
 
 groups = APIRouter()
 
-# Will be removed in production mode
-@groups.get("/", response_model=list[GroupReadSchema])
+
+@groups.get(
+    "/", response_model=list[GroupReadSchema], dependencies=[OFFICE_AND_TEACHERS]
+)
 async def get_all_groups(
-    session: SessionDependency, commons: CommonParametersDependency
-) -> list[GroupReadSchema] | None:
-
-    groups = await GroupService.get_all(session, commons)
-
-    return groups
-
-
-@groups.get("/{group_id}", response_model=GroupDetailSchema)
-async def get_group_by_id(
-    group_id: str,
     session: SessionDependency,
-) -> GroupDetailSchema | None:
+    commons: CommonParametersDependency,
+    tenant: TenantDependency,
+):
+    return await GroupService.get_all(session, commons, tenant.owns(Group))
 
-    group = await GroupService.get_by_id(group_id, session)
 
-    if group is None:
-        raise ResourceNotFound("Group")
-
+@groups.get(
+    "/{group_id}", response_model=GroupDetailSchema, dependencies=[OFFICE_AND_TEACHERS]
+)
+async def get_group_by_id(group: OwnedGroup, session: SessionDependency):
     times = await GroupTimesService.get_group_times(group.id, session)
-    response: GroupDetailSchema
-    response = GroupDetailSchema(
-        **GroupReadSchema.model_dump(group),
+    return GroupDetailSchema(
+        **GroupReadSchema.model_validate(group).model_dump(exclude={"teacher"}),
         course=group.course,
         room=group.room,
         branch=group.branch,
         author=group.author,
         teacher=group.teacher,
-        group_times=[GroupTimesReadSchema.model_validate(time) for time in times]
+        group_times=times,
     )
-    return response
 
 
-@groups.get('/{group_id}/attendance', status_code=status.HTTP_200_OK)
-async def get_group_attendance(
-    group_id: str,
-    session: SessionDependency,
-    commons: CommonParametersDependency
-) -> dict:
-    
-    attendance = {"message": "This feature is coming soon."}
-
-    return attendance
-
-
-@groups.get("/{group_id}/students", response_model=list[GroupReadSchema])
-async def get_group_students(
-    group_id: str,
-    session: SessionDependency,
-    commons: CommonParametersDependency
-) -> list[GroupReadSchema] | None:
-
-    studentgroups = await StudentGroupService.get_group_students(group_id, session, commons)
-
-    if not studentgroups:
-        raise ResourceNotFound("StudentGroups")
-
-    return [GroupReadSchema.model_validate(sg) for sg in studentgroups]
-
-
-
-@groups.get("/{group_id}/times", response_model=list[GroupTimesReadSchema])
-async def get_group_times(group_id, session: SessionDependency) -> list[GroupTimesReadSchema] | None:
-    
-    group_times = await GroupTimesService.get_group_times(group_id, session)
-
-    return group_times
-
-
-@groups.post("/", response_model=GroupReadSchema, status_code=status.HTTP_201_CREATED)
-async def create_group(
-    group_data: GroupCreateSchema, session: SessionDependency
-) -> GroupReadSchema | None:
-    group = await GroupService.create(group_data, session)
-
-    return group
-
-
-@groups.put(
-    "/{group_id}", response_model=GroupReadSchema, status_code=status.HTTP_200_OK
+@groups.get(
+    "/{group_id}/attendance",
+    response_model=list[GroupLessonAttendanceSchema],
+    response_model_by_alias=False,
+    dependencies=[OFFICE_AND_TEACHERS],
 )
+async def get_group_attendance(group: OwnedGroup, session: SessionDependency):
+    return await LessonsService.get_lessons_by_group(group.id, session)
+
+
+@groups.get(
+    "/{group_id}/students",
+    response_model=list[GroupStudentsOnlyReadSchema],
+    dependencies=[OFFICE_AND_TEACHERS],
+)
+async def get_group_students(
+    group: OwnedGroup,
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+):
+    return await StudentGroupService.get_group_students(group.id, session, commons)
+
+
+@groups.get(
+    "/{group_id}/times",
+    response_model=list[GroupTimesReadSchema],
+    dependencies=[OFFICE_AND_TEACHERS],
+)
+async def get_group_times(group: OwnedGroup, session: SessionDependency):
+    return await GroupTimesService.get_group_times(group.id, session)
+
+
+@groups.post(
+    "/",
+    response_model=GroupReadSchema,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[OFFICE],
+)
+async def create_group(
+    group_data: GroupCreateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check(
+        (Branch, group_data.branch_id),
+        (Course, group_data.course_id),
+        (Room, group_data.room_id),
+        (Users, group_data.teacher_id),
+    )
+    group_data.author_id = tenant.user.id
+    return await GroupService.create(group_data, session)
+
+
+@groups.put("/{group_id}", response_model=GroupReadSchema, dependencies=[OFFICE])
 async def update_group(
-    group_id: str, group_data: GroupUpdateSchema, session: SessionDependency
-) -> GroupReadSchema | None:
+    group: OwnedGroup,
+    group_data: GroupUpdateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check(
+        (Course, group_data.course_id),
+        (Room, group_data.room_id),
+        (Users, group_data.teacher_id),
+    )
+    group_data.author_id = group.author_id
+    return await GroupService.update(group.id, group_data, session)
 
-    group_to_update = await GroupService.update(group_id, group_data, session)
 
-    if group_to_update is None:
-        raise ResourceNotFound("Group")
-
-    return group_to_update
-
-
-@groups.delete("/{group_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_group(group_id: str, session: SessionDependency):
-
-    group_to_delete = await GroupService.delete(group_id, session)
-
-    if group_to_delete is None:
-        return ResourceNotFound("Group")
-
-    return group_to_delete
+@groups.delete(
+    "/{group_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[OFFICE]
+)
+async def delete_group(group: OwnedGroup, session: SessionDependency) -> None:
+    await GroupService.delete(group.id, session)
 
 
 ###   GroupTimes ###
 
 
 @groups.post(
-    "/times", response_model=GroupTimesReadSchema, status_code=status.HTTP_201_CREATED
+    "/times",
+    response_model=GroupTimesReadSchema,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[OFFICE],
 )
 async def create_group_times(
-    group_times_data: GroupTimesCreateSchema, session: SessionDependency
-) -> GroupReadSchema | None:
-
-    grouptime = await GroupTimesService.create(group_times_data, session)
-
-    return grouptime
+    group_times_data: GroupTimesCreateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check((Group, group_times_data.group_id))
+    return await GroupTimesService.create(group_times_data, session)
 
 
 @groups.put(
     "/times/{group_times_id}",
-    response_model=GroupTimesUpdateSchema,
-    status_code=status.HTTP_200_OK,
+    response_model=GroupTimesReadSchema,
+    dependencies=[OFFICE],
 )
 async def update_group_times(
-    group_times_id: str, group_data: GroupUpdateSchema, session: SessionDependency
-) -> GroupTimesReadSchema | None:
-
-    group_times_to_update = await GroupTimesService.update(
-        group_times_id, group_data, session
-    )
-
-    if group_times_to_update is None:
-        raise ResourceNotFound("GroupTimes")
-
-    return group_times_to_update
+    group_times: OwnedGroupTimes,
+    group_times_data: GroupTimesUpdateSchema,
+    session: SessionDependency,
+):
+    return await GroupTimesService.update(group_times.id, group_times_data, session)
 
 
-@groups.delete("/times/{group_times_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_group_times(group_times_id: str, session: SessionDependency):
-
-    group_times_to_delete = await GroupTimesService.delete(group_times_id, session)
-
-    if group_times_to_delete is None:
-        return ResourceNotFound("GroupTimes")
-
-    return group_times_to_delete
-
+@groups.delete(
+    "/times/{group_times_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[OFFICE],
+)
+async def delete_group_times(
+    group_times: OwnedGroupTimes, session: SessionDependency
+) -> None:
+    await GroupTimesService.delete(group_times.id, session)

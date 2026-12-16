@@ -1,80 +1,70 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 
+from apps.auth.dependencies import ACCOUNTING, CASHIERS
+from apps.auth.tenancy import OwnedPayment, TenantDependency
+from apps.branch.models import Branch
 from apps.dependencies import CommonParametersDependency, SessionDependency
-from apps.errors import ResourceNotFound
+from apps.student.models import Student
 
-from .service import PaymentService
 from .models import Payment
-from .schemas import (
-    PaymentCreateSchema,
-    PaymentUpdateSchema,
-    PaymentReadSchema
-)
-
+from .schemas import PaymentCreateSchema, PaymentReadSchema, PaymentUpdateSchema
+from .service import PaymentService
 
 payments = APIRouter()
 
 
-
-@payments.get("/", response_model=list[PaymentReadSchema])
+@payments.get("/", response_model=list[PaymentReadSchema], dependencies=[CASHIERS])
 async def get_all_payments(
-    session: SessionDependency, 
-    commons: CommonParametersDependency
-) -> list[PaymentReadSchema]:
-    
-    payments = await PaymentService.get_all(session, commons)
-
-    return payments
+    session: SessionDependency,
+    commons: CommonParametersDependency,
+    tenant: TenantDependency,
+):
+    return await PaymentService.get_all(session, commons, tenant.owns(Payment))
 
 
-@payments.get('/{payment_id}', response_model=PaymentReadSchema)
-async def get_payment_by_id(
-    payment_id: str,
-    session: SessionDependency
-) -> PaymentReadSchema | None:
-    
-    payment = await PaymentService.get_by_id(payment_id, session)
-
-    if payment is None:
-        raise ResourceNotFound("Payment")
-
+@payments.get(
+    "/{payment_id}", response_model=PaymentReadSchema, dependencies=[CASHIERS]
+)
+async def get_payment_by_id(payment: OwnedPayment):
     return payment
 
 
-@payments.post('/', response_model=PaymentReadSchema, status_code=status.HTTP_201_CREATED)
+@payments.post(
+    "/",
+    response_model=PaymentReadSchema,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[CASHIERS],
+)
 async def create_payment(
-    payment_data: PaymentCreateSchema, 
-    session: SessionDependency
-) -> PaymentReadSchema | None:
-    
-    payment = await PaymentService.create(payment_data, session)
+    payment_data: PaymentCreateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check(
+        (Student, payment_data.student_id), (Branch, payment_data.branch_id)
+    )
+    payment_data.author_id = tenant.user.id
+    return await PaymentService.create(payment_data, session)
 
-    return payment
+
+# Administrators take money but cannot change or cancel what they have recorded.
 
 
-@payments.put('/{payment_id}', response_model=PaymentReadSchema, status_code=status.HTTP_200_OK)
+@payments.put(
+    "/{payment_id}", response_model=PaymentReadSchema, dependencies=[ACCOUNTING]
+)
 async def update_payment(
-    payment_id: str,
-    payment_data: PaymentUpdateSchema,
-    session: SessionDependency
-) -> PaymentReadSchema | None:
-    
-    payment_to_update = await PaymentService.update(payment_id, payment_data, session)
-
-    if payment_to_update is None:
-        raise ResourceNotFound("Payment")
-    
-    return payment_to_update
+    payment: OwnedPayment, payment_data: PaymentUpdateSchema, session: SessionDependency
+):
+    payment_data.author_id = payment.author_id
+    return await PaymentService.update(payment.id, payment_data, session)
 
 
-@payments.delete("/{payment_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_payment(
-    payment_id: str,
-    session: SessionDependency
-) -> None:
-    
-    payment_to_delete = await PaymentService.delete(payment_id, session)
-
-    if not payment_to_delete:
-        raise ResourceNotFound("Payment")
-    
+@payments.post(
+    "/{payment_id}/cancel",
+    response_model=PaymentReadSchema,
+    dependencies=[ACCOUNTING],
+)
+async def cancel_payment(payment: OwnedPayment, session: SessionDependency):
+    """Payments are never deleted: the row stays, the balance is corrected."""
+    return await PaymentService.cancel_payment(payment.id, session)

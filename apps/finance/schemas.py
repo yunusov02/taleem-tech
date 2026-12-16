@@ -8,7 +8,7 @@ from apps.users.schemas import UserReadOnlySchema
 
 class InvoiceBaseSchema(BaseModel):
     manager_id: uuid.UUID
-    author_id: uuid.UUID
+    author_id: uuid.UUID | None = None  # set by the server to the current user
     approved: bool = True # for now, only manager can create invoice, so approved by default
     amount: int = 0
     type: InvoiceTypes
@@ -37,17 +37,16 @@ class SalaryBaseSchema(BaseModel):
     appr_emp: bool = False
     appr_man: bool = False
     amount: int
+    bonus: int = 0
 
 
 class SalaryCreateSchema(SalaryBaseSchema):
-    pass
+    branch_id: uuid.UUID
 
 
 class SalaryReadSchema(SalaryBaseSchema):
     id: uuid.UUID
     branch_id: uuid.UUID
-
-    pass
 
 
 class SalaryUpdateSchema(SalaryBaseSchema):

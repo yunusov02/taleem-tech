@@ -1,74 +1,81 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 
-from apps.dependencies import SessionDependency, CommonParametersDependency
+from apps.auth.dependencies import OFFICE, OFFICE_AND_TEACHERS
+from apps.auth.tenancy import OwnedStudentGroup, TenantDependency
+from apps.dependencies import CommonParametersDependency, SessionDependency
+from apps.group.groups.models import Group
+from apps.student.models import Student
 
-from apps.errors import ResourceNotFound
-from apps.group.studentgroup.models import StudentGroup, DiscountStudentGroup
-from apps.group.studentgroup.schemas import StudentGroupReadSchema
-from apps.group.studentgroup.service import StudentGroupService, DiscountStudentGroupService
-
-
+from .models import StudentGroup
+from .schemas import (
+    StudentGroupCreateSchema,
+    StudentGroupReadSchema,
+    StudentGroupUpdateSchema,
+)
+from .service import StudentGroupService
 
 studentgroups = APIRouter()
-# discountstudentgroup = APIRouter()
 
 
-# This feature will be removed in production mode
-@studentgroups.get("/", response_model=list[StudentGroupReadSchema])
+@studentgroups.get(
+    "/",
+    response_model=list[StudentGroupReadSchema],
+    dependencies=[OFFICE_AND_TEACHERS],
+)
 async def get_all_studentgroups(
     session: SessionDependency,
-    commons: CommonParametersDependency
-) -> list[StudentGroupReadSchema]:
-    studentgroups_data = await StudentGroupService.get_all(session, commons)
-
-    return studentgroups_data
-
-
-@studentgroups.get("/{studentgroup_id}", response_model=StudentGroupReadSchema)
-async def get_studengroup_by_id(
-    studengroup_id: str,
-    session: SessionDependency
-) -> StudentGroupReadSchema |None:
-    
-    st_group = await StudentGroupService.get_by_id(studengroup_id, session)
-
-    if st_group is None:
-        return ResourceNotFound("StudentGroup")
-    
-    return
+    commons: CommonParametersDependency,
+    tenant: TenantDependency,
+):
+    return await StudentGroupService.get_all(
+        session, commons, tenant.owns(StudentGroup)
+    )
 
 
-@studentgroups.post("/", response_model=StudentGroupReadSchema, status_code=status.HTTP_201_CREATED)
+@studentgroups.get(
+    "/{studentgroup_id}",
+    response_model=StudentGroupReadSchema,
+    dependencies=[OFFICE_AND_TEACHERS],
+)
+async def get_studentgroup_by_id(studentgroup: OwnedStudentGroup):
+    return studentgroup
+
+
+@studentgroups.post(
+    "/",
+    response_model=StudentGroupReadSchema,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[OFFICE],
+)
 async def create_studentgroup(
-    st_group_data: StudentGroupReadSchema, session: SessionDependency
-) -> StudentGroupReadSchema | None:
-    st_group = await StudentGroupService.create(st_group_data, session)
-
-    return st_group
+    studentgroup_data: StudentGroupCreateSchema,
+    session: SessionDependency,
+    tenant: TenantDependency,
+):
+    await tenant.check(
+        (Student, studentgroup_data.student_id), (Group, studentgroup_data.group_id)
+    )
+    studentgroup_data.author_id = tenant.user.id
+    return await StudentGroupService.create(studentgroup_data, session)
 
 
 @studentgroups.put(
-    "/{group_id}", response_model=StudentGroupReadSchema, status_code=status.HTTP_200_OK
+    "/{studentgroup_id}", response_model=StudentGroupReadSchema, dependencies=[OFFICE]
 )
 async def update_studentgroup(
-    group_id: str, group_data: StudentGroupReadSchema, session: SessionDependency
-) -> StudentGroupReadSchema | None:
-
-    st_group_to_update = await StudentGroupService.update(group_id, group_data, session)
-
-    if st_group_to_update is None:
-        raise ResourceNotFound("Group")
-
-    return st_group_to_update
+    studentgroup: OwnedStudentGroup,
+    studentgroup_data: StudentGroupUpdateSchema,
+    session: SessionDependency,
+):
+    return await StudentGroupService.update(
+        studentgroup.id, studentgroup_data, session
+    )
 
 
-@studentgroups.delete("/{group_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_studentgroup(group_id: str, session: SessionDependency):
-
-    st_group_to_delete = await StudentGroupService.delete(group_id, session)
-
-    if st_group_to_delete is None:
-        return ResourceNotFound("Group")
-
-    return st_group_to_delete
-
+@studentgroups.delete(
+    "/{studentgroup_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[OFFICE]
+)
+async def delete_studentgroup(
+    studentgroup: OwnedStudentGroup, session: SessionDependency
+) -> None:
+    await StudentGroupService.delete(studentgroup.id, session)
