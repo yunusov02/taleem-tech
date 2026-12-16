@@ -1,0 +1,14 @@
+[Unit]
+Description=Tizm backup of the database
+OnFailure=tizm-alert@%n.service
+
+[Service]
+Type=oneshot
+User=tizm
+# DB_* and, if there is another place for the copies, BACKUP_REMOTE.
+EnvironmentFile=/srv/tizm/app/.env
+StateDirectory=tizm/backups
+StateDirectoryMode=0700
+ExecStart=/srv/tizm/app/deploy/backup.sh /var/lib/tizm/backups
+NoNewPrivileges=true
+PrivateTmp=true

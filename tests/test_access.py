@@ -42,7 +42,8 @@ def test_every_route_says_who_may_use_it():
             isinstance(call, PermissionCheck) for call in calls
         )
         path = route.path.removeprefix(routes.API_PREFIX)
-        if not decided and ("POST", path) not in routes.PUBLIC:
+        is_public = {(method, path) for method in route.methods} <= routes.PUBLIC
+        if not decided and not is_public:
             undecided.append(route.path)
     assert not undecided
 

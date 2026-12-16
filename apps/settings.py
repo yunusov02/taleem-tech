@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     # too, so this rarely needs to be turned off in development.
     COOKIE_SECURE: bool = True
 
+    # Where unexpected errors are sent. Empty: only to the log.
+    SENTRY_DSN: str | None = None
+
     @property
     def database_url(self):
         password = urllib.parse.quote_plus(self.DB_PASSWORD)

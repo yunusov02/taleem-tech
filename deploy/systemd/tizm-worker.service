@@ -1,0 +1,22 @@
+[Unit]
+Description=Tizm background jobs
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+OnFailure=tizm-alert@%n.service
+
+[Service]
+User=tizm
+WorkingDirectory=/srv/tizm/app
+StateDirectory=tizm
+# With `--beat` there must be exactly one of these.
+ExecStart=/srv/tizm/app/venv/bin/celery -A apps.worker worker --beat --schedule /var/lib/tizm/beat --concurrency 2 --loglevel info
+Restart=always
+RestartSec=5
+TimeoutStopSec=60
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

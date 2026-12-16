@@ -187,6 +187,52 @@
     }
    }
   },
+  "/health": {
+   "get": {
+    "tags": [
+     "Monitoring"
+    ],
+    "summary": "Health",
+    "description": "For a monitor outside of the server: the database and Redis answer too.",
+    "operationId": "health_api_v1_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object",
+         "title": "Response Health Api V1 Health Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/applications": {
    "post": {
     "tags": [

@@ -8,13 +8,12 @@ Auditdagi faktlar alohida Docker muhitida, repo nusxasi va fake data ustida **is
 
 ## Holat (2026-12-16)
 
-**0-, 1- va 2-bosqich kodi tayyor.** Keyingi qadam: 3-bosqich (Frontend MVP).
+**0-, 1-, 2- va 3-bosqich kodi tayyor.** Keyingi qadam: serverga qo'yish ([deploy.md](deploy.md)) va 4-bosqich.
 
-- 0-bosqich: `feat/stage-0-hardening` (`6d06fde`). 1-bosqich uning ustida: `feat/stage-1-erd-ledger` (`766fd28`). 2-bosqich: `feat/stage-2-api-v1`.
-- Testlar: 266 tadan 266 tasi o'tadi, 80 soniyacha ketadi.
-- 3.2 dagi ssenariy ishlab turgan serverda, demo ma'lumot ustida ham tekshirildi: 12 darsdan keyin balans −600 000, 600 000 to'lovdan keyin 0, o'quvchi qarzdorlar ro'yxatida yo'q.
-- Jinja o'chirilgani uchun S3, S5, S6 va S7 yopildi. React chiqquncha (3-bosqich) interfeys yo'q: faqat `/admin` va Swagger (`/api/v1/docs`).
-- Serverga qo'yish 3-bosqichdagi deploy bandini kutadi (DNS, HTTPS, backup).
+- Har bosqich oldingisining ustida: `feat/stage-0-hardening`, `feat/stage-1-erd-ledger`, `feat/stage-2-api-v1`, `feat/stage-3-frontend`.
+- Testlar: backend 279, interfeys 20 ta unit va 3 ta brauzer ssenariysi (kompyuter va telefon o'lchamida).
+- Administrator lid → o'quvchi → guruh → davomat → to'lov yo'lini brauzerda oxirigacha bosib o'tadi.
+- Serverga hali qo'yilmagan: DNS yozuvi va server kirish huquqi kerak.
 
 Quyidagi 1-, 3- va 4-bo'limlar tuzatishdan **oldingi** kodni (`main`) tasvirlaydi.
 
@@ -312,7 +311,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - ~~Darslar hali avtomatik yaratilmaydi.~~ 2-bosqichda tuzatildi.
 - ~~`waitlist`, `lead_task` va o'quv rejasi (`curriculum`) jadvallarining endpointlari yo'q.~~ 2-bosqichda qo'shildi.
 - ~~Bir martalik dars xona va o'qituvchi to'qnashuviga tekshirilmaydi.~~ 2-bosqichda tuzatildi.
-- Parolni foydalanuvchi o'zi almashtira olmaydi, faqat `/admin` orqali (3-bosqich, kirish ekrani bilan).
+- ~~Parolni foydalanuvchi o'zi almashtira olmaydi, faqat `/admin` orqali.~~ 3-bosqichda tuzatildi.
 - Ish haqi qoidalari va vedomost saqlanadi, summani tizim hisoblamaydi (5-bosqich).
 - qtest bilan kirish: `users.qtest_user_id` ustuni tayyor, ulash Q2 ga bog'liq.
 
@@ -346,22 +345,44 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 
 **Keyingi bosqichlarga qoldi:**
 
-- Lid bosqichlarini markaz o'zi sozlaydigan endpoint yo'q: hamma markazda standart 6 ta bosqich (3-bosqich, sozlamalar ekrani bilan).
+- ~~Lid bosqichlarini markaz o'zi sozlaydigan endpoint yo'q.~~ 3-bosqichda qo'shildi.
 - Lid sinov darsiga yozilganda bosqichi o'zi o'zgarmaydi, uni xodim suradi.
 - `campaign` jadvalining endpointi yo'q (4-bosqich, `?start=` va UTM bilan birga).
 - Joy bo'shaganda yoki dars ko'chganda xabar yuborilmaydi (4-bosqich).
 - Marketing roli darslarni ko'rmaydi, shuning uchun sinov darsini administrator yoki menejer belgilaydi. Kerak bo'lsa, rolga `groups.read` qo'shiladi.
 
-### Bosqich 3 — Frontend MVP
+### Bosqich 3 — Frontend MVP (kod tayyor)
 
-- [ ] Asos: Vite, TypeScript, router, API mijozi, uz-lotin / uz-kirill / rus tillari, qtest ranglari va shriftlari. Interfeys va landingda nom: tizm.qtest.uz.
-- [ ] Kirish, parolni almashtirish, markaz va rol almashtirish, huquqqa qarab menyu.
-- [ ] Ekranlar: dashboard, lidlar (kanban, ro'yxat, kartochka, vazifalar), o'quvchilar (ro'yxat, filtr, profil), kurslar, guruhlar, jadval (kun, hafta, oy), davomat, to'lovlar, qarzdorlar, xodimlar, filial va xonalar, sozlamalar.
-- [ ] Telefonda ishlaydi: davomat va to'lov qabul qilish birinchi navbatda.
-- [ ] Landing: o'zbekcha, qtest uslubida, ariza formasi → CRM'ga lid. Matn va tuzilish: [landing.md](landing.md).
-- [ ] Deploy: DNS, HTTPS, nginx, kunlik backup, xatolar monitoringi.
+- [x] Asos: Vite, TypeScript, router, API mijozi, uz-lotin / uz-kirill / rus tillari, qtest ranglari va shriftlari. Interfeys va landingda nom: tizm.qtest.uz.
+- [x] Kirish, parolni almashtirish, markaz va rol almashtirish, huquqqa qarab menyu.
+- [x] Ekranlar: dashboard, lidlar (kanban, ro'yxat, kartochka, vazifalar), o'quvchilar (ro'yxat, filtr, profil), kurslar, guruhlar, jadval (kun, hafta, oy), davomat, to'lovlar, qarzdorlar, xodimlar, filial va xonalar, sozlamalar.
+- [x] Telefonda ishlaydi: davomat va to'lov qabul qilish birinchi navbatda.
+- [x] Landing: o'zbekcha, qtest uslubida, ariza formasi → CRM'ga lid. Matn va tuzilish: [landing.md](landing.md).
+- [ ] Deploy: DNS, HTTPS, nginx, kunlik backup, xatolar monitoringi. **Fayllar tayyor va sinalgan** (`deploy/`, [deploy.md](deploy.md)), serverga qo'yish qoldi.
 
-**Tayyor mezoni:** administrator lid → o'quvchi → guruh → davomat → to'lov yo'lini yangi interfeysda to'liq bajaradi.
+**Tayyor mezoni:** administrator lid → o'quvchi → guruh → davomat → to'lov yo'lini yangi interfeysda to'liq bajaradi. **Bajarildi:** `frontend/e2e/office.spec.ts`, kompyuter va telefon o'lchamida.
+
+**Qanday ishlaydi:**
+
+- **Sessiya httpOnly cookie'da, 14 kun.** Yozish so'rovlari CSRF token talab qiladi. Parol almashsa, boshqa qurilmalardagi kirish tugaydi. Noto'g'ri parol 15 daqiqada 10 martadan oshsa, urinish to'xtatiladi.
+- **Parolni unutgan xodimga** direktor yoki HR yangisini qo'yadi.
+- **Darsning narxi butun so'mga yaxlitlanadi.** Alohida dars emas, oy boshidan yig'ilgan summa yaxlitlanadi, shuning uchun to'liq oy aynan oylik narxga teng chiqadi.
+- **To'lov menyuda tanlangan filialga yoziladi:** pul o'sha kassada turadi. "Barcha filiallar" tanlangan bo'lsa, o'quvchining filialiga.
+- **Lid bosqichlarini markaz o'zi sozlaydi.** Ichida lid bor bosqich o'chmaydi.
+- **Landingdagi ariza** jamoaning o'z markaziga lid bo'lib tushadi (`APPLICATIONS_CENTRE_ID`). Bir manzildan soatiga 5 ta.
+- **Xatolar monitoringi** (`SENTRY_DSN`): faqat kod joyi yuboriladi, o'quvchi ma'lumoti, so'rov matni va qidiruv so'zi emas. `/api/v1/health` baza va Redis'ni tekshiradi.
+
+**Rejadan farqlar:**
+
+- Landingda "Hisobotlar" o'rniga "Lidlar" va "Telefonda va uch tilda": hisobotlar 6-bosqichda.
+- Sozlamalarda to'lov kuni va standart chegirma turi ko'rinmaydi: ularni hali hech narsa ishlatmaydi (4- va 5-bosqich).
+
+**Keyingi bosqichlarga qoldi:**
+
+- Kirish login va parol bilan, qtest akkaunti orqali emas (Q2).
+- Dars mavzusini faqat `groups.manage` huquqi bor xodim belgilaydi, o'qituvchi emas.
+- Landingda aloqa telefoni va Telegram yo'q: haqiqiysi berilgach qo'shiladi.
+- O'zgarishlar jurnali, kassa xarajatlari va ish haqining ekrani yo'q (5-bosqich), API'si bor.
 
 ### Bosqich 4 — Bot, SMS, import va pilot (MVP yakuni)
 

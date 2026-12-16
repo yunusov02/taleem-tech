@@ -35,3 +35,5 @@ Eski Jinja sahifasidan (`apps/frontend/templates/landing.html`) olindi, 3-bosqic
 | Chaqiriq | Ready to Transform Your Education Center? | Markazingizni Tizm'da sinab ko'ring |
 
 Landingda faqat ishlayotgan imkoniyatlar va'da qilinadi.
+
+**Holat (3-bosqich):** yangi landing `frontend/src/pages/landing/` da. Dashboard rasmi o'rniga bosib ko'riladigan davomat jurnali turadi. 6-kartochka hisobotlar emas, "Telefonda va uch tilda": hisobotlar hali yo'q. Davomat jurnalning o'zida ko'rsatilgani uchun, uning kartochkasi o'rnida "Lidlar".

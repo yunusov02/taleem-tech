@@ -12,6 +12,7 @@ PUBLIC = {
     ("POST", "/auth/token"),
     ("POST", "/auth/session"),
     ("POST", "/applications"),
+    ("GET", "/health"),
 }
 
 ROUTES = [

@@ -49,3 +49,76 @@ jobs:
         run: |
           alembic upgrade head
           alembic check
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+
+  # An administrator takes a student from the first call to the payment.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: postgres
+      REDIS_HOST: localhost
+      REDIS_PORT: "6379"
+      SECRET_KEY: ci-secret-key-that-is-long-enough-for-hs256
+      ADMIN_USERNAME: ci
+      ADMIN_PASSWORD: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install -r requirements.txt
+      - run: alembic upgrade head
+      - run: python -m fake_data.main
+
+      # The generated client must describe this API, not the one of last week.
+      - run: |
+          python -m scripts.openapi frontend/openapi.json
+          git diff --exit-code frontend/openapi.json
+
+      - run: npm ci
+        working-directory: frontend
+      - run: |
+          uvicorn main:app --port 8000 > api.log 2>&1 &
+          npm --prefix frontend run e2e || { tail -50 api.log; exit 1; }

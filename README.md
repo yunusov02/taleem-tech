@@ -1,12 +1,12 @@
 # tizm.qtest.uz
 
-O'quv markazlarini boshqarish tizimi. Backend: FastAPI, SQLModel, PostgreSQL, Redis, Celery.
+O'quv markazlarini boshqarish tizimi. Backend: FastAPI, SQLModel, PostgreSQL, Redis, Celery. Interfeys (`frontend/`): React, TypeScript, Vite.
 
-Reja va bosqichlar: [docs/ROADMAP.md](docs/ROADMAP.md)
+Reja va bosqichlar: [docs/ROADMAP.md](docs/ROADMAP.md). Serverga o'rnatish: [docs/deploy.md](docs/deploy.md)
 
 ## Ishga tushirish
 
-Python 3.12, PostgreSQL va Redis kerak.
+Python 3.12, Node 24, PostgreSQL va Redis kerak.
 
 ```bash
 python3.12 -m venv venv
@@ -15,6 +15,8 @@ cp .env.example .env        # qiymatlarni to'ldiring
 make migrate
 make run                    # http://localhost:8000, API: /api/v1/docs
 make worker                 # alohida terminalda: fon vazifalari
+cd frontend && npm install && cd ..
+make web                    # alohida terminalda: http://localhost:5173
 ```
 
 `make worker` har kecha 00:10 da (Toshkent vaqti) kelgusi 35 kunning darslarini yaratadi. U
@@ -50,6 +52,17 @@ TEST_DB_PORT=55432 make test
 ```
 
 Boshqa sozlamalar: `TEST_DB_HOST`, `TEST_DB_USER`, `TEST_DB_PASSWORD`, `TEST_DB_NAME`.
+
+Interfeys testlari `frontend/` ichida:
+
+```bash
+npm run check               # turlar va lint
+npm test                    # unit testlar
+npm run e2e                 # brauzerda: lid, o'quvchi, guruh, davomat, to'lov
+```
+
+`npm run e2e` uchun Chrome, demo ma'lumotli baza va ishlab turgan API (`make run`) kerak. API
+boshqa manzilda bo'lsa: `API_URL=http://localhost:8765 npm run e2e`.
 
 ## Kod qoidalari
 
@@ -91,3 +104,12 @@ Boshqa sozlamalar: `TEST_DB_HOST`, `TEST_DB_USER`, `TEST_DB_PASSWORD`, `TEST_DB_
 - Bog'langan obyektlar avtomatik yuklanmaydi (`lazy="raise"`): kerakligini so'rovda `joinedload` yoki `selectinload` bilan yozing.
 - O'chirilgan qatorlar (`deleted_at`) so'rovdan o'zi tushib qoladi, lekin `join` qilingan jadvalda shartni qo'lda yozish kerak.
 - O'zgarishlar `audit_log` ga o'zi yoziladi. Bog'lovchi jadvallar uchun `apps.audit.recorder.record` chaqiriladi.
+
+**Interfeys**
+
+- API o'zgarsa, `make client`: TypeScript mijoz OpenAPI'dan qayta yaratiladi, mos kelmagan joy `npm run check` da chiqadi. `schema.d.ts` qo'lda tahrirlanmaydi.
+- Yozish so'rovlari `send(api.POST(...))` orqali: xatoni tashlaydi va ochiq ro'yxatlarni yangilaydi. Xato matni `code` bo'yicha `error.<code>` dan olinadi.
+- Matnlar faqat `src/i18n/uz.ts` da, ruschasi `ru.ts` da. Kalit bittasida bo'lmasa, kompilyatsiya o'tmaydi. Kirillcha lotinchadan o'zi yasaladi.
+- "Bugun" va sana hisobi `src/i18n/format.ts` dan: brauzer soati emas, Toshkent vaqti.
+- Forma `useForm` + `FormBody`, ro'yxat `Table` (telefonda kartochka bo'ladi), filtrlar `useFilters` (manzil satrida turadi), sahifa `router.tsx` da huquqi bilan ro'yxatdan o'tadi.
+- `.display` yozuvi faqat landing va kirish sahifasida, ish ekranlarida emas.

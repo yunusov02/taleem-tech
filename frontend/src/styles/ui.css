@@ -233,6 +233,10 @@ select {
   display: block;
 }
 
+.choice legend {
+  margin-bottom: 6px;
+}
+
 .choice__options {
   display: flex;
   flex-wrap: wrap;

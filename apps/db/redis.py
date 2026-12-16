@@ -31,5 +31,9 @@ async def attempts(name: str) -> int:
     return int(await token_blocklist.get(f"attempts:{name}") or 0)
 
 
+async def ping() -> None:
+    await token_blocklist.ping()
+
+
 async def is_token_revoked(jti: str) -> bool:
     return bool(await token_blocklist.exists(_key(jti)))

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { $api, api, type Schema } from '@/api/client';
-import { useBranches } from '@/api/lists';
+import { useBranch, useBranches } from '@/api/lists';
 import { hasCode } from '@/api/problem';
 import { send } from '@/api/query';
 import { t } from '@/i18n';
@@ -66,13 +66,15 @@ function PaymentForm({
   onClose: () => void;
 }) {
   const branches = useBranches();
+  // The money is where the cashier works now, not where the student learns.
+  const branch = useBranch() ?? '';
   const [needsShift, setNeedsShift] = useState(false);
   const student = $api.useQuery('get', '/students/{student_id}', {
     params: { path: { student_id: studentId } },
   }).data;
   const stored = METHODS.find((method) => method === localStorage.getItem(LAST_METHOD));
   const form = useForm(
-    { amount: '', method: stored ?? ('cash' as Method), branch_id: '', comment: '' },
+    { amount: '', method: stored ?? ('cash' as Method), branch_id: branch, comment: '' },
     async ({ amount, method, branch_id, comment }) => {
       setNeedsShift(false);
       const body = {

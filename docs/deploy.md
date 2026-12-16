@@ -1,0 +1,113 @@
+# Serverga o'rnatish
+
+Bitta server: nginx → FastAPI (127.0.0.1:8010), Celery, PostgreSQL 16, Redis. Hamma fayllar `deploy/` da.
+
+| Fayl | Vazifasi |
+| --- | --- |
+| `nginx.conf`, `headers.conf`, `proxy.conf` | HTTPS, sayt fayllari, `/api` va `/admin` |
+| `systemd/tizm-api.service` | API |
+| `systemd/tizm-worker.service` | fon vazifalari, faqat bitta nusxada |
+| `systemd/tizm-backup.*`, `backup.sh` | har kecha 02:30 da baza nusxasi |
+| `systemd/tizm-alert@.service`, `alert.sh` | xizmat to'xtasa yoki backup chiqmasa, Telegram'ga xabar |
+| `release.sh` | yangi versiyani chiqarish |
+
+## 1. DNS
+
+`tizm.qtest.uz` uchun server manziliga `A` yozuvi. `qtest.uz` HSTS'ni `includeSubDomains` bilan
+yuborgani uchun sayt birinchi kundan HTTPS'da ochilishi shart.
+
+## 2. Server
+
+Ubuntu 24.04, Python 3.12, Node 24, PostgreSQL 16, Redis, nginx, certbot.
+
+```bash
+sudo apt install nginx certbot postgresql-16 redis-server python3.12-venv git
+sudo useradd --system --create-home --home-dir /srv/tizm --shell /bin/bash tizm
+sudo mkdir -p /srv/tizm/www /var/www/certbot
+sudo chown -R tizm: /srv/tizm && sudo chmod 755 /srv/tizm
+sudo -u tizm git clone <repo> /srv/tizm/app
+sudo -u tizm python3.12 -m venv /srv/tizm/app/venv
+```
+
+`release.sh` xizmatlarni qayta ishga tushira olishi uchun (`sudo visudo -f /etc/sudoers.d/tizm`):
+
+```
+tizm ALL=(root) NOPASSWD: /usr/bin/systemctl restart tizm-api tizm-worker
+```
+
+## 3. Baza
+
+```sql
+CREATE ROLE tizm LOGIN CREATEROLE PASSWORD '...';
+CREATE DATABASE tizm OWNER tizm;
+```
+
+Ilova superuser bilan ulanmasin. `CREATEROLE` nima uchun kerakligi README'da.
+
+## 4. Sozlamalar
+
+`/srv/tizm/app/.env`, namunasi `.env.example`, huquqi `chmod 600`.
+
+- `SECRET_KEY`: `openssl rand -hex 32`. Almashtirilsa, hamma qaytadan kiradi.
+- `ADMIN_PASSWORD`: uzun va tasodifiy, `/admin` orqali hamma markaz ko'rinadi.
+- `SENTRY_DSN`: kutilmagan xatolar shu yerga boradi. Sentry yoki o'z serverdagi GlitchTip.
+  O'quvchi ma'lumotlari, so'rov matni va qidiruv so'zlari yuborilmaydi.
+- `BACKUP_REMOTE`: nusxalarning boshqa joydagi manzili. **Bo'sh qolsa, nusxalar faqat shu
+  serverda turadi va disk buzilsa, ular ham yo'qoladi.**
+- `ALERT_TELEGRAM_TOKEN`, `ALERT_TELEGRAM_CHAT`: to'xtagan xizmat haqida xabar.
+
+## 5. HTTPS va xizmatlar
+
+Nginx sertifikatsiz ishga tushmaydi, shuning uchun avval sertifikat olinadi:
+
+```bash
+sudo systemctl stop nginx
+sudo certbot certonly --standalone -d tizm.qtest.uz
+sudo certbot reconfigure --cert-name tizm.qtest.uz --webroot -w /var/www/certbot \
+  --deploy-hook "systemctl reload nginx"      # keyingi yangilanishlar nginx to'xtamasdan
+sudo ln -s /srv/tizm/app/deploy/nginx.conf /etc/nginx/sites-enabled/tizm.qtest.uz
+sudo cp /srv/tizm/app/deploy/systemd/* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable tizm-api tizm-worker
+sudo systemctl enable --now tizm-backup.timer
+sudo -u tizm /srv/tizm/app/deploy/release.sh
+sudo nginx -t && sudo systemctl start nginx
+```
+
+## 6. Birinchi markaz
+
+1. `https://tizm.qtest.uz/admin` da markaz va direktorini yarating.
+2. Jamoamizning o'z markazini ham yarating va uning `id` sini `.env` dagi `APPLICATIONS_CENTRE_ID`
+   ga yozing: landingdagi arizalar shu markazga lid bo'lib tushadi. Bo'sh qolsa, forma ishlamaydi.
+3. `sudo systemctl restart tizm-api`.
+
+## Yangi versiya
+
+```bash
+sudo -u tizm /srv/tizm/app/deploy/release.sh
+```
+
+Skript API javob berganini tekshiradi, shundan keyin sahifani almashtiradi. Ochiq turgan eski
+sahifalar ishlayveradi: eski fayllar bir oy saqlanadi.
+
+## Kuzatuv
+
+- Tashqi monitor (UptimeRobot yoki shunga o'xshash) har daqiqada
+  `https://tizm.qtest.uz/api/v1/health` ni tekshirsin: baza va Redis ham javob bersa, `200`.
+- Jurnal: `journalctl -u tizm-api -f`, `journalctl -u tizm-worker -f`.
+
+## Nusxadan tiklash
+
+Nusxalar `/var/lib/tizm/backups` da, 14 kun saqlanadi. Qo'lda olish:
+`sudo systemctl start tizm-backup`. Oyda bir marta bo'sh bazaga tiklab ko'ring:
+
+```bash
+sudo -u postgres createdb --owner tizm tizm_restored
+pg_restore --host localhost --username tizm --no-owner --exit-on-error \
+  --dbname tizm_restored /var/lib/tizm/backups/tizm-....dump
+psql --host localhost --username tizm tizm_restored \
+  -c "SELECT count(*), sum(amount) FROM ledger_entry"
+```
+
+Yangi serverda avval `CREATE ROLE tizm_centre NOLOGIN; GRANT tizm_centre TO tizm;` kerak:
+nusxada rollar bo'lmaydi. `pg_dump` va `pg_restore` versiyasi bazaniki bilan bir xil bo'lsin.

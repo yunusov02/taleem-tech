@@ -11,7 +11,10 @@ import apps.models  # noqa: F401  (relationships refer to each other by name)
 from apps.centre.models import Centre
 from apps.db.session import AsyncSessionLocal, Scope, engine, enter_centre
 from apps.lessons.planner import plan_centre
+from apps.monitoring import start_monitoring
 from apps.settings import settings
+
+start_monitoring()
 
 logger = logging.getLogger(__name__)
 

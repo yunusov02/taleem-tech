@@ -23,7 +23,11 @@ from apps.settings import settings
 # Created by the migration. It has no login and is subject to row level security.
 CENTRE_ROLE = "tizm_centre"
 
-engine = create_async_engine(settings.database_url, pool_pre_ping=True)
+engine = create_async_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+    hide_parameters=True,  # names and phone numbers do not belong in logs
+)
 
 
 @dataclass(frozen=True)
