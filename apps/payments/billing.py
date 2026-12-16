@@ -40,7 +40,8 @@ from apps.types import (
     PriceType,
 )
 
-CENT = Decimal("0.01")
+# There are no coins below one so'm, so a debt with a fraction could never be paid.
+SOM = Decimal(1)
 ZERO = Decimal(0)
 
 # A moved lesson is still paid for in the month it was planned for.
@@ -48,7 +49,7 @@ BILLED_AT = func.coalesce(Lesson.scheduled_for, Lesson.starts_at)
 
 
 def _round(amount: Decimal) -> Decimal:
-    return amount.quantize(CENT, ROUND_HALF_UP)
+    return amount.quantize(SOM, ROUND_HALF_UP)
 
 
 def price_of(enrollment: Enrollment, group: Group) -> Decimal:

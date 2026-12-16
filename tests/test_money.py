@@ -155,7 +155,7 @@ async def test_thirteen_lessons_cost_the_same_month(office, travel):
     days = lesson_days(NOVEMBER)
     assert len(days) == 13
     await office.teach(days[:1])
-    assert await office.balance() == Decimal("-46153.85")
+    assert await office.balance() == Decimal("-46154")
     await office.teach(days[1:])
     assert await office.balance() == -600_000
 
@@ -296,11 +296,11 @@ async def test_marking_again_changes_nothing(office, own):
 async def test_corrected_mark_corrects_the_charge(office, own):
     lesson = own.ids["lesson_id"]
     await office.mark(lesson)
-    assert await office.balance() == Decimal("-46153.85")
+    assert await office.balance() == Decimal("-46154")
     await office.mark(lesson, "excused")
     assert await office.balance() == 0
     await office.mark(lesson, "late")
-    assert await office.balance() == Decimal("-46153.85")
+    assert await office.balance() == Decimal("-46154")
     assert (await office.ledger())["total"] == 3  # nothing was overwritten
 
 
@@ -312,7 +312,7 @@ async def test_cancelled_lesson_is_free_and_the_month_costs_the_same(office, tra
     cancel = f"/lessons/{lessons[0]}/cancel"
     await office.call("POST", cancel, {"reason": "The teacher is ill"})
     # Five lessons out of the eleven that are left.
-    assert await office.balance() == Decimal("-272727.27")
+    assert await office.balance() == Decimal("-272727")
     await office.call("POST", cancel, {"reason": "Again"}, expected=409)
     await office.mark(lessons[0], expected=409)
     await office.teach(days[6:])
@@ -336,7 +336,7 @@ async def test_unused_lesson_can_be_deleted_and_a_marked_one_cannot(office, own)
     extra = await office.lesson(date(2026, 12, 5))
     cheaper = await office.balance()
     await office.call("DELETE", f"/lessons/{extra}")
-    assert cheaper > await office.balance() == Decimal("-46153.85")
+    assert cheaper > await office.balance() == Decimal("-46154")
 
 
 async def test_future_lesson_cannot_be_marked(office):
@@ -474,7 +474,7 @@ async def test_simultaneous_marks_charge_once(office, own):
     path = f"/lessons/{own.ids['lesson_id']}/attendance"
     calls = [office.client.put(path, json=body) for _ in range(5)]
     assert await statuses(calls) == [200] * 5
-    assert await office.balance() == Decimal("-46153.85")
+    assert await office.balance() == Decimal("-46154")
 
 
 async def test_simultaneous_marks_of_different_lessons(office, travel):

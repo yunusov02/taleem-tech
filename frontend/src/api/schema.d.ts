@@ -1843,7 +1843,7 @@ export interface components {
              * Website
              * @default
              */
-            website: string;
+            website?: string;
         };
         /** AttendanceInput */
         AttendanceInput: {
@@ -1917,7 +1917,7 @@ export interface components {
              * Scope
              * @default
              */
-            scope: string;
+            scope?: string;
             /** Client Id */
             client_id?: string | null;
             /**
@@ -2130,9 +2130,9 @@ export interface components {
              * Price
              * @default 0
              */
-            price: number | string;
+            price?: number | string;
             /** @default monthly */
-            price_type: components["schemas"]["PriceType"];
+            price_type?: components["schemas"]["PriceType"];
             /** Duration Months */
             duration_months?: number | null;
             /** Lessons Count */
@@ -2141,7 +2141,7 @@ export interface components {
              * Is Active
              * @default true
              */
-            is_active: boolean;
+            is_active?: boolean;
         };
         /** CourseRead */
         CourseRead: {
@@ -2221,17 +2221,17 @@ export interface components {
              * Options
              * @default []
              */
-            options: string[];
+            options?: string[];
             /**
              * Is Required
              * @default false
              */
-            is_required: boolean;
+            is_required?: boolean;
             /**
              * Position
              * @default 0
              */
-            position: number;
+            position?: number;
         };
         /** CustomFieldRead */
         CustomFieldRead: {
@@ -2397,14 +2397,14 @@ export interface components {
              * Details
              * @default {}
              */
-            details: {
+            details?: {
                 [key: string]: unknown;
             };
             /**
              * Fields
              * @default []
              */
-            fields: components["schemas"]["FieldError"][];
+            fields?: components["schemas"]["FieldError"][];
         };
         /**
          * ErrorCode
@@ -2445,16 +2445,16 @@ export interface components {
             /** Amount */
             amount: number | string;
             /** @default monthly */
-            frequency: components["schemas"]["ExpenseFrequency"];
+            frequency?: components["schemas"]["ExpenseFrequency"];
             /** @default other_expense */
-            category: components["schemas"]["CashCategory"];
+            category?: components["schemas"]["CashCategory"];
             /** Description */
             description?: string | null;
             /**
              * Is Active
              * @default true
              */
-            is_active: boolean;
+            is_active?: boolean;
         };
         /** ExpenseTemplateRead */
         ExpenseTemplateRead: {
@@ -2560,12 +2560,12 @@ export interface components {
              * Students Count
              * @default 0
              */
-            students_count: number;
+            students_count?: number;
             /**
              * Waiting Count
              * @default 0
              */
-            waiting_count: number;
+            waiting_count?: number;
         };
         /** GroupInput */
         GroupInput: {
@@ -2586,7 +2586,7 @@ export interface components {
              * @default active
              * @enum {string}
              */
-            status: "forming" | "active";
+            status?: "forming" | "active";
             /** Max Students */
             max_students?: number | null;
             /** Started On */
@@ -2604,7 +2604,7 @@ export interface components {
              * Times
              * @default []
              */
-            times: components["schemas"]["GroupTimeInput"][];
+            times?: components["schemas"]["GroupTimeInput"][];
         };
         /** GroupRead */
         GroupRead: {
@@ -2727,12 +2727,12 @@ export interface components {
             /** Phone Number */
             phone_number: string;
             /** @default other */
-            relation: components["schemas"]["GuardianRelation"];
+            relation?: components["schemas"]["GuardianRelation"];
             /**
              * Is Primary
              * @default false
              */
-            is_primary: boolean;
+            is_primary?: boolean;
         };
         /** GuardianRead */
         GuardianRead: {
@@ -2862,14 +2862,14 @@ export interface components {
              * Custom Values
              * @default {}
              */
-            custom_values: {
+            custom_values?: {
                 [key: string]: unknown;
             };
             /**
              * Allow Duplicate
              * @default false
              */
-            allow_duplicate: boolean;
+            allow_duplicate?: boolean;
         };
         /** LeadNumbers */
         LeadNumbers: {
@@ -2959,14 +2959,14 @@ export interface components {
             /** Left On */
             left_on?: string | null;
             /** @default unknown */
-            reason: components["schemas"]["LeftReason"];
+            reason?: components["schemas"]["LeftReason"];
             /** Comment */
             comment?: string | null;
             /**
              * Completed
              * @default false
              */
-            completed: boolean;
+            completed?: boolean;
         };
         /**
          * LedgerKind
@@ -3043,12 +3043,12 @@ export interface components {
              * Roster
              * @default []
              */
-            roster: components["schemas"]["RosterRow"][];
+            roster?: components["schemas"]["RosterRow"][];
             /**
              * Guests
              * @default []
              */
-            guests: components["schemas"]["Guest"][];
+            guests?: components["schemas"]["Guest"][];
         };
         /** LessonInput */
         LessonInput: {
@@ -3077,7 +3077,7 @@ export interface components {
              * Is Bonus
              * @default false
              */
-            is_bonus: boolean;
+            is_bonus?: boolean;
         };
         /** LessonNumbers */
         LessonNumbers: {
@@ -3242,7 +3242,7 @@ export interface components {
              * Opening Cash
              * @default 0
              */
-            opening_cash: number | string;
+            opening_cash?: number | string;
         };
         /** Page[AuditRead] */
         Page_AuditRead_: {
@@ -3579,12 +3579,12 @@ export interface components {
              * Permissions
              * @default []
              */
-            permissions: components["schemas"]["Permission"][];
+            permissions?: components["schemas"]["Permission"][];
             /**
              * Own Groups Only
              * @default false
              */
-            own_groups_only: boolean;
+            own_groups_only?: boolean;
         };
         /** RoleRead */
         RoleRead: {
@@ -3905,7 +3905,7 @@ export interface components {
             /** Name */
             name: string;
             /** @default open */
-            kind: components["schemas"]["LeadStageKind"];
+            kind?: components["schemas"]["LeadStageKind"];
         };
         /** StageRead */
         StageRead: {
@@ -3994,7 +3994,7 @@ export interface components {
              * Guardians
              * @default []
              */
-            guardians: components["schemas"]["GuardianRead"][];
+            guardians?: components["schemas"]["GuardianRead"][];
         };
         /** StudentInput */
         StudentInput: {
@@ -4010,7 +4010,7 @@ export interface components {
              */
             branch_id: string;
             /** @default active */
-            status: components["schemas"]["StudentStatus"];
+            status?: components["schemas"]["StudentStatus"];
             /** Birthday */
             birthday?: string | null;
             gender?: components["schemas"]["Gender"] | null;
@@ -4026,14 +4026,14 @@ export interface components {
              * Custom Values
              * @default {}
              */
-            custom_values: {
+            custom_values?: {
                 [key: string]: unknown;
             };
             /**
              * Guardians
              * @default []
              */
-            guardians: components["schemas"]["GuardianInput"][];
+            guardians?: components["schemas"]["GuardianInput"][];
         };
         /** StudentNumbers */
         StudentNumbers: {
@@ -4234,7 +4234,7 @@ export interface components {
              * Token Type
              * @default bearer
              */
-            token_type: string;
+            token_type?: string;
         };
         /** TopicInput */
         TopicInput: {

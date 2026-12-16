@@ -233,7 +233,7 @@ async def test_close_a_group(office, own):
     [today] = (await office.call("GET", query))["items"]
     await office.call("PATCH", path, {"name": "Group A (2026)"})  # nothing is replanned
     await office.mark(today["id"])  # it was held, the teacher was only late with it
-    assert await office.balance() == Decimal("-46153.85")
+    assert await office.balance() == Decimal("-46154")
 
     # The room and the teacher are free for somebody else.
     time = {"weekday": "monday", "start_time": "09:00", "end_time": "10:30"}
@@ -279,7 +279,7 @@ async def test_closing_while_attendance_is_saved(ceo, office, own):
         ceo.post(f"/groups/{office.group}/close", json={"status": "completed"}),
     ]
     assert await statuses(calls) == [200, 200]
-    assert await office.balance() == Decimal("-46153.85")
+    assert await office.balance() == Decimal("-46154")
 
 
 # --- curriculum -----------------------------------------------------------

@@ -218,7 +218,7 @@ async def test_lesson_held_on_a_holiday_is_paid(office, own):
     await office.mark(own.ids["lesson_id"])  # 2 December
     body = {"name": "Kech", "starts_on": "2026-12-02", "ends_on": "2026-12-02"}
     await office.call("POST", "/holidays", body)
-    assert await office.balance() == Decimal("-46153.85")
+    assert await office.balance() == Decimal("-46154")
 
 
 @pytest.mark.parametrize("last", ["2026-12-01", "2027-12-31"])
@@ -313,7 +313,7 @@ async def test_held_and_cancelled_lessons_are_not_moved(office, own):
     assert error["code"] == "lesson_cancelled"
     restored = await office.call("POST", f"{path}/restore")
     assert restored["status"] == "held"  # the marks are still there
-    assert await office.balance() == Decimal("-46153.85")
+    assert await office.balance() == Decimal("-46154")
 
 
 async def test_room_and_teacher_of_a_single_lesson(office, own):
@@ -385,7 +385,7 @@ async def test_free_places(office, own):
     assert weekly == [("Room 1", "10:30", "21:00"), ("Room 2", "08:00", "21:00")]
     teacher = f"{path}&weekday=monday&teacher_id={own.ids['staff_id']}"
     assert short(await office.call("GET", teacher))[1] == ("Room 2", "10:30", "21:00")
-    hour = path.replace("90", "60")
+    hour = path.replace("minutes=90", "minutes=60")
     both = short(await office.call("GET", f"{hour}&day=2027-06-07"))
     assert both[:2] == [("Room 1", "08:00", "09:00"), ("Room 1", "10:30", "21:00")]
     await office.call("GET", path, expected=400)
@@ -402,6 +402,6 @@ async def test_calendar(office, own, foreign):
     substitute = {"substitute_teacher_id": own.staff["admin"]}
     await office.call("PATCH", f"/lessons/{week[0]['id']}", substitute)
     assert days(await office.call("GET", teacher)) == ["2026-12-18"]
-    await office.call("GET", path.replace("12-20", "12-01"), expected=400)
+    await office.call("GET", path.replace("2026-12-20", "2026-12-01"), expected=400)
     branch = f"/timetable/free?branch_id={foreign.ids['branch_id']}&minutes=60"
     await office.call("GET", f"{branch}&weekday=monday", expected=404)

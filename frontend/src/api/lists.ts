@@ -50,3 +50,14 @@ export function useDefaultBranch(): string {
   const branches = useBranches();
   return useBranch() ?? (branches.length === 1 ? (branches[0]?.id ?? '') : '');
 }
+
+/** Groups that take students now. */
+export function useOpenGroups(branchId?: string | null, isEnabled = true) {
+  const query = (status: 'active' | 'forming') => ({
+    params: { query: { status, limit: 100, branch_id: branchId || undefined } },
+  });
+  const options = { ...OPTIONS, enabled: isEnabled };
+  const forming = $api.useQuery('get', '/groups', query('forming'), options);
+  const active = $api.useQuery('get', '/groups', query('active'), options);
+  return [...(forming.data?.items ?? []), ...(active.data?.items ?? [])];
+}

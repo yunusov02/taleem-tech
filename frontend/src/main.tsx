@@ -4,6 +4,7 @@ import '@fontsource-variable/golos-text';
 import './styles/base.css';
 import './styles/ui.css';
 import './styles/layout.css';
+import './styles/pages.css';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

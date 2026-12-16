@@ -1,9 +1,30 @@
-import { createBrowserRouter, Link, Navigate } from 'react-router';
+import type { ReactNode } from 'react';
+import { createBrowserRouter, Link, Navigate, type RouteObject } from 'react-router';
+import { useCan, type Permission } from '@/api/me';
 import { t } from '@/i18n';
 import { Button } from '@/ui/button';
-import { Empty, Page } from '@/ui/page';
+import { Empty, Loading, Page } from '@/ui/page';
 import { Layout } from '@/pages/layout/layout';
 import { LoginPage } from '@/pages/login/login';
+
+function Only({ needs, children }: { needs: Permission; children: ReactNode }) {
+  return useCan()(needs) ? children : <Empty text={t('page.forbidden')} />;
+}
+
+/** A page of its own file: it is loaded when it is opened for the first time. */
+function page(
+  path: string,
+  load: () => Promise<() => ReactNode>,
+  needs?: Permission,
+): RouteObject {
+  return {
+    path,
+    lazy: async () => {
+      const Component = await load();
+      return { element: needs ? <Only needs={needs}>{<Component />}</Only> : <Component /> };
+    },
+  };
+}
 
 function NotFound() {
   return (
@@ -23,12 +44,24 @@ function Broken() {
   );
 }
 
+const pages: RouteObject[] = [
+  page('/today', async () => (await import('@/pages/today/today')).TodayPage),
+  page('/leads', async () => (await import('@/pages/leads/leads')).LeadsPage, 'leads.read'),
+  page('/leads/:id', async () => (await import('@/pages/leads/lead')).LeadPage, 'leads.read'),
+  page('/tasks', async () => (await import('@/pages/leads/tasks')).TasksPage, 'leads.read'),
+  page('/lessons', async () => (await import('@/pages/lessons/lessons')).LessonsPage, 'groups.read'),
+  page('/lessons/:id', async () => (await import('@/pages/lessons/lesson')).LessonPage, 'groups.read'),
+  page('/students', async () => (await import('@/pages/students/students')).StudentsPage, 'students.read'),
+  page('/students/:id', async () => (await import('@/pages/students/student')).StudentPage, 'students.read'),
+];
+
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/today" replace /> },
   { path: '/login', element: <LoginPage /> },
   {
     element: <Layout />,
     errorElement: <Broken />,
-    children: [{ path: '*', element: <NotFound /> }],
+    hydrateFallbackElement: <Loading />,
+    children: [{ errorElement: <Broken />, children: pages }, { path: '*', element: <NotFound /> }],
   },
 ]);

@@ -8,7 +8,7 @@
     "check": "tsc && oxlint --deny-warnings src e2e",
     "test": "vitest run src",
     "e2e": "playwright test",
-    "client": "openapi-typescript openapi.json -o src/api/schema.d.ts"
+    "client": "openapi-typescript openapi.json -o src/api/schema.d.ts --default-non-nullable=false"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
