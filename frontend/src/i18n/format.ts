@@ -118,8 +118,9 @@ export function formatMoney(value: string | number): string {
   return t('money', { amount: formatNumber(value) });
 }
 
-/** +998 90 123 45 67 */
+/** +998 90 123 45 67. People also type it without the code. */
 export function formatPhone(value: string): string {
-  const uzbek = /^\+998(\d\d)(\d{3})(\d\d)(\d\d)$/.exec(value);
+  const typed = value.replace(/[^\d+]/g, '');
+  const uzbek = /^(?:\+?998)?(\d\d)(\d{3})(\d\d)(\d\d)$/.exec(typed);
   return uzbek ? `+998 ${uzbek.slice(1).join(' ')}` : value;
 }

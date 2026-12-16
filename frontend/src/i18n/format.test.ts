@@ -22,6 +22,7 @@ describe('text', () => {
     expect(format.formatNumber('1250000.00')).toBe('1 250 000');
     expect(format.formatNumber('-600000.50')).toBe('−600 000,5');
     expect(format.formatPhone('+998901234567')).toBe('+998 90 123 45 67');
+    expect(format.formatPhone('90 123-45-67')).toBe('+998 90 123 45 67');
     expect(format.formatPhone('+77011234567')).toBe('+77011234567');
     expect(format.formatDate('2026-12-16')).toBe('16.12.2026');
     expect(format.formatDay('2026-12-16')).toBe('Chorshanba, 16-dekabr');

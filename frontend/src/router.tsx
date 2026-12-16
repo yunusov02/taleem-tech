@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { createBrowserRouter, Link, Navigate, type RouteObject } from 'react-router';
+import { createBrowserRouter, Link, type RouteObject } from 'react-router';
 import { useCan, type Permission } from '@/api/me';
 import { t } from '@/i18n';
 import { Button } from '@/ui/button';
@@ -75,10 +75,19 @@ const pages: RouteObject[] = [
   page('/staff', async () => (await import('@/pages/staff/staff-list')).StaffListPage, 'staff.read'),
   page('/staff/:id', async () => (await import('@/pages/staff/staff')).StaffPage, 'staff.read'),
   page('/branches', async () => (await import('@/pages/branches/branches')).BranchesPage),
+  page(
+    '/settings',
+    async () => (await import('@/pages/settings/settings')).SettingsPage,
+    'settings.manage',
+  ),
 ];
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/today" replace /> },
+  {
+    path: '/',
+    lazy: async () => ({ Component: (await import('@/pages/landing/landing')).LandingPage }),
+    hydrateFallbackElement: <Loading />,
+  },
   { path: '/login', element: <LoginPage /> },
   {
     element: <Layout />,

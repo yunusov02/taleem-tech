@@ -1098,8 +1098,18 @@
 }
 
 @media (width < 600px) {
+  .list-editor li {
+    display: grid;
+    grid-template-columns: 22px 1fr repeat(3, 30px);
+  }
+
   .list-editor .icon-button {
     width: 30px;
+  }
+
+  .list-editor select {
+    grid-area: 2 / 2 / 3 / -1;
+    margin-bottom: 8px;
   }
 }
 
@@ -1157,4 +1167,26 @@
 .rooms small {
   color: var(--ink-faint);
   font-size: 0.86rem;
+}
+
+.rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #edf1fb;
+}
+
+.rows li:first-child {
+  border-top: 0;
+}
+
+.rows li > span {
+  display: grid;
+}
+
+.rows small {
+  color: var(--ink-faint);
+  font-size: 0.89rem;
 }

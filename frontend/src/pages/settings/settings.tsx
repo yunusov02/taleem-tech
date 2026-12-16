@@ -1,0 +1,39 @@
+import type { ComponentType } from 'react';
+import { useCan, type Permission } from '@/api/me';
+import { t, type Key } from '@/i18n';
+import { Page, Segments, useFilters } from '@/ui/page';
+import { CentreSettings } from './centre';
+import { FieldSettings } from './fields';
+import { HolidaySettings } from './holidays';
+import { RoleSettings } from './roles';
+import { StageSettings } from './stages';
+
+type Tab = { value: string; text: Key; needs: Permission; View: ComponentType };
+
+const TABS: Tab[] = [
+  { value: 'centre', text: 'settings.centre', needs: 'settings.manage', View: CentreSettings },
+  { value: 'holidays', text: 'settings.holidays', needs: 'settings.manage', View: HolidaySettings },
+  { value: 'stages', text: 'settings.stages', needs: 'settings.manage', View: StageSettings },
+  { value: 'fields', text: 'settings.fields', needs: 'settings.manage', View: FieldSettings },
+  { value: 'roles', text: 'settings.roles', needs: 'roles.manage', View: RoleSettings },
+];
+
+export function SettingsPage() {
+  const filters = useFilters();
+  const can = useCan();
+  const tabs = TABS.filter(({ needs }) => can(needs));
+  const shown = tabs.find(({ value }) => value === filters.get('tab')) ?? tabs[0];
+  return (
+    <Page title={t('menu.settings')}>
+      <div className="filters">
+        <Segments
+          label={t('menu.settings')}
+          value={shown?.value ?? ''}
+          options={tabs.map(({ value, text }) => ({ value, label: t(text) }))}
+          onChange={(tab) => filters.set({ tab })}
+        />
+      </div>
+      {shown && <shown.View />}
+    </Page>
+  );
+}

@@ -319,6 +319,43 @@ export function ChoiceField<Values extends object>({
   );
 }
 
+/** A few of many, all of them visible. */
+export function Checks({
+  label,
+  options,
+  chosen,
+  error,
+  onChange,
+}: {
+  label: string;
+  options: { id: string; name: string; isDisabled?: boolean }[];
+  chosen: string[];
+  error?: string;
+  onChange: (chosen: string[]) => void;
+}) {
+  return (
+    <fieldset className="field choice">
+      <legend>{label}</legend>
+      <div className="choice__options">
+        {options.map(({ id, name, isDisabled }) => (
+          <label key={id}>
+            <input
+              type="checkbox"
+              checked={chosen.includes(id)}
+              disabled={isDisabled}
+              onChange={({ target }) =>
+                onChange(target.checked ? [...chosen, id] : chosen.filter((one) => one !== id))
+              }
+            />
+            <span>{name}</span>
+          </label>
+        ))}
+      </div>
+      {error && <p className="field__error">{error}</p>}
+    </fieldset>
+  );
+}
+
 /** An empty field means "no value" for the server. */
 export function orNull(value: string): string | null {
   return value.trim() === '' ? null : value;

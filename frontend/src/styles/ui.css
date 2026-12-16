@@ -268,6 +268,10 @@ select {
   color: #fff;
 }
 
+.choice input:disabled + span {
+  opacity: 0.5;
+}
+
 .choice input:focus-visible + span {
   outline: 3px solid var(--yellow);
   outline-offset: 2px;
@@ -610,7 +614,11 @@ select {
 }
 
 .segments {
+  position: relative;
   display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 3px;
   border-radius: 999px;
   background: #e3eafb;

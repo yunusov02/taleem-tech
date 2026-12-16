@@ -7,7 +7,7 @@ import { send } from '@/api/query';
 import { t } from '@/i18n';
 import { today } from '@/i18n/format';
 import { Dialog } from '@/ui/dialog';
-import { FormBody, orNull, PhoneField, TextField, useForm } from '@/ui/form';
+import { Checks, FormBody, orNull, PhoneField, TextField, useForm } from '@/ui/form';
 import { toast } from '@/ui/overlays';
 import { Segments } from '@/ui/page';
 
@@ -15,42 +15,6 @@ type Staff = Schema['StaffRead'];
 
 export function useRoles() {
   return $api.useQuery('get', '/roles').data ?? [];
-}
-
-/** A few of many, all of them visible. */
-function Checks({
-  label,
-  options,
-  chosen,
-  error,
-  onChange,
-}: {
-  label: string;
-  options: { id: string; name: string }[];
-  chosen: string[];
-  error?: string;
-  onChange: (chosen: string[]) => void;
-}) {
-  return (
-    <fieldset className="field choice">
-      <legend>{label}</legend>
-      <div className="choice__options">
-        {options.map(({ id, name }) => (
-          <label key={id}>
-            <input
-              type="checkbox"
-              checked={chosen.includes(id)}
-              onChange={({ target }) =>
-                onChange(target.checked ? [...chosen, id] : chosen.filter((one) => one !== id))
-              }
-            />
-            <span>{name}</span>
-          </label>
-        ))}
-      </div>
-      {error && <p className="field__error">{error}</p>}
-    </fieldset>
-  );
 }
 
 export function StaffDialog({ staff, onClose }: { staff?: Staff; onClose: () => void }) {

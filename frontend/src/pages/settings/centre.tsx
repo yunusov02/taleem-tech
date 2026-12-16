@@ -1,0 +1,94 @@
+import { $api, api, type Schema } from '@/api/client';
+import { ME, queryClient, send } from '@/api/query';
+import { t } from '@/i18n';
+import { CheckField, FormBody, orNull, PhoneField, TextAreaField, TextField, useForm } from '@/ui/form';
+import { toast } from '@/ui/overlays';
+import { Load, Sheet } from '@/ui/page';
+
+export function CentreSettings() {
+  const centre = $api.useQuery('get', '/centre');
+  const rules = $api.useQuery('get', '/centre/settings');
+  return (
+    <>
+      <Sheet title={t('settings.centre')}>
+        <Load query={centre}>{(data) => <CentreForm centre={data} />}</Load>
+      </Sheet>
+      <Sheet title={t('settings.rules')}>
+        <Load query={rules}>{(data) => <RulesForm rules={data} />}</Load>
+      </Sheet>
+    </>
+  );
+}
+
+function CentreForm({ centre }: { centre: Schema['CentreRead'] }) {
+  const form = useForm(
+    {
+      name: centre.name,
+      phone: centre.phone ?? '',
+      description: centre.description ?? '',
+    },
+    async ({ name, phone, description }) => {
+      await send(
+        api.PATCH('/centre', {
+          body: { name, phone: orNull(phone), description: orNull(description) },
+        }),
+      );
+      await queryClient.invalidateQueries({ queryKey: ME }); // the menu shows the name
+      toast(t('common.saved'));
+    },
+  );
+  return (
+    <FormBody form={form} action={t('action.save')}>
+      <div className="form-row">
+        <TextField
+          form={form}
+          name="name"
+          label={t('settings.centreName')}
+          minLength={2}
+          maxLength={100}
+        />
+        <PhoneField form={form} name="phone" label={t('common.phone')} isOptional />
+      </div>
+      <TextAreaField
+        form={form}
+        name="description"
+        label={t('settings.description')}
+        rows={2}
+        isOptional
+      />
+    </FormBody>
+  );
+}
+
+function RulesForm({ rules }: { rules: Schema['SettingsRead'] }) {
+  const form = useForm(
+    {
+      charge_absent_monthly: rules.charge_absent_monthly,
+      charge_absent_per_lesson: rules.charge_absent_per_lesson,
+      charge_excused: rules.charge_excused,
+      require_cash_shift: rules.require_cash_shift,
+    },
+    async (body) => {
+      await send(api.PATCH('/centre/settings', { body }));
+      toast(t('common.saved'));
+    },
+  );
+  return (
+    <FormBody form={form} action={t('action.save')}>
+      <CheckField form={form} name="charge_absent_monthly" label={t('settings.absentMonthly')} />
+      <CheckField
+        form={form}
+        name="charge_absent_per_lesson"
+        label={t('settings.absentPerLesson')}
+      />
+      <CheckField form={form} name="charge_excused" label={t('settings.excused')} />
+      <CheckField
+        form={form}
+        name="require_cash_shift"
+        label={t('settings.cashShift')}
+        hint={t('settings.cashShiftHint')}
+      />
+      <p className="muted">{t('settings.rulesHint')}</p>
+    </FormBody>
+  );
+}

@@ -1,6 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { ArrowLeft, Inbox, Search } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { problem } from '@/api/problem';
 import { t } from '@/i18n';
@@ -212,8 +212,14 @@ export function Segments<Value extends string>({
   options: { value: Value; label: string }[];
   onChange: (value: Value) => void;
 }) {
+  const group = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // On a phone a long row is scrolled: what is chosen must be seen.
+    const chosen = group.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (group.current && chosen) group.current.scrollLeft = chosen.offsetLeft - 40;
+  }, [value]);
   return (
-    <div className="segments" role="group" aria-label={label}>
+    <div className="segments" role="group" aria-label={label} ref={group}>
       {options.map((option) => (
         <button
           key={option.value}
