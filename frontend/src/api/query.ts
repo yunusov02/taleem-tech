@@ -29,13 +29,20 @@ type Answer<Data> = { data?: Data; error?: unknown; response: Response };
  * Sends a change and refreshes what is on the screen. One change moves many numbers
  * (a payment: the balance, the debtors, the cash book), so nothing is picked by hand.
  */
-export async function send<Data>(request: Promise<Answer<Data>>): Promise<Data> {
+export async function send<Data>(
+  request: Promise<Answer<Data>>,
+  { isLeaving = false } = {},
+): Promise<Data> {
   const { data, error, response } = await request;
   if (!response.ok) {
     onError(error);
     if (hasCode(error, 'csrf')) await queryClient.invalidateQueries({ queryKey: ME });
     throw error;
   }
-  await queryClient.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== ME[0] });
+  await queryClient.invalidateQueries({
+    predicate: ({ queryKey }) => queryKey[0] !== ME[0],
+    // The page of something that has just been deleted must not ask for it again.
+    refetchType: isLeaving ? 'none' : 'active',
+  });
   return data as Data;
 }

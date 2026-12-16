@@ -1,5 +1,7 @@
+import { Link } from 'react-router';
 import type { Schema } from '@/api/client';
 import { t } from '@/i18n';
+import { formatTime } from '@/i18n/format';
 import { Chip } from '@/ui/page';
 
 type Lesson = Schema['LessonRead'];
@@ -17,4 +19,27 @@ export function LessonState({ lesson }: { lesson: Lesson }) {
 
 export function teacherOf(lesson: Lesson): string {
   return (lesson.substitute_teacher ?? lesson.teacher)?.name ?? '';
+}
+
+/** Lessons of one day, one after another. */
+export function Agenda({ lessons }: { lessons: Lesson[] }) {
+  return (
+    <ul className="agenda">
+      {lessons.map((lesson) => (
+        <li key={lesson.id}>
+          <Link to={`/lessons/${lesson.id}`}>
+            <time className="number">
+              {formatTime(lesson.starts_at)}
+              <small>{formatTime(lesson.ends_at)}</small>
+            </time>
+            <span className="agenda__what">
+              <strong>{lesson.group.name}</strong>
+              <small>{[teacherOf(lesson), lesson.room?.name].filter(Boolean).join(', ')}</small>
+            </span>
+            <LessonState lesson={lesson} />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }

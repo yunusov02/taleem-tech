@@ -4,9 +4,9 @@ import { $api, type Schema } from '@/api/client';
 import { useBranch } from '@/api/lists';
 import { useCan, useMe } from '@/api/me';
 import { t } from '@/i18n';
-import { formatDay, formatMoment, formatMoney, formatNumber, formatTime, today } from '@/i18n/format';
+import { formatDay, formatMoment, formatMoney, formatNumber, today } from '@/i18n/format';
 import { Empty, Load, Page, Sheet } from '@/ui/page';
-import { LessonState, teacherOf } from '@/pages/lessons/parts';
+import { Agenda } from '@/pages/lessons/parts';
 import { TaskList } from '@/pages/leads/tasks';
 
 export function TodayPage() {
@@ -132,25 +132,7 @@ function Lessons() {
       <Load query={query}>
         {(lessons) =>
           lessons.length ? (
-            <ul className="agenda">
-              {lessons.map((lesson) => (
-                <li key={lesson.id}>
-                  <Link to={`/lessons/${lesson.id}`}>
-                    <time className="number">
-                      {formatTime(lesson.starts_at)}
-                      <small>{formatTime(lesson.ends_at)}</small>
-                    </time>
-                    <span className="agenda__what">
-                      <strong>{lesson.group.name}</strong>
-                      <small>
-                        {[teacherOf(lesson), lesson.room?.name].filter(Boolean).join(', ')}
-                      </small>
-                    </span>
-                    <LessonState lesson={lesson} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <Agenda lessons={lessons} />
           ) : (
             <Empty text={t('today.noLessons')} />
           )

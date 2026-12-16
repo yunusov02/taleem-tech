@@ -53,6 +53,28 @@ const pages: RouteObject[] = [
   page('/lessons/:id', async () => (await import('@/pages/lessons/lesson')).LessonPage, 'groups.read'),
   page('/students', async () => (await import('@/pages/students/students')).StudentsPage, 'students.read'),
   page('/students/:id', async () => (await import('@/pages/students/student')).StudentPage, 'students.read'),
+  page('/groups', async () => (await import('@/pages/groups/groups')).GroupsPage, 'groups.read'),
+  page('/groups/:id', async () => (await import('@/pages/groups/group')).GroupPage, 'groups.read'),
+  page(
+    '/timetable',
+    async () => (await import('@/pages/timetable/timetable')).TimetablePage,
+    'groups.read',
+  ),
+  page(
+    '/payments',
+    async () => (await import('@/pages/payments/payments')).PaymentsPage,
+    'payments.read',
+  ),
+  page(
+    '/debtors',
+    async () => (await import('@/pages/payments/debtors')).DebtorsPage,
+    'payments.read',
+  ),
+  page('/courses', async () => (await import('@/pages/courses/courses')).CoursesPage),
+  page('/courses/:id', async () => (await import('@/pages/courses/course')).CoursePage),
+  page('/staff', async () => (await import('@/pages/staff/staff-list')).StaffListPage, 'staff.read'),
+  page('/staff/:id', async () => (await import('@/pages/staff/staff')).StaffPage, 'staff.read'),
+  page('/branches', async () => (await import('@/pages/branches/branches')).BranchesPage),
 ];
 
 export const router = createBrowserRouter([

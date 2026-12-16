@@ -277,9 +277,13 @@ function Actions({ lesson }: { lesson: Lesson }) {
               isDangerous: true,
             });
             if (!isSure) return;
-            const isDone = await run(async () => {
-              await send(api.DELETE('/lessons/{lesson_id}', { params: { path } }));
-            }, t('common.deleted'));
+            const isDone = await run(
+              () =>
+                send(api.DELETE('/lessons/{lesson_id}', { params: { path } }), {
+                  isLeaving: true,
+                }),
+              t('common.deleted'),
+            );
             if (isDone) navigate('/lessons');
           }}
         />

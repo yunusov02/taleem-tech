@@ -48,10 +48,10 @@ function Profile({ student }: { student: Student }) {
     });
     if (!isSure) return;
     const params = { path: { student_id: student.id } };
-    const isDone = await run(async () => {
-      const { error } = await api.DELETE('/students/{student_id}', { params });
-      if (error) throw error;
-    }, t('common.deleted'));
+    const isDone = await run(
+      () => send(api.DELETE('/students/{student_id}', { params }), { isLeaving: true }),
+      t('common.deleted'),
+    );
     if (isDone) navigate('/students');
   }
 

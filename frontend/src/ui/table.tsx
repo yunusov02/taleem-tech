@@ -24,6 +24,20 @@ export function Table<Row>({
   onOpen?: (row: Row) => void;
 }) {
   const navigate = useNavigate();
+  // On a phone the first number stands next to the name, the rest is in two columns.
+  const lead = columns.find(({ isNumber, isWideOnly }) => isNumber && !isWideOnly);
+  const rest = columns.slice(1).filter((column) => column !== lead && !column.isWideOnly);
+
+  function classOf(column: Column<Row>): string {
+    return [
+      column.isNumber && 'number',
+      column.isWideOnly && 'wide-only',
+      column === lead && 'table__lead',
+      rest.indexOf(column) % 2 === 1 && 'table__end',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
 
   function open(event: MouseEvent, row: Row) {
     const target = event.target as HTMLElement;
@@ -45,12 +59,16 @@ export function Table<Row>({
   }
 
   return (
-    <table className="table" data-opens={to || onOpen ? true : undefined}>
+    <table
+      className="table"
+      data-opens={to || onOpen ? true : undefined}
+      data-lead={lead ? true : undefined}
+    >
       <thead>
         <tr>
-          {columns.map(({ title, isNumber }) => (
-            <th key={title} scope="col" className={isNumber ? 'number' : undefined}>
-              {title}
+          {columns.map((column) => (
+            <th key={column.title} scope="col" className={classOf(column)}>
+              {column.title}
             </th>
           ))}
         </tr>
@@ -58,15 +76,9 @@ export function Table<Row>({
       <tbody>
         {rows.map((row) => (
           <tr key={rowKey(row)} onClick={(event) => open(event, row)}>
-            {columns.map(({ title, cell, isNumber, isWideOnly }, index) => (
-              <td
-                key={title}
-                data-title={title}
-                className={[isNumber && 'number', isWideOnly && 'wide-only']
-                  .filter(Boolean)
-                  .join(' ')}
-              >
-                {index ? cell(row) : first(row, cell(row))}
+            {columns.map((column, index) => (
+              <td key={column.title} className={classOf(column)}>
+                {index ? column.cell(row) : first(row, column.cell(row))}
               </td>
             ))}
           </tr>

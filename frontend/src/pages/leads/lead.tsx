@@ -45,11 +45,12 @@ function LeadCard({ lead }: { lead: Lead }) {
       isDangerous: true,
     });
     if (!isSure) return;
-    navigate('/leads');
-    await run(
-      () => send(api.DELETE('/leads/{lead_id}', { params: { path: { lead_id: lead.id } } })),
+    const params = { path: { lead_id: lead.id } };
+    const isDone = await run(
+      () => send(api.DELETE('/leads/{lead_id}', { params }), { isLeaving: true }),
       t('common.deleted'),
     );
+    if (isDone) navigate('/leads');
   }
 
   return (

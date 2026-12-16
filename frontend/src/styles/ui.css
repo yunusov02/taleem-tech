@@ -720,16 +720,21 @@ select {
     font-size: 1rem;
   }
 
-  .table td:empty {
-    display: none;
+  .table[data-lead] td:first-child {
+    grid-column: 1;
   }
 
-  .table td:nth-child(odd):not(:first-child) {
-    text-align: right;
+  .table td.table__lead {
+    grid-area: 1 / 2;
+    font-size: 1rem;
   }
 
   .table .number {
     text-align: inherit;
+  }
+
+  .table :is(.table__lead, .table__end) {
+    text-align: right;
   }
 }
 
