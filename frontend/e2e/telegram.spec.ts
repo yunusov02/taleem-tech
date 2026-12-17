@@ -8,13 +8,13 @@ const isPhone = () => test.info().project.name === 'phone';
 
 test('a parent opens Tizm in Telegram', async ({ page, request }) => {
   const id = isPhone() ? 9001 : 9002;
-  const get = await staff(request);
-  const { items } = await get('/students?debtors=true&status=active');
-  // Other tests add students too, but nobody answers for those.
+  const call = await staff(request);
+  const { items } = await call('GET', '/students?debtors=true&status=active');
+  // Other tests add students too: those are theirs.
   let student;
   for (const { id: studentId } of isPhone() ? items : items.toReversed()) {
-    student = await get(`/students/${studentId}`);
-    if (student.guardians.length) break;
+    student = await call('GET', `/students/${studentId}`);
+    if (student.guardians.length && student.first_name !== 'Sinov') break;
   }
   await share(request, id, student.guardians[0].phone_number);
 
@@ -33,8 +33,8 @@ test('a parent opens Tizm in Telegram', async ({ page, request }) => {
 
 test('a teacher works in Telegram without a password', async ({ page, request }) => {
   const id = isPhone() ? 9003 : 9004;
-  const get = await staff(request);
-  const { items } = await get('/staff?limit=100');
+  const call = await staff(request);
+  const { items } = await call('GET', '/staff?limit=100');
   const username = isPhone() ? 'demo-ustoz1' : 'demo-ustoz2';
   const teacher = items.find((row: { username: string }) => row.username === username);
   await share(request, id, teacher.phone_number);

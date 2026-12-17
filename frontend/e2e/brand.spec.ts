@@ -60,7 +60,8 @@ test('an own address is asked for, looked at and given up', async ({ page }) => 
   await expect(sheet.getByLabel('Qiymati').first()).toHaveValue(/^tizm-[\da-f]{32}$/);
 
   await sheet.getByRole('button', { name: 'Tekshirish' }).click();
-  await expect(sheet.locator('.notice')).toBeVisible();
+  // The server really asks the DNS, and nobody answers for this name.
+  await expect(sheet.locator('.notice')).toBeVisible({ timeout: 20_000 });
 
   await sheet.getByRole('button', { name: 'Uzish' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Uzish' }).click();

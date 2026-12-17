@@ -1,20 +1,16 @@
 import { expect, test } from '@playwright/test';
+import { lessonToday } from './lesson-today';
 import { CANNOT_PLAY, NEEDS, open, share, staff } from './telegram-app';
 
 test.skip(CANNOT_PLAY, NEEDS);
 
 test('a debt is divided, and the parents see its parts', async ({ page, browser, request }) => {
   const isPhone = test.info().project.name === 'phone';
-  const get = await staff(request);
-  const { items } = await get(
-    '/students?debtors=true&status=active&instalments=none&limit=100',
-  );
-  // The two projects run side by side: each begins at its own end of the list.
-  let student;
-  for (const { id } of isPhone ? items : items.toReversed()) {
-    student = await get(`/students/${id}`);
-    if (student.guardians.length) break;
-  }
+  const call = await staff(request);
+  const phone = `+99890${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`;
+  const { lesson, student } = await lessonToday(call, phone);
+  const marks = [{ student_id: student.id, status: 'present' }];
+  await call('PUT', `/lessons/${lesson}/attendance`, { marks }); // now there is a debt
 
   await page.goto('/login');
   const button = page.getByRole('button', { name: 'Parol bilan kirish' });
@@ -50,7 +46,7 @@ test('a debt is divided, and the parents see its parts', async ({ page, browser,
 
   const mother = await (await browser.newContext()).newPage();
   const telegramId = isPhone ? 9011 : 9012;
-  await share(request, telegramId, student.guardians[0].phone_number);
+  await share(request, telegramId, phone);
   await open(mother, telegramId);
   await expect(mother).toHaveURL(/\/family/);
   await mother.goto(`/family?student=${student.id}`);

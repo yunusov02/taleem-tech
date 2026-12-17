@@ -21,6 +21,7 @@ import {
   useForm,
 } from '@/ui/form';
 import { toast } from '@/ui/overlays';
+import { Loading } from '@/ui/page';
 import { paperUrl } from '@/ui/paper';
 import { Picker, type Found } from '@/ui/picker';
 import { stored } from '@/ui/storage';
@@ -55,7 +56,12 @@ export function PaymentDialog({
         />
       )}
       {chosen && (
-        <PaymentForm key={chosen.id} studentId={chosen.id} isRefund={isRefund} onClose={onClose} />
+        <PaymentForm
+          key={chosen.id}
+          studentId={chosen.id}
+          isRefund={isRefund}
+          onClose={onClose}
+        />
       )}
     </Dialog>
   );
@@ -74,29 +80,30 @@ function PaymentForm({
   // The money is where the cashier works now, not where the student learns.
   const branch = useBranch() ?? '';
   const [needsShift, setNeedsShift] = useState(false);
-  const student = $api.useQuery('get', '/students/{student_id}', {
-    params: { path: { student_id: studentId } },
-  }).data;
   const params = { path: { student_id: studentId } };
-  const refund = $api.useQuery(
-    'get',
-    '/students/{student_id}/refund',
-    { params },
-    { enabled: !!isRefund },
-  ).data;
-  const offers = $api.useQuery(
-    'get',
-    '/students/{student_id}/prepayment',
-    { params },
-    { enabled: !isRefund },
-  ).data;
   const canSee = useCan()('payments.read');
-  const plan = $api.useQuery(
-    'get',
-    '/students/{student_id}/instalments',
-    { params },
-    { enabled: !isRefund && canSee },
-  ).data;
+  const queries = [
+    $api.useQuery('get', '/students/{student_id}', { params }),
+    $api.useQuery('get', '/students/{student_id}/refund', { params }, { enabled: !!isRefund }),
+    $api.useQuery(
+      'get',
+      '/students/{student_id}/prepayment',
+      { params },
+      { enabled: !isRefund },
+    ),
+    $api.useQuery(
+      'get',
+      '/students/{student_id}/instalments',
+      { params },
+      { enabled: !isRefund && canSee },
+    ),
+  ] as const;
+  const [student, refund, offers, plan] = [
+    queries[0].data,
+    queries[1].data,
+    queries[2].data,
+    queries[3].data,
+  ];
   const hasPrepaid = !!refund?.without_prepaid;
   const last = METHODS.find((method) => method === stored.get(LAST_METHOD));
   const form = useForm(
@@ -143,13 +150,16 @@ function PaymentForm({
   );
 
   // A student who leaves has not kept the promise that the discount was given for.
-  const rest = hasPrepaid && form.values.ends_prepaid ? refund?.without_prepaid : student?.balance;
+  const rest =
+    hasPrepaid && form.values.ends_prepaid ? refund?.without_prepaid : student?.balance;
   const balance = Number(rest ?? 0);
   const whole = plainNumber(rest?.replace('-', ''));
   const chosen = offers?.find(({ rule_id }) => rule_id === form.values.prepaid_rule_id);
   // What was missed, and if nothing was, the next part.
   const asked = plainNumber(plan?.state === 'late' ? plan.late : plan?.next_amount);
   const isUseful = isRefund ? balance > 0 : balance < 0;
+  // Each of them adds a line above the buttons: they must not move under a finger.
+  if (queries.some((query) => query.isLoading)) return <Loading />;
   return (
     <FormBody
       form={form}

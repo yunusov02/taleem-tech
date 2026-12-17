@@ -12,9 +12,11 @@ const hmac = (key: BinaryLike, text: string) => createHmac('sha256', key).update
 export async function staff(request: APIRequestContext) {
   const form = { username: 'demo', password: 'password' };
   const { access_token } = await (await request.post(`${API}/auth/token`, { form })).json();
-  return async (path: string) => {
+  return async (method: string, path: string, data?: object) => {
     const headers = { Authorization: `Bearer ${access_token}` };
-    return (await request.get(API + path, { headers })).json();
+    const answer = await request.fetch(API + path, { method, data, headers });
+    expect(answer.ok(), `${method} ${path}: ${await answer.text()}`).toBe(true);
+    return answer.status() === 204 ? null : answer.json();
   };
 }
 

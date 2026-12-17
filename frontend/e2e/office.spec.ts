@@ -34,6 +34,7 @@ function todayInTashkent(): string {
 
 /** What an administrator does with every new student, from the first call to the money. */
 test('lead, student, group, attendance, payment', async ({ page }) => {
+  test.slow(); // a whole working day, while the other tests keep the API busy
   const digits = String(Math.floor(Math.random() * 1e7)).padStart(7, '0');
   const group = `Sinov ${digits}`;
   const student = `Zuhra Sinova${digits}`;

@@ -5,19 +5,12 @@ import { $api, api, type Schema } from '@/api/client';
 import { useBranch } from '@/api/lists';
 import { send } from '@/api/query';
 import { t } from '@/i18n';
-import {
-  addDays,
-  formatDate,
-  formatMoney,
-  formatNumber,
-  localDay,
-  today,
-} from '@/i18n/format';
+import { addDays, formatDate, formatMoney, formatNumber, localDay, today } from '@/i18n/format';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { ChoiceField, FormBody, TextAreaField, useForm } from '@/ui/form';
 import { toast } from '@/ui/overlays';
-import { Chip, Empty, Load, Segments, Sheet, useFilters } from '@/ui/page';
+import { Chip, Empty, Load, Loading, Segments, Sheet, useFilters } from '@/ui/page';
 import { Table } from '@/ui/table';
 import { PhoneLink } from '@/pages/calls/parts';
 import { Figure } from './figure';
@@ -109,9 +102,7 @@ export function RisksTab() {
                     title: t('risk.contact'),
                     cell: (row) => (
                       <div className="risk-contact">
-                        {row.phone && (
-                          <PhoneLink number={row.phone} />
-                        )}
+                        {row.phone && <PhoneLink number={row.phone} />}
                         {row.contact && (
                           <small>
                             {t('risk.talked', {
@@ -168,6 +159,13 @@ function TalkDialog({ row: { student }, onClose }: { row: Risky; onClose: () => 
     toast(t('risk.saved'));
     onClose();
   });
+  // Earlier talks make the dialog taller: they must not move a button under a finger.
+  if (before.isPending)
+    return (
+      <Dialog title={student.name} onClose={onClose}>
+        <Loading />
+      </Dialog>
+    );
   return (
     <Dialog title={student.name} onClose={onClose}>
       <FormBody form={form} action={t('risk.save')} onCancel={onClose}>

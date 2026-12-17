@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { lessonToday } from './lesson-today';
 
-/** What an interface without internet cannot do: a group of one student, with a lesson today. */
-async function prepareLesson(page: Page): Promise<{ lesson: string; group: string }> {
+/** What an interface without internet cannot do. */
+async function prepareLesson(page: Page) {
+  let csrf = '';
   const call = async (method: string, path: string, data?: object) => {
     const answer = await page.request.fetch(`/api/v1${path}`, {
       method,
@@ -11,36 +13,8 @@ async function prepareLesson(page: Page): Promise<{ lesson: string; group: strin
     expect(answer.ok(), `${method} ${path}: ${await answer.text()}`).toBe(true);
     return answer.status() === 204 ? null : answer.json();
   };
-  let csrf = '';
-  const me = await call('GET', '/auth/me');
-  csrf = me.csrf_token;
-  const [course] = (await call('GET', '/courses?limit=1')).items;
-  const [branch] = (await call('GET', '/branches?limit=1')).items;
-  const digits = String(Math.floor(Math.random() * 1e7)).padStart(7, '0');
-  const group = `Oflayn ${digits}`;
-  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tashkent' });
-  const made = await call('POST', '/groups', {
-    name: group,
-    course_id: course.id,
-    branch_id: branch.id,
-    started_on: day,
-  });
-  const student = await call('POST', '/students', {
-    first_name: 'Sinov',
-    last_name: `Oflaynova${digits}`,
-    branch_id: branch.id,
-  });
-  await call('POST', '/enrollments', {
-    group_id: made.id,
-    student_id: student.id,
-    joined_on: day,
-  });
-  const { id } = await call('POST', '/lessons', {
-    group_id: made.id,
-    starts_at: `${day}T00:05:00+05:00`,
-    ends_at: `${day}T00:35:00+05:00`,
-  });
-  return { lesson: id, group };
+  csrf = (await call('GET', '/auth/me')).csrf_token;
+  return lessonToday(call);
 }
 
 test('attendance without internet', async ({ page, context }) => {
