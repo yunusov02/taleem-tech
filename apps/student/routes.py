@@ -192,6 +192,7 @@ async def get_attendance(
             "starts_at": row.lesson.starts_at,
             "status": row.status,
             "note": row.note,
+            "grade": row.grade,
         }
         for row in result["items"]
     ]

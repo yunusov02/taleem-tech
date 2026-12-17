@@ -1,0 +1,510 @@
+/* --- the lesson: topic, homework, grades --- */
+
+.lesson-topic {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.lesson-topic select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--round-control);
+  background-color: var(--paper);
+}
+
+.lesson-topic .button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+
+.homework-text p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.homework-text .out-link {
+  margin-top: 8px;
+}
+
+.homework-given {
+  padding: 0 14px 12px;
+}
+
+.homework-given small {
+  color: var(--ink-faint);
+}
+
+.out-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  font-weight: 600;
+}
+
+.out-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.out-link svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--ink-faint);
+}
+
+.roster li:has(.roster__grade) {
+  grid-template-columns: minmax(120px, 1fr) auto auto auto;
+}
+
+.roster__grade {
+  width: 84px;
+  min-height: 42px;
+  padding: 0 0 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--round-control);
+  background-color: var(--paper);
+  font-weight: 700;
+}
+
+.roster__grade:disabled {
+  opacity: 0.45;
+}
+
+.marks--three {
+  grid-template-columns: repeat(3, minmax(96px, 1fr));
+}
+
+.mark--done[aria-checked='true'] {
+  background: #2f7d35;
+  color: #fff;
+}
+
+.mark--partly[aria-checked='true'] {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.mark--missed[aria-checked='true'] {
+  background: var(--bad-ink);
+  color: #fff;
+}
+
+.journal sup {
+  margin-left: 1px;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* --- exams --- */
+
+.scores li {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, auto) 84px;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 14px;
+}
+
+.scores li + li {
+  border-top: 1px solid #edf1fb;
+}
+
+.scores li > a {
+  color: var(--ink);
+  font-weight: 620;
+  text-decoration: none;
+}
+
+.scores li > a:hover {
+  color: var(--blue-deep);
+}
+
+.scores__parts {
+  display: grid;
+  grid-auto-columns: 92px;
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+.scores__parts label > small {
+  display: none;
+}
+
+.scores__parts input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--round-control);
+  background: var(--paper);
+  font-weight: 650;
+  text-align: center;
+}
+
+/* The arrows push the number to the side, and nobody clicks 26 times. */
+.scores__parts input {
+  appearance: textfield;
+}
+
+.scores__parts input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.scores__parts input:focus {
+  outline: 0;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px #3264de24;
+}
+
+.scores__parts input:disabled {
+  border-color: transparent;
+}
+
+.scores .scores__head {
+  align-items: end;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.scores__head small {
+  display: block;
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+.scores__total {
+  display: grid;
+  justify-items: center;
+  line-height: 1.2;
+}
+
+.scores__total strong {
+  font-size: 1.15rem;
+}
+
+.scores__total small {
+  color: var(--ink-soft);
+}
+
+/* --- links to books and records, and other short lists --- */
+
+.materials li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+}
+
+.materials li + li {
+  border-top: 1px solid #edf1fb;
+}
+
+.materials li > div:first-child {
+  display: grid;
+  min-width: 0;
+}
+
+.materials small {
+  color: var(--ink-faint);
+}
+
+/* --- how a student is getting on --- */
+
+.progress__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 14px 12px;
+}
+
+.progress {
+  padding: 14px;
+  border-top: 1px solid #edf1fb;
+}
+
+.progress header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+}
+
+.progress h3,
+.progress__title {
+  font-size: 1.05rem;
+}
+
+.progress__title {
+  padding: 16px 14px 8px;
+  border-top: 1px solid #edf1fb;
+}
+
+.progress header strong {
+  margin-left: 4px;
+  font-size: 1.3rem;
+}
+
+.progress .more {
+  margin-top: 12px;
+}
+
+.progress__topics {
+  padding: 6px 0 0 18px;
+  list-style: disc;
+}
+
+.shares {
+  margin-top: 12px;
+}
+
+.shares > p {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.shares__bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin: 6px 0;
+}
+
+.shares__bar i {
+  min-width: 4px;
+  border-radius: 2px;
+  background: var(--part);
+}
+
+.shares__bar i:first-child {
+  border-radius: 6px 2px 2px 6px;
+}
+
+.shares__bar i:last-child {
+  border-radius: 2px 6px 6px 2px;
+}
+
+.shares__bar i:only-child {
+  border-radius: 6px;
+}
+
+.shares ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  font-size: 0.9rem;
+}
+
+.shares li::before {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-radius: 3px;
+  background: var(--part);
+  content: '';
+}
+
+[data-part] {
+  --part: var(--off-tint);
+}
+
+[data-part='present'],
+[data-part='done'] {
+  --part: #2f7d35;
+}
+
+[data-part='late'],
+[data-part='partly'] {
+  --part: #e9a100;
+}
+
+[data-part='absent'],
+[data-part='missed'] {
+  --part: var(--bad-ink);
+}
+
+[data-part='excused'] {
+  --part: #6f45c6;
+}
+
+/* --- certificates --- */
+
+.certificates__had {
+  margin-bottom: 14px;
+  color: var(--ink-soft);
+}
+
+.text-button {
+  color: var(--blue-deep);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.certificate {
+  display: grid;
+  min-height: 100svh;
+  padding: 20px;
+  place-items: center;
+}
+
+.certificate section {
+  width: min(100%, 460px);
+  padding: 28px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-sheet);
+  background: var(--paper);
+}
+
+.certificate section > svg {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 10px;
+  color: var(--good-ink);
+}
+
+.certificate [data-valid='false'] > svg {
+  color: var(--bad-ink);
+}
+
+.certificate h1 {
+  font-size: 1.5rem;
+}
+
+.certificate section > p {
+  margin: 2px 0 18px;
+  color: var(--ink-soft);
+}
+
+/* --- the Mini App --- */
+
+.family__homework + .family__homework {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #edf1fb;
+}
+
+.family__homework header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ink-faint);
+}
+
+.family__homework ~ .more {
+  margin-top: 12px;
+}
+
+.family__homework ~ .button {
+  margin-top: 14px;
+}
+
+.family__grades li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+}
+
+.family__grades small {
+  display: block;
+  color: var(--ink-faint);
+}
+
+.family__grades b {
+  display: grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--good-tint);
+  color: var(--good-ink);
+  font-size: 1.1rem;
+  place-items: center;
+}
+
+.family__grades b[data-grade='3'] {
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+}
+
+.family__grades b:is([data-grade='1'], [data-grade='2']) {
+  background: var(--bad-tint);
+  color: var(--bad-ink);
+}
+
+@media (width < 760px) {
+  .roster li:has(.roster__grade) {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  /* The name, the note and the grade in one line, the four answers under them. */
+  .roster li:has(.roster__grade) .marks {
+    order: 3;
+  }
+
+  .roster li:has(.roster__grade) .roster__note {
+    order: 4;
+  }
+
+  .marks--three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .scores .scores__head {
+    display: none;
+  }
+
+  .scores .scores__head + li {
+    border-top: 0;
+  }
+
+  .scores li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .scores__parts {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    grid-auto-columns: 1fr;
+    gap: 6px;
+  }
+
+  .scores[data-parts='1'] .scores__parts {
+    grid-row: 1;
+    grid-column: 2;
+    width: 96px;
+  }
+
+  .scores[data-parts='1'] label > small,
+  .scores[data-parts='1'] .scores__total {
+    display: none;
+  }
+
+  .scores__parts label > small {
+    display: block;
+    overflow: hidden;
+    color: var(--ink-faint);
+    font-size: 0.76rem;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .scores__parts input {
+    padding: 0 2px;
+  }
+}

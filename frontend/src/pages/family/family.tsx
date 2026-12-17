@@ -24,6 +24,7 @@ import { toast } from '@/ui/overlays';
 import { Chip, Load, Segments, Sheet, useFilters } from '@/ui/page';
 import { FamilyFrame } from './frame';
 import { Pay } from './pay';
+import { StudyCard } from './study';
 
 type Student = Schema['FamilyStudent'];
 type Page = Schema['FamilyPage'];
@@ -94,6 +95,7 @@ function StudentPage({ student }: { student: Student }) {
           )}
           {page.coins !== null && <Wallet studentId={student.id} coins={page.coins} />}
           <Lessons lessons={page.lessons} />
+          <StudyCard studentId={student.id} />
           <Attendance marks={page.marks} />
           <Account entries={page.entries} />
           {page.invitation && (

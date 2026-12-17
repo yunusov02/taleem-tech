@@ -144,6 +144,8 @@ class ErrorCode(str, Enum):
         400,
         "The topic belongs to another course",
     )
+    NO_HOMEWORK = "no_homework", 409, "There is no homework to check at this lesson"
+    WRONG_SCORE = "wrong_score", 400, "The scores do not fit this exam"
     NOT_ON_THE_ROSTER = (
         "not_on_the_roster",
         400,

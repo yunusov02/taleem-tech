@@ -39,6 +39,7 @@ from apps.online.models import OnlinePayment, PaymentProvider
 from apps.payments.models import LedgerEntry, Payment
 from apps.room.models import Room
 from apps.student.models import Guardian, Student, StudentGuardian
+from apps.study.models import Certificate, Exam, ExamResult, Homework, Material
 from apps.types import RoleCode
 from apps.users.models import User
 
@@ -260,7 +261,43 @@ async def build_centre(name: str, number: int) -> World:
             )
         )
         waiting = await add(WaitlistEntry(student_id=free.id, course_id=course.id))
-        await add(Curriculum(course_id=course.id, position=1, name="Alphabet"))
+        topic = await add(Curriculum(course_id=course.id, position=1, name="Alphabet"))
+        await add(Homework(lesson_id=lesson.id, text="12-mashq"))
+        exam = await add(
+            Exam(
+                group_id=group.id,
+                name="Oraliq",
+                kind="points",
+                max_score=Decimal(100),
+                held_on=date(2026, 12, 4),
+            )
+        )
+        await add(
+            ExamResult(
+                exam_id=exam.id,
+                student_id=student.id,
+                parts={"score": "80"},
+                score=Decimal(80),
+            )
+        )
+        material = await add(
+            Material(
+                course_id=course.id,
+                group_id=group.id,
+                topic_id=topic.id,
+                name="Kitob",
+                link="https://example.com/book.pdf",
+            )
+        )
+        certificate = await add(
+            Certificate(
+                number=1,
+                student_id=student.id,
+                group_id=group.id,
+                student_name="Ali Valiyev",
+                course_name="English",
+            )
+        )
         task = await add(
             LeadTask(
                 lead_id=lead.id,
@@ -323,5 +360,8 @@ async def build_centre(name: str, number: int) -> World:
         "campaign_id": str(campaign.id),
         "prize_id": str(prize.id),
         "order_id": str(order.id),
+        "exam_id": str(exam.id),
+        "material_id": str(material.id),
+        "certificate_id": str(certificate.id),
     }
     return w

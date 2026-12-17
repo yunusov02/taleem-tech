@@ -36,6 +36,9 @@ import { Empty, Facts, Load, Page, Segments, Sheet, useFilters } from '@/ui/page
 import { openPaper } from '@/ui/paper';
 import { GroupCoins } from '@/pages/coins/coins';
 import { EnrollDialog, EnrollmentList } from '@/pages/enrollments/enrollments';
+import { GroupCertificatesDialog } from '@/pages/study/certificates';
+import { GroupExams } from '@/pages/study/exams';
+import { Materials } from '@/pages/study/materials';
 import { GroupDialog, useTeacherOptions } from './group-form';
 import { GroupStatusChip, priceOf } from './groups';
 
@@ -54,13 +57,15 @@ function GroupCard({ group }: { group: Group }) {
   const navigate = useNavigate();
   const filters = useFilters();
   const { run } = useAction();
-  const [opened, setOpened] = useState<'edit' | 'teacher' | 'close' | 'lesson' | null>(null);
+  const [opened, setOpened] = useState<'edit' | 'teacher' | 'close' | 'lesson' | 'certificates' | null>(null);
   const close = () => setOpened(null);
   const isRunning = group.status === 'active' || group.status === 'forming';
   const { uses_coins } = useMe().centre;
   const tabs = [
     { value: 'students', label: t('group.students') },
     { value: 'journal', label: t('group.journal') },
+    { value: 'exams', label: t('exam.many') },
+    { value: 'materials', label: t('material.many') },
     ...(uses_coins ? [{ value: 'coins', label: t('coins.title') }] : []),
   ];
   const shown = tabs.find(({ value }) => value === filters.get('tab'))?.value ?? 'students';
@@ -80,18 +85,26 @@ function GroupCard({ group }: { group: Group }) {
     if (isDone) navigate('/groups');
   }
 
+  const certificates = {
+    label: t('certificate.many'),
+    onSelect: () => setOpened('certificates'),
+  };
   const actions = isRunning
     ? [
         { label: t('action.edit'), icon: Pencil, onSelect: () => setOpened('edit') },
         { label: t('group.changeTeacher'), onSelect: () => setOpened('teacher') },
         { label: t('lesson.extra'), onSelect: () => setOpened('lesson') },
         ...(can('students.manage')
-          ? [{ label: t('card.ofGroup'), onSelect: () => openPaper(`/groups/${group.id}/cards`) }]
+          ? [
+              { label: t('card.ofGroup'), onSelect: () => openPaper(`/groups/${group.id}/cards`) },
+              certificates,
+            ]
           : []),
         { label: t('group.close'), isDangerous: true, onSelect: () => setOpened('close') },
         { label: t('action.delete'), icon: Trash2, isDangerous: true, onSelect: remove },
       ]
     : [
+        ...(can('students.manage') ? [certificates] : []),
         {
           label: t('group.reopen'),
           onSelect: () =>
@@ -127,6 +140,10 @@ function GroupCard({ group }: { group: Group }) {
           </div>
           {shown === 'students' && <Students group={group} canAdd={canManage && isRunning} />}
           {shown === 'journal' && <Journal groupId={group.id} />}
+          {shown === 'exams' && <GroupExams groupId={group.id} />}
+          {shown === 'materials' && (
+            <Materials courseId={group.course.id} groupId={group.id} />
+          )}
           {shown === 'coins' && <GroupCoins groupId={group.id} />}
         </div>
         <div>
@@ -157,6 +174,9 @@ function GroupCard({ group }: { group: Group }) {
       {opened === 'edit' && <GroupDialog group={group} onClose={close} />}
       {opened === 'teacher' && <TeacherDialog group={group} onClose={close} />}
       {opened === 'close' && <CloseDialog group={group} onClose={close} />}
+      {opened === 'certificates' && (
+        <GroupCertificatesDialog groupId={group.id} onClose={close} />
+      )}
       {opened === 'lesson' && <ExtraLessonDialog group={group} onClose={close} />}
     </Page>
   );
@@ -328,9 +348,10 @@ function Journal({ groupId }: { groupId: string }) {
                       <tr key={student.id}>
                         <th scope="row">{student.name}</th>
                         {lessons.map((lesson) => {
-                          const status = lesson.attendance.find(
+                          const mark = lesson.attendance.find(
                             ({ student_id }) => student_id === student.id,
-                          )?.status;
+                          );
+                          const status = mark?.status;
                           return (
                             <td key={lesson.id} data-mark={status} data-status={lesson.status}>
                               {status && (
@@ -339,6 +360,7 @@ function Journal({ groupId }: { groupId: string }) {
                                   <span className="visually-hidden">
                                     {t(`attendance.${status}`)}
                                   </span>
+                                  {mark.grade && <sup>{mark.grade}</sup>}
                                 </span>
                               )}
                             </td>

@@ -418,8 +418,9 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 
 ### Bosqich 6 — O'quv jarayoni, HR, tahlil
 
-- [ ] qtest integratsiyasi: guruh va natijalar sinxroni, mock imtihonlar (IELTS, CEFR, DTM).
-- [ ] Baholar, uy vazifa, materiallar, progress hisoboti, QR-kodli sertifikat.
+- [x] Mock imtihonlar. Guruhda imtihon ochiladi, natijani o'qituvchi yoki ofis kiritadi, ball o'zi hisoblanadi: IELTS (to'rt bo'lim o'rtachasi, yarim ballgacha yaxlitlanadi), CEFR (75 ball, B1 38 dan, B2 51 dan, C1 65 dan), DTM (to'g'ri javoblar: 1,1, 3,1 va 2,1 balldan, jami 189) va markazning o'z testi (eng yuqori ballni o'zi belgilaydi).
+- [ ] qtest integratsiyasi: guruh va natijalar sinxroni. qtest kodi kerak (Q2), busiz boshlab bo'lmaydi.
+- [x] Baholar, uy vazifa, materiallar, progress hisoboti, QR-kodli sertifikat. O'qituvchi dars sahifasida 1–5 baho qo'yadi, mavzuni tanlaydi (navbatdagisi taklif qilinadi), vazifa beradi va keyingi darsda tekshiradi (o'rniga kelgan o'qituvchi ham). Materiallar havola: kurs uchun ofis, o'z guruhi uchun o'qituvchi qo'shadi, "faqat o'qituvchilarga" deb belgilasa bo'ladi. Natijalar o'quvchi kartasida va PDF'da, Mini App'da ota-onaga ham ko'rinadi. Sertifikat bitta o'quvchiga yoki butun guruhga beriladi, QR-kodi ochiq sahifani ochadi: haqiqiy yoki bekor qilingan.
 - [ ] PWA: push, o'rnatish, oflayn davomat.
 - [ ] HR: vakansiya va nomzodlar, hujjat muddatlari, ta'til, dars kuzatuvi, KPI.
 - [ ] Hisobotlar (Excel, PDF), reklama ROI, CAC va LTV, kogorta, qoidali churn, prognozlar.

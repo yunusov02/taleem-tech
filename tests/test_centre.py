@@ -514,7 +514,7 @@ def test_every_foreign_key_has_an_index():
 
 
 async def test_money_and_time_have_exact_types(session):
-    """M6: NUMERIC(14,2) for money, timestamptz for moments."""
+    """M6: NUMERIC(14,2) for money, timestamptz for moments. Scores are not money."""
     rows = await session.execute(
         text(
             "SELECT table_name, column_name, data_type, numeric_precision, numeric_scale "
@@ -522,7 +522,13 @@ async def test_money_and_time_have_exact_types(session):
             "IN ('numeric', 'timestamp without time zone', 'real')"
         )
     )
-    wrong = [r for r in rows if r[2] != "numeric" or (r[3], r[4]) != (14, 2)]
+    scores = {("exam", "max_score"), ("exam_result", "score")}
+    wrong = [
+        r
+        for r in rows
+        if r[2] != "numeric"
+        or (r[3], r[4]) != ((6, 2) if (r[0], r[1]) in scores else (14, 2))
+    ]
     assert not wrong
 
 

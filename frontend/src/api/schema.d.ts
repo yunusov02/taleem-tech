@@ -196,6 +196,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/certificate-checks/{certificate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check Certificate */
+        get: operations["check_certificate_api_v1_certificate_checks__certificate_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/doors/{key}": {
         parameters: {
             query?: never;
@@ -265,6 +282,26 @@ export interface paths {
         };
         /** Get Student */
         get: operations["get_student_api_v1_family_students__student_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/family/students/{student_id}/study": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Study
+         * @description Grades, homework, exams and materials.
+         */
+        get: operations["get_study_api_v1_family_students__student_id__study_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1814,6 +1851,26 @@ export interface paths {
         patch: operations["update_lesson_api_v1_lessons__lesson_id__patch"];
         trace?: never;
     };
+    "/lessons/{lesson_id}/topic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Topic
+         * @description Teachers may do this much: the rest of a lesson is planned by the office.
+         */
+        put: operations["set_topic_api_v1_lessons__lesson_id__topic_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lessons/{lesson_id}/attendance": {
         parameters: {
             query?: never;
@@ -1924,6 +1981,282 @@ export interface paths {
          * @description The lessons come back.
          */
         delete: operations["delete_holiday_api_v1_holidays__holiday_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lessons/{lesson_id}/study": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Lesson Study
+         * @description The plan of the course, the homework, and the homework to check now.
+         */
+        get: operations["get_lesson_study_api_v1_lessons__lesson_id__study_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lessons/{lesson_id}/homework": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Homework */
+        put: operations["set_homework_api_v1_lessons__lesson_id__homework_put"];
+        post?: never;
+        /** Remove Homework */
+        delete: operations["remove_homework_api_v1_lessons__lesson_id__homework_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lessons/{lesson_id}/homework-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Check Homework
+         * @description Who has done what was given before this lesson.
+         */
+        put: operations["check_homework_api_v1_lessons__lesson_id__homework_check_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Exams
+         * @description The newest first.
+         */
+        get: operations["list_exams_api_v1_exams_get"];
+        put?: never;
+        /** Create Exam */
+        post: operations["create_exam_api_v1_exams_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exams/{exam_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Exam
+         * @description With everybody who was in the group on that day.
+         */
+        get: operations["get_exam_api_v1_exams__exam_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Exam */
+        delete: operations["delete_exam_api_v1_exams__exam_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Exam
+         * @description The scale stays: the results were counted with it.
+         */
+        patch: operations["update_exam_api_v1_exams__exam_id__patch"];
+        trace?: never;
+    };
+    "/exams/{exam_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Results
+         * @description The server counts the score and the level from the parts.
+         */
+        put: operations["set_results_api_v1_exams__exam_id__results_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Materials
+         * @description Of a course, or of a group: then with those of its course.
+         */
+        get: operations["list_materials_api_v1_materials_get"];
+        put?: never;
+        /** Create Material */
+        post: operations["create_material_api_v1_materials_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/materials/{material_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Material */
+        delete: operations["delete_material_api_v1_materials__material_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Material */
+        patch: operations["update_material_api_v1_materials__material_id__patch"];
+        trace?: never;
+    };
+    "/students/{student_id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Student Progress
+         * @description The last three months, unless other days are asked for.
+         */
+        get: operations["get_student_progress_api_v1_students__student_id__progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{student_id}/progress/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Print Progress */
+        get: operations["print_progress_api_v1_students__student_id__progress_file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/certificates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Certificates */
+        get: operations["list_certificates_api_v1_certificates_get"];
+        put?: never;
+        /** Issue Certificate */
+        post: operations["issue_certificate_api_v1_certificates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/certificates/{certificate_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Print Certificate */
+        get: operations["print_certificate_api_v1_certificates__certificate_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/certificates/{certificate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Withdraw Certificate
+         * @description Whoever reads its QR code is told that it is not valid any more.
+         */
+        delete: operations["withdraw_certificate_api_v1_certificates__certificate_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/certificates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Print For Group
+         * @description All that the group has been given, one on a page.
+         */
+        get: operations["print_for_group_api_v1_groups__group_id__certificates_get"];
+        put?: never;
+        /** Issue To Group */
+        post: operations["issue_to_group_api_v1_groups__group_id__certificates_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3611,6 +3944,73 @@ export interface components {
             description?: string | null;
         };
         /**
+         * CertificateCheck
+         * @description What anybody sees who reads the QR code.
+         */
+        CertificateCheck: {
+            /** Number */
+            number: number;
+            /** Student Name */
+            student_name: string;
+            /** Course Name */
+            course_name: string;
+            /** Result */
+            result: string | null;
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /** Centre */
+            centre: string;
+            /** Is Valid */
+            is_valid: boolean;
+        };
+        /** CertificateInput */
+        CertificateInput: {
+            /**
+             * Student Id
+             * Format: uuid
+             */
+            student_id: string;
+            /** Group Id */
+            group_id?: string | null;
+            /** Course Name */
+            course_name?: string | null;
+            /** Result */
+            result?: string | null;
+            /** Issued On */
+            issued_on?: string | null;
+        };
+        /** CertificateRead */
+        CertificateRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Student Id
+             * Format: uuid
+             */
+            student_id: string;
+            /** Number */
+            number: number;
+            /** Student Name */
+            student_name: string;
+            /** Course Name */
+            course_name: string;
+            /** Result */
+            result: string | null;
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /** Link */
+            link: string;
+        };
+        /**
          * CloseInput
          * @description `completed`: the course is over. `cancelled`: the group fell apart.
          */
@@ -4288,7 +4688,118 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        /** ExamDetail */
+        ExamDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            group: components["schemas"]["Reference"];
+            /** Name */
+            name: string;
+            kind: components["schemas"]["ExamKind"];
+            /**
+             * Held On
+             * Format: date
+             */
+            held_on: string;
+            /** Highest */
+            highest: string;
+            /**
+             * Results Count
+             * @default 0
+             */
+            results_count?: number;
+            /** Average */
+            average?: string | null;
+            /** Parts */
+            parts: components["schemas"]["ExamPart"][];
+            /** Rows */
+            rows: components["schemas"]["ExamRow"][];
+        };
+        /** ExamInput */
+        ExamInput: {
+            /**
+             * Group Id
+             * Format: uuid
+             */
+            group_id: string;
+            /** Name */
+            name: string;
+            /** @default points */
+            kind?: components["schemas"]["ExamKind"];
+            /**
+             * Held On
+             * Format: date
+             */
+            held_on: string;
+            /** Max Score */
+            max_score?: number | string | null;
+        };
+        /**
+         * ExamKind
+         * @description How an exam is counted: apps/study/scores.py.
+         * @enum {string}
+         */
+        ExamKind: "points" | "ielts" | "cefr" | "dtm";
+        /** ExamPart */
+        ExamPart: {
+            /** Name */
+            name: string;
+            /** Highest */
+            highest: string;
+            /** Step */
+            step: string;
+        };
+        /** ExamRead */
+        ExamRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            group: components["schemas"]["Reference"];
+            /** Name */
+            name: string;
+            kind: components["schemas"]["ExamKind"];
+            /**
+             * Held On
+             * Format: date
+             */
+            held_on: string;
+            /** Highest */
+            highest: string;
+            /**
+             * Results Count
+             * @default 0
+             */
+            results_count?: number;
+            /** Average */
+            average?: string | null;
+        };
+        /** ExamRow */
+        ExamRow: {
+            student: components["schemas"]["Reference"];
+            /** Parts */
+            parts: {
+                [key: string]: string;
+            } | null;
+            /** Score */
+            score: string | null;
+            /** Level */
+            level: string | null;
+            /** Note */
+            note: string | null;
+        };
+        /** ExamUpdate */
+        ExamUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Held On */
+            held_on?: string | null;
+        };
         /**
          * ExistingStaffInput
          * @description A job for somebody who already has an account, e.g. in another centre.
@@ -4407,6 +4918,21 @@ export interface components {
             /** Period */
             period: string | null;
         };
+        /** FamilyHomework */
+        FamilyHomework: {
+            /** Group */
+            group: string;
+            /**
+             * Given At
+             * Format: date-time
+             */
+            given_at: string;
+            /** Text */
+            text: string;
+            /** Link */
+            link: string | null;
+            status: components["schemas"]["HomeworkStatus"] | null;
+        };
         /** FamilyInvitation */
         FamilyInvitation: {
             /** Link */
@@ -4456,6 +4982,24 @@ export interface components {
              */
             starts_at: string;
             status: components["schemas"]["AttendanceStatus"];
+            /** Grade */
+            grade: number | null;
+        };
+        /** FamilyMaterial */
+        FamilyMaterial: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Group */
+            group: string;
+            /** Topic */
+            topic: string | null;
+            /** Name */
+            name: string;
+            /** Link */
+            link: string;
         };
         /** FamilyPage */
         FamilyPage: {
@@ -4485,6 +5029,31 @@ export interface components {
             /** Name */
             name: string;
             centre: components["schemas"]["FamilyCentre"];
+        };
+        /** FamilyStudy */
+        FamilyStudy: {
+            /**
+             * First
+             * Format: date
+             */
+            first: string;
+            /**
+             * Last
+             * Format: date
+             */
+            last: string;
+            /** Groups */
+            groups: components["schemas"]["GroupProgress"][];
+            /** Grades */
+            grades: components["schemas"]["ProgressGrade"][];
+            /** Exams */
+            exams: components["schemas"]["ProgressExam"][];
+            /** Homework */
+            homework: components["schemas"]["FamilyHomework"][];
+            /** Materials */
+            materials: components["schemas"]["FamilyMaterial"][];
+            /** Certificates */
+            certificates: components["schemas"]["CertificateRead"][];
         };
         /** FieldError */
         FieldError: {
@@ -4589,6 +5158,15 @@ export interface components {
             amount: number;
             /** Reason */
             reason: string;
+        };
+        /** GroupCertificatesInput */
+        GroupCertificatesInput: {
+            /** Student Ids */
+            student_ids: string[];
+            /** Result */
+            result?: string | null;
+            /** Issued On */
+            issued_on?: string | null;
         };
         /** GroupDetail */
         GroupDetail: {
@@ -4701,6 +5279,27 @@ export interface components {
             common: string;
             /** Groups */
             groups: components["schemas"]["GroupProfit"][];
+        };
+        /** GroupProgress */
+        GroupProgress: {
+            group: components["schemas"]["Reference"];
+            /** Course */
+            course: string;
+            /** Lessons */
+            lessons: number;
+            /** Present */
+            present: number;
+            /** Late */
+            late: number;
+            /** Absent */
+            absent: number;
+            /** Excused */
+            excused: number;
+            /** Grade */
+            grade: string | null;
+            homework: components["schemas"]["HomeworkCount"];
+            /** Topics */
+            topics: string[];
         };
         /** GroupRead */
         GroupRead: {
@@ -4902,6 +5501,81 @@ export interface components {
              */
             ends_on: string;
         };
+        /** HomeworkCheck */
+        HomeworkCheck: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Text */
+            text: string;
+            /** Link */
+            link: string | null;
+            /**
+             * Given At
+             * Format: date-time
+             */
+            given_at: string;
+            /** Rows */
+            rows: components["schemas"]["HomeworkRow"][];
+        };
+        /** HomeworkCount */
+        HomeworkCount: {
+            /** Done */
+            done: number;
+            /** Partly */
+            partly: number;
+            /** Missed */
+            missed: number;
+        };
+        /** HomeworkInput */
+        HomeworkInput: {
+            /** Text */
+            text: string;
+            /** Link */
+            link?: string | null;
+        };
+        /** HomeworkMarkInput */
+        HomeworkMarkInput: {
+            /**
+             * Student Id
+             * Format: uuid
+             */
+            student_id: string;
+            status: components["schemas"]["HomeworkStatus"] | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** HomeworkMarksInput */
+        HomeworkMarksInput: {
+            /** Marks */
+            marks: components["schemas"]["HomeworkMarkInput"][];
+        };
+        /** HomeworkRead */
+        HomeworkRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Text */
+            text: string;
+            /** Link */
+            link: string | null;
+        };
+        /** HomeworkRow */
+        HomeworkRow: {
+            student: components["schemas"]["Reference"];
+            status: components["schemas"]["HomeworkStatus"] | null;
+            /** Note */
+            note: string | null;
+        };
+        /**
+         * HomeworkStatus
+         * @enum {string}
+         */
+        HomeworkStatus: "done" | "partly" | "missed";
         /**
          * ImportKind
          * @description In the order in which a new centre loads them: a group needs its teacher.
@@ -4959,6 +5633,8 @@ export interface components {
              */
             student_id: string;
             status: components["schemas"]["AttendanceStatus"];
+            /** Grade */
+            grade: number | null;
         };
         /** LaunchInput */
         LaunchInput: {
@@ -5290,6 +5966,18 @@ export interface components {
          * @enum {string}
          */
         LessonStatus: "planned" | "held" | "cancelled";
+        /**
+         * LessonStudy
+         * @description What a teacher needs besides the list of names.
+         */
+        LessonStudy: {
+            /** Topics */
+            topics: components["schemas"]["Reference"][];
+            /** Next Topic Id */
+            next_topic_id: string | null;
+            homework: components["schemas"]["HomeworkRead"] | null;
+            check: components["schemas"]["HomeworkCheck"] | null;
+        };
         /** LessonUpdate */
         LessonUpdate: {
             /** Room Id */
@@ -5345,6 +6033,57 @@ export interface components {
             status: components["schemas"]["AttendanceStatus"];
             /** Note */
             note?: string | null;
+            /** Grade */
+            grade?: number | null;
+        };
+        /**
+         * MaterialInput
+         * @description For every group of a course, or for one group.
+         */
+        MaterialInput: {
+            /** Course Id */
+            course_id?: string | null;
+            /** Group Id */
+            group_id?: string | null;
+            /** Topic Id */
+            topic_id?: string | null;
+            /** Name */
+            name: string;
+            /** Link */
+            link: string;
+            /**
+             * For Students
+             * @default true
+             */
+            for_students?: boolean;
+        };
+        /** MaterialRead */
+        MaterialRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Group Id */
+            group_id: string | null;
+            topic: components["schemas"]["Reference"] | null;
+            /** Name */
+            name: string;
+            /** Link */
+            link: string;
+            /** For Students */
+            for_students: boolean;
+        };
+        /** MaterialUpdate */
+        MaterialUpdate: {
+            /** Topic Id */
+            topic_id?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Link */
+            link?: string | null;
+            /** For Students */
+            for_students?: boolean | null;
         };
         /** Me */
         Me: {
@@ -5672,6 +6411,13 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[CertificateRead] */
+        Page_CertificateRead_: {
+            /** Items */
+            items: components["schemas"]["CertificateRead"][];
+            /** Total */
+            total: number;
+        };
         /** Page[CourseRead] */
         Page_CourseRead_: {
             /** Items */
@@ -5690,6 +6436,13 @@ export interface components {
         Page_EnrollmentRead_: {
             /** Items */
             items: components["schemas"]["EnrollmentRead"][];
+            /** Total */
+            total: number;
+        };
+        /** Page[ExamRead] */
+        Page_ExamRead_: {
+            /** Items */
+            items: components["schemas"]["ExamRead"][];
             /** Total */
             total: number;
         };
@@ -6125,6 +6878,69 @@ export interface components {
             /** Plan */
             plan: string | null;
         };
+        /** Progress */
+        Progress: {
+            /**
+             * First
+             * Format: date
+             */
+            first: string;
+            /**
+             * Last
+             * Format: date
+             */
+            last: string;
+            /** Groups */
+            groups: components["schemas"]["GroupProgress"][];
+            /** Grades */
+            grades: components["schemas"]["ProgressGrade"][];
+            /** Exams */
+            exams: components["schemas"]["ProgressExam"][];
+        };
+        /** ProgressExam */
+        ProgressExam: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Group */
+            group: string;
+            /** Name */
+            name: string;
+            kind: components["schemas"]["ExamKind"];
+            /**
+             * Held On
+             * Format: date
+             */
+            held_on: string;
+            /** Parts */
+            parts: {
+                [key: string]: string;
+            };
+            /** Score */
+            score: string;
+            /** Highest */
+            highest: string;
+            /** Level */
+            level: string | null;
+            /** Note */
+            note: string | null;
+        };
+        /** ProgressGrade */
+        ProgressGrade: {
+            /** Group */
+            group: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Grade */
+            grade: number;
+            /** Topic */
+            topic: string | null;
+        };
         /** PromoCodeInput */
         PromoCodeInput: {
             /** Code */
@@ -6263,6 +7079,25 @@ export interface components {
             /** Without Prepaid */
             without_prepaid: string | null;
         };
+        /** ResultInput */
+        ResultInput: {
+            /**
+             * Student Id
+             * Format: uuid
+             */
+            student_id: string;
+            /** Parts */
+            parts: {
+                [key: string]: number | string;
+            } | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** ResultsInput */
+        ResultsInput: {
+            /** Results */
+            results: components["schemas"]["ResultInput"][];
+        };
         /** ReverseInput */
         ReverseInput: {
             /** Reason */
@@ -6351,6 +7186,8 @@ export interface components {
             status: components["schemas"]["AttendanceStatus"] | null;
             /** Note */
             note: string | null;
+            /** Grade */
+            grade: number | null;
             /** Arrived At */
             arrived_at?: string | null;
             suggested?: components["schemas"]["AttendanceStatus"] | null;
@@ -6764,6 +7601,8 @@ export interface components {
             status: components["schemas"]["AttendanceStatus"];
             /** Note */
             note: string | null;
+            /** Grade */
+            grade: number | null;
         };
         /** StudentDetail */
         StudentDetail: {
@@ -7067,15 +7906,6 @@ export interface components {
              */
             token_type?: string;
         };
-        /** TopicInput */
-        TopicInput: {
-            /** Id */
-            id?: string | null;
-            /** Name */
-            name: string;
-            /** Description */
-            description?: string | null;
-        };
         /** TopicRead */
         TopicRead: {
             /**
@@ -7093,7 +7923,7 @@ export interface components {
         /** TopicsInput */
         TopicsInput: {
             /** Topics */
-            topics: components["schemas"]["TopicInput"][];
+            topics: components["schemas"]["apps__course__schemas__TopicInput"][];
         };
         /** TrialInput */
         TrialInput: {
@@ -7229,6 +8059,15 @@ export interface components {
              */
             end_time: string;
         };
+        /** TopicInput */
+        apps__course__schemas__TopicInput: {
+            /** Id */
+            id?: string | null;
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+        };
         /** TransferInput */
         apps__enrollment__schemas__TransferInput: {
             /**
@@ -7252,6 +8091,11 @@ export interface components {
             amount: number | string;
             /** Description */
             description?: string | null;
+        };
+        /** TopicInput */
+        apps__lessons__schemas__TopicInput: {
+            /** Topic Id */
+            topic_id: string | null;
         };
     };
     responses: never;
@@ -7742,6 +8586,46 @@ export interface operations {
             };
         };
     };
+    check_certificate_api_v1_certificate_checks__certificate_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                certificate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateCheck"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_screen_api_v1_doors__key__get: {
         parameters: {
             query?: never;
@@ -7882,6 +8766,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FamilyPage"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_study_api_v1_family_students__student_id__study_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyStudy"];
                 };
             };
             /** @description Unprocessable Entity */
@@ -13157,6 +14081,50 @@ export interface operations {
             };
         };
     };
+    set_topic_api_v1_lessons__lesson_id__topic_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["apps__lessons__schemas__TopicInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     mark_attendance_api_v1_lessons__lesson_id__attendance_put: {
         parameters: {
             query?: never;
@@ -13421,6 +14389,929 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_lesson_study_api_v1_lessons__lesson_id__study_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonStudy"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    set_homework_api_v1_lessons__lesson_id__homework_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HomeworkInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonStudy"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    remove_homework_api_v1_lessons__lesson_id__homework_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonStudy"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    check_homework_api_v1_lessons__lesson_id__homework_check_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HomeworkMarksInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonStudy"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_exams_api_v1_exams_get: {
+        parameters: {
+            query?: {
+                group_id?: string | null;
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ExamRead_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_exam_api_v1_exams_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_exam_api_v1_exams__exam_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_exam_api_v1_exams__exam_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_exam_api_v1_exams__exam_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    set_results_api_v1_exams__exam_id__results_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultsInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_materials_api_v1_materials_get: {
+        parameters: {
+            query?: {
+                course_id?: string | null;
+                group_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialRead"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_material_api_v1_materials_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_material_api_v1_materials__material_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_material_api_v1_materials__material_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_student_progress_api_v1_students__student_id__progress_get: {
+        parameters: {
+            query?: {
+                day_from?: string | null;
+                day_to?: string | null;
+            };
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Progress"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    print_progress_api_v1_students__student_id__progress_file_get: {
+        parameters: {
+            query?: {
+                day_from?: string | null;
+                day_to?: string | null;
+                language?: "uz" | "ru";
+            };
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_certificates_api_v1_certificates_get: {
+        parameters: {
+            query?: {
+                student_id?: string | null;
+                group_id?: string | null;
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CertificateRead_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    issue_certificate_api_v1_certificates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CertificateInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    print_certificate_api_v1_certificates__certificate_id__file_get: {
+        parameters: {
+            query?: {
+                language?: "uz" | "ru";
+            };
+            header?: never;
+            path: {
+                certificate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    withdraw_certificate_api_v1_certificates__certificate_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                certificate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    print_for_group_api_v1_groups__group_id__certificates_get: {
+        parameters: {
+            query?: {
+                language?: "uz" | "ru";
+            };
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    issue_to_group_api_v1_groups__group_id__certificates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupCertificatesInput"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {

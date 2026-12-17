@@ -12,11 +12,15 @@ import { Dialog } from '@/ui/dialog';
 import { CheckField, FormBody, orNull, SelectField, TextField, toOptions, useForm } from '@/ui/form';
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Empty, Facts, Load, Page, Sheet } from '@/ui/page';
+import { HomeworkCheck, LessonPlan } from '@/pages/study/lesson-study';
 import { LessonState, teacherOf } from './parts';
 
 type Lesson = Schema['LessonDetail'];
 type Status = Schema['AttendanceStatus'];
-type Marks = Record<string, { status: Status | null; note: string }>;
+type Marks = Record<string, { status: Status | null; note: string; grade: number | null }>;
+const NOTHING: Marks[string] = { status: null, note: '', grade: null };
+const GRADES = [5, 4, 3, 2, 1];
+const canHaveGrade = (status: Status | null) => status === 'present' || status === 'late';
 
 export const STATUSES: Status[] = ['present', 'late', 'absent', 'excused'];
 
@@ -46,6 +50,7 @@ export function LessonPage() {
             <div>
               {/* A new key: after saving, the form starts from what the server has. */}
               <Attendance key={rosterKey(lesson)} lesson={lesson} />
+              <HomeworkCheck lesson={lesson} />
             </div>
             <div>
               <Sheet>
@@ -65,6 +70,7 @@ export function LessonPage() {
                   ]}
                 />
               </Sheet>
+              <LessonPlan lesson={lesson} />
               {!!lesson.guests?.length && (
                 <Sheet title={t('lesson.guests')}>
                   <ul className="plain-list">
@@ -86,7 +92,7 @@ export function LessonPage() {
 }
 
 function rosterKey(lesson: Lesson): string {
-  const marks = (lesson.roster ?? []).map((row) => `${row.student.id}${row.status}${row.note}`);
+  const marks = (lesson.roster ?? []).map((row) => `${row.student.id}${row.status}${row.note}${row.grade}`);
   return `${lesson.id} ${lesson.status} ${marks.join()}`;
 }
 
@@ -99,9 +105,9 @@ function Attendance({ lesson }: { lesson: Lesson }) {
   const [marks, setMarks] = useState<Marks>(() =>
     Object.fromEntries(
       // What the entrance has seen is only a suggestion until it is saved.
-      roster.map(({ student, status, suggested, note }) => [
+      roster.map(({ student, status, suggested, note, grade }) => [
         student.id,
-        { status: status ?? (canMark ? suggested : null) ?? null, note: note ?? '' },
+        { status: status ?? (canMark ? suggested : null) ?? null, note: note ?? '', grade },
       ]),
     ),
   );
@@ -109,19 +115,23 @@ function Attendance({ lesson }: { lesson: Lesson }) {
   const isEarly = localDay(lesson.starts_at) > today();
   const isOpen = canMark && !isCancelled && !isEarly;
   const marked = Object.values(marks).filter(({ status }) => status).length;
-  const isChanged = roster.some(
-    ({ student, status, note }) =>
-      marks[student.id]?.status !== status || marks[student.id]?.note !== (note ?? ''),
-  );
+  const isChanged = roster.some(({ student, status, note, grade }) => {
+    const mark = marks[student.id];
+    return mark?.status !== status || mark?.note !== (note ?? '') || mark?.grade !== grade;
+  });
 
   function mark(id: string, change: Partial<Marks[string]>) {
-    setMarks((old) => ({ ...old, [id]: { status: null, note: '', ...old[id], ...change } }));
+    setMarks((old) => {
+      const mark = { ...NOTHING, ...old[id], ...change };
+      if (!canHaveGrade(mark.status)) mark.grade = null;
+      return { ...old, [id]: mark };
+    });
   }
 
   function save() {
     const body = {
-      marks: Object.entries(marks).flatMap(([student_id, { status, note }]) =>
-        status ? [{ student_id, status, note: orNull(note) }] : [],
+      marks: Object.entries(marks).flatMap(([student_id, { status, note, grade }]) =>
+        status ? [{ student_id, status, note: orNull(note), grade }] : [],
       ),
     };
     return run(
@@ -163,7 +173,7 @@ function Attendance({ lesson }: { lesson: Lesson }) {
               key={student.id}
               student={student}
               arrivedAt={arrived_at}
-              mark={marks[student.id] ?? { status: null, note: '' }}
+              mark={marks[student.id] ?? NOTHING}
               isOpen={isOpen}
               onMark={(change) => mark(student.id, change)}
             />
@@ -233,6 +243,18 @@ function RosterRow({
           </button>
         ))}
       </div>
+      <select
+        className="roster__grade"
+        aria-label={t('lesson.grade', { name: student.name })}
+        value={mark.grade ?? ''}
+        disabled={!isOpen || !canHaveGrade(mark.status)}
+        onChange={(event) => onMark({ grade: Number(event.target.value) || null })}
+      >
+        <option value="">{t('lesson.gradeShort')}</option>
+        {GRADES.map((grade) => (
+          <option key={grade}>{grade}</option>
+        ))}
+      </select>
       {isWriting && (
         <input
           autoFocus

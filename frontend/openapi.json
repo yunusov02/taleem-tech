@@ -570,6 +570,59 @@
     }
    }
   },
+  "/certificate-checks/{certificate_id}": {
+   "get": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Check Certificate",
+    "operationId": "check_certificate_api_v1_certificate_checks__certificate_id__get",
+    "parameters": [
+     {
+      "name": "certificate_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Certificate Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CertificateCheck"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/doors/{key}": {
    "get": {
     "tags": [
@@ -770,6 +823,65 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/FamilyPage"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/family/students/{student_id}/study": {
+   "get": {
+    "tags": [
+     "Family"
+    ],
+    "summary": "Get Study",
+    "description": "Grades, homework, exams and materials.",
+    "operationId": "get_study_api_v1_family_students__student_id__study_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FamilyStudy"
         }
        }
       }
@@ -9532,6 +9644,75 @@
     }
    }
   },
+  "/lessons/{lesson_id}/topic": {
+   "put": {
+    "tags": [
+     "Lessons"
+    ],
+    "summary": "Set Topic",
+    "description": "Teachers may do this much: the rest of a lesson is planned by the office.",
+    "operationId": "set_topic_api_v1_lessons__lesson_id__topic_put",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "lesson_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Lesson Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/apps__lessons__schemas__TopicInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LessonDetail"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/lessons/{lesson_id}/attendance": {
    "put": {
     "tags": [
@@ -9947,6 +10128,1543 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/lessons/{lesson_id}/study": {
+   "get": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Get Lesson Study",
+    "description": "The plan of the course, the homework, and the homework to check now.",
+    "operationId": "get_lesson_study_api_v1_lessons__lesson_id__study_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "lesson_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Lesson Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LessonStudy"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/lessons/{lesson_id}/homework": {
+   "put": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Set Homework",
+    "operationId": "set_homework_api_v1_lessons__lesson_id__homework_put",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "lesson_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Lesson Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HomeworkInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LessonStudy"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Remove Homework",
+    "operationId": "remove_homework_api_v1_lessons__lesson_id__homework_delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "lesson_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Lesson Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LessonStudy"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/lessons/{lesson_id}/homework-check": {
+   "put": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Check Homework",
+    "description": "Who has done what was given before this lesson.",
+    "operationId": "check_homework_api_v1_lessons__lesson_id__homework_check_put",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "lesson_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Lesson Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HomeworkMarksInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LessonStudy"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/exams": {
+   "get": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "List Exams",
+    "description": "The newest first.",
+    "operationId": "list_exams_api_v1_exams_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Group Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_ExamRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Create Exam",
+    "operationId": "create_exam_api_v1_exams_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExamInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExamDetail"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/exams/{exam_id}": {
+   "get": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Get Exam",
+    "description": "With everybody who was in the group on that day.",
+    "operationId": "get_exam_api_v1_exams__exam_id__get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "exam_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Exam Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExamDetail"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Update Exam",
+    "description": "The scale stays: the results were counted with it.",
+    "operationId": "update_exam_api_v1_exams__exam_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "exam_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Exam Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExamUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExamDetail"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Delete Exam",
+    "operationId": "delete_exam_api_v1_exams__exam_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "exam_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Exam Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/exams/{exam_id}/results": {
+   "put": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Set Results",
+    "description": "The server counts the score and the level from the parts.",
+    "operationId": "set_results_api_v1_exams__exam_id__results_put",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "exam_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Exam Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResultsInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExamDetail"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/materials": {
+   "get": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "List Materials",
+    "description": "Of a course, or of a group: then with those of its course.",
+    "operationId": "list_materials_api_v1_materials_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "course_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Course Id"
+      }
+     },
+     {
+      "name": "group_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Group Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/MaterialRead"
+         },
+         "title": "Response List Materials Api V1 Materials Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Create Material",
+    "operationId": "create_material_api_v1_materials_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaterialInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MaterialRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/materials/{material_id}": {
+   "patch": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Update Material",
+    "operationId": "update_material_api_v1_materials__material_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "material_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Material Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaterialUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MaterialRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Delete Material",
+    "operationId": "delete_material_api_v1_materials__material_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "material_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Material Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/students/{student_id}/progress": {
+   "get": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Get Student Progress",
+    "description": "The last three months, unless other days are asked for.",
+    "operationId": "get_student_progress_api_v1_students__student_id__progress_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     },
+     {
+      "name": "day_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day From"
+      }
+     },
+     {
+      "name": "day_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Progress"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/students/{student_id}/progress/file": {
+   "get": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Print Progress",
+    "operationId": "print_progress_api_v1_students__student_id__progress_file_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     },
+     {
+      "name": "day_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day From"
+      }
+     },
+     {
+      "name": "day_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day To"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "uz",
+        "ru"
+       ],
+       "type": "string",
+       "default": "uz",
+       "title": "Language"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/pdf": {}
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/certificates": {
+   "get": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "List Certificates",
+    "operationId": "list_certificates_api_v1_certificates_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Student Id"
+      }
+     },
+     {
+      "name": "group_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Group Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_CertificateRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Issue Certificate",
+    "operationId": "issue_certificate_api_v1_certificates_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CertificateInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CertificateRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/certificates/{certificate_id}/file": {
+   "get": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Print Certificate",
+    "operationId": "print_certificate_api_v1_certificates__certificate_id__file_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "certificate_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Certificate Id"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "uz",
+        "ru"
+       ],
+       "type": "string",
+       "default": "uz",
+       "title": "Language"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/pdf": {}
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/certificates/{certificate_id}": {
+   "delete": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Withdraw Certificate",
+    "description": "Whoever reads its QR code is told that it is not valid any more.",
+    "operationId": "withdraw_certificate_api_v1_certificates__certificate_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "certificate_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Certificate Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/groups/{group_id}/certificates": {
+   "post": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Issue To Group",
+    "operationId": "issue_to_group_api_v1_groups__group_id__certificates_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Group Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GroupCertificatesInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "Study"
+    ],
+    "summary": "Print For Group",
+    "description": "All that the group has been given, one on a page.",
+    "operationId": "print_for_group_api_v1_groups__group_id__certificates_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Group Id"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "uz",
+        "ru"
+       ],
+       "type": "string",
+       "default": "uz",
+       "title": "Language"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/pdf": {}
+      }
      },
      "4XX": {
       "content": {
@@ -17761,6 +19479,180 @@
     "type": "object",
     "title": "CentreUpdate"
    },
+   "CertificateCheck": {
+    "properties": {
+     "number": {
+      "type": "integer",
+      "title": "Number"
+     },
+     "student_name": {
+      "type": "string",
+      "title": "Student Name"
+     },
+     "course_name": {
+      "type": "string",
+      "title": "Course Name"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Result"
+     },
+     "issued_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Issued On"
+     },
+     "centre": {
+      "type": "string",
+      "title": "Centre"
+     },
+     "is_valid": {
+      "type": "boolean",
+      "title": "Is Valid"
+     }
+    },
+    "type": "object",
+    "required": [
+     "number",
+     "student_name",
+     "course_name",
+     "result",
+     "issued_on",
+     "centre",
+     "is_valid"
+    ],
+    "title": "CertificateCheck",
+    "description": "What anybody sees who reads the QR code."
+   },
+   "CertificateInput": {
+    "properties": {
+     "student_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Student Id"
+     },
+     "group_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Group Id"
+     },
+     "course_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 150,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Name"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Result"
+     },
+     "issued_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Issued On"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "student_id"
+    ],
+    "title": "CertificateInput"
+   },
+   "CertificateRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "student_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Student Id"
+     },
+     "number": {
+      "type": "integer",
+      "title": "Number"
+     },
+     "student_name": {
+      "type": "string",
+      "title": "Student Name"
+     },
+     "course_name": {
+      "type": "string",
+      "title": "Course Name"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Result"
+     },
+     "issued_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Issued On"
+     },
+     "link": {
+      "type": "string",
+      "title": "Link"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "student_id",
+     "number",
+     "student_name",
+     "course_name",
+     "result",
+     "issued_on",
+     "link"
+    ],
+    "title": "CertificateRead"
+   },
    "CloseInput": {
     "properties": {
      "status": {
@@ -19803,6 +21695,8 @@
      "lesson_in_schedule",
      "lesson_not_yet",
      "topic_of_another_course",
+     "no_homework",
+     "wrong_score",
      "not_on_the_roster",
      "refund_too_large",
      "prepayment_too_small",
@@ -19856,6 +21750,308 @@
     ],
     "title": "ErrorCode",
     "description": "The value, the HTTP status and the text. `{...}` is filled from the details.\n\n400: the request makes no sense. 409: it does, but not in the current state."
+   },
+   "ExamDetail": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "group": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/ExamKind"
+     },
+     "held_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Held On"
+     },
+     "highest": {
+      "type": "string",
+      "title": "Highest"
+     },
+     "results_count": {
+      "type": "integer",
+      "title": "Results Count",
+      "default": 0
+     },
+     "average": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average"
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/ExamPart"
+      },
+      "type": "array",
+      "title": "Parts"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/ExamRow"
+      },
+      "type": "array",
+      "title": "Rows"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "group",
+     "name",
+     "kind",
+     "held_on",
+     "highest",
+     "parts",
+     "rows"
+    ],
+    "title": "ExamDetail"
+   },
+   "ExamInput": {
+    "properties": {
+     "group_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Group Id"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/ExamKind",
+      "default": "points"
+     },
+     "held_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Held On"
+     },
+     "max_score": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1000.0,
+        "minimum": 0.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Score"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "group_id",
+     "name",
+     "held_on"
+    ],
+    "title": "ExamInput"
+   },
+   "ExamKind": {
+    "type": "string",
+    "enum": [
+     "points",
+     "ielts",
+     "cefr",
+     "dtm"
+    ],
+    "title": "ExamKind",
+    "description": "How an exam is counted: apps/study/scores.py."
+   },
+   "ExamPart": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "highest": {
+      "type": "string",
+      "title": "Highest"
+     },
+     "step": {
+      "type": "string",
+      "title": "Step"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "highest",
+     "step"
+    ],
+    "title": "ExamPart"
+   },
+   "ExamRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "group": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/ExamKind"
+     },
+     "held_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Held On"
+     },
+     "highest": {
+      "type": "string",
+      "title": "Highest"
+     },
+     "results_count": {
+      "type": "integer",
+      "title": "Results Count",
+      "default": 0
+     },
+     "average": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "group",
+     "name",
+     "kind",
+     "held_on",
+     "highest"
+    ],
+    "title": "ExamRead"
+   },
+   "ExamRow": {
+    "properties": {
+     "student": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "parts": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parts"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Level"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "student",
+     "parts",
+     "score",
+     "level",
+     "note"
+    ],
+    "title": "ExamRow"
+   },
+   "ExamUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "held_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Held On"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ExamUpdate"
    },
    "ExistingStaffInput": {
     "properties": {
@@ -20217,6 +22413,53 @@
     "title": "FamilyEntry",
     "description": "One line of the account. Lessons of one month are one line."
    },
+   "FamilyHomework": {
+    "properties": {
+     "group": {
+      "type": "string",
+      "title": "Group"
+     },
+     "given_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Given At"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "link": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Link"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HomeworkStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "group",
+     "given_at",
+     "text",
+     "link",
+     "status"
+    ],
+    "title": "FamilyHomework"
+   },
    "FamilyInvitation": {
     "properties": {
      "link": {
@@ -20317,6 +22560,17 @@
      },
      "status": {
       "$ref": "#/components/schemas/AttendanceStatus"
+     },
+     "grade": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grade"
      }
     },
     "type": "object",
@@ -20324,9 +22578,51 @@
      "lesson_id",
      "group",
      "starts_at",
-     "status"
+     "status",
+     "grade"
     ],
     "title": "FamilyMark"
+   },
+   "FamilyMaterial": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "group": {
+      "type": "string",
+      "title": "Group"
+     },
+     "topic": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Topic"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "link": {
+      "type": "string",
+      "title": "Link"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "group",
+     "topic",
+     "name",
+     "link"
+    ],
+    "title": "FamilyMaterial"
    },
    "FamilyPage": {
     "properties": {
@@ -20420,6 +22716,74 @@
      "centre"
     ],
     "title": "FamilyStudent"
+   },
+   "FamilyStudy": {
+    "properties": {
+     "first": {
+      "type": "string",
+      "format": "date",
+      "title": "First"
+     },
+     "last": {
+      "type": "string",
+      "format": "date",
+      "title": "Last"
+     },
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/GroupProgress"
+      },
+      "type": "array",
+      "title": "Groups"
+     },
+     "grades": {
+      "items": {
+       "$ref": "#/components/schemas/ProgressGrade"
+      },
+      "type": "array",
+      "title": "Grades"
+     },
+     "exams": {
+      "items": {
+       "$ref": "#/components/schemas/ProgressExam"
+      },
+      "type": "array",
+      "title": "Exams"
+     },
+     "homework": {
+      "items": {
+       "$ref": "#/components/schemas/FamilyHomework"
+      },
+      "type": "array",
+      "title": "Homework"
+     },
+     "materials": {
+      "items": {
+       "$ref": "#/components/schemas/FamilyMaterial"
+      },
+      "type": "array",
+      "title": "Materials"
+     },
+     "certificates": {
+      "items": {
+       "$ref": "#/components/schemas/CertificateRead"
+      },
+      "type": "array",
+      "title": "Certificates"
+     }
+    },
+    "type": "object",
+    "required": [
+     "first",
+     "last",
+     "groups",
+     "grades",
+     "exams",
+     "homework",
+     "materials",
+     "certificates"
+    ],
+    "title": "FamilyStudy"
    },
    "FieldError": {
     "properties": {
@@ -20703,6 +23067,50 @@
      "reason"
     ],
     "title": "GiveInput"
+   },
+   "GroupCertificatesInput": {
+    "properties": {
+     "student_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Student Ids"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Result"
+     },
+     "issued_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Issued On"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "student_ids"
+    ],
+    "title": "GroupCertificatesInput"
    },
    "GroupDetail": {
     "properties": {
@@ -21040,6 +23448,72 @@
      "groups"
     ],
     "title": "GroupProfits"
+   },
+   "GroupProgress": {
+    "properties": {
+     "group": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "course": {
+      "type": "string",
+      "title": "Course"
+     },
+     "lessons": {
+      "type": "integer",
+      "title": "Lessons"
+     },
+     "present": {
+      "type": "integer",
+      "title": "Present"
+     },
+     "late": {
+      "type": "integer",
+      "title": "Late"
+     },
+     "absent": {
+      "type": "integer",
+      "title": "Absent"
+     },
+     "excused": {
+      "type": "integer",
+      "title": "Excused"
+     },
+     "grade": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grade"
+     },
+     "homework": {
+      "$ref": "#/components/schemas/HomeworkCount"
+     },
+     "topics": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Topics"
+     }
+    },
+    "type": "object",
+    "required": [
+     "group",
+     "course",
+     "lessons",
+     "present",
+     "late",
+     "absent",
+     "excused",
+     "grade",
+     "homework",
+     "topics"
+    ],
+    "title": "GroupProgress"
    },
    "GroupRead": {
     "properties": {
@@ -21676,6 +24150,234 @@
     ],
     "title": "HolidayRead"
    },
+   "HomeworkCheck": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "link": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Link"
+     },
+     "given_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Given At"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/HomeworkRow"
+      },
+      "type": "array",
+      "title": "Rows"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "text",
+     "link",
+     "given_at",
+     "rows"
+    ],
+    "title": "HomeworkCheck"
+   },
+   "HomeworkCount": {
+    "properties": {
+     "done": {
+      "type": "integer",
+      "title": "Done"
+     },
+     "partly": {
+      "type": "integer",
+      "title": "Partly"
+     },
+     "missed": {
+      "type": "integer",
+      "title": "Missed"
+     }
+    },
+    "type": "object",
+    "required": [
+     "done",
+     "partly",
+     "missed"
+    ],
+    "title": "HomeworkCount"
+   },
+   "HomeworkInput": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Text"
+     },
+     "link": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Link"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "HomeworkInput"
+   },
+   "HomeworkMarkInput": {
+    "properties": {
+     "student_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Student Id"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HomeworkStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "student_id",
+     "status"
+    ],
+    "title": "HomeworkMarkInput"
+   },
+   "HomeworkMarksInput": {
+    "properties": {
+     "marks": {
+      "items": {
+       "$ref": "#/components/schemas/HomeworkMarkInput"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Marks"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "marks"
+    ],
+    "title": "HomeworkMarksInput"
+   },
+   "HomeworkRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "link": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Link"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "text",
+     "link"
+    ],
+    "title": "HomeworkRead"
+   },
+   "HomeworkRow": {
+    "properties": {
+     "student": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HomeworkStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "student",
+     "status",
+     "note"
+    ],
+    "title": "HomeworkRow"
+   },
+   "HomeworkStatus": {
+    "type": "string",
+    "enum": [
+     "done",
+     "partly",
+     "missed"
+    ],
+    "title": "HomeworkStatus"
+   },
    "ImportKind": {
     "type": "string",
     "enum": [
@@ -21800,12 +24502,24 @@
      },
      "status": {
       "$ref": "#/components/schemas/AttendanceStatus"
+     },
+     "grade": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grade"
      }
     },
     "type": "object",
     "required": [
      "student_id",
-     "status"
+     "status",
+     "grade"
     ],
     "title": "JournalMark"
    },
@@ -22853,6 +25567,58 @@
     ],
     "title": "LessonStatus"
    },
+   "LessonStudy": {
+    "properties": {
+     "topics": {
+      "items": {
+       "$ref": "#/components/schemas/Reference"
+      },
+      "type": "array",
+      "title": "Topics"
+     },
+     "next_topic_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Topic Id"
+     },
+     "homework": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HomeworkRead"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "check": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HomeworkCheck"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "topics",
+     "next_topic_id",
+     "homework",
+     "check"
+    ],
+    "title": "LessonStudy",
+    "description": "What a teacher needs besides the list of names."
+   },
    "LessonUpdate": {
     "properties": {
      "room_id": {
@@ -23039,6 +25805,19 @@
        }
       ],
       "title": "Note"
+     },
+     "grade": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 5.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grade"
      }
     },
     "additionalProperties": false,
@@ -23048,6 +25827,178 @@
      "status"
     ],
     "title": "Mark"
+   },
+   "MaterialInput": {
+    "properties": {
+     "course_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Id"
+     },
+     "group_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Group Id"
+     },
+     "topic_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Topic Id"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 150,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "link": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Link"
+     },
+     "for_students": {
+      "type": "boolean",
+      "title": "For Students",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "link"
+    ],
+    "title": "MaterialInput",
+    "description": "For every group of a course, or for one group."
+   },
+   "MaterialRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "group_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Group Id"
+     },
+     "topic": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "link": {
+      "type": "string",
+      "title": "Link"
+     },
+     "for_students": {
+      "type": "boolean",
+      "title": "For Students"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "group_id",
+     "topic",
+     "name",
+     "link",
+     "for_students"
+    ],
+    "title": "MaterialRead"
+   },
+   "MaterialUpdate": {
+    "properties": {
+     "topic_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Topic Id"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 150,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "link": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Link"
+     },
+     "for_students": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "For Students"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "MaterialUpdate"
    },
    "Me": {
     "properties": {
@@ -23926,6 +26877,27 @@
     ],
     "title": "Page[CashEntryRead]"
    },
+   "Page_CertificateRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CertificateRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[CertificateRead]"
+   },
    "Page_CourseRead_": {
     "properties": {
      "items": {
@@ -23988,6 +26960,27 @@
      "total"
     ],
     "title": "Page[EnrollmentRead]"
+   },
+   "Page_ExamRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ExamRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[ExamRead]"
    },
    "Page_ExpenseTemplateRead_": {
     "properties": {
@@ -25260,6 +28253,162 @@
     ],
     "title": "ProfitRow"
    },
+   "Progress": {
+    "properties": {
+     "first": {
+      "type": "string",
+      "format": "date",
+      "title": "First"
+     },
+     "last": {
+      "type": "string",
+      "format": "date",
+      "title": "Last"
+     },
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/GroupProgress"
+      },
+      "type": "array",
+      "title": "Groups"
+     },
+     "grades": {
+      "items": {
+       "$ref": "#/components/schemas/ProgressGrade"
+      },
+      "type": "array",
+      "title": "Grades"
+     },
+     "exams": {
+      "items": {
+       "$ref": "#/components/schemas/ProgressExam"
+      },
+      "type": "array",
+      "title": "Exams"
+     }
+    },
+    "type": "object",
+    "required": [
+     "first",
+     "last",
+     "groups",
+     "grades",
+     "exams"
+    ],
+    "title": "Progress"
+   },
+   "ProgressExam": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "group": {
+      "type": "string",
+      "title": "Group"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/ExamKind"
+     },
+     "held_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Held On"
+     },
+     "parts": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Parts"
+     },
+     "score": {
+      "type": "string",
+      "title": "Score"
+     },
+     "highest": {
+      "type": "string",
+      "title": "Highest"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Level"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "group",
+     "name",
+     "kind",
+     "held_on",
+     "parts",
+     "score",
+     "highest",
+     "level",
+     "note"
+    ],
+    "title": "ProgressExam"
+   },
+   "ProgressGrade": {
+    "properties": {
+     "group": {
+      "type": "string",
+      "title": "Group"
+     },
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "grade": {
+      "type": "integer",
+      "title": "Grade"
+     },
+     "topic": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Topic"
+     }
+    },
+    "type": "object",
+    "required": [
+     "group",
+     "day",
+     "grade",
+     "topic"
+    ],
+    "title": "ProgressGrade"
+   },
    "PromoCodeInput": {
     "properties": {
      "code": {
@@ -25719,6 +28868,76 @@
     ],
     "title": "RefundRead"
    },
+   "ResultInput": {
+    "properties": {
+     "student_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Student Id"
+     },
+     "parts": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "number",
+           "maximum": 1000.0,
+           "minimum": 0.0
+          },
+          {
+           "type": "string"
+          }
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parts"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "student_id",
+     "parts"
+    ],
+    "title": "ResultInput"
+   },
+   "ResultsInput": {
+    "properties": {
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/ResultInput"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Results"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "results"
+    ],
+    "title": "ResultsInput"
+   },
    "ReverseInput": {
     "properties": {
      "reason": {
@@ -25994,6 +29213,17 @@
       ],
       "title": "Note"
      },
+     "grade": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grade"
+     },
      "arrived_at": {
       "anyOf": [
        {
@@ -26021,7 +29251,8 @@
     "required": [
      "student",
      "status",
-     "note"
+     "note",
+     "grade"
     ],
     "title": "RosterRow"
    },
@@ -27417,6 +30648,17 @@
        }
       ],
       "title": "Note"
+     },
+     "grade": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grade"
      }
     },
     "type": "object",
@@ -27425,7 +30667,8 @@
      "group",
      "starts_at",
      "status",
-     "note"
+     "note",
+     "grade"
     ],
     "title": "StudentAttendanceRead"
    },
@@ -28401,45 +31644,6 @@
     ],
     "title": "Token"
    },
-   "TopicInput": {
-    "properties": {
-     "id": {
-      "anyOf": [
-       {
-        "type": "string",
-        "format": "uuid"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Id"
-     },
-     "name": {
-      "type": "string",
-      "maxLength": 200,
-      "minLength": 1,
-      "title": "Name"
-     },
-     "description": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Description"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "name"
-    ],
-    "title": "TopicInput"
-   },
    "TopicRead": {
     "properties": {
      "id": {
@@ -28480,7 +31684,7 @@
     "properties": {
      "topics": {
       "items": {
-       "$ref": "#/components/schemas/TopicInput"
+       "$ref": "#/components/schemas/apps__course__schemas__TopicInput"
       },
       "type": "array",
       "maxItems": 500,
@@ -28860,6 +32064,45 @@
     ],
     "title": "WorkHoursRow"
    },
+   "apps__course__schemas__TopicInput": {
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "TopicInput"
+   },
    "apps__enrollment__schemas__TransferInput": {
     "properties": {
      "group_id": {
@@ -28940,6 +32183,28 @@
     ],
     "title": "TransferInput",
     "description": "Cash is taken to the bank, or to another branch."
+   },
+   "apps__lessons__schemas__TopicInput": {
+    "properties": {
+     "topic_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Topic Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "topic_id"
+    ],
+    "title": "TopicInput"
    }
   },
   "securitySchemes": {

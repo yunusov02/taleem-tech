@@ -1,6 +1,7 @@
 import uuid
 from datetime import date
 
+from pydantic import BaseModel
 from sqlalchemy import ColumnElement, or_
 from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.orm.interfaces import ORMOption
@@ -26,6 +27,7 @@ from apps.lessons.schemas import (
     LessonInput,
     LessonUpdate,
     MoveLessonInput,
+    TopicInput,
 )
 from apps.marketing.tasks import follow_lesson
 from apps.payments.billing import (
@@ -59,10 +61,8 @@ def _billed_on(lesson: Lesson) -> date:
     return clock.local_date(lesson.scheduled_for or lesson.starts_at)
 
 
-async def _check_references(
-    tenant: Tenant, group: Group, data: LessonInput | LessonUpdate | MoveLessonInput
-) -> None:
-    if data.room_id is not None:
+async def _check_references(tenant: Tenant, group: Group, data: BaseModel) -> None:
+    if getattr(data, "room_id", None) is not None:
         room = await tenant.get(Room, data.room_id)
         if room.branch_id != group.branch_id:
             raise ApiError(ErrorCode.ROOM_IN_ANOTHER_BRANCH)
@@ -110,6 +110,15 @@ async def update_lesson(tenant: Tenant, lesson: Lesson, data: LessonUpdate) -> N
     if data.room_id is not None or data.substitute_teacher_id is not None:
         await check_lesson(tenant.session, lesson)
     await _settle(tenant, group, lesson)
+
+
+async def set_topic(tenant: Tenant, lesson: Lesson, data: TopicInput) -> None:
+    """Whoever gives the lesson says what it was about. Nothing else is changed."""
+    await _check_references(
+        tenant, await tenant.session.get_one(Group, lesson.group_id), data
+    )
+    lesson.topic_id = data.topic_id
+    await save(tenant.session, lesson)
 
 
 async def move_lesson(tenant: Tenant, lesson: Lesson, data: MoveLessonInput) -> None:
@@ -196,7 +205,7 @@ async def _settle(
 # --- attendance -----------------------------------------------------------
 
 
-async def _expected(
+async def get_expected(
     tenant: Tenant, lesson: Lesson, *options: ORMOption
 ) -> list[Enrollment]:
     """Students who were in the group on the day of the lesson."""
@@ -232,14 +241,20 @@ async def get_roster(tenant: Tenant, lesson: Lesson) -> list[dict]:
             "suggested": suggest(lesson, arrived_at),
             "status": mark.status if mark else None,
             "note": mark.note if mark else None,
+            "grade": mark.grade if mark else None,
         }
-        for enrollment in await _expected(tenant, lesson)
+        for enrollment in await get_expected(tenant, lesson)
         for mark in [marked.pop(enrollment.student_id, None)]
         for arrived_at in [arrivals.get(enrollment.student_id)]
     ]
     # Marked earlier, but frozen since then.
     rows += [
-        {"student": mark.student, "status": mark.status, "note": mark.note}
+        {
+            "student": mark.student,
+            "status": mark.status,
+            "note": mark.note,
+            "grade": mark.grade,
+        }
         for mark in marked.values()
     ]
     return rows
@@ -263,7 +278,7 @@ async def mark_attendance(
         raise ApiError(ErrorCode.LESSON_NOT_YET)
 
     rules = await get_settings(session)
-    expected = await _expected(tenant, lesson, selectinload(Enrollment.discounts))
+    expected = await get_expected(tenant, lesson, selectinload(Enrollment.discounts))
     enrollments = {row.student_id: row for row in expected}
     marked = await _marked(tenant, lesson)
     if (
@@ -290,6 +305,7 @@ async def mark_attendance(
             row.updated_at = clock.now()
         row.status = mark.status
         row.note = mark.note
+        row.grade = mark.grade
         row.is_charged = is_charged(mark.status, group.price_type, rules)
         row.marked_by_id = tenant.id
         session.add(row)

@@ -109,6 +109,7 @@ async def _marks(family: Family, student_id: uuid.UUID) -> list[dict[str, Any]]:
             "group": row.lesson.group.name,
             "starts_at": row.lesson.starts_at,
             "status": row.status,
+            "grade": row.grade,
         }
         for row in (await family.session.exec(statement)).all()
     ]

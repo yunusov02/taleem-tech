@@ -38,6 +38,7 @@ from apps.online.models import OnlinePayment
 from apps.payments.models import LedgerEntry, Payment
 from apps.room.models import Room
 from apps.student.models import Student
+from apps.study.models import Certificate, Exam, Material
 from apps.users.models import User
 
 Model = TypeVar("Model", bound=SQLModel)
@@ -62,6 +63,7 @@ GROUP_COLUMN: dict[type[SQLModel], Any] = {
     GroupTime: GroupTime.group_id,
     Enrollment: Enrollment.group_id,
     Lesson: Lesson.group_id,
+    Exam: Exam.group_id,
 }
 
 
@@ -128,7 +130,12 @@ class Tenant:
             elif model is WaitlistEntry:
                 allowed = select(Student.id).where(*self.visible(Student))
                 rules.append(WaitlistEntry.student_id.in_(allowed))
-            elif model in (OnlinePayment, Contract, PrizeOrder):
+            elif model is Material:
+                groups = select(Group.id).where(*self.visible(Group))
+                rules.append(
+                    or_(Material.group_id.is_(None), Material.group_id.in_(groups))
+                )
+            elif model in (OnlinePayment, Contract, PrizeOrder, Certificate):
                 allowed = select(Student.id).where(*self.visible(Student))
                 rules.append(model.student_id.in_(allowed))
             elif model in (Payroll, SalaryRule):
@@ -162,6 +169,13 @@ class Tenant:
                     Enrollment.group_id.in_(own), Enrollment.deleted_at.is_(None)
                 )
                 rules.append(Student.id.in_(students))
+            elif model is Certificate:
+                students = select(Student.id).where(*self.visible(Student))
+                rules.append(Certificate.student_id.in_(students))
+            elif model is Material:
+                rules.append(
+                    or_(Material.group_id.is_(None), Material.group_id.in_(own))
+                )
             elif model is Message:
                 students = select(Student.id).where(*self.visible(Student))
                 rules.append(Message.student_id.in_(students))

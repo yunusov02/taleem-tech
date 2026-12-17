@@ -124,6 +124,7 @@ class FreePlace(Output):
 class JournalMark(Output):
     student_id: uuid.UUID
     status: AttendanceStatus
+    grade: int | None
 
 
 class JournalLesson(Output):

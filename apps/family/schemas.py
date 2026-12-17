@@ -31,6 +31,7 @@ class FamilyMark(Output):
     group: str
     starts_at: datetime
     status: AttendanceStatus
+    grade: int | None
 
 
 class FamilyEntry(Output):

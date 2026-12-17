@@ -12,6 +12,7 @@ import { ListEditor, type Row } from '@/ui/list-editor';
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Chip, Facts, Load, Page, Sheet } from '@/ui/page';
 import { priceOf } from '@/pages/groups/groups';
+import { Materials } from '@/pages/study/materials';
 import { CourseDialog } from './course-form';
 
 type Course = Schema['CourseRead'];
@@ -71,7 +72,10 @@ function CourseCard({ course }: { course: Course }) {
       }
     >
       <div className="columns">
-        <Topics courseId={course.id} canManage={canManage} />
+        <div>
+          <Topics courseId={course.id} canManage={canManage} />
+          <Materials courseId={course.id} />
+        </div>
         <Sheet>
           <Facts
             rows={[

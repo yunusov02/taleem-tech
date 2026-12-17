@@ -14,6 +14,8 @@ from apps.imports.workbook import Language
 from apps.online.gateway import LEAST, MOST
 from apps.online.schemas import PayLink
 from apps.online.service import pay_links
+from apps.study.progress import get_family_study
+from apps.study.schemas import FamilyStudy
 
 router = APIRouter()
 
@@ -30,6 +32,12 @@ async def list_students(family: FamilyDependency):
 @router.get("/students/{student_id}", response_model=FamilyPage)
 async def get_student(student_id: uuid.UUID, family: FamilyDependency):
     return await service.get_page(family, student_id)
+
+
+@router.get("/students/{student_id}/study", response_model=FamilyStudy)
+async def get_study(student_id: uuid.UUID, family: FamilyDependency):
+    """Grades, homework, exams and materials."""
+    return await get_family_study(family, student_id)
 
 
 @router.get("/students/{student_id}/coins", response_model=FamilyCoins)

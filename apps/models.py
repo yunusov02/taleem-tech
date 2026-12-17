@@ -61,4 +61,12 @@ from apps.online.models import OnlinePayment, PaymentProvider  # noqa: F401
 from apps.payments.models import LedgerEntry, Payment  # noqa: F401
 from apps.room.models import Room  # noqa: F401
 from apps.student.models import Guardian, Student, StudentGuardian  # noqa: F401
+from apps.study.models import (  # noqa: F401
+    Certificate,
+    Exam,
+    ExamResult,
+    Homework,
+    HomeworkMark,
+    Material,
+)
 from apps.users.models import User  # noqa: F401

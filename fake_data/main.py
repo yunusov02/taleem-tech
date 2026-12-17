@@ -89,6 +89,14 @@ from apps.types import (
     PaymentKind,
     RoleCode,
 )
+from fake_data.study import (
+    TOPICS,
+    add_materials,
+    examine,
+    give_certificates,
+    grade,
+    study,
+)
 
 PASSWORD = "password"
 DAYS = 90
@@ -208,9 +216,10 @@ class Demo:
             await save(tenant.session, *self.branches, *self.courses, commit=False)
             for course in self.courses:
                 tenant.session.add_all(
-                    Curriculum(course_id=course.id, position=n, name=f"{n}-mavzu")
-                    for n in range(1, 13)
+                    Curriculum(course_id=course.id, position=n, name=name)
+                    for n, name in enumerate(TOPICS[course.name], 1)
                 )
+            await add_materials(tenant, self.courses)
             for name, month, day in HOLIDAYS:
                 for year in {clock.today().year, clock.today().year + 1}:
                     starts_on = date(year, month, day)
@@ -377,11 +386,18 @@ class Demo:
 
     async def mark(self, tenant: Tenant, lesson) -> None:
         marks = [
-            {"student_id": row["student"].id, "status": pick(ATTENDANCE)}
+            {"student_id": row["student"].id, "status": status, "grade": grade(status)}
             for row in await get_roster(tenant, lesson)
+            for status in [pick(ATTENDANCE)]
         ]
         if marks:
             await mark_attendance(tenant, lesson, AttendanceInput(marks=marks))
+            await study(tenant, lesson)
+
+    async def examine(self) -> None:
+        async with self.work() as tenant:
+            for group_id in self.groups:
+                await examine(tenant, group_id)
 
     async def collect_payments(self) -> None:
         """Most pay in advance, some only what they owe, some not at all."""
@@ -537,10 +553,14 @@ async def main() -> None:
             await centre.teach()
             if centre is big and day.day % 3 == 0:
                 await centre.give_coins()
+            if day.day == 12:
+                await centre.examine()
 
     clock._system_time = real_time
     for centre in (big, small):
         await centre.plan()  # today's attendance is left for you to try
+        async with centre.work() as tenant:
+            await give_certificates(tenant, centre.groups[0])
     await engine.dispose()
 
     print(f"\n\nThe password of every account is '{PASSWORD}':")

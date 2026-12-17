@@ -40,6 +40,10 @@ export const ENTITIES = [
   'centre_settings',
   'prize',
   'prize_order',
+  'homework',
+  'exam',
+  'material',
+  'certificate',
 ] as const;
 
 const KINDS: Record<string, string> = {
@@ -51,6 +55,7 @@ const KINDS: Record<string, string> = {
   'payroll.status': 'payrollStatus',
   'lesson_attendance.status': 'attendance',
   'prize_order.status': 'orderStatus',
+  'exam.kind': 'examKind',
   'staff_attendance.status': 'attendance',
   'payment.kind': 'paymentKind',
   'discount.kind': 'discountKind',

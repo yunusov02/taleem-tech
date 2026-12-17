@@ -41,6 +41,10 @@ class _LessonChanges(Input):
 LessonUpdate = partial("LessonUpdate", _LessonChanges)
 
 
+class TopicInput(Input):
+    topic_id: uuid.UUID | None
+
+
 class LessonRead(Output):
     id: uuid.UUID
     group: Reference
@@ -59,6 +63,7 @@ class RosterRow(Output):
     student: Reference
     status: AttendanceStatus | None  # empty: not marked yet
     note: str | None
+    grade: int | None
     arrived_at: datetime | None = None  # by the screen at the entrance
     suggested: AttendanceStatus | None = None
 
@@ -81,6 +86,14 @@ class Mark(Input):
     student_id: uuid.UUID
     status: AttendanceStatus
     note: str | None = None
+    grade: int | None = Field(default=None, ge=1, le=5)
+
+    @model_validator(mode="after")
+    def _grade_for_work(self):
+        here = (AttendanceStatus.PRESENT, AttendanceStatus.LATE)
+        if self.grade is not None and self.status not in here:
+            raise ValueError("Only somebody who was there can have a grade")
+        return self
 
 
 class AttendanceInput(Input):
@@ -100,6 +113,7 @@ class StudentAttendanceRead(Output):
     starts_at: datetime
     status: AttendanceStatus
     note: str | None
+    grade: int | None
 
 
 class HolidayInput(Input):

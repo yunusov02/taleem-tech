@@ -20,6 +20,8 @@ import { StudentCoins } from '@/pages/coins/coins';
 import { EnrollDialog, EnrollmentList } from '@/pages/enrollments/enrollments';
 import { MessageList } from '@/pages/messages/messages';
 import { PaymentDialog } from '@/pages/payments/payment-dialog';
+import { StudentCertificates } from '@/pages/study/certificates';
+import { StudentProgress } from '@/pages/study/progress';
 import { GuardianDialog, StudentDialog } from './student-form';
 import { StudentStatusChip } from './students';
 
@@ -123,6 +125,7 @@ function Profile({ student }: { student: Student }) {
           )}
           <Guardians student={student} />
           {can('students.manage') && <Contracts studentId={student.id} />}
+          <StudentCertificates studentId={student.id} />
           <Sheet title={t('student.info')}>
             <Facts
               rows={[
@@ -329,6 +332,7 @@ function Contracts({ studentId }: { studentId: string }) {
 const HISTORY = [
   { value: 'account', text: 'student.account', needs: 'payments.read', View: Account },
   { value: 'attendance', text: 'student.attendance', needs: 'students.read', View: Attendance },
+  { value: 'progress', text: 'progress.title', needs: 'students.read', View: StudentProgress },
   { value: 'coins', text: 'coins.title', needs: 'students.read', View: Coins },
   { value: 'messages', text: 'menu.messages', needs: 'students.manage', View: Messages },
 ] as const;

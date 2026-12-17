@@ -37,6 +37,15 @@ from apps.online.routes import online_payments, payment_providers, webhooks
 from apps.payments.routes import ledger, payments
 from apps.room.routes import router as rooms
 from apps.student.routes import router as students
+from apps.study.routes import (
+    certificate_checks,
+    certificates,
+    exams,
+    group_certificates,
+    lesson_study,
+    materials,
+    progress,
+)
 from apps.telegram.routes import router as telegram
 
 API_PREFIX = "/api/v1"
@@ -50,6 +59,9 @@ public_api_router.include_router(telegram, prefix="/telegram", tags=["Telegram"]
 public_api_router.include_router(webhooks, prefix="/online")
 public_api_router.include_router(logos, prefix="/logos")
 public_api_router.include_router(pictures, prefix="/prize-pictures")
+public_api_router.include_router(
+    certificate_checks, prefix="/certificate-checks", tags=["Study"]
+)
 public_api_router.include_router(screen, prefix="/doors", tags=["Door"])
 
 # For students and parents, who have no account: another kind of token.
@@ -87,6 +99,12 @@ for path, router, tag in (
     ("/contract-template", contract_template, "Documents"),
     ("/lessons", lessons, "Lessons"),
     ("/holidays", holidays, "Lessons"),
+    ("/lessons", lesson_study, "Study"),
+    ("/exams", exams, "Study"),
+    ("/materials", materials, "Study"),
+    ("/students", progress, "Study"),
+    ("/certificates", certificates, "Study"),
+    ("/groups", group_certificates, "Study"),
     ("/payments", payments, "Payments"),
     ("/ledger", ledger, "Payments"),
     ("/payment-providers", payment_providers, "Payments"),

@@ -20,6 +20,7 @@ PUBLIC = {
     ("GET", "/health"),
     ("GET", "/logos/{logo_id}"),
     ("GET", "/prize-pictures/{picture_id}"),
+    ("GET", "/certificate-checks/{certificate_id}"),
     ("GET", "/doors/{key}"),
     ("POST", "/doors/{key}/arrivals"),
     ("POST", "/online/payme/{provider_id}"),
@@ -56,6 +57,7 @@ QUERY = {
     "/leads/same-phone": "?phone_number=901112233",
     "/imports/template": "?kind=students",
     "/contracts": "?student_id={student_id}",
+    "/materials": "?group_id={group_id}",
     "/timetable/free": "?branch_id={branch_id}&minutes=60&weekday=monday",
 }
 

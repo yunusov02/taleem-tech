@@ -104,6 +104,21 @@ class AttendanceStatus(str, Enum):
     EXCUSED = "excused"
 
 
+class HomeworkStatus(str, Enum):
+    DONE = "done"
+    PARTLY = "partly"
+    MISSED = "missed"
+
+
+class ExamKind(str, Enum):
+    """How an exam is counted: apps/study/scores.py."""
+
+    POINTS = "points"  # an own one, out of any number
+    IELTS = "ielts"
+    CEFR = "cefr"
+    DTM = "dtm"
+
+
 # --- money ----------------------------------------------------------------
 
 

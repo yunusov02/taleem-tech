@@ -18,7 +18,15 @@ LOGS = {
     "lead_stage_change",
 }
 # Created in bulk, and the row already says who created it and when.
-BULK = {"lesson", "lesson_attendance", "arrival", "message", "online_payment"}
+BULK = {
+    "lesson",
+    "lesson_attendance",
+    "homework_mark",
+    "exam_result",
+    "arrival",
+    "message",
+    "online_payment",
+}
 # Secrets, and the bytes of a picture.
 HIDDEN = {"password_hash", "secret", "content"}
 NOISE = {"id", "centre_id", "created_at", "updated_at"}

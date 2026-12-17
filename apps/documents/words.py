@@ -39,6 +39,45 @@ _WORDS = {
     "sum": ("so'm", "сум"),
     "centre": ("Markaz", "Учебный центр"),
     "client": ("O'quvchi yoki ota-onasi", "Ученик или родитель"),
+    "certificate": ("SERTIFIKAT", "СЕРТИФИКАТ"),
+    "certificate_given": ("Ushbu sertifikat egasi", "Настоящим подтверждается, что"),
+    "certificate_for": (
+        "“{course}” kursini muvaffaqiyatli tamomladi",
+        "успешно завершил(а) курс «{course}»",
+    ),
+    "certificate_result": ("Natijasi: {result}", "Результат: {result}"),
+    "certificate_check": ("Haqiqiyligini tekshirish", "Проверка подлинности"),
+    "progress": ("O'qish natijalari", "Результаты обучения"),
+    "lessons": ("Belgilangan darslar", "Отмеченные занятия"),
+    "present": ("Keldi", "Присутствовал(а)"),
+    "late": ("Kechikdi", "Опоздал(а)"),
+    "absent": ("Kelmadi", "Отсутствовал(а)"),
+    "excused": ("Sababli", "По уважительной причине"),
+    "grade": ("O'rtacha baho", "Средняя оценка"),
+    "homework": ("Uy vazifasi", "Домашние задания"),
+    "homework_counts": (
+        "{done} ta bajarilgan, {partly} ta qisman, {missed} ta bajarilmagan",
+        "выполнено: {done}, частично: {partly}, не выполнено: {missed}",
+    ),
+    "topics": ("O'tilgan mavzular", "Пройденные темы"),
+    "exams": ("Imtihonlar", "Экзамены"),
+    "exam": ("Imtihon", "Экзамен"),
+    "parts": ("Qismlari", "Части"),
+    "score": ("Ball", "Балл"),
+    "level": ("Daraja", "Уровень"),
+    "nothing": (
+        "Bu davrda belgilangan darslar va imtihonlar yo'q.",
+        "За этот период нет отмеченных занятий и экзаменов.",
+    ),
+    "listening": ("Tinglash", "Аудирование"),
+    "reading": ("O'qish", "Чтение"),
+    "writing": ("Yozish", "Письмо"),
+    "speaking": ("Gapirish", "Говорение"),
+    "language": ("Ona tili", "Родной язык"),
+    "maths": ("Matematika", "Математика"),
+    "history": ("Tarix", "История"),
+    "first": ("1-fan", "1-й предмет"),
+    "second": ("2-fan", "2-й предмет"),
     "page": ("{page}-bet", "стр. {page}"),
 }
 _MONTHS = {
@@ -60,3 +99,9 @@ def say(word: str, language: Language, **values: object) -> str:
 
 def say_month(day, language: Language) -> str:
     return f"{_MONTHS[language][day.month - 1]} {day.year}"
+
+
+def say_date(day, language: Language) -> str:
+    if language == "ru":
+        return f"{day:%d.%m.%Y}"
+    return f"{day.year}-yil {day.day}-{_MONTHS[language][day.month - 1]}"

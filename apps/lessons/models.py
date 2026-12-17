@@ -101,6 +101,7 @@ class LessonAttendance(Table, CentreOwned, table=True):
     __table_args__ = (
         Index("uq_lesson_attendance_student", "lesson_id", "student_id", unique=True),
         CheckConstraint("discount BETWEEN 0 AND price", name="discount"),
+        CheckConstraint("grade BETWEEN 1 AND 5", name="grade"),
     )
 
     lesson_id: uuid.UUID = reference("lesson.id", index=False)
@@ -109,6 +110,7 @@ class LessonAttendance(Table, CentreOwned, table=True):
 
     status: AttendanceStatus = Field(sa_type=choice(AttendanceStatus), nullable=False)
     note: str | None = Field(default=None)
+    grade: int | None = Field(default=None)  # for the work at this lesson
 
     price: Decimal = Field(default=Decimal(0), sa_type=MONEY, nullable=False)
     discount: Decimal = Field(default=Decimal(0), sa_type=MONEY, nullable=False)

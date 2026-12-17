@@ -21,6 +21,7 @@ from apps.lessons.schemas import (
     LessonRead,
     LessonUpdate,
     MoveLessonInput,
+    TopicInput,
 )
 from apps.marketing.tasks import get_guests
 from apps.schemas import Page
@@ -105,6 +106,13 @@ async def update_lesson(
     lesson: OwnedLesson, data: LessonUpdate, tenant: TenantDependency
 ):
     await service.update_lesson(tenant, lesson, data)
+    return await _detail(tenant, lesson.id)
+
+
+@router.put("/{lesson_id}/topic", response_model=LessonDetail, dependencies=[MARK])
+async def set_topic(lesson: OwnedLesson, data: TopicInput, tenant: TenantDependency):
+    """Teachers may do this much: the rest of a lesson is planned by the office."""
+    await service.set_topic(tenant, lesson, data)
     return await _detail(tenant, lesson.id)
 
 

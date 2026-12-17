@@ -127,6 +127,14 @@ o'tkazib yuboriladi.
 - Dars coini `settle_lesson` da yoziladi, uni `_settle` (darslar) chaqiradi. Berilgan son keyin sozlama o'zgarsa ham o'sha darsda qoladi.
 - Rasm yuklash umumiy: serverda `apps/pictures.py`, brauzerda `ui/picture.ts`. SVG qabul qilinmaydi.
 
+**O'qish: baho, vazifa, imtihon**
+
+- `apps/study`. Baho `lesson_attendance.grade` da (1–5), faqat darsda bo'lgan o'quvchiga qo'yiladi.
+- Uy vazifa keyingi darsda tekshiriladi va o'sha dars orqali topiladi (`_to_check`), shuning uchun o'rniga kelgan o'qituvchi ham belgilay oladi.
+- Imtihon bali bo'limlardan serverda hisoblanadi: `apps/study/scores.py`. Yangi tur: `ExamKind`, `SCALES`, `HIGHEST`, migratsiyadagi CHECK va `examKind.*` matnlari.
+- Natijalar bitta joyda yig'iladi (`progress.py`): karta, PDF va Mini App shundan oladi.
+- Sertifikatda ism va kurs o'sha kundagidek qoladi. O'chirilgani tekshirish sahifasida "bekor qilingan" bo'lib chiqadi, raqami qayta ishlatilmaydi.
+
 **PDF hujjatlar**
 
 - Hammasi `apps/documents` da, PDF qanday chizilishini faqat `paper.py` biladi (fpdf2, shrift `fonts/` ichida). Yangi hujjat `Paper` ga yozadi va `answer(paper, nom)` qaytaradi.

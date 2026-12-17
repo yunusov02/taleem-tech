@@ -79,10 +79,39 @@ test('lead, student, group, attendance, payment', async ({ page }) => {
     await page.goto('/lessons');
     await page.getByRole('link', { name: group }).click();
     await page.getByRole('button', { name: 'Hammasi keldi' }).click();
+    await page.getByLabel(`${student}: baho`).selectOption('5');
     await page.getByRole('button', { name: 'Davomatni saqlash' }).click();
     await expect(page.getByText('Davomat saqlandi')).toBeVisible();
+    await page.getByRole('button', { name: 'Navbatdagisi: Present Simple' }).click();
+    await expect(page.getByText('Mavzu saqlandi')).toBeVisible();
+    await page.getByRole('button', { name: 'Vazifa berish' }).click();
+    await dialog.getByLabel('Nima qilish kerak').fill('12-mashq');
+    await dialog.getByRole('button', { name: 'Vazifa berish' }).click();
+    await expect(page.getByText('12-mashq')).toBeVisible();
     await page.goto(card);
     await expect(page.getByText(/^−[\d\s]+so'm$/).first()).toBeVisible(); // the lesson costs
+  });
+
+  await test.step('an exam', async () => {
+    await page.goto('/groups');
+    await page.getByRole('link', { name: group }).click();
+    await page.getByRole('button', { name: 'Imtihonlar' }).click();
+    await page.getByRole('button', { name: "Imtihon qo'shish" }).click();
+    await dialog.getByRole('radio', { name: 'IELTS' }).check({ force: true });
+    await dialog.getByLabel('Nomi').fill('Mock');
+    await dialog.getByRole('button', { name: "Imtihon qo'shish" }).click();
+    for (const [part, band] of [
+      ['Tinglash', '6.5'],
+      ["O'qish", '6.5'],
+      ['Yozish', '5'],
+      ['Gapirish', '7'],
+    ])
+      await page.getByLabel(`${student}: ${part}`).fill(band!);
+    await page.getByRole('button', { name: 'Natijalarni saqlash' }).click();
+    await expect(page.locator('output').getByText('6.5')).toBeVisible();
+    await page.goto(`${card}?tab=progress`);
+    await expect(page.getByText("O'rtacha baho 5")).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Mock' })).toBeVisible();
   });
 
   await test.step('the student pays', async () => {
