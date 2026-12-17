@@ -17,6 +17,7 @@ from apps.messaging.channels import has_sms, has_telegram
 from apps.messaging.sender import send_due
 from apps.messaging.triggers import Collector
 from apps.monitoring import start_monitoring
+from apps.online.gateway import close_abandoned
 from apps.settings import settings
 
 start_monitoring()
@@ -32,6 +33,10 @@ worker.conf.update(
         "plan-lessons": {
             "task": "apps.worker.plan_lessons",
             "schedule": crontab(hour=0, minute=10),
+        },
+        "close-abandoned-payments": {
+            "task": "apps.worker.close_abandoned_payments",
+            "schedule": crontab(hour=3, minute=20),
         },
         "send-messages": {
             "task": "apps.worker.send_messages",
@@ -64,6 +69,14 @@ async def plan_all() -> None:
     await for_each_centre(_plan)
 
 
+async def _close(session: AsyncSession, centre: Centre) -> None:
+    await close_abandoned(session)
+
+
+async def close_all() -> None:
+    await for_each_centre(_close)
+
+
 async def _collect(session: AsyncSession, centre: Centre) -> None:
     await Collector(session, centre).collect()
     await session.commit()
@@ -86,6 +99,11 @@ async def _run(job) -> None:
 @worker.task
 def plan_lessons() -> None:
     asyncio.run(_run(plan_all))
+
+
+@worker.task
+def close_abandoned_payments() -> None:
+    asyncio.run(_run(close_all))
 
 
 @worker.task

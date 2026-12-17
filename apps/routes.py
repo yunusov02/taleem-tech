@@ -23,6 +23,7 @@ from apps.marketing.applications import router as applications
 from apps.marketing.routes import campaigns, lead_stages, lead_tasks, leads
 from apps.messaging.routes import message_rules, messages
 from apps.monitoring import router as health
+from apps.online.routes import online_payments, payment_providers, webhooks
 from apps.payments.routes import ledger, payments
 from apps.room.routes import router as rooms
 from apps.student.routes import router as students
@@ -36,6 +37,7 @@ public_api_router.include_router(public_auth, prefix="/auth", tags=["Auth"])
 public_api_router.include_router(health, prefix="/health", tags=["Monitoring"])
 public_api_router.include_router(applications, prefix="/applications", tags=["Landing"])
 public_api_router.include_router(telegram, prefix="/telegram", tags=["Telegram"])
+public_api_router.include_router(webhooks, prefix="/online")
 
 # For students and parents, who have no account: another kind of token.
 family_api_router = APIRouter(prefix=API_PREFIX, dependencies=[Depends(get_family)])
@@ -69,6 +71,8 @@ for path, router, tag in (
     ("/holidays", holidays, "Lessons"),
     ("/payments", payments, "Payments"),
     ("/ledger", ledger, "Payments"),
+    ("/payment-providers", payment_providers, "Payments"),
+    ("/online-payments", online_payments, "Payments"),
     ("/cash-shifts", cash_shifts, "Finance"),
     ("/cash-entries", cash_entries, "Finance"),
     ("/expense-templates", expense_templates, "Finance"),

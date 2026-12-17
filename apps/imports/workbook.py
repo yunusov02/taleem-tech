@@ -58,7 +58,7 @@ class Sheet:
 # --- reading --------------------------------------------------------------
 
 
-def _open(content: bytes) -> Workbook:
+def open_workbook(content: bytes) -> Workbook:
     try:
         with zipfile.ZipFile(BytesIO(content)) as archive:
             size = sum(entry.file_size for entry in archive.infolist())
@@ -92,7 +92,7 @@ def read_sheet(content: bytes, columns: list[Column], language: Language) -> She
     """The first sheet. Its first row with text holds the titles, in any order."""
     if len(content) > MAX_BYTES:
         raise ApiError(ErrorCode.FILE_TOO_LARGE)
-    workbook = _open(content)
+    workbook = open_workbook(content)
     try:
         return _read(workbook.worksheets[0], columns, language)
     except (IndexError, zipfile.BadZipFile, ValueError, KeyError) as error:

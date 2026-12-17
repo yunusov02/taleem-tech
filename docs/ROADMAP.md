@@ -404,7 +404,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 
 ### Bosqich 5 — Pul va avtomatlashtirish
 
-- [ ] Click, Payme, Uzum. Bir to'lov ikki marta yozilmaydi, kunlik solishtirish bor. Keyin fiskal chek.
+- [x] Click, Payme, Uzum. Bir to'lov ikki marta yozilmaydi. Kunlik jami va kabinetdan olingan Excel ro'yxati bilan solishtirish bor. Payme fiskal cheki: IKPU yuboriladi, chek havolasi saqlanadi. Rasmiy hujjatlar bo'yicha yozilgan va testdan o'tgan, haqiqiy shartnoma bilan hali sinalmagan (Q4).
 - [ ] Kassa va smena yopish, haqiqiy va doimiy xarajatlar, byudjet, P&L, guruh rentabelligi.
 - [ ] Ish haqi: 7 ta formula, guruh bo'yicha qoida, o'rinbosar, avans, bonus va jarima, vedomost. O'qituvchi hisobini dars va o'quvchi kesimida ko'radi.
 - [ ] Chegirmalar (aka-uka, oldindan to'lov, promokod), refund, avtomatik muzlatish.
@@ -418,7 +418,8 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - [ ] Baholar, uy vazifa, materiallar, progress hisoboti, QR-kodli sertifikat.
 - [ ] PWA: push, o'rnatish, oflayn davomat.
 - [ ] HR: vakansiya va nomzodlar, hujjat muddatlari, ta'til, dars kuzatuvi, KPI.
-- [ ] Hisobotlar (Excel, PDF), reklama ROI, CAC va LTV, kogorta, qoidali churn, joylashuv xaritasi, prognozlar.
+- [ ] Hisobotlar (Excel, PDF), reklama ROI, CAC va LTV, kogorta, qoidali churn, prognozlar.
+- [ ] Joylashuv xaritasi: o'quvchining uy manzili (doimiy kuzatuv emas) uning yoki ota-onasining roziligi bilan Mini App'dan yuboriladi yoki ofis kiritadi. Kim va qachon rozilik bergani saqlanadi, rozilik qaytarib olinsa koordinata o'chadi. Xaritada filiallar va o'quvchilar, filtrlar, filialgacha masofa. Aniq nuqta faqat ruxsati bor xodimga ko'rinadi. `student.latitude` va `longitude` bor, rozilik va ekran yo'q.
 - [ ] Sayt konstruktori, IP-telefoniya.
 
 ### Bosqich 7 — Farqlovchi funksiyalar

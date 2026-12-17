@@ -26,6 +26,7 @@ import {
   useFilters,
 } from '@/ui/page';
 import { Table } from '@/ui/table';
+import { OnlinePayments } from './online';
 import { METHODS, PaymentDialog } from './payment-dialog';
 import { Shifts } from './shifts';
 
@@ -33,9 +34,13 @@ type Payment = Schema['PaymentRead'];
 
 export function PaymentsPage() {
   const filters = useFilters();
-  const canTake = useCan()('payments.create');
+  const can = useCan();
+  const canTake = can('payments.create');
   const [isTaking, setTaking] = useState(false);
-  const shown = canTake && filters.get('tab') === 'shift' ? 'shift' : 'list';
+  const tabs = (['list', 'shift', 'online'] as const).filter(
+    (tab) => tab === 'list' || can(tab === 'shift' ? 'payments.create' : 'finance.read'),
+  );
+  const shown = tabs.find((tab) => tab === filters.get('tab')) ?? 'list';
   return (
     <Page
       title={t('menu.payments')}
@@ -47,20 +52,21 @@ export function PaymentsPage() {
         )
       }
     >
-      {canTake && (
+      {tabs.length > 1 && (
         <div className="filters">
           <Segments
             label={t('menu.payments')}
             value={shown}
-            options={[
-              { value: 'list', label: t('payment.list') },
-              { value: 'shift', label: t('payment.shift') },
-            ]}
-            onChange={(tab) => filters.set({ tab: tab === 'shift' ? tab : null })}
+            options={tabs.map((tab) => ({ value: tab, label: t(`payment.${tab}`) }))}
+            onChange={(tab) =>
+              filters.set({ tab: tab === 'list' ? null : tab, provider: null, state: null })
+            }
           />
         </div>
       )}
-      {shown === 'shift' ? <Shifts /> : <List />}
+      {shown === 'list' && <List />}
+      {shown === 'shift' && <Shifts />}
+      {shown === 'online' && <OnlinePayments />}
       {isTaking && <PaymentDialog onClose={() => setTaking(false)} />}
     </Page>
   );

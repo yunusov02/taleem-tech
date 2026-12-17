@@ -20,6 +20,7 @@ import { groupBy } from '@/ui/group-by';
 import { Balance } from '@/ui/money';
 import { Chip, Load, Segments, Sheet, useFilters } from '@/ui/page';
 import { FamilyFrame } from './frame';
+import { Pay } from './pay';
 
 type Student = Schema['FamilyStudent'];
 type Page = Schema['FamilyPage'];
@@ -83,6 +84,11 @@ function StudentPage({ student }: { student: Student }) {
       {(page) => (
         <>
           <Money balance={page.balance} centre={student.centre} />
+          {page.can_pay && (
+            <Sheet title={t('family.payTitle')}>
+              <Pay studentId={student.id} page={page} />
+            </Sheet>
+          )}
           <Lessons lessons={page.lessons} />
           <Attendance marks={page.marks} />
           <Account entries={page.entries} />

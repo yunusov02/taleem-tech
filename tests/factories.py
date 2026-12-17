@@ -33,6 +33,7 @@ from apps.marketing.models import (
     LeadStageChange,
     LeadTask,
 )
+from apps.online.models import OnlinePayment, PaymentProvider
 from apps.payments.models import LedgerEntry, Payment
 from apps.room.models import Room
 from apps.student.models import Guardian, Student, StudentGuardian
@@ -190,6 +191,18 @@ async def build_centre(name: str, number: int) -> World:
                 category="rent",
             )
         )
+        provider = await add(
+            PaymentProvider(kind="uzum", service_id="1", login="uzum", secret="secret")
+        )
+        await add(
+            OnlinePayment(
+                provider_id=provider.id,
+                student_id=student.id,
+                external_id=f"begun-{name}",
+                amount=Decimal(50_000),
+                external_time=clock.now(),
+            )
+        )
         template = await add(
             ExpenseTemplate(
                 branch_id=branch.id, name="Rent", amount=Decimal(5_000), category="rent"
@@ -273,6 +286,7 @@ async def build_centre(name: str, number: int) -> World:
         "cash_entry_id": str(expense.id),
         "shift_id": str(shift.id),
         "template_id": str(template.id),
+        "provider_id": str(provider.id),
         "payroll_id": str(payroll.id),
         "lead_id": str(lead.id),
         "waitlist_entry_id": str(waiting.id),

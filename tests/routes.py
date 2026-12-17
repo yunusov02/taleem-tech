@@ -15,6 +15,12 @@ PUBLIC = {
     ("GET", "/applications/{code}"),
     ("POST", "/applications/{code}"),
     ("GET", "/health"),
+    ("POST", "/online/payme/{provider_id}"),
+    ("POST", "/online/click/{provider_id}"),
+    *(
+        ("POST", f"/online/uzum/{{provider_id}}/{action}")
+        for action in ("check", "create", "confirm", "reverse", "status")
+    ),
     ("POST", "/telegram/session"),
     ("POST", "/telegram/webhook"),
 }

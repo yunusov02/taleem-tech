@@ -93,6 +93,16 @@ sudo nginx -t && sudo systemctl start nginx
 
 Bot ham, SMS ham sozlanmagan bo'lsa, xabar navbatga qo'yilmaydi, qolgan hamma narsa ishlaydi.
 
+## 8. Onlayn to'lov
+
+Kod o'zgarmaydi, hammasi markaz sozlamalarida: Sozlamalar, "Onlayn to'lov".
+
+1. Markaz Payme, Click yoki Uzum bilan shartnoma tuzadi va kabinetdan ID hamda maxfiy kalitni oladi.
+2. Ularni shu sahifada kiritadi. Sahifa har biri uchun alohida manzil ko'rsatadi.
+3. Manzil to'lov tizimi kabinetiga kiritiladi. Click'da bitta manzil "prepare" uchun ham, "complete" uchun ham yoziladi. Uzum manzil oxiriga `/check`, `/create` va boshqalarni o'zi qo'shadi.
+4. Payme kassasida hisob turi "to'planadigan" (bir hisobga ko'p to'lov), hisob maydonining nomi `student`.
+5. Avval to'lov tizimining sinov muhitida tekshiriladi, keyin kichik summa bilan haqiqiy to'lov qilinadi.
+
 ## Yangi versiya
 
 ```bash

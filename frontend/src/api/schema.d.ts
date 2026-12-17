@@ -174,6 +174,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/family/students/{student_id}/pay-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pay Links
+         * @description Where this amount can be paid. Empty: the centre takes no online payments.
+         */
+        get: operations["get_pay_links_api_v1_family_students__student_id__pay_links_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/password": {
         parameters: {
             query?: never;
@@ -1488,6 +1508,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payment-providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Providers */
+        get: operations["list_providers_api_v1_payment_providers_get"];
+        put?: never;
+        /**
+         * Connect Provider
+         * @description One contract of each kind. Afterwards enter `callback_url` in its cabinet.
+         */
+        post: operations["connect_provider_api_v1_payment_providers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-providers/{provider_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Provider
+         * @description `is_active: false` takes no new payments. Those on their way are finished.
+         */
+        patch: operations["change_provider_api_v1_payment_providers__provider_id__patch"];
+        trace?: never;
+    };
+    "/online-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Online Payments
+         * @description Also those that were begun and never finished.
+         */
+        get: operations["list_online_payments_api_v1_online_payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/online-payments/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Provider Names
+         * @description Which payment systems there are to compare with.
+         */
+        get: operations["list_provider_names_api_v1_online_payments_providers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/online-payments/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Days
+         * @description Sums by day, the newest first. Without dates: the last thirty days.
+         */
+        get: operations["list_days_api_v1_online_payments_days_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/online-payments/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compare With File
+         * @description The list of payments from the cabinet of the payment system (.xlsx).
+         */
+        post: operations["compare_with_file_api_v1_online_payments_compare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cash-shifts": {
         parameters: {
             query?: never;
@@ -2135,6 +2276,14 @@ export interface components {
             /** Leads */
             leads: components["schemas"]["LeadRead"][];
         };
+        /** Body_compare_with_file_api_v1_online_payments_compare_post */
+        Body_compare_with_file_api_v1_online_payments_compare_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_import_file_api_v1_imports_post */
         Body_import_file_api_v1_imports_post: {
             /**
@@ -2392,6 +2541,20 @@ export interface components {
             name: string;
             /** Is Teacher */
             is_teacher: boolean;
+        };
+        /**
+         * Comparison
+         * @description Their list of payments next to ours.
+         */
+        Comparison: {
+            /** Matched */
+            matched: number;
+            /** Only Here */
+            only_here: components["schemas"]["OnlinePaymentRead"][];
+            /** Not Paid Here */
+            not_paid_here: components["schemas"]["OnlinePaymentRead"][];
+            /** Only There */
+            only_there: string[];
         };
         /**
          * ConvertInput
@@ -2719,7 +2882,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "payment_cancelled" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /**
          * ExistingStaffInput
          * @description A job for somebody who already has an account, e.g. in another centre.
@@ -2863,6 +3026,10 @@ export interface components {
         };
         /** FamilyPage */
         FamilyPage: {
+            /** Code */
+            code: string;
+            /** Can Pay */
+            can_pay: boolean;
             /** Balance */
             balance: string;
             /** Lessons */
@@ -3742,6 +3909,73 @@ export interface components {
             /** Room Id */
             room_id?: string | null;
         };
+        /**
+         * OnlineDay
+         * @description What has to be equal to the numbers in the cabinet of the payment system.
+         */
+        OnlineDay: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            provider: components["schemas"]["OnlineProvider"];
+            /** Count */
+            count: number;
+            /** Paid */
+            paid: string;
+            /** Refunded */
+            refunded: string;
+        };
+        /** OnlinePaymentRead */
+        OnlinePaymentRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            provider: components["schemas"]["OnlineProvider"];
+            /** External Id */
+            external_id: string;
+            student: components["schemas"]["OnlineStudent"];
+            /** Amount */
+            amount: string;
+            state: components["schemas"]["OnlineState"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Paid At */
+            paid_at: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Receipt Url */
+            receipt_url: string | null;
+        };
+        /**
+         * OnlineProvider
+         * @description Those that tell us about a payment themselves. The same names as above.
+         * @enum {string}
+         */
+        OnlineProvider: "payme" | "click" | "uzum";
+        /**
+         * OnlineState
+         * @enum {string}
+         */
+        OnlineState: "created" | "paid" | "cancelled" | "refunded";
+        /** OnlineStudent */
+        OnlineStudent: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Code */
+            code: string;
+        };
         /** OpenShiftInput */
         OpenShiftInput: {
             /**
@@ -3832,6 +4066,13 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[OnlinePaymentRead] */
+        Page_OnlinePaymentRead_: {
+            /** Items */
+            items: components["schemas"]["OnlinePaymentRead"][];
+            /** Total */
+            total: number;
+        };
         /** Page[PaymentRead] */
         Page_PaymentRead_: {
             /** Items */
@@ -3917,6 +4158,12 @@ export interface components {
              */
             branch_id: string;
             method: components["schemas"]["PaymentMethod"];
+        };
+        /** PayLink */
+        PayLink: {
+            provider: components["schemas"]["OnlineProvider"];
+            /** Url */
+            url: string | null;
         };
         /**
          * PaymentInput
@@ -4072,6 +4319,91 @@ export interface components {
          * @enum {string}
          */
         PriceType: "free" | "monthly" | "course" | "lesson";
+        /**
+         * ProviderInput
+         * @description What the payment system has given to the centre.
+         */
+        ProviderInput: {
+            kind: components["schemas"]["OnlineProvider"];
+            /** Secret */
+            secret: string;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active?: boolean;
+            /** Merchant Id */
+            merchant_id?: string | null;
+            /** Service Id */
+            service_id?: string | null;
+            /** Login */
+            login?: string | null;
+            /** Ikpu */
+            ikpu?: string | null;
+            /** Package Code */
+            package_code?: string | null;
+            /**
+             * Vat Percent
+             * @default 0
+             */
+            vat_percent?: number;
+        };
+        /**
+         * ProviderName
+         * @description For those who count the money but do not see the contract.
+         */
+        ProviderName: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["OnlineProvider"];
+        };
+        /** ProviderRead */
+        ProviderRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["OnlineProvider"];
+            /** Is Active */
+            is_active: boolean;
+            /** Merchant Id */
+            merchant_id: string | null;
+            /** Service Id */
+            service_id: string | null;
+            /** Login */
+            login: string | null;
+            /** Ikpu */
+            ikpu: string | null;
+            /** Package Code */
+            package_code: string | null;
+            /** Vat Percent */
+            vat_percent: number;
+            /** Callback Url */
+            callback_url: string;
+        };
+        /** ProviderUpdate */
+        ProviderUpdate: {
+            /** Secret */
+            secret?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Merchant Id */
+            merchant_id?: string | null;
+            /** Service Id */
+            service_id?: string | null;
+            /** Login */
+            login?: string | null;
+            /** Ikpu */
+            ikpu?: string | null;
+            /** Package Code */
+            package_code?: string | null;
+            /** Vat Percent */
+            vat_percent?: number | null;
+        };
         /**
          * Reference
          * @description Enough to show a link to another object.
@@ -5403,6 +5735,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FamilyPage"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_pay_links_api_v1_family_students__student_id__pay_links_get: {
+        parameters: {
+            query: {
+                amount: number | string;
+                language?: "uz" | "ru";
+            };
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayLink"][];
                 };
             };
             /** @description Unprocessable Entity */
@@ -10072,6 +10447,302 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_providers_api_v1_payment_providers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderRead"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    connect_provider_api_v1_payment_providers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    change_provider_api_v1_payment_providers__provider_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_online_payments_api_v1_online_payments_get: {
+        parameters: {
+            query?: {
+                provider?: components["schemas"]["OnlineProvider"] | null;
+                state?: components["schemas"]["OnlineState"] | null;
+                day_from?: string | null;
+                day_to?: string | null;
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_OnlinePaymentRead_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_provider_names_api_v1_online_payments_providers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderName"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_days_api_v1_online_payments_days_get: {
+        parameters: {
+            query?: {
+                day_from?: string | null;
+                day_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineDay"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    compare_with_file_api_v1_online_payments_compare_post: {
+        parameters: {
+            query: {
+                provider_id: string;
+                day_from: string;
+                day_to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_compare_with_file_api_v1_online_payments_compare_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comparison"];
+                };
             };
             /** @description Unprocessable Entity */
             422: {

@@ -87,6 +87,13 @@ o'tkazib yuboriladi.
 - `ledger_entry`, `cash_entry` va `audit_log` ga faqat qator qo'shiladi. Xato teskari yozuv bilan tuzatiladi, o'zgartirish va o'chirishni baza rad etadi.
 - Hisoblash `apps/payments/billing.py` da: davomat belgilanganda `settle` qilinishi kerak bo'lgan summa bilan ledger'dagi farqni yozadi. Takror chaqirish hech narsani o'zgartirmaydi.
 
+**Onlayn to'lov**
+
+- Har bir markazning o'z shartnomasi bor (`payment_provider`), pul to'g'ri uning hisobiga tushadi. Kalit hech qayerda ko'rsatilmaydi, audit jurnalida ham.
+- `apps/online/gateway.py` bitta to'lovni bir marta yozadi: yaratish, tasdiqlash, bekor qilish. `payme.py`, `click.py`, `uzum.py` faqat o'z protokolini shu amallarga o'giradi. Ular javobni olmasa, so'rovni takrorlaydi, natija o'zgarmasligi kerak.
+- O'quvchi `student.code` bilan topiladi. To'lov tizimi ulangan bo'lsa, kassir shu turdagi to'lovni qo'lda yoza olmaydi, aks holda pul ikki marta tushadi.
+- To'langandan keyingi bekor qilish refund bo'lib yoziladi va balans manfiy bo'lishi mumkin: pul kartaga qaytib bo'lgan.
+
 **Xatolar**
 
 - Hamma xato bitta ko'rinishda: `{code, message, details, fields}`. Frontend `code` ga qarab o'z tilida yozadi.

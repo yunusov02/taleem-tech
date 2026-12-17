@@ -31,6 +31,7 @@ from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
 from apps.lessons.models import Lesson
 from apps.marketing.models import Campaign, Lead, LeadTask
 from apps.messaging.models import Message
+from apps.online.models import OnlinePayment
 from apps.payments.models import LedgerEntry, Payment
 from apps.room.models import Room
 from apps.student.models import Student
@@ -124,6 +125,9 @@ class Tenant:
             elif model is WaitlistEntry:
                 allowed = select(Student.id).where(*self.visible(Student))
                 rules.append(WaitlistEntry.student_id.in_(allowed))
+            elif model is OnlinePayment:
+                allowed = select(Student.id).where(*self.visible(Student))
+                rules.append(OnlinePayment.student_id.in_(allowed))
             elif model is LeadTask:
                 allowed = select(Lead.id).where(*self.visible(Lead))
                 rules.append(LeadTask.lead_id.in_(allowed))

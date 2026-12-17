@@ -1387,3 +1387,28 @@
 .facts-in-two .facts {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+
+.differences {
+  display: grid;
+  gap: 6px;
+}
+
+.differences h3 {
+  margin-top: 10px;
+}
+
+/* An address to copy: long and without a place to break. */
+.address {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+
+.address code {
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+
+.filters--next {
+  margin-top: 18px;
+}

@@ -43,6 +43,8 @@ class FamilyEntry(Output):
 
 
 class FamilyPage(Output):
+    code: str  # to type in the application of a payment system
+    can_pay: bool  # online
     balance: Money  # below zero: has to be paid
     lessons: list[FamilyLesson]  # the next two weeks
     marks: list[FamilyMark]  # the newest first

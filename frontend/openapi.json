@@ -548,6 +548,101 @@
     }
    }
   },
+  "/family/students/{student_id}/pay-links": {
+   "get": {
+    "tags": [
+     "Family"
+    ],
+    "summary": "Get Pay Links",
+    "description": "Where this amount can be paid. Empty: the centre takes no online payments.",
+    "operationId": "get_pay_links_api_v1_family_students__student_id__pay_links_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     },
+     {
+      "name": "amount",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number",
+         "maximum": 100000000.0,
+         "minimum": 1000.0
+        },
+        {
+         "type": "string"
+        }
+       ],
+       "title": "Amount"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "uz",
+        "ru"
+       ],
+       "type": "string",
+       "default": "uz",
+       "title": "Language"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PayLink"
+         },
+         "title": "Response Get Pay Links Api V1 Family Students  Student Id  Pay Links Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/auth/password": {
    "put": {
     "tags": [
@@ -8556,6 +8651,564 @@
     }
    }
   },
+  "/payment-providers": {
+   "get": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "List Providers",
+    "operationId": "list_providers_api_v1_payment_providers_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ProviderRead"
+         },
+         "type": "array",
+         "title": "Response List Providers Api V1 Payment Providers Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "Connect Provider",
+    "description": "One contract of each kind. Afterwards enter `callback_url` in its cabinet.",
+    "operationId": "connect_provider_api_v1_payment_providers_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProviderInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProviderRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/payment-providers/{provider_id}": {
+   "patch": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "Change Provider",
+    "description": "`is_active: false` takes no new payments. Those on their way are finished.",
+    "operationId": "change_provider_api_v1_payment_providers__provider_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "provider_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Provider Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProviderUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProviderRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/online-payments": {
+   "get": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "List Online Payments",
+    "description": "Also those that were begun and never finished.",
+    "operationId": "list_online_payments_api_v1_online_payments_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "provider",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/OnlineProvider"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Provider"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/OnlineState"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "State"
+      }
+     },
+     {
+      "name": "day_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day From"
+      }
+     },
+     {
+      "name": "day_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day To"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_OnlinePaymentRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/online-payments/providers": {
+   "get": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "List Provider Names",
+    "description": "Which payment systems there are to compare with.",
+    "operationId": "list_provider_names_api_v1_online_payments_providers_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ProviderName"
+         },
+         "type": "array",
+         "title": "Response List Provider Names Api V1 Online Payments Providers Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/online-payments/days": {
+   "get": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "List Days",
+    "description": "Sums by day, the newest first. Without dates: the last thirty days.",
+    "operationId": "list_days_api_v1_online_payments_days_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "day_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day From"
+      }
+     },
+     {
+      "name": "day_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/OnlineDay"
+         },
+         "title": "Response List Days Api V1 Online Payments Days Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/online-payments/compare": {
+   "post": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "Compare With File",
+    "description": "The list of payments from the cabinet of the payment system (.xlsx).",
+    "operationId": "compare_with_file_api_v1_online_payments_compare_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "provider_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Provider Id"
+      }
+     },
+     {
+      "name": "day_from",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "Day From"
+      }
+     },
+     {
+      "name": "day_to",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "Day To"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_compare_with_file_api_v1_online_payments_compare_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Comparison"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/cash-shifts": {
    "get": {
     "tags": [
@@ -12192,6 +12845,20 @@
     ],
     "title": "BoardColumn"
    },
+   "Body_compare_with_file_api_v1_online_payments_compare_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_compare_with_file_api_v1_online_payments_compare_post"
+   },
    "Body_import_file_api_v1_imports_post": {
     "properties": {
      "file": {
@@ -13061,6 +13728,44 @@
     ],
     "title": "ColleagueRead",
     "description": "A name to choose from. Everything else about a person needs `staff.read`."
+   },
+   "Comparison": {
+    "properties": {
+     "matched": {
+      "type": "integer",
+      "title": "Matched"
+     },
+     "only_here": {
+      "items": {
+       "$ref": "#/components/schemas/OnlinePaymentRead"
+      },
+      "type": "array",
+      "title": "Only Here"
+     },
+     "not_paid_here": {
+      "items": {
+       "$ref": "#/components/schemas/OnlinePaymentRead"
+      },
+      "type": "array",
+      "title": "Not Paid Here"
+     },
+     "only_there": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Only There"
+     }
+    },
+    "type": "object",
+    "required": [
+     "matched",
+     "only_here",
+     "not_paid_here",
+     "only_there"
+    ],
+    "title": "Comparison",
+    "description": "Their list of payments next to ours."
    },
    "ConvertInput": {
     "properties": {
@@ -14160,6 +14865,9 @@
      "not_on_the_roster",
      "refund_too_large",
      "payment_cancelled",
+     "payment_online",
+     "provider_incomplete",
+     "registry_unknown",
      "payment_too_old",
      "entry_reversed",
      "entry_automatic",
@@ -14588,6 +15296,14 @@
    },
    "FamilyPage": {
     "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "can_pay": {
+      "type": "boolean",
+      "title": "Can Pay"
+     },
      "balance": {
       "type": "string",
       "title": "Balance"
@@ -14616,6 +15332,8 @@
     },
     "type": "object",
     "required": [
+     "code",
+     "can_pay",
      "balance",
      "lessons",
      "marks",
@@ -17239,6 +17957,164 @@
     ],
     "title": "MoveLessonInput"
    },
+   "OnlineDay": {
+    "properties": {
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "provider": {
+      "$ref": "#/components/schemas/OnlineProvider"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "paid": {
+      "type": "string",
+      "title": "Paid"
+     },
+     "refunded": {
+      "type": "string",
+      "title": "Refunded"
+     }
+    },
+    "type": "object",
+    "required": [
+     "day",
+     "provider",
+     "count",
+     "paid",
+     "refunded"
+    ],
+    "title": "OnlineDay",
+    "description": "What has to be equal to the numbers in the cabinet of the payment system."
+   },
+   "OnlinePaymentRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "provider": {
+      "$ref": "#/components/schemas/OnlineProvider"
+     },
+     "external_id": {
+      "type": "string",
+      "title": "External Id"
+     },
+     "student": {
+      "$ref": "#/components/schemas/OnlineStudent"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     },
+     "state": {
+      "$ref": "#/components/schemas/OnlineState"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "paid_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paid At"
+     },
+     "cancelled_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cancelled At"
+     },
+     "receipt_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Receipt Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "provider",
+     "external_id",
+     "student",
+     "amount",
+     "state",
+     "created_at",
+     "paid_at",
+     "cancelled_at",
+     "receipt_url"
+    ],
+    "title": "OnlinePaymentRead"
+   },
+   "OnlineProvider": {
+    "type": "string",
+    "enum": [
+     "payme",
+     "click",
+     "uzum"
+    ],
+    "title": "OnlineProvider",
+    "description": "Those that tell us about a payment themselves. The same names as above."
+   },
+   "OnlineState": {
+    "type": "string",
+    "enum": [
+     "created",
+     "paid",
+     "cancelled",
+     "refunded"
+    ],
+    "title": "OnlineState"
+   },
+   "OnlineStudent": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "code"
+    ],
+    "title": "OnlineStudent"
+   },
    "OpenShiftInput": {
     "properties": {
      "branch_id": {
@@ -17498,6 +18374,27 @@
     ],
     "title": "Page[MessageRead]"
    },
+   "Page_OnlinePaymentRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/OnlinePaymentRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[OnlinePaymentRead]"
+   },
    "Page_PaymentRead_": {
     "properties": {
      "items": {
@@ -17748,6 +18645,30 @@
      "method"
     ],
     "title": "PayInput"
+   },
+   "PayLink": {
+    "properties": {
+     "provider": {
+      "$ref": "#/components/schemas/OnlineProvider"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "provider",
+     "url"
+    ],
+    "title": "PayLink"
    },
    "PaymentInput": {
     "properties": {
@@ -18211,6 +19132,321 @@
      "lesson"
     ],
     "title": "PriceType"
+   },
+   "ProviderInput": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/OnlineProvider"
+     },
+     "secret": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 4,
+      "title": "Secret"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active",
+      "default": true
+     },
+     "merchant_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 64,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Merchant Id"
+     },
+     "service_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 64,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Service Id"
+     },
+     "login": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Login"
+     },
+     "ikpu": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{17}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ikpu"
+     },
+     "package_code": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,20}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Package Code"
+     },
+     "vat_percent": {
+      "type": "integer",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Vat Percent",
+      "default": 0
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "secret"
+    ],
+    "title": "ProviderInput",
+    "description": "What the payment system has given to the centre."
+   },
+   "ProviderName": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/OnlineProvider"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind"
+    ],
+    "title": "ProviderName",
+    "description": "For those who count the money but do not see the contract."
+   },
+   "ProviderRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/OnlineProvider"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     },
+     "merchant_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Merchant Id"
+     },
+     "service_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Service Id"
+     },
+     "login": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Login"
+     },
+     "ikpu": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ikpu"
+     },
+     "package_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Package Code"
+     },
+     "vat_percent": {
+      "type": "integer",
+      "title": "Vat Percent"
+     },
+     "callback_url": {
+      "type": "string",
+      "title": "Callback Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "is_active",
+     "merchant_id",
+     "service_id",
+     "login",
+     "ikpu",
+     "package_code",
+     "vat_percent",
+     "callback_url"
+    ],
+    "title": "ProviderRead"
+   },
+   "ProviderUpdate": {
+    "properties": {
+     "secret": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 4
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Secret"
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     },
+     "merchant_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 64,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Merchant Id"
+     },
+     "service_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 64,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Service Id"
+     },
+     "login": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Login"
+     },
+     "ikpu": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{17}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ikpu"
+     },
+     "package_code": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\d{1,20}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Package Code"
+     },
+     "vat_percent": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vat Percent"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ProviderUpdate"
    },
    "Reference": {
     "properties": {

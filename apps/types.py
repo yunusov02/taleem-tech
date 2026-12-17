@@ -133,6 +133,21 @@ class PaymentMethod(str, Enum):
     UZUM = "uzum"
 
 
+class OnlineProvider(str, Enum):
+    """Those that tell us about a payment themselves. The same names as above."""
+
+    PAYME = "payme"
+    CLICK = "click"
+    UZUM = "uzum"
+
+
+class OnlineState(str, Enum):
+    CREATED = "created"  # the money has not been taken from the card yet
+    PAID = "paid"
+    CANCELLED = "cancelled"  # it was never taken
+    REFUNDED = "refunded"  # it was given back later
+
+
 class PaymentStatus(str, Enum):
     APPROVED = "approved"
     CANCELLED = "cancelled"

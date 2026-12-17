@@ -198,3 +198,12 @@
 .family__notice--wide h2 {
   margin-bottom: 4px;
 }
+
+.family__pay {
+  display: grid;
+  gap: 10px;
+}
+
+.family__pay .button {
+  justify-content: center;
+}

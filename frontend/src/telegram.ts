@@ -14,6 +14,15 @@ function read(): string | null {
 /** Who has opened the Mini App, signed by Telegram. `null`: an ordinary browser. */
 export const launch = read();
 
+type Bridge = { postEvent: (name: string, data: string) => void };
+
+/** Opens a page outside of the Mini App. `false`: Telegram is not here to do it. */
+export function openOutside(url: string): boolean {
+  const bridge = (globalThis as { TelegramWebviewProxy?: Bridge }).TelegramWebviewProxy;
+  bridge?.postEvent('web_app_open_link', JSON.stringify({ url }));
+  return Boolean(bridge);
+}
+
 /** The language of Telegram, until the person chooses another one. */
 export function launchLanguage(): 'uz' | 'ru' {
   try {

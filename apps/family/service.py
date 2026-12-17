@@ -11,6 +11,7 @@ from apps.auth.models import Membership
 from apps.enrollment.models import Enrollment
 from apps.family.access import Family
 from apps.lessons.models import Lesson, LessonAttendance
+from apps.online.models import PaymentProvider
 from apps.payments.billing import get_balance
 from apps.payments.models import LedgerEntry
 from apps.types import EnrollmentStatus
@@ -22,7 +23,10 @@ ENTRIES = 30
 
 async def get_page(family: Family, student_id: uuid.UUID) -> dict[str, Any]:
     student = await family.enter(student_id)
+    connected = select(PaymentProvider.id).where(PaymentProvider.is_active).limit(1)
     return {
+        "code": student.code,
+        "can_pay": (await family.session.exec(connected)).first() is not None,
         "balance": await get_balance(family.session, student.id),
         "lessons": await _lessons(family, student.id),
         "marks": await _marks(family, student.id),

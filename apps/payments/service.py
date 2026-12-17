@@ -1,8 +1,11 @@
 import uuid
-from datetime import date, time
+from datetime import date, datetime, time
+from decimal import Decimal
 
+from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
 from sqlmodel import select
+from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
 from apps.auth.models import Membership
@@ -12,11 +15,19 @@ from apps.crud import save
 from apps.errors import ApiError, ErrorCode
 from apps.finance.models import CashEntry
 from apps.finance.service import get_shift, reverse_cash_entry
+from apps.online.models import OnlinePayment, PaymentProvider
 from apps.payments.billing import get_balance
 from apps.payments.models import LedgerEntry, Payment
 from apps.payments.schemas import CorrectionInput, PaymentInput
 from apps.student.models import Student
-from apps.types import CashCategory, LedgerKind, PaymentKind, PaymentStatus
+from apps.types import (
+    CashCategory,
+    LedgerKind,
+    OnlineProvider,
+    PaymentKind,
+    PaymentMethod,
+    PaymentStatus,
+)
 
 WITH_DETAILS = (
     joinedload(Payment.student),
@@ -26,49 +37,40 @@ MANUAL = (LedgerKind.BONUS, LedgerKind.ADJUSTMENT)
 NOON = time(12)  # of a day whose exact time nobody wrote down
 
 
-async def record(
-    tenant: Tenant,
+async def write(
+    session: AsyncSession,
+    student: Student,
     kind: PaymentKind,
-    data: PaymentInput,
+    amount: Decimal,
+    method: PaymentMethod,
     *,
-    paid_on: date | None = None,
+    branch_id: uuid.UUID,
+    comment: str | None = None,
+    paid_at: datetime | None = None,
+    shift_id: uuid.UUID | None = None,
+    created_by_id: uuid.UUID | None = None,
     commit: bool = True,
 ) -> Payment:
-    """A payment or a refund: the document, the student's account and the cash book.
-
-    `paid_on` is for money that was taken before the centre began to work here. It has
-    been counted long ago, so it belongs to no cash shift.
-    """
-    session = tenant.session
-    is_refund = kind is PaymentKind.REFUND
-    # The lock keeps two refunds from spending the same balance.
-    student = await tenant.get(Student, data.student_id, lock=is_refund)
-    if is_refund and data.amount > await get_balance(session, student.id):
-        raise ApiError(ErrorCode.REFUND_TOO_LARGE)
-
-    branch = await tenant.get(Branch, data.branch_id or student.branch_id)
-    shift = None
-    if paid_on is None:
-        shift = await get_shift(tenant, branch.id, data.method)
+    """The document, the student's account and the cash book, always together."""
     payment = Payment(
         student_id=student.id,
-        branch_id=branch.id,
+        branch_id=branch_id,
         kind=kind,
-        amount=data.amount,
-        method=data.method,
-        comment=data.comment,
-        paid_at=clock.now() if paid_on is None else clock.at(paid_on, NOON),
-        shift_id=shift.id if shift else None,
-        created_by_id=tenant.id,
+        amount=amount,
+        method=method,
+        comment=comment,
+        paid_at=paid_at or clock.now(),
+        shift_id=shift_id,
+        created_by_id=created_by_id,
     )
     await save(session, payment, commit=False)
-
+    is_refund = kind is PaymentKind.REFUND
     common = {
-        "branch_id": branch.id,
-        "amount": -data.amount if is_refund else data.amount,
+        "branch_id": branch_id,
+        "amount": -amount if is_refund else amount,
         "payment_id": payment.id,
-        "created_by_id": tenant.id,
-        "description": data.comment,
+        "created_by_id": created_by_id,
+        "description": comment,
     }
     await save(
         session,
@@ -80,8 +82,8 @@ async def record(
         ),
         CashEntry(
             **common,
-            shift_id=payment.shift_id,
-            method=data.method,
+            shift_id=shift_id,
+            method=method,
             category=CashCategory.STUDENT_PAYMENT,
             occurred_at=payment.paid_at,
         ),
@@ -90,12 +92,77 @@ async def record(
     return payment
 
 
+async def _check_method(
+    session: AsyncSession, kind: PaymentKind, method: PaymentMethod
+) -> None:
+    """What a payment system reports by itself must not be written down once more."""
+    if method.value not in {provider.value for provider in OnlineProvider}:
+        return
+    if kind is PaymentKind.REFUND and method is PaymentMethod.CLICK:
+        return  # Click does not tell us about money that it gives back
+    connected = select(PaymentProvider.id).where(
+        PaymentProvider.kind == OnlineProvider(method.value),
+        PaymentProvider.is_active,
+    )
+    if (await session.exec(connected)).first():
+        raise ApiError(ErrorCode.PAYMENT_ONLINE)
+
+
+async def record(
+    tenant: Tenant,
+    kind: PaymentKind,
+    data: PaymentInput,
+    *,
+    paid_on: date | None = None,
+    commit: bool = True,
+) -> Payment:
+    """A payment or a refund, written down by a person.
+
+    `paid_on` is for money that was taken before the centre began to work here. It has
+    been counted long ago, so it belongs to no cash shift.
+    """
+    session = tenant.session
+    is_refund = kind is PaymentKind.REFUND
+    if paid_on is None:
+        await _check_method(session, kind, data.method)
+    # The lock keeps two refunds from spending the same balance.
+    student = await tenant.get(Student, data.student_id, lock=is_refund)
+    if is_refund and data.amount > await get_balance(session, student.id):
+        raise ApiError(ErrorCode.REFUND_TOO_LARGE)
+
+    branch = await tenant.get(Branch, data.branch_id or student.branch_id)
+    shift = None
+    if paid_on is None:
+        shift = await get_shift(tenant, branch.id, data.method)
+    return await write(
+        session,
+        student,
+        kind,
+        data.amount,
+        data.method,
+        branch_id=branch.id,
+        comment=data.comment,
+        paid_at=None if paid_on is None else clock.at(paid_on, NOON),
+        shift_id=shift.id if shift else None,
+        created_by_id=tenant.id,
+        commit=commit,
+    )
+
+
 async def cancel(tenant: Tenant, payment_id: uuid.UUID, reason: str) -> None:
     """Undo a mistake of the same day. Later the money is given back by a refund."""
     session = tenant.session
     payment = await tenant.get(Payment, payment_id, lock=True)
     if payment.status is PaymentStatus.CANCELLED:
         raise ApiError(ErrorCode.PAYMENT_CANCELLED)
+    online = select(OnlinePayment.id).where(
+        or_(
+            OnlinePayment.payment_id == payment.id,
+            OnlinePayment.refund_id == payment.id,
+        )
+    )
+    if (await session.exec(online)).first():
+        raise ApiError(ErrorCode.PAYMENT_ONLINE)
     if clock.local_date(payment.paid_at) != clock.today():
         raise ApiError(ErrorCode.PAYMENT_TOO_OLD)
 

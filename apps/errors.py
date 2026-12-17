@@ -149,6 +149,21 @@ class ErrorCode(str, Enum):
     # --- money ---
     REFUND_TOO_LARGE = "refund_too_large", 409, "The refund is more than the balance"
     PAYMENT_CANCELLED = "payment_cancelled", 409, "The payment is already cancelled"
+    PAYMENT_ONLINE = (
+        "payment_online",
+        409,
+        "This payment is recorded and cancelled by the payment system itself",
+    )
+    PROVIDER_INCOMPLETE = (
+        "provider_incomplete",
+        400,
+        "Fill in everything that this payment system needs",
+    )
+    REGISTRY_UNKNOWN = (
+        "registry_unknown",
+        400,
+        "No payment of this payment system was found in the file",
+    )
     PAYMENT_TOO_OLD = "payment_too_old", 409, "Only today's payments can be cancelled"
     ENTRY_REVERSED = "entry_reversed", 409, "The entry has already been reversed"
     ENTRY_AUTOMATIC = "entry_automatic", 409, "This entry belongs to a document"
