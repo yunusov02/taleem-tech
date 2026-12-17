@@ -5,6 +5,7 @@ import {
   Building2,
   CalendarDays,
   ChartColumn,
+  ChartSpline,
   Wallet,
   ClipboardCheck,
   FileUp,
@@ -41,6 +42,12 @@ export type MenuItem = {
 export const MENU: MenuItem[] = [
   { to: '/today', text: 'menu.dashboard', icon: House },
   { to: '/overview', text: 'menu.overview', icon: Gauge, needs: 'finance.read' },
+  {
+    to: '/analytics',
+    text: 'menu.analytics',
+    icon: ChartSpline,
+    needs: ['finance.read', 'students.manage'],
+  },
   { to: '/leads', text: 'menu.leads', icon: Filter, needs: 'leads.read' },
   { to: '/tasks', text: 'menu.tasks', icon: ListTodo, needs: 'leads.read' },
   { to: '/campaigns', text: 'menu.campaigns', icon: Megaphone, needs: 'leads.read' },

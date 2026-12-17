@@ -202,6 +202,15 @@ o'tkazib yuboriladi.
 - Oy natijalari saqlanmaydi, `work/kpi.py` har safar ma'lumotdan hisoblaydi. Hisoblash uchun hech narsa bo'lmasa, ko'rsatkich nol emas, yo'q bo'ladi. Yangi ko'rsatkich: `KpiMetric`, `_Month` dagi hisob, `kpi.*` va `kpiHint.*` matnlari.
 - Xodimlarga yangi xabar `messaging/staff_news.py` ga, ota-onalarga `triggers.py` ga qo'shiladi.
 
+**Tahlil va hisobotlar**
+
+- `apps/analytics` hech narsa saqlamaydi (faqat o'quvchi bilan suhbat yozuvi saqlanadi), hammasi har safar ma'lumotdan hisoblanadi. Pul moliya sahifasi bilan bir joydan olinadi: `finance/report.py`.
+- `students.py`: "o'qiyapti" degani shu kuni biror guruhda joyi bor degani, muzlatilgan bo'lsa ham. Guruh almashtirish ketish emas.
+- `forecast.py`: markaz boshlangan (yoki Excel'dan ko'chirilgan) oy odatiy oy hisoblanmaydi, qolganlarining medianasi olinadi.
+- `risk.py`: qoida, uning balli (`POINTS`) va matni (`risk.*`). 25 balldan boshlab ro'yxatga tushadi, 50 dan yuqori ehtimol. Qarz faqat `payments.read` huquqi borga ko'rinadi.
+- Yangi Excel ro'yxati: `ListKind`, `lists.py` dagi ustunlar, so'rov va huquq, `list_*` so'zi, `files.*` matnlari.
+- PDF shriftida yo'q belgi jimgina tushib qoladi (masalan `−`). Yangi so'zlar `documents/words.py` ga yoziladi, test har bir belgini shriftdan qidiradi.
+
 **Model va so'rovlar**
 
 - So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.

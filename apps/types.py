@@ -148,6 +148,31 @@ class KpiMetric(str, Enum):
     TASKS_DONE = "tasks_done"  # not later than they were planned
 
 
+class RiskReason(str, Enum):
+    """Why a student may leave: apps/analytics/risk.py."""
+
+    MISSED_ROW = "missed_row"
+    MISSED_TWO = "missed_two"
+    LOW_ATTENDANCE = "low_attendance"
+    ATTENDANCE_FELL = "attendance_fell"
+    DEBT = "debt"
+    LOW_GRADES = "low_grades"
+    NO_HOMEWORK = "no_homework"
+    FROZEN_LONG = "frozen_long"
+
+
+class ListKind(str, Enum):
+    """A list that can be taken away as an Excel file: apps/analytics/lists.py."""
+
+    STUDENTS = "students"
+    DEBTORS = "debtors"
+    PAYMENTS = "payments"
+    ATTENDANCE = "attendance"
+    LEADS = "leads"
+    CASH = "cash"
+    GROUPS = "groups"
+
+
 # --- exams ----------------------------------------------------------------
 
 

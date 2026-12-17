@@ -58,14 +58,14 @@ async def in_branch(tenant: Tenant, branch_id: uuid.UUID | None) -> Tenant:
 # --- where the numbers come from ------------------------------------------
 
 
-def _charged_for() -> Any:
+def charged_for() -> Any:
     """A price for the whole course has no month: the day of the charge decides."""
     day = func.date_trunc("month", LedgerEntry.occurred_on)
     return func.coalesce(LedgerEntry.period, cast(day, Date))
 
 
 async def _lessons(tenant: Tenant, months: Sequence[date]) -> dict[date, Decimal]:
-    month = _charged_for().label("month")
+    month = charged_for().label("month")
     statement = (
         select(month, -func.sum(LedgerEntry.amount))
         .where(
@@ -292,7 +292,7 @@ async def get_groups(
         .where(
             LedgerEntry.group_id.is_not(None),
             LedgerEntry.kind.in_((LedgerKind.CHARGE, LedgerKind.DISCOUNT)),
-            _charged_for() == month,
+            charged_for() == month,
             *tenant.visible(LedgerEntry),
         )
         .group_by(LedgerEntry.group_id)

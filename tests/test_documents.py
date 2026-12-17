@@ -1,12 +1,17 @@
 """Printed papers: the contract, the receipt and the pay sheet."""
 
+from datetime import timedelta
 from decimal import Decimal
 from io import BytesIO
 
 import pytest
+from fontTools.ttLib import TTFont
 from pypdf import PdfReader
 
+from apps.documents.paper import FONTS, money
+from apps.documents.words import _MONTHS, _VALUES, _WORDS
 from apps.types import RoleCode
+from tests.conftest import TODAY
 from tests.test_money import Office
 
 
@@ -27,6 +32,22 @@ def office(ceo, own) -> Office:
 
 async def make(office: Office) -> dict:
     return await office.call("POST", f"/contracts/{office.world.ids['enrollment_id']}")
+
+
+def test_the_fonts_have_every_sign_that_is_printed():
+    """What they do not have is left out without a word: −5 became 5."""
+    words = [word for pair in (*_WORDS.values(), *_VALUES.values()) for word in pair]
+    months = [month for names in _MONTHS.values() for month in names]
+    printed = set("".join([*words, *months, money(Decimal(-1_234_567))]))
+    for font in FONTS.glob("*.ttf"):
+        assert printed <= {chr(code) for code in TTFont(font).getBestCmap()}, font.name
+
+
+async def test_a_debt_has_a_minus_on_the_receipt(office, ceo):
+    await office.teach([TODAY - timedelta(days=2), TODAY])
+    payment = await office.pay(1_000)
+    words = await words_of(ceo, f"/payments/{payment['id']}/receipt")
+    assert "–91 308 so'm" in words
 
 
 # --- the contract ---------------------------------------------------------
@@ -102,7 +123,7 @@ async def test_receipt(office, ceo):
     payment = await office.pay(250_000)
     path = f"/payments/{payment['id']}/receipt"
     words = await words_of(ceo, path)
-    balance = f"{int(await office.balance()):,}".replace(",", " ").replace("-", "−")
+    balance = f"{int(await office.balance()):,}".replace(",", " ").replace("-", "–")
     for part in ("To'lov cheki", "250 000 so'm", "Naqd", f"{balance} so'm"):
         assert part in words
     assert "Fiskal chek emas" in words and "BEKOR" not in words

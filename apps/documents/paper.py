@@ -22,7 +22,8 @@ MARGIN = 18
 
 
 def money(amount: Decimal) -> str:
-    return f"{amount:,.0f}".replace(",", " ").replace("-", "−")
+    """With a dash for a minus: the font has no "−", and leaves out what it has not."""
+    return f"{amount:,.0f}".replace(",", "\u00a0").replace("-", "–")
 
 
 class Paper(FPDF):

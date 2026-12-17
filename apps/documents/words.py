@@ -1,6 +1,9 @@
 """The fixed words of printed papers. The contract is written by the centre itself."""
 
+from enum import Enum
 from typing import Literal
+
+from apps.types import CashCategory, LeadSource, PaymentKind, StudentStatus
 
 Language = Literal["uz", "ru"]
 
@@ -79,6 +82,77 @@ _WORDS = {
     "first": ("1-fan", "1-й предмет"),
     "second": ("2-fan", "2-й предмет"),
     "page": ("{page}-bet", "стр. {page}"),
+    "list_students": ("O'quvchilar", "Ученики"),
+    "list_debtors": ("Qarzdorlar", "Должники"),
+    "list_payments": ("To'lovlar", "Платежи"),
+    "list_attendance": ("Davomat", "Посещаемость"),
+    "list_leads": ("Lidlar", "Лиды"),
+    "list_cash": ("Kassa", "Касса"),
+    "list_groups": ("Guruhlar foydasi", "Прибыль групп"),
+    "month_report": ("Oylik hisobot", "Отчёт за месяц"),
+    "branch": ("Filial", "Филиал"),
+    "until_day": ("{day} holatiga", "По состоянию на {day}"),
+    "money": ("Pul", "Деньги"),
+    "article": ("Modda", "Статья"),
+    "this_month": ("Shu oy", "Этот месяц"),
+    "last_month": ("O'tgan oy", "Прошлый месяц"),
+    "plan": ("Reja", "План"),
+    "income": ("Daromad", "Доход"),
+    "expense": ("Xarajat", "Расход"),
+    "profit": ("Foyda", "Прибыль"),
+    "lessons_money": ("Darslar puli", "Стоимость занятий"),
+    "received": ("Kassaga tushgan to'lovlar", "Поступившие платежи"),
+    "people": ("O'quvchilar", "Ученики"),
+    "studying": ("Oy oxirida o'qiyotganlar", "Учились в конце месяца"),
+    "came": ("Yangi kelganlar", "Пришли"),
+    "left": ("Ketganlar", "Ушли"),
+    "attendance": ("Davomat", "Посещаемость"),
+    "debt": ("Qarz (bugun)", "Долги (сегодня)"),
+    "advertising": ("Reklama", "Реклама"),
+    "source": ("Qayerdan", "Источник"),
+    "leads": ("Lidlar", "Лиды"),
+    "trials": ("Sinov darsi", "Пробный урок"),
+    "became": ("O'quvchi bo'ldi", "Стали учениками"),
+    "paid": ("To'ladi", "Заплатили"),
+    "group_profits": ("Guruhlar", "Группы"),
+    "teacher": ("O'qituvchi", "Преподаватель"),
+}
+# The same words as in the interface.
+_VALUES: dict[Enum, tuple[str, str]] = {
+    CashCategory.STUDENT_PAYMENT: ("O'quvchi to'lovi", "Оплата ученика"),
+    CashCategory.SALARY: ("Ish haqi", "Зарплата"),
+    CashCategory.OTHER_INCOME: ("Boshqa daromad", "Другой доход"),
+    CashCategory.RENT: ("Ijara", "Аренда"),
+    CashCategory.TAX: ("Soliq", "Налоги"),
+    CashCategory.INTERNET: ("Internet", "Интернет"),
+    CashCategory.ELECTRICITY: ("Elektr", "Электричество"),
+    CashCategory.UTILITY: ("Kommunal", "Коммунальные"),
+    CashCategory.PHONE: ("Telefon aloqasi", "Телефонная связь"),
+    CashCategory.INSURANCE: ("Sug'urta", "Страховка"),
+    CashCategory.MAINTENANCE: ("Ta'mirlash", "Ремонт"),
+    CashCategory.SECURITY: ("Qo'riqlash", "Охрана"),
+    CashCategory.CLEANING: ("Tozalash", "Уборка"),
+    CashCategory.AMORTIZATION: ("Amortizatsiya", "Амортизация"),
+    CashCategory.SOFTWARE: ("Dasturlar", "Программы"),
+    CashCategory.MARKETING: ("Reklama", "Реклама"),
+    CashCategory.OTHER_EXPENSE: ("Boshqa xarajat", "Другой расход"),
+    CashCategory.TRANSFER: ("Pul ko'chirish", "Перемещение"),
+    CashCategory.OWNER_IN: ("Egasi qo'shgan pul", "Вложил владелец"),
+    CashCategory.OWNER_OUT: ("Egasi olgan pul", "Забрал владелец"),
+    LeadSource.INSTAGRAM: ("Instagram", "Instagram"),
+    LeadSource.FACEBOOK: ("Facebook", "Facebook"),
+    LeadSource.WEBSITE: ("Sayt", "Сайт"),
+    LeadSource.REFERRAL: ("Tanish orqali", "По рекомендации"),
+    LeadSource.WALK_IN: ("O'zi kelgan", "Пришёл сам"),
+    LeadSource.PHONE_CALL: ("Qo'ng'iroq", "Звонок"),
+    LeadSource.TELEGRAM: ("Telegram", "Telegram"),
+    LeadSource.EVENT: ("Tadbir", "Мероприятие"),
+    StudentStatus.ACTIVE: ("Faol", "Активный"),
+    StudentStatus.FROZEN: ("Muzlatilgan", "Заморожен"),
+    StudentStatus.GRADUATED: ("Bitirgan", "Выпускник"),
+    StudentStatus.LEFT: ("Ketgan", "Ушёл"),
+    PaymentKind.PAYMENT: ("To'lov", "Оплата"),
+    PaymentKind.REFUND: ("Qaytarish", "Возврат"),
 }
 _MONTHS = {
     "uz": (
@@ -95,6 +169,14 @@ _MONTHS = {
 def say(word: str, language: Language, **values: object) -> str:
     uzbek, russian = _WORDS[word]
     return (russian if language == "ru" else uzbek).format(**values)
+
+
+def name_of(value: Enum, language: Language) -> str:
+    """Payment methods are among the words above."""
+    if value not in _VALUES:
+        return say(value.value, language)
+    uzbek, russian = _VALUES[value]
+    return russian if language == "ru" else uzbek
 
 
 def say_month(day, language: Language) -> str:

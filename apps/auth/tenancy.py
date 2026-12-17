@@ -17,6 +17,7 @@ from sqlmodel import SQLModel, func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
+from apps.analytics.models import StudentContact
 from apps.auth.models import Membership, MembershipBranch, MembershipRole, Role
 from apps.auth.permissions import Permission
 from apps.auth.security import password_version, read_token
@@ -70,6 +71,8 @@ GROUP_COLUMN: dict[type[SQLModel], Any] = {
 
 # Rows about somebody who works here: `membership_id` says about whom.
 OF_STAFF = (Payroll, SalaryRule, StaffDocument, StaffLeave, Observation)
+# And about a student.
+OF_STUDENT = (OnlinePayment, Contract, PrizeOrder, Certificate, StudentContact)
 
 
 @dataclass(frozen=True)
@@ -140,7 +143,7 @@ class Tenant:
                 rules.append(
                     or_(Material.group_id.is_(None), Material.group_id.in_(groups))
                 )
-            elif model in (OnlinePayment, Contract, PrizeOrder, Certificate):
+            elif model in OF_STUDENT:
                 allowed = select(Student.id).where(*self.visible(Student))
                 rules.append(model.student_id.in_(allowed))
             elif model in OF_STAFF:
@@ -189,9 +192,9 @@ class Tenant:
                     Enrollment.group_id.in_(own), Enrollment.deleted_at.is_(None)
                 )
                 rules.append(Student.id.in_(students))
-            elif model is Certificate:
+            elif model in (Certificate, StudentContact):
                 students = select(Student.id).where(*self.visible(Student))
-                rules.append(Certificate.student_id.in_(students))
+                rules.append(model.student_id.in_(students))
             elif model is Material:
                 rules.append(
                     or_(Material.group_id.is_(None), Material.group_id.in_(own))

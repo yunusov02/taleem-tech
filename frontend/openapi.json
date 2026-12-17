@@ -13418,6 +13418,645 @@
     ]
    }
   },
+  "/analytics/marketing": {
+   "get": {
+    "tags": [
+     "Analytics"
+    ],
+    "summary": "Marketing",
+    "description": "What advertising has cost and what it has brought.",
+    "operationId": "marketing_api_v1_analytics_marketing_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     },
+     {
+      "name": "day_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day From"
+      }
+     },
+     {
+      "name": "day_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Marketing"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/analytics/students": {
+   "get": {
+    "tags": [
+     "Analytics"
+    ],
+    "summary": "Students",
+    "description": "Who came, who left, how long they stay and what one of them brings.",
+    "operationId": "students_api_v1_analytics_students_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudentAnalysis"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/analytics/forecast": {
+   "get": {
+    "tags": [
+     "Analytics"
+    ],
+    "summary": "Forecast",
+    "operationId": "forecast_api_v1_analytics_forecast_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Forecast"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/analytics/risks": {
+   "get": {
+    "tags": [
+     "Analytics"
+    ],
+    "summary": "Risks",
+    "description": "Who may leave soon, and why. Without those somebody has just spoken with.",
+    "operationId": "risks_api_v1_analytics_risks_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     },
+     {
+      "name": "with_quiet",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "With Quiet"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Risks"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/analytics/risks/{student_id}/contacts": {
+   "get": {
+    "tags": [
+     "Analytics"
+    ],
+    "summary": "List Contacts",
+    "operationId": "list_contacts_api_v1_analytics_risks__student_id__contacts_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ContactRead"
+         },
+         "title": "Response List Contacts Api V1 Analytics Risks  Student Id  Contacts Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Analytics"
+    ],
+    "summary": "Add Contact",
+    "description": "The student is not shown among those to call for some days.",
+    "operationId": "add_contact_api_v1_analytics_risks__student_id__contacts_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ContactInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/reports/list": {
+   "get": {
+    "tags": [
+     "Analytics"
+    ],
+    "summary": "Get List",
+    "description": "An Excel file. Every list asks for a permission of its own: lists.py.",
+    "operationId": "get_list_api_v1_reports_list_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/ListKind"
+      }
+     },
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "uz",
+        "ru"
+       ],
+       "type": "string",
+       "default": "uz",
+       "title": "Language"
+      }
+     },
+     {
+      "name": "day_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day From"
+      }
+     },
+     {
+      "name": "day_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/reports/month": {
+   "get": {
+    "tags": [
+     "Analytics"
+    ],
+    "summary": "Get Month",
+    "operationId": "get_month_api_v1_reports_month_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "month",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Month"
+      }
+     },
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "uz",
+        "ru"
+       ],
+       "type": "string",
+       "default": "uz",
+       "title": "Language"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/pdf": {}
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/my-work": {
    "get": {
     "tags": [
@@ -20238,6 +20877,60 @@
     ],
     "title": "AdvanceInput"
    },
+   "AdvertisingTotal": {
+    "properties": {
+     "spent": {
+      "type": "string",
+      "title": "Spent"
+     },
+     "newcomers": {
+      "type": "integer",
+      "title": "Newcomers"
+     },
+     "per_student": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Per Student"
+     },
+     "lifetime": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lifetime"
+     },
+     "times": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Times"
+     }
+    },
+    "type": "object",
+    "required": [
+     "spent",
+     "newcomers",
+     "per_student",
+     "lifetime",
+     "times"
+    ],
+    "title": "AdvertisingTotal"
+   },
    "ApplicationInput": {
     "properties": {
      "name": {
@@ -20964,6 +21657,94 @@
      "telegram_link"
     ],
     "title": "CampaignRead"
+   },
+   "CampaignResult": {
+    "properties": {
+     "leads": {
+      "type": "integer",
+      "title": "Leads"
+     },
+     "trials": {
+      "type": "integer",
+      "title": "Trials"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "received": {
+      "type": "string",
+      "title": "Received"
+     },
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "source": {
+      "$ref": "#/components/schemas/LeadSource"
+     },
+     "branch": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "spent": {
+      "type": "string",
+      "title": "Spent"
+     },
+     "per_lead": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Per Lead"
+     },
+     "per_student": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Per Student"
+     },
+     "roi_percent": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Roi Percent"
+     }
+    },
+    "type": "object",
+    "required": [
+     "leads",
+     "trials",
+     "students",
+     "received",
+     "id",
+     "name",
+     "source",
+     "branch",
+     "spent",
+     "per_lead",
+     "per_student",
+     "roi_percent"
+    ],
+    "title": "CampaignResult"
    },
    "CampaignUpdate": {
     "properties": {
@@ -22074,6 +22855,33 @@
     ],
     "title": "CodeLoginInput"
    },
+   "Cohort": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "format": "date",
+      "title": "Month"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "stayed": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Stayed"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "students",
+     "stayed"
+    ],
+    "title": "Cohort"
+   },
    "CoinEntryRead": {
     "properties": {
      "id": {
@@ -22216,6 +23024,65 @@
     ],
     "title": "Comparison",
     "description": "Their list of payments next to ours."
+   },
+   "ContactInput": {
+    "properties": {
+     "note": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 2,
+      "title": "Note"
+     },
+     "quiet_days": {
+      "type": "integer",
+      "maximum": 90.0,
+      "minimum": 1.0,
+      "title": "Quiet Days",
+      "default": 14
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "note"
+    ],
+    "title": "ContactInput"
+   },
+   "ContactRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "created_by": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "note",
+     "created_at",
+     "created_by"
+    ],
+    "title": "ContactRead"
    },
    "ContractRead": {
     "properties": {
@@ -24147,6 +25014,7 @@
      "bad_reference",
      "value_missing",
      "out_of_range",
+     "wrong_period",
      "no_active_centre",
      "director_protected",
      "role_above_yours",
@@ -25312,6 +26180,39 @@
      "message"
     ],
     "title": "FieldError"
+   },
+   "Forecast": {
+    "properties": {
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "this_month": {
+      "$ref": "#/components/schemas/ThisMonth"
+     },
+     "next_month": {
+      "$ref": "#/components/schemas/NextMonth"
+     },
+     "usual": {
+      "$ref": "#/components/schemas/Usual"
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/PastMonth"
+      },
+      "type": "array",
+      "title": "History"
+     }
+    },
+    "type": "object",
+    "required": [
+     "students",
+     "this_month",
+     "next_month",
+     "usual",
+     "history"
+    ],
+    "title": "Forecast"
    },
    "FormInput": {
     "properties": {
@@ -28373,6 +29274,20 @@
     "type": "object",
     "title": "LessonUpdate"
    },
+   "ListKind": {
+    "type": "string",
+    "enum": [
+     "students",
+     "debtors",
+     "payments",
+     "attendance",
+     "leads",
+     "cash",
+     "groups"
+    ],
+    "title": "ListKind",
+    "description": "A list that can be taken away as an Excel file: apps/analytics/lists.py."
+   },
    "LoginInput": {
     "properties": {
      "login": {
@@ -28527,6 +29442,34 @@
      "status"
     ],
     "title": "Mark"
+   },
+   "Marketing": {
+    "properties": {
+     "total": {
+      "$ref": "#/components/schemas/AdvertisingTotal"
+     },
+     "campaigns": {
+      "items": {
+       "$ref": "#/components/schemas/CampaignResult"
+      },
+      "type": "array",
+      "title": "Campaigns"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceResult"
+      },
+      "type": "array",
+      "title": "Sources"
+     }
+    },
+    "type": "object",
+    "required": [
+     "total",
+     "campaigns",
+     "sources"
+    ],
+    "title": "Marketing"
    },
    "MaterialInput": {
     "properties": {
@@ -29124,6 +30067,47 @@
      "observations"
     ],
     "title": "MyWork"
+   },
+   "NextMonth": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "format": "date",
+      "title": "Month"
+     },
+     "if_nothing_changes": {
+      "type": "string",
+      "title": "If Nothing Changes"
+     },
+     "expected": {
+      "type": "string",
+      "title": "Expected"
+     },
+     "to_receive": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "To Receive"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "if_nothing_changes",
+     "expected",
+     "to_receive",
+     "students"
+    ],
+    "title": "NextMonth"
    },
    "ObservationInput": {
     "properties": {
@@ -30422,6 +31406,30 @@
      "new"
     ],
     "title": "PasswordInput"
+   },
+   "PastMonth": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "format": "date",
+      "title": "Month"
+     },
+     "earned": {
+      "type": "string",
+      "title": "Earned"
+     },
+     "received": {
+      "type": "string",
+      "title": "Received"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "earned",
+     "received"
+    ],
+    "title": "PastMonth"
    },
    "PayDetails": {
     "properties": {
@@ -31914,6 +32922,23 @@
     ],
     "title": "RatingRow"
    },
+   "Reason": {
+    "properties": {
+     "reason": {
+      "$ref": "#/components/schemas/RiskReason"
+     },
+     "value": {
+      "type": "string",
+      "title": "Value"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reason",
+     "value"
+    ],
+    "title": "Reason"
+   },
    "Reference": {
     "properties": {
      "id": {
@@ -32105,6 +33130,123 @@
      "reason"
     ],
     "title": "ReverseInput"
+   },
+   "RiskReason": {
+    "type": "string",
+    "enum": [
+     "missed_row",
+     "missed_two",
+     "low_attendance",
+     "attendance_fell",
+     "debt",
+     "low_grades",
+     "no_homework",
+     "frozen_long"
+    ],
+    "title": "RiskReason",
+    "description": "Why a student may leave: apps/analytics/risk.py."
+   },
+   "Risks": {
+    "properties": {
+     "studying": {
+      "type": "integer",
+      "title": "Studying"
+     },
+     "high": {
+      "type": "integer",
+      "title": "High"
+     },
+     "medium": {
+      "type": "integer",
+      "title": "Medium"
+     },
+     "quiet": {
+      "type": "integer",
+      "title": "Quiet"
+     },
+     "students": {
+      "items": {
+       "$ref": "#/components/schemas/RiskyStudent"
+      },
+      "type": "array",
+      "title": "Students"
+     }
+    },
+    "type": "object",
+    "required": [
+     "studying",
+     "high",
+     "medium",
+     "quiet",
+     "students"
+    ],
+    "title": "Risks"
+   },
+   "RiskyStudent": {
+    "properties": {
+     "student": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "groups": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Groups"
+     },
+     "points": {
+      "type": "integer",
+      "title": "Points"
+     },
+     "is_high": {
+      "type": "boolean",
+      "title": "Is High"
+     },
+     "is_quiet": {
+      "type": "boolean",
+      "title": "Is Quiet"
+     },
+     "reasons": {
+      "items": {
+       "$ref": "#/components/schemas/Reason"
+      },
+      "type": "array",
+      "title": "Reasons"
+     },
+     "contact": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ContactRead"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "student",
+     "phone",
+     "groups",
+     "points",
+     "is_high",
+     "is_quiet",
+     "reasons",
+     "contact"
+    ],
+    "title": "RiskyStudent"
    },
    "RoleCode": {
     "type": "string",
@@ -33091,6 +34233,38 @@
     ],
     "title": "ShiftRead"
    },
+   "SourceResult": {
+    "properties": {
+     "leads": {
+      "type": "integer",
+      "title": "Leads"
+     },
+     "trials": {
+      "type": "integer",
+      "title": "Trials"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "received": {
+      "type": "string",
+      "title": "Received"
+     },
+     "source": {
+      "$ref": "#/components/schemas/LeadSource"
+     }
+    },
+    "type": "object",
+    "required": [
+     "leads",
+     "trials",
+     "students",
+     "received",
+     "source"
+    ],
+    "title": "SourceResult"
+   },
    "StaffAttendanceInput": {
     "properties": {
      "status": {
@@ -33772,6 +34946,34 @@
     ],
     "title": "Statement"
    },
+   "StudentAnalysis": {
+    "properties": {
+     "months": {
+      "items": {
+       "$ref": "#/components/schemas/StudentMonth"
+      },
+      "type": "array",
+      "title": "Months"
+     },
+     "cohorts": {
+      "items": {
+       "$ref": "#/components/schemas/Cohort"
+      },
+      "type": "array",
+      "title": "Cohorts"
+     },
+     "value": {
+      "$ref": "#/components/schemas/StudentValue"
+     }
+    },
+    "type": "object",
+    "required": [
+     "months",
+     "cohorts",
+     "value"
+    ],
+    "title": "StudentAnalysis"
+   },
    "StudentAttendanceRead": {
     "properties": {
      "lesson_id": {
@@ -34134,6 +35336,35 @@
     ],
     "title": "StudentInput"
    },
+   "StudentMonth": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "format": "date",
+      "title": "Month"
+     },
+     "studying": {
+      "type": "integer",
+      "title": "Studying"
+     },
+     "came": {
+      "type": "integer",
+      "title": "Came"
+     },
+     "left": {
+      "type": "integer",
+      "title": "Left"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "studying",
+     "came",
+     "left"
+    ],
+    "title": "StudentMonth"
+   },
    "StudentNumbers": {
     "properties": {
      "studying": {
@@ -34415,6 +35646,62 @@
     "additionalProperties": false,
     "type": "object",
     "title": "StudentUpdate"
+   },
+   "StudentValue": {
+    "properties": {
+     "per_month": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Per Month"
+     },
+     "left_percent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Left Percent"
+     },
+     "stays_months": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stays Months"
+     },
+     "lifetime": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lifetime"
+     }
+    },
+    "type": "object",
+    "required": [
+     "per_month",
+     "left_percent",
+     "stays_months",
+     "lifetime"
+    ],
+    "title": "StudentValue"
    },
    "SubstituteInput": {
     "properties": {
@@ -34755,6 +36042,35 @@
     ],
     "title": "TeacherInput"
    },
+   "ThisMonth": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "format": "date",
+      "title": "Month"
+     },
+     "earned": {
+      "type": "string",
+      "title": "Earned"
+     },
+     "expected": {
+      "type": "string",
+      "title": "Expected"
+     },
+     "received": {
+      "type": "string",
+      "title": "Received"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "earned",
+     "expected",
+     "received"
+    ],
+    "title": "ThisMonth"
+   },
    "TimetableRow": {
     "properties": {
      "id": {
@@ -34920,6 +36236,56 @@
      "lesson_id"
     ],
     "title": "TrialInput"
+   },
+   "Usual": {
+    "properties": {
+     "months": {
+      "type": "integer",
+      "title": "Months"
+     },
+     "came": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Came"
+     },
+     "left": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Left"
+     },
+     "paid_percent": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paid Percent"
+     }
+    },
+    "type": "object",
+    "required": [
+     "months",
+     "came",
+     "left",
+     "paid_percent"
+    ],
+    "title": "Usual",
+    "description": "Of the last whole months. Zero months: the centre is new."
    },
    "VacancyApplication": {
     "properties": {

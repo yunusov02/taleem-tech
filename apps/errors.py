@@ -60,6 +60,8 @@ class ErrorCode(str, Enum):
     VALUE_MISSING = "value_missing", 400, "A required value is missing ({rule})"
     OUT_OF_RANGE = "out_of_range", 400, "A value is out of range ({rule})"
 
+    WRONG_PERIOD = "wrong_period", 400, "The days are in the wrong order or too far"
+
     # --- accounts, staff and roles ---
     NO_ACTIVE_CENTRE = "no_active_centre", 403, "No active centre for this account"
     DIRECTOR_PROTECTED = "director_protected", 403, "The director is managed elsewhere"

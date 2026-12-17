@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { t } from '@/i18n';
 import { formatDayMonth, formatMoney } from '@/i18n/format';
-import { scaleTop } from '@/pages/finance/chart';
+import { scaleTop } from '@/ui/bars';
 import { placeOf, pointsOf } from './line';
 
 /**

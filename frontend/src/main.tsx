@@ -11,6 +11,7 @@ import './styles/door.css';
 import './styles/coins.css';
 import './styles/overview.css';
 import './styles/study.css';
+import './styles/analytics.css';
 import './styles/offline.css';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';

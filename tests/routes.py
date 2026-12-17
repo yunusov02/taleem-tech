@@ -60,6 +60,7 @@ QUERY = {
     "/imports/template": "?kind=students",
     "/contracts": "?student_id={student_id}",
     "/materials": "?group_id={group_id}",
+    "/reports/list": "?kind=payments",
     "/timetable/free": "?branch_id={branch_id}&minutes=60&weekday=monday",
 }
 

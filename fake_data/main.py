@@ -81,6 +81,7 @@ from apps.student.models import Student
 from apps.student.schemas import StudentInput
 from apps.student.service import create_student
 from apps.types import (
+    EnrollmentStatus,
     LeadSource,
     LeadStageKind,
     LessonStatus,
@@ -89,6 +90,7 @@ from apps.types import (
     PaymentKind,
     RoleCode,
 )
+from fake_data.coming import get_tired, invite, join, talk
 from fake_data.study import (
     TOPICS,
     add_materials,
@@ -163,6 +165,7 @@ HOLIDAYS = [
     ("Konstitutsiya kuni", 12, 8),
 ]
 ATTENDANCE = {"present": 85, "late": 6, "absent": 6, "excused": 3}
+TIRED = {"present": 25, "late": 10, "absent": 60, "excused": 5}
 
 fake = Faker("uz_UZ")
 phones = (f"+99890{number:07}" for number in count(1_000_001))
@@ -190,6 +193,7 @@ class Demo:
         self.guardian: dict | None = None
         self.student_id = None  # the last one who has come
         self.campaigns = []
+        self.tired = set()  # students who miss lessons more and more often
 
     @asynccontextmanager
     async def work(self) -> AsyncIterator[Tenant]:
@@ -389,7 +393,9 @@ class Demo:
         marks = [
             {"student_id": row["student"].id, "status": status, "grade": grade(status)}
             for row in await get_roster(tenant, lesson)
-            for status in [pick(ATTENDANCE)]
+            for status in [
+                pick(TIRED if row["student"].id in self.tired else ATTENDANCE)
+            ]
         ]
         if marks:
             await mark_attendance(tenant, lesson, AttendanceInput(marks=marks))
@@ -407,6 +413,7 @@ class Demo:
                 select(Student, Group.price)
                 .join(Enrollment, Enrollment.student_id == Student.id)
                 .join(Group, Group.id == Enrollment.group_id)
+                .where(Enrollment.status == EnrollmentStatus.ACTIVE)
             )
             for student, price in (await tenant.session.exec(statement)).all():
                 debt = -await get_balance(tenant.session, student.id)
@@ -463,6 +470,14 @@ class Demo:
                     expense_template_id=template.id,
                 )
                 await create_entry(tenant, bill)
+            advert = CashEntryInput(
+                branch_id=self.branches[0].id,
+                category="marketing",
+                amount=Decimal(random.randint(8, 14) * 100_000),
+                method="transfer",
+                description="Instagram va Telegram reklamasi",
+            )
+            await create_entry(tenant, advert)
             lines = [
                 {"category": category, "amount": Decimal(amount)}
                 for category, amount in PLAN.items()
@@ -495,6 +510,8 @@ class Demo:
                 if random.random() < 0.35:
                     await self.call_back(tenant, lead)
                     break
+                if stage.kind is LeadStageKind.OPEN and random.random() < 0.4:
+                    await invite(tenant, lead)
                 if stage.kind is LeadStageKind.WON:
                     await self.sign_up(tenant, lead)
                     break
@@ -512,12 +529,17 @@ class Demo:
             await update_task(tenant, task, done)
 
     async def sign_up(self, tenant: Tenant, lead: Lead) -> None:
-        """There is no place in a group yet, so the new student waits for one."""
+        """Some begin at once, the others wait for a place in a group."""
         student = StudentInput(
             **person(), phone_number=lead.phone_number, branch_id=lead.branch_id
         )
         await convert_lead(tenant, lead.id, ConvertInput(student=student))
         await tenant.session.refresh(lead)
+        if random.random() < 0.6:
+            student = await tenant.session.get_one(Student, lead.student_id)
+            group = await join(tenant, student, self.groups)
+            if group is not None:
+                return await self.take_money(tenant, student, group.price)
         waiting = WaitlistInput(student_id=lead.student_id, course_id=lead.course_id)
         await add_waiting(tenant, waiting)
 
@@ -556,6 +578,9 @@ async def main() -> None:
                 await centre.give_coins()
             if day.day == 12:
                 await centre.examine()
+            if day.weekday() in (1, 5):
+                async with centre.work() as tenant:
+                    await get_tired(tenant, centre.tired)
 
     clock._system_time = real_time
     for centre in (big, small):
@@ -566,6 +591,7 @@ async def main() -> None:
             await look_after_staff(tenant, teachers)
             await visit_lessons(tenant, teachers)
             await hire(tenant)
+            await talk(tenant)
     await engine.dispose()
 
     print(f"\n\nThe password of every account is '{PASSWORD}':")

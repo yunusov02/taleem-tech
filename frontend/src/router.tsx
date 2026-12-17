@@ -62,6 +62,10 @@ const pages: RouteObject[] = [
   page('/today', async () => (await import('@/pages/today/today')).TodayPage),
   page('/leads', async () => (await import('@/pages/leads/leads')).LeadsPage, 'leads.read'),
   page('/leads/:id', async () => (await import('@/pages/leads/lead')).LeadPage, 'leads.read'),
+  page('/analytics', async () => (await import('@/pages/analytics/analytics')).AnalyticsPage, [
+    'finance.read',
+    'students.read',
+  ]),
   page(
     '/campaigns',
     async () => (await import('@/pages/campaigns/campaigns')).CampaignsPage,

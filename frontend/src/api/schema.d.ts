@@ -2542,6 +2542,141 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/marketing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Marketing
+         * @description What advertising has cost and what it has brought.
+         */
+        get: operations["marketing_api_v1_analytics_marketing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Students
+         * @description Who came, who left, how long they stay and what one of them brings.
+         */
+        get: operations["students_api_v1_analytics_students_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Forecast */
+        get: operations["forecast_api_v1_analytics_forecast_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/risks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Risks
+         * @description Who may leave soon, and why. Without those somebody has just spoken with.
+         */
+        get: operations["risks_api_v1_analytics_risks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/risks/{student_id}/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Contacts */
+        get: operations["list_contacts_api_v1_analytics_risks__student_id__contacts_get"];
+        put?: never;
+        /**
+         * Add Contact
+         * @description The student is not shown among those to call for some days.
+         */
+        post: operations["add_contact_api_v1_analytics_risks__student_id__contacts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get List
+         * @description An Excel file. Every list asks for a permission of its own: lists.py.
+         */
+        get: operations["get_list_api_v1_reports_list_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/month": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Month */
+        get: operations["get_month_api_v1_reports_month_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/my-work": {
         parameters: {
             query?: never;
@@ -3889,6 +4024,19 @@ export interface components {
             /** Description */
             description?: string | null;
         };
+        /** AdvertisingTotal */
+        AdvertisingTotal: {
+            /** Spent */
+            spent: string;
+            /** Newcomers */
+            newcomers: number;
+            /** Per Student */
+            per_student: string | null;
+            /** Lifetime */
+            lifetime: string | null;
+            /** Times */
+            times: string | null;
+        };
         /**
          * ApplicationInput
          * @description From the landing page.
@@ -4142,6 +4290,34 @@ export interface components {
             form_link: string;
             /** Telegram Link */
             telegram_link: string | null;
+        };
+        /** CampaignResult */
+        CampaignResult: {
+            /** Leads */
+            leads: number;
+            /** Trials */
+            trials: number;
+            /** Students */
+            students: number;
+            /** Received */
+            received: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            source: components["schemas"]["LeadSource"];
+            branch: components["schemas"]["Reference"];
+            /** Spent */
+            spent: string;
+            /** Per Lead */
+            per_lead: string | null;
+            /** Per Student */
+            per_student: string | null;
+            /** Roi Percent */
+            roi_percent: number | null;
         };
         /** CampaignUpdate */
         CampaignUpdate: {
@@ -4465,6 +4641,18 @@ export interface components {
             /** Code */
             code: string;
         };
+        /** Cohort */
+        Cohort: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Students */
+            students: number;
+            /** Stayed */
+            stayed: number[];
+        };
         /** CoinEntryRead */
         CoinEntryRead: {
             /**
@@ -4526,6 +4714,32 @@ export interface components {
             not_paid_here: components["schemas"]["OnlinePaymentRead"][];
             /** Only There */
             only_there: string[];
+        };
+        /** ContactInput */
+        ContactInput: {
+            /** Note */
+            note: string;
+            /**
+             * Quiet Days
+             * @default 14
+             */
+            quiet_days?: number;
+        };
+        /** ContactRead */
+        ContactRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            created_by: components["schemas"]["Reference"] | null;
         };
         /** ContractRead */
         ContractRead: {
@@ -5155,7 +5369,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /** ExamDetail */
         ExamDetail: {
             /**
@@ -5530,6 +5744,16 @@ export interface components {
             code: string;
             /** Message */
             message: string;
+        };
+        /** Forecast */
+        Forecast: {
+            /** Students */
+            students: number;
+            this_month: components["schemas"]["ThisMonth"];
+            next_month: components["schemas"]["NextMonth"];
+            usual: components["schemas"]["Usual"];
+            /** History */
+            history: components["schemas"]["PastMonth"][];
         };
         /**
          * FormInput
@@ -6537,6 +6761,12 @@ export interface components {
             /** Is Bonus */
             is_bonus?: boolean | null;
         };
+        /**
+         * ListKind
+         * @description A list that can be taken away as an Excel file: apps/analytics/lists.py.
+         * @enum {string}
+         */
+        ListKind: "students" | "debtors" | "payments" | "attendance" | "leads" | "cash" | "groups";
         /** LoginInput */
         LoginInput: {
             /** Login */
@@ -6583,6 +6813,14 @@ export interface components {
             note?: string | null;
             /** Grade */
             grade?: number | null;
+        };
+        /** Marketing */
+        Marketing: {
+            total: components["schemas"]["AdvertisingTotal"];
+            /** Campaigns */
+            campaigns: components["schemas"]["CampaignResult"][];
+            /** Sources */
+            sources: components["schemas"]["SourceResult"][];
         };
         /**
          * MaterialInput
@@ -6780,6 +7018,22 @@ export interface components {
             documents: components["schemas"]["DocumentRead"][];
             /** Observations */
             observations: components["schemas"]["ObservationRead"][];
+        };
+        /** NextMonth */
+        NextMonth: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** If Nothing Changes */
+            if_nothing_changes: string;
+            /** Expected */
+            expected: string;
+            /** To Receive */
+            to_receive: string | null;
+            /** Students */
+            students: number;
         };
         /** ObservationInput */
         ObservationInput: {
@@ -7236,6 +7490,18 @@ export interface components {
             current?: string | null;
             /** New */
             new: string;
+        };
+        /** PastMonth */
+        PastMonth: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Earned */
+            earned: string;
+            /** Received */
+            received: string;
         };
         /** PayDetails */
         PayDetails: {
@@ -7738,6 +8004,12 @@ export interface components {
             /** Balance */
             balance: number;
         };
+        /** Reason */
+        Reason: {
+            reason: components["schemas"]["RiskReason"];
+            /** Value */
+            value: string;
+        };
         /**
          * Reference
          * @description Enough to show a link to another object.
@@ -7801,6 +8073,42 @@ export interface components {
         ReverseInput: {
             /** Reason */
             reason: string;
+        };
+        /**
+         * RiskReason
+         * @description Why a student may leave: apps/analytics/risk.py.
+         * @enum {string}
+         */
+        RiskReason: "missed_row" | "missed_two" | "low_attendance" | "attendance_fell" | "debt" | "low_grades" | "no_homework" | "frozen_long";
+        /** Risks */
+        Risks: {
+            /** Studying */
+            studying: number;
+            /** High */
+            high: number;
+            /** Medium */
+            medium: number;
+            /** Quiet */
+            quiet: number;
+            /** Students */
+            students: components["schemas"]["RiskyStudent"][];
+        };
+        /** RiskyStudent */
+        RiskyStudent: {
+            student: components["schemas"]["Reference"];
+            /** Phone */
+            phone: string | null;
+            /** Groups */
+            groups: string[];
+            /** Points */
+            points: number;
+            /** Is High */
+            is_high: boolean;
+            /** Is Quiet */
+            is_quiet: boolean;
+            /** Reasons */
+            reasons: components["schemas"]["Reason"][];
+            contact: components["schemas"]["ContactRead"] | null;
         };
         /**
          * RoleCode
@@ -8089,6 +8397,18 @@ export interface components {
             /** Note */
             note: string | null;
         };
+        /** SourceResult */
+        SourceResult: {
+            /** Leads */
+            leads: number;
+            /** Trials */
+            trials: number;
+            /** Students */
+            students: number;
+            /** Received */
+            received: string;
+            source: components["schemas"]["LeadSource"];
+        };
         /** StaffAttendanceInput */
         StaffAttendanceInput: {
             status: components["schemas"]["AttendanceStatus"];
@@ -8284,6 +8604,14 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** StudentAnalysis */
+        StudentAnalysis: {
+            /** Months */
+            months: components["schemas"]["StudentMonth"][];
+            /** Cohorts */
+            cohorts: components["schemas"]["Cohort"][];
+            value: components["schemas"]["StudentValue"];
+        };
         /** StudentAttendanceRead */
         StudentAttendanceRead: {
             /**
@@ -8395,6 +8723,20 @@ export interface components {
              */
             guardians?: components["schemas"]["GuardianInput"][];
         };
+        /** StudentMonth */
+        StudentMonth: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Studying */
+            studying: number;
+            /** Came */
+            came: number;
+            /** Left */
+            left: number;
+        };
         /** StudentNumbers */
         StudentNumbers: {
             /** Studying */
@@ -8471,6 +8813,17 @@ export interface components {
             custom_values?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** StudentValue */
+        StudentValue: {
+            /** Per Month */
+            per_month: string | null;
+            /** Left Percent */
+            left_percent: string | null;
+            /** Stays Months */
+            stays_months: string | null;
+            /** Lifetime */
+            lifetime: string | null;
         };
         /** SubstituteInput */
         SubstituteInput: {
@@ -8588,6 +8941,20 @@ export interface components {
             /** Since */
             since?: string | null;
         };
+        /** ThisMonth */
+        ThisMonth: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Earned */
+            earned: string;
+            /** Expected */
+            expected: string;
+            /** Received */
+            received: string;
+        };
         /** TimetableRow */
         TimetableRow: {
             /**
@@ -8650,6 +9017,20 @@ export interface components {
             note?: string | null;
             /** Assigned To Id */
             assigned_to_id?: string | null;
+        };
+        /**
+         * Usual
+         * @description Of the last whole months. Zero months: the centre is new.
+         */
+        Usual: {
+            /** Months */
+            months: number;
+            /** Came */
+            came: string | null;
+            /** Left */
+            left: string | null;
+            /** Paid Percent */
+            paid_percent: number | null;
         };
         /** VacancyApplication */
         VacancyApplication: {
@@ -17213,6 +17594,337 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    marketing_api_v1_analytics_marketing_get: {
+        parameters: {
+            query?: {
+                branch_id?: string | null;
+                day_from?: string | null;
+                day_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Marketing"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    students_api_v1_analytics_students_get: {
+        parameters: {
+            query?: {
+                branch_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentAnalysis"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    forecast_api_v1_analytics_forecast_get: {
+        parameters: {
+            query?: {
+                branch_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Forecast"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    risks_api_v1_analytics_risks_get: {
+        parameters: {
+            query?: {
+                branch_id?: string | null;
+                with_quiet?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Risks"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_contacts_api_v1_analytics_risks__student_id__contacts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactRead"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    add_contact_api_v1_analytics_risks__student_id__contacts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_list_api_v1_reports_list_get: {
+        parameters: {
+            query: {
+                kind: components["schemas"]["ListKind"];
+                branch_id?: string | null;
+                language?: "uz" | "ru";
+                day_from?: string | null;
+                day_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_month_api_v1_reports_month_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+                branch_id?: string | null;
+                language?: "uz" | "ru";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
             };
             /** @description Unprocessable Entity */
             422: {

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { scaleTop } from './chart';
+import { scaleTop } from './bars';
 
 test('the top of the scale is a round number that nothing sticks out of', () => {
   expect(scaleTop(0)).toBe(1_000_000);

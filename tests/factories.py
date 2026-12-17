@@ -7,6 +7,7 @@ from decimal import Decimal
 from sqlmodel import select
 
 from apps import clock
+from apps.analytics.models import StudentContact
 from apps.auth.models import Membership, MembershipRole, Role
 from apps.auth.security import hash_password
 from apps.branch.models import Branch
@@ -116,6 +117,14 @@ async def build_centre(name: str, number: int) -> World:
         )
         free = await add(
             Student(first_name="Vali", last_name="Aliyev", branch_id=branch.id)
+        )
+        await add(
+            StudentContact(
+                student_id=student.id,
+                note="Kasal bo'lgan",
+                quiet_until=date(2026, 12, 1),
+                created_by_id=ceo.id,
+            )
         )
         guardian = await add(
             Guardian(full_name="Valijon", phone_number="+998907778899")

@@ -728,8 +728,10 @@ select {
   padding-inline: 9px;
 }
 
-.table-tight .table :is(th, td):first-child {
-  padding-left: 14px;
+@media (width >= 760px) {
+  .table-tight .table :is(th, td):first-child {
+    padding-left: 14px;
+  }
 }
 
 .table-tight .table th {

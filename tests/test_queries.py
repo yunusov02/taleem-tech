@@ -15,6 +15,11 @@ from tests import routes
 # Roadmap, section 3.5.
 LIST = 4
 LONGER = {
+    "/analytics/forecast": 14,  # two months: lessons, times, holidays; the past ones
+    "/analytics/marketing": 10,  # adverts, sources, newcomers, how long people stay
+    "/analytics/risks": 8,  # lessons, debts, homework, breaks, who was called
+    "/analytics/students": 7,  # months, cohorts, the money
+    "/reports/month": 25,  # /finance/profit, /finance/groups, people, adverts
     "/audit-log": 5,  # and the names of everything it mentions
     "/payrolls": 5,  # lines
     "/dashboard/overview": 8,  # money, attendance, branches, numbers, who is missing

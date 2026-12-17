@@ -50,6 +50,7 @@ export const ENTITIES = [
   'staff_leave',
   'observation',
   'kpi_goal',
+  'student_contact',
 ] as const;
 
 const KINDS: Record<string, string> = {

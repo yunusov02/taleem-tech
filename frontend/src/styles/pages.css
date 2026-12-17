@@ -1633,14 +1633,14 @@
   }
 }
 
-.months-chart {
-  --income: #3264de;
-  --expense: #c9780a;
+.bar-chart {
+  --first: #3264de;
+  --second: #c9780a;
 
   margin: 0;
 }
 
-.months-chart figcaption {
+.bar-chart figcaption {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
@@ -1648,32 +1648,32 @@
   font-size: 0.9rem;
 }
 
-.months-chart figcaption small {
+.bar-chart figcaption small {
   margin-left: auto;
   color: var(--ink-faint);
 }
 
-.months-chart [data-series]:not(i)::before {
+.bar-chart [data-series]:not(i)::before {
   content: '';
   display: inline-block;
   width: 10px;
   height: 10px;
   margin-right: 7px;
   border-radius: 3px;
-  background: var(--income);
+  background: var(--first);
 }
 
-.months-chart [data-series='expense']:not(i)::before {
-  background: var(--expense);
+.bar-chart [data-series='2']:not(i)::before {
+  background: var(--second);
 }
 
-.months-chart__plot {
+.bar-chart__plot {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 8px;
 }
 
-.months-chart__scale {
+.bar-chart__scale {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1684,7 +1684,7 @@
   text-align: right;
 }
 
-.months-chart ul {
+.bar-chart ul {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
@@ -1693,13 +1693,13 @@
     linear-gradient(var(--line), var(--line)) 0 174px / 100% 1px no-repeat;
 }
 
-.months-chart li {
+.bar-chart li {
   position: relative;
   border-radius: 10px;
   text-align: center;
 }
 
-.months-chart li > span {
+.bar-chart li > span {
   display: block;
   overflow: hidden;
   padding-top: 6px;
@@ -1708,12 +1708,12 @@
   text-overflow: ellipsis;
 }
 
-.months-chart li[data-chosen] > span {
+.bar-chart li[data-chosen] > span {
   color: var(--ink);
   font-weight: 700;
 }
 
-.months-chart__bars {
+.bar-chart__bars {
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1721,19 +1721,31 @@
   height: 174px;
 }
 
-.months-chart__bars i {
+.bar-chart__bars i {
   width: 34%;
   max-width: 16px;
   min-height: 1px;
   border-radius: 4px 4px 0 0;
-  background: var(--income);
+  background: var(--first);
 }
 
-.months-chart__bars i[data-series='expense'] {
-  background: var(--expense);
+.bar-chart__bars i[data-series='2'] {
+  background: var(--second);
 }
 
-.months-chart__tip {
+/* Not a fact yet: only the outline of a bar. */
+.bar-chart i[data-expected] {
+  border: 2px solid var(--first);
+  border-bottom: 0;
+  background: color-mix(in srgb, var(--first) 14%, var(--paper));
+}
+
+.bar-chart i[data-expected][data-series='2'] {
+  border-color: var(--second);
+  background: color-mix(in srgb, var(--second) 14%, var(--paper));
+}
+
+.bar-chart__tip {
   position: absolute;
   z-index: 2;
   bottom: calc(100% - 60px);
@@ -1751,12 +1763,16 @@
   pointer-events: none;
 }
 
-.months-chart li:hover .months-chart__tip,
-.months-chart li:focus-visible .months-chart__tip {
+.bar-chart li:hover .bar-chart__tip,
+.bar-chart li:focus-visible .bar-chart__tip {
   display: grid;
 }
 
-.months-chart li:last-child .months-chart__tip {
+.bar-chart figcaption:empty {
+  margin-bottom: 8px;
+}
+
+.bar-chart li:last-child .bar-chart__tip {
   right: 0;
   left: auto;
   translate: none;
