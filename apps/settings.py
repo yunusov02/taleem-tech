@@ -50,6 +50,9 @@ class Settings(BaseSettings):
     ESKIZ_PASSWORD: str | None = None
     ESKIZ_SENDER: str = "4546"
 
+    # Signs notifications of the browser: scripts/push_key.py. Empty: no notifications.
+    PUSH_PRIVATE_KEY: str | None = None
+
     # Where unexpected errors are sent. Empty: only to the log.
     SENTRY_DSN: str | None = None
 

@@ -91,6 +91,10 @@ sudo nginx -t && sudo systemctl start nginx
 4. SMS kerak bo'lsa: `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_SENDER`. Xabar matnlarini Eskiz
    kabinetida oldindan tasdiqlatish kerak bo'lishi mumkin. Markaz SMS'ni o'zi yoqadi.
 
+**Brauzer bildirishnomalari** uchun kalit bir marta yaratiladi va `.env` ga yoziladi:
+`sudo -u tizm venv/bin/python -m scripts.push_key`, keyin ikkala xizmat qayta ishga tushiriladi.
+Kalit almashsa, har bir xodim bildirishnomani qaytadan yoqadi, shuning uchun uni zaxiraga ham saqlang.
+
 Bot xodimlarga kirish kodini ham yuboradi. `TELEGRAM_BOT_TOKEN` va `TELEGRAM_BOT_NAME` bo'lmasa,
 kirish sahifasida faqat parol so'raladi.
 

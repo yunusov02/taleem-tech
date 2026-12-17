@@ -247,6 +247,7 @@ async def build_centre(name: str, number: int) -> World:
             Lead(
                 name="Lead",
                 phone_number="+998901112233",
+                created_by_id=staff[RoleCode.MANAGER].id,
                 branch_id=branch.id,
                 stage_id=stages[0].id,
             )

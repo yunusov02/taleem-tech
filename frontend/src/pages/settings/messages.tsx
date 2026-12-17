@@ -7,7 +7,7 @@ import { Dialog } from '@/ui/dialog';
 import { FormBody, orNull, TextAreaField, useForm } from '@/ui/form';
 import { toast, useAction } from '@/ui/overlays';
 import { Load, Sheet } from '@/ui/page';
-import { KINDS } from '@/pages/messages/messages';
+import { FOR_STAFF, KINDS } from '@/pages/messages/messages';
 
 type Rule = Schema['RuleRead'];
 type Rules = Schema['RulesRead'];
@@ -59,7 +59,7 @@ function RuleList({ data }: { data: Rules }) {
                 isBusy={isBusy}
                 onChange={(is_enabled) => run(() => save(rule, { is_enabled }), t('common.saved'))}
               />
-              {rule.is_enabled && hasSms && rule.kind !== 'daily_report' && (
+              {rule.is_enabled && hasSms && !FOR_STAFF.includes(rule.kind) && (
                 <Switch
                   label={t('messages.useSms')}
                   of={t(`messageKind.${rule.kind}`)}

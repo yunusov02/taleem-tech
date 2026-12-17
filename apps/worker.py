@@ -18,6 +18,7 @@ from apps.lessons.planner import plan_centre
 from apps.messaging.channels import has_sms, has_telegram
 from apps.messaging.sender import send_due
 from apps.messaging.triggers import Collector
+from apps.messaging.webpush import has_push
 from apps.monitoring import start_monitoring
 from apps.online.gateway import close_abandoned
 from apps.settings import settings
@@ -99,7 +100,7 @@ async def _collect(session: AsyncSession, centre: Centre) -> None:
 
 
 async def send_all() -> None:
-    if not (has_telegram() or has_sms()):
+    if not (has_telegram() or has_push() or has_sms()):
         return  # nothing would leave the queue
     await for_each_centre(_collect)
     await send_due()

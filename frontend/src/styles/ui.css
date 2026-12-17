@@ -347,7 +347,7 @@ select {
   overflow: auto;
   border: 0;
   border-radius: 26px;
-  color: inherit;
+  color: var(--ink); /* it may be opened from the blue sidebar */
   background: var(--paper);
   overscroll-behavior: contain;
 }

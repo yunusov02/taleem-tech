@@ -174,6 +174,14 @@ o'tkazib yuboriladi.
 - Avval Telegram (bepul), odam botni ochmagan bo'lsa va markaz ruxsat bergan bo'lsa SMS. Kanallar `channels.py` da, testlarda `_client` almashtiriladi.
 - Kechki hisobot (`report.py`) 20:30 da direktor rolidagilarga boradi, faqat Telegram orqali. Raqamlar bosh sahifa bilan bitta joydan olinadi (`dashboard/service.py: read_numbers`). Hech narsa bo'lmagan kuni yuborilmaydi.
 
+- Xodimga boradigan xabar turlari `FOR_STAFF` da. Ular brauzerga (push) yoki Telegram'ga boradi, SMS bo'lib ketmaydi. Shifrlash va imzo `webpush.py` da, manzil faqat ma'lum push xizmatlariniki bo'lishi mumkin.
+
+**Internetsiz ishlash**
+
+- `frontend/sw.js` faqat dastur fayllarini saqlaydi va bildirishnomani ko'rsatadi. Fayllar ro'yxatini `vite.config.ts` yozadi. Faqat build qilingan saytda ishlaydi, `npm run dev` da yo'q.
+- Ma'lumot `src/offline/memory.ts` da: `KEPT` ro'yxatidagi GET javoblar 36 soat turadi, chiqishda o'chadi. CSRF token saqlanmaydi.
+- Yuborilmagan davomat `src/offline/outbox.ts` da, uni faqat muallifi o'chiradi. Yuborishdan oldin dars qayta o'qiladi: u belgilangandan beri o'zgargan bo'lsa, hech narsa yozilmaydi.
+
 **Telegram va oila**
 
 - Botning ishi bitta: telefon raqamini bilish (`telegram_account`). Faqat odamning o'z raqami qabul qilinadi (`contact.user_id`), raqam oxirgi yuborgan odamniki bo'ladi. Javob webhook javobida qaytadi.

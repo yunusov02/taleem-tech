@@ -1,9 +1,11 @@
 import { Menu as MenuIcon } from 'lucide-react';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { chooseBranch, useBranch, useBranches } from '@/api/lists';
 import { MeContext, useCan, useMe, useSession } from '@/api/me';
 import { t } from '@/i18n';
+import { startDevice } from '@/offline/device';
+import { ConnectionNotice } from '@/offline/notice';
 import { launch } from '@/telegram';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
@@ -39,7 +41,8 @@ export function Layout() {
 function Frame() {
   const can = useCan();
   const me = useMe();
-  const { centre } = me;
+  const { centre, user } = me;
+  useEffect(() => void startDevice(user.id), [user.id]);
   const items = MENU.filter(
     ({ needs, without, isFor }) =>
       (!needs || can(needs)) && !(without && can(without)) && (!isFor || isFor(me)),
@@ -61,6 +64,7 @@ function Frame() {
         <Account />
       </aside>
       <main className="content">
+        <ConnectionNotice />
         <Suspense fallback={<Loading />}>
           <Outlet />
         </Suspense>

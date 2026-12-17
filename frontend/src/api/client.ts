@@ -1,5 +1,6 @@
 import createFetchClient from 'openapi-fetch';
 import createQueryClient from 'openapi-react-query';
+import { rememberingFetch } from '@/offline/memory';
 import type { components, paths } from './schema';
 
 export type Schema = components['schemas'];
@@ -18,7 +19,10 @@ export function setTokens(changes: Partial<typeof tokens>) {
   tokens = { ...tokens, ...changes };
 }
 
-export const api = createFetchClient<paths>({ baseUrl: '/api/v1' });
+export const api = createFetchClient<paths>({
+  baseUrl: '/api/v1',
+  fetch: rememberingFetch,
+});
 
 api.use({
   onRequest({ request, schemaPath }) {

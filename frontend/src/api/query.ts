@@ -16,6 +16,9 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 30_000,
+      // Without internet some answers are remembered, so they are asked for anyway.
+      networkMode: 'always',
+      refetchOnReconnect: true,
       // "Not found" stays "not found", however often it is asked.
       retry: (count, error) =>
         count < 2 && (!isErrorBody(error) || hasCode(error, ...SERVER_IS_DOWN)),

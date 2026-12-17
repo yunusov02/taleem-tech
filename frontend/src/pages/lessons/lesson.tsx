@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { $api, api, type Schema } from '@/api/client';
 import { useColleagues, useRooms } from '@/api/lists';
-import { useCan } from '@/api/me';
+import { useCan, useMe } from '@/api/me';
+import { isErrorBody, problem } from '@/api/problem';
 import { send } from '@/api/query';
 import { t } from '@/i18n';
 import { formatDay, formatTime, instant, localDay, today } from '@/i18n/format';
+import { putAside, remove, useWaiting, type Waiting } from '@/offline/outbox';
 import { Button, IconButton } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { CheckField, FormBody, orNull, SelectField, TextField, toOptions, useForm } from '@/ui/form';
@@ -29,6 +31,7 @@ export function LessonPage() {
   const query = $api.useQuery('get', '/lessons/{lesson_id}', {
     params: { path: { lesson_id: id } },
   });
+  const waiting = useWaiting(useMe().membership_id).find(({ lesson }) => lesson === id);
   return (
     <Load query={query}>
       {(lesson) => (
@@ -49,7 +52,11 @@ export function LessonPage() {
           <div className="columns">
             <div>
               {/* A new key: after saving, the form starts from what the server has. */}
-              <Attendance key={rosterKey(lesson)} lesson={lesson} />
+              <Attendance
+                key={`${rosterKey(lesson)} ${waiting?.savedAt}`}
+                lesson={lesson}
+                waiting={waiting}
+              />
               <HomeworkCheck lesson={lesson} />
             </div>
             <div>
@@ -98,17 +105,23 @@ function rosterKey(lesson: Lesson): string {
 
 // --- who came -------------------------------------------------------------
 
-function Attendance({ lesson }: { lesson: Lesson }) {
+// A slow connection is no connection: the marks are kept and sent later.
+const PATIENCE = 15_000;
+
+function Attendance({ lesson, waiting }: { lesson: Lesson; waiting?: Waiting }) {
   const roster = lesson.roster ?? [];
   const canMark = useCan()('attendance.mark');
+  const { membership_id } = useMe();
   const { run, isBusy } = useAction();
   const [marks, setMarks] = useState<Marks>(() =>
     Object.fromEntries(
       // What the entrance has seen is only a suggestion until it is saved.
-      roster.map(({ student, status, suggested, note, grade }) => [
-        student.id,
-        { status: status ?? (canMark ? suggested : null) ?? null, note: note ?? '', grade },
-      ]),
+      roster.map(({ student, status, suggested, note, grade }) => {
+        const mine = waiting?.marks.find(({ student_id }) => student_id === student.id);
+        if (mine) return [student.id, { ...NOTHING, ...mine, note: mine.note ?? '' }];
+        const known = status ?? (canMark ? suggested : null) ?? null;
+        return [student.id, { status: known, note: note ?? '', grade }];
+      }),
     ),
   );
   const isCancelled = lesson.status === 'cancelled';
@@ -134,16 +147,19 @@ function Attendance({ lesson }: { lesson: Lesson }) {
         status ? [{ student_id, status, note: orNull(note), grade }] : [],
       ),
     };
-    return run(
-      () =>
-        send(
-          api.PUT('/lessons/{lesson_id}/attendance', {
-            params: { path: { lesson_id: lesson.id } },
-            body,
-          }),
-        ),
-      t('lesson.marksSaved'),
-    );
+    return run(async () => {
+      try {
+        const params = { path: { lesson_id: lesson.id } };
+        const signal = AbortSignal.timeout(PATIENCE);
+        await send(api.PUT('/lessons/{lesson_id}/attendance', { params, body, signal }));
+        remove(lesson.id);
+        toast(t('lesson.marksSaved'));
+      } catch (error) {
+        if (isErrorBody(error)) throw error;
+        putAside(lesson, body.marks, membership_id);
+        toast(t('offline.saved'));
+      }
+    });
   }
 
   return (
@@ -165,6 +181,7 @@ function Attendance({ lesson }: { lesson: Lesson }) {
         ) : undefined
       }
     >
+      {waiting && <NotSent waiting={waiting} />}
       {isEarly && !isCancelled && <p className="note">{t('lesson.notYet')}</p>}
       {roster.length ? (
         <ul className="roster">
@@ -196,6 +213,21 @@ function Attendance({ lesson }: { lesson: Lesson }) {
         </footer>
       )}
     </Sheet>
+  );
+}
+
+function NotSent({ waiting }: { waiting: Waiting }) {
+  const { problem: why, savedAt, lesson } = waiting;
+  const time = formatTime(new Date(savedAt).toISOString());
+  if (!why) return <p className="note">{t('offline.waitingHere', { time })}</p>;
+  return (
+    <div className="notice roster-notice">
+      <strong>{t('offline.refusedHere', { time })}</strong>
+      <p>{why === 'changed' ? t('offline.changed') : problem(why)}</p>
+      <Button size="small" onClick={() => remove(lesson)}>
+        {t('offline.drop')}
+      </Button>
+    </div>
   );
 }
 

@@ -82,3 +82,17 @@ class TelegramAccount(Table, table=True):
     language: str = Field(max_length=2, nullable=False)  # uz, ru
     # The person has stopped the bot. Writing to it again opens it.
     blocked_at: datetime | None = Field(default=None, sa_type=TIMESTAMP)
+
+
+class PushDevice(Table, table=True):
+    """A browser that shows notifications to whoever has logged in there.
+
+    Belongs to the person, like `TelegramAccount`: centres do not see this table.
+    """
+
+    __tablename__ = "push_device"
+
+    user_id: uuid.UUID = reference("users.id")
+    endpoint: str = Field(max_length=1000, nullable=False, unique=True)
+    p256dh: str = Field(max_length=100, nullable=False)
+    auth: str = Field(max_length=50, nullable=False)

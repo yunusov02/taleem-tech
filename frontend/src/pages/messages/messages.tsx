@@ -33,8 +33,12 @@ export const KINDS: Kind[] = [
   'lesson_moved',
   'lesson_cancelled',
   'trial',
+  'unmarked',
+  'new_lead',
   'daily_report',
 ];
+/** They go to those who work in the centre, never by SMS. */
+export const FOR_STAFF: Kind[] = ['unmarked', 'new_lead', 'daily_report'];
 const TONES: Record<Status, Tone> = {
   pending: 'info',
   sent: 'good',

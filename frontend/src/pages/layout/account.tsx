@@ -7,6 +7,8 @@ import { startSession, useMe } from '@/api/me';
 import { send } from '@/api/query';
 import { signIn, useTelegram } from '@/api/telegram';
 import { LANGUAGES, language, setLanguage, t, type Language } from '@/i18n';
+import { stopNotifying } from '@/offline/device';
+import { DeviceSettings } from '@/offline/settings';
 import { launch } from '@/telegram';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
@@ -58,6 +60,8 @@ function AccountDialog({ onClose }: { onClose: () => void }) {
 
   async function logOut() {
     await run(async () => {
+      // The next one to log in here must not read what was meant for this person.
+      await stopNotifying().catch(() => null);
       await send(api.DELETE('/auth/session'));
       navigate('/login');
       await startSession();
@@ -107,6 +111,7 @@ function AccountDialog({ onClose }: { onClose: () => void }) {
           </Field>
         )}
         <LanguageField />
+        <DeviceSettings />
         {family && <Link to="/family">{t('telegram.family')}</Link>}
         <div className="form-actions">
           <Button icon={KeyRound} onClick={() => setChangingPassword(true)}>

@@ -1,0 +1,32 @@
+/* A strip above the page while there is no connection. */
+
+.connection {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 11px 14px;
+  border-radius: var(--round-control);
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+}
+
+.connection svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+}
+
+.connection a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.roster-notice {
+  margin: 0 12px 12px;
+}
+
+.roster-notice .button {
+  justify-self: start;
+  margin-top: 8px;
+}

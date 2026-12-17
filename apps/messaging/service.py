@@ -11,7 +11,7 @@ from apps.errors import ApiError, ErrorCode
 from apps.messaging import channels
 from apps.messaging.models import Message
 from apps.messaging.schemas import RuleInput
-from apps.messaging.templates import DEFAULTS, unknown_fields
+from apps.messaging.templates import DEFAULTS, FOR_STAFF, unknown_fields
 from apps.messaging.triggers import get_rules
 from apps.settings import settings
 from apps.types import MessageKind
@@ -68,9 +68,8 @@ async def change_rules(tenant: Tenant, changes: list[RuleInput]) -> None:
     for change in changes:
         rule = rules[change.kind]
         rule.is_enabled = change.is_enabled
-        # The report is too long for an SMS.
-        is_long = change.kind is MessageKind.DAILY_REPORT
-        rule.use_sms = change.use_sms and not is_long
+        # Those who work here have Telegram, and the report is too long for an SMS.
+        rule.use_sms = change.use_sms and change.kind not in FOR_STAFF
         # The usual text may become better later, so it is not copied.
         usual = DEFAULTS[change.kind].text
         rule.text = None if change.text in (None, "", usual) else change.text

@@ -11,6 +11,13 @@ function safely(find: () => Storage) {
         return null;
       }
     },
+    names(): string[] {
+      try {
+        return Object.keys(find());
+      } catch {
+        return [];
+      }
+    },
     /** `null` forgets it. */
     set(name: string, value: string | null): void {
       try {

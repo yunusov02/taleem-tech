@@ -12,14 +12,15 @@ from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from typing import Any
 
-from sqlalchemy import and_, or_
+from sqlalchemy import and_, any_, literal, or_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import joinedload
 from sqlmodel import func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
-from apps.auth.models import Membership, MembershipRole, Role
+from apps.auth.models import Membership, MembershipBranch, MembershipRole, Role
+from apps.auth.permissions import Permission
 from apps.centre.models import Centre
 from apps.centre.service import get_settings
 from apps.crud import one_at_a_time
@@ -28,7 +29,8 @@ from apps.enrollment.freezing import frozen_on
 from apps.enrollment.models import Enrollment, Freeze
 from apps.group.models import Group
 from apps.lessons.models import Lesson, LessonAttendance
-from apps.marketing.models import Lead, LeadTask
+from apps.lessons.service import is_unmarked
+from apps.marketing.models import Campaign, Lead, LeadTask
 from apps.messaging.models import Message, MessageRule
 from apps.messaging.report import write_report
 from apps.messaging.templates import DEFAULTS, render, say_day, say_money
@@ -57,6 +59,8 @@ REPORT_AT = time(20, 30)  # most lessons are over, and it is not night yet
 REPORT_WITHIN = timedelta(hours=1)
 A_DAY = timedelta(days=1)
 NEWS = timedelta(hours=1)  # so long it is worth saying that a child has come
+FORGOTTEN = timedelta(minutes=30)  # after a lesson there is time to mark it
+FORGOTTEN_WITHIN = timedelta(hours=18)  # the last lessons are asked for in the morning
 
 
 @dataclass(frozen=True)
@@ -90,6 +94,8 @@ class Collector:
             (MessageKind.TRIAL, self._trials),
             (MessageKind.DEBT, self._debts),
             (MessageKind.FROZEN, self._frozen),
+            (MessageKind.UNMARKED, self._unmarked),
+            (MessageKind.NEW_LEAD, self._new_leads),
             (MessageKind.DAILY_REPORT, self._reports),
         ):
             # Moved and cancelled lessons are looked for together.
@@ -441,6 +447,118 @@ class Collector:
                 branch_id=contact.branch_id,
                 student_id=student_id,
             )
+
+    # --- for those who work here ---
+
+    async def _unmarked(self) -> None:
+        """Nobody has said who came to a lesson: nobody is charged for it."""
+        if not MORNING <= clock.local_time(self.now) < EVENING:
+            return
+        told = select(Message.id).where(
+            Message.kind == MessageKind.UNMARKED, Message.lesson_id == Lesson.id
+        )
+        day = func.date(func.timezone(clock.TIMEZONE.key, Lesson.starts_at))
+        expected = select(Enrollment.id).where(
+            Enrollment.group_id == Lesson.group_id,
+            Enrollment.deleted_at.is_(None),
+            Enrollment.joined_on <= day,
+            or_(Enrollment.left_on.is_(None), Enrollment.left_on > day),
+        )
+        statement = (
+            select(Lesson, Group, User.phone_number)
+            .join(Group, Group.id == Lesson.group_id)
+            .join(
+                Membership,
+                Membership.id
+                == func.coalesce(Lesson.substitute_teacher_id, Lesson.teacher_id),
+            )
+            .join(User, User.id == Membership.user_id)
+            .where(
+                *is_unmarked(),
+                Lesson.ends_at > self.now - FORGOTTEN_WITHIN,
+                Lesson.ends_at <= self.now - FORGOTTEN,
+                Membership.is_active,
+                expected.exists(),
+                ~told.exists(),
+            )
+        )
+        for lesson, group, phone in (await self.session.exec(statement)).all():
+            self._add(
+                MessageKind.UNMARKED,
+                f"unmarked:{lesson.id}",
+                [phone],
+                {"group": group.name, **_when(lesson)},
+                expires_at=self.now + IN_TIME,
+                branch_id=group.branch_id,
+                lesson_id=lesson.id,
+            )
+
+    async def _new_leads(self) -> None:
+        """Somebody has left a number by themselves: it is better to call soon."""
+        told = select(Message.id).where(
+            Message.kind == MessageKind.NEW_LEAD, Message.lead_id == Lead.id
+        )
+        statement = (
+            select(Lead, Campaign.name)
+            .outerjoin(Campaign, Campaign.id == Lead.campaign_id)
+            .where(
+                Lead.created_by_id.is_(None),
+                Lead.created_at > self.now - NEWS,
+                ~told.exists(),
+            )
+        )
+        leads = (await self.session.exec(statement)).all()
+        if not leads:
+            return
+        callers = await self._callers()
+        for lead, campaign in leads:
+            friend = "tanishi tavsiya qilgan" if lead.referred_by_id else "sayt"
+            self._add(
+                MessageKind.NEW_LEAD,
+                f"new_lead:{lead.id}",
+                [
+                    phone
+                    for phone, branches in callers
+                    if not branches or lead.branch_id in branches
+                ],
+                {
+                    "name": lead.name or "ismi yozilmagan",
+                    "phone": lead.phone_number,
+                    "source": campaign or friend,
+                },
+                expires_at=self.now + A_DAY,
+                branch_id=lead.branch_id,
+                lead_id=lead.id,
+            )
+
+    async def _callers(self) -> list[tuple[str, list[uuid.UUID]]]:
+        """Who works with leads, and in which branches (none: in all of them).
+
+        The director can do it too, but is asked only if there is nobody else.
+        """
+        branches = func.array_remove(
+            func.array_agg(MembershipBranch.branch_id.distinct()), None
+        )
+        statement = (
+            select(
+                User.phone_number, branches, func.bool_and(Role.code == RoleCode.CEO)
+            )
+            .join(Membership, Membership.user_id == User.id)
+            .join(MembershipRole, MembershipRole.membership_id == Membership.id)
+            .join(Role, Role.id == MembershipRole.role_id)
+            .outerjoin(
+                MembershipBranch, MembershipBranch.membership_id == Membership.id
+            )
+            .where(
+                Membership.is_active,
+                User.is_active,
+                literal(Permission.LEADS_MANAGE.value) == any_(Role.permissions),
+            )
+            .group_by(User.id)
+        )
+        rows = (await self.session.exec(statement)).all()
+        others = [(phone, places) for phone, places, is_ceo in rows if not is_ceo]
+        return others or [(phone, places) for phone, places, _ in rows]
 
     # --- the day is over ---
 

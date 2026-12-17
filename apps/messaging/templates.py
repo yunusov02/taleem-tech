@@ -41,8 +41,22 @@ DEFAULTS: dict[MessageKind, Template] = {
     MessageKind.TRIAL: _template(
         "Sizni sinov darsiga kutamiz: {day}, {time}, {group}. {centre}", "name"
     ),
+    MessageKind.UNMARKED: _template(
+        "{group}: {day}, {time} dagi dars davomati belgilanmagan. Belgilab qo'ying.",
+        "centre",
+    ),
+    MessageKind.NEW_LEAD: _template(
+        "Yangi ariza: {name}, {phone}. Qayerdan: {source}.", "centre"
+    ),
     # Written by report.py: there is nothing to choose in it.
     MessageKind.DAILY_REPORT: _template("{report}"),
+}
+
+# Everything else goes to students, their parents and leads.
+FOR_STAFF = {
+    MessageKind.UNMARKED,
+    MessageKind.NEW_LEAD,
+    MessageKind.DAILY_REPORT,
 }
 
 PLACE = re.compile(r"\{(\w*)\}")

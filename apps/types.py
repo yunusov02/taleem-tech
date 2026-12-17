@@ -318,11 +318,15 @@ class MessageKind(str, Enum):
     LESSON_MOVED = "lesson_moved"
     LESSON_CANCELLED = "lesson_cancelled"
     TRIAL = "trial"
+    # To those who work in the centre:
+    UNMARKED = "unmarked"
+    NEW_LEAD = "new_lead"
     DAILY_REPORT = "daily_report"
 
 
 class MessageChannel(str, Enum):
     TELEGRAM = "telegram"
+    PUSH = "push"
     SMS = "sms"
 
 

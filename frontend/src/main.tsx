@@ -11,17 +11,22 @@ import './styles/door.css';
 import './styles/coins.css';
 import './styles/overview.css';
 import './styles/study.css';
+import './styles/offline.css';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 import { queryClient } from '@/api/query';
 import { loadLanguage } from '@/i18n';
+import { watchInstall } from '@/offline/device';
+import { forget } from '@/offline/memory';
 import { Overlays } from '@/ui/overlays';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('No #root in index.html');
 
+forget('old');
+watchInstall();
 await loadLanguage();
 // The texts are in memory now, and the pages may use them while they load.
 const { router } = await import('./router');

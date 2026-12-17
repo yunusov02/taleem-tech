@@ -17976,6 +17976,147 @@
     ]
    }
   },
+  "/push-devices": {
+   "get": {
+    "tags": [
+     "Messages"
+    ],
+    "summary": "Get Push Key",
+    "operationId": "get_push_key_api_v1_push_devices_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PushKey"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "Messages"
+    ],
+    "summary": "Allow Push",
+    "description": "From now on it shows what is meant for the person who is logged in.",
+    "operationId": "allow_push_api_v1_push_devices_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PushDeviceInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Messages"
+    ],
+    "summary": "Forbid Push",
+    "operationId": "forbid_push_api_v1_push_devices_delete",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PushAddress"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
   "/imports/template": {
    "get": {
     "tags": [
@@ -21635,6 +21776,7 @@
      "wrong_password",
      "wrong_code",
      "telegram_off",
+     "push_off",
      "csrf",
      "too_many_attempts",
      "wrong_current_password",
@@ -26113,6 +26255,7 @@
     "type": "string",
     "enum": [
      "telegram",
+     "push",
      "sms"
     ],
     "title": "MessageChannel"
@@ -26127,6 +26270,8 @@
      "lesson_moved",
      "lesson_cancelled",
      "trial",
+     "unmarked",
+     "new_lead",
      "daily_report"
     ],
     "title": "MessageKind",
@@ -28740,6 +28885,69 @@
     "type": "object",
     "title": "ProviderUpdate"
    },
+   "PushAddress": {
+    "properties": {
+     "endpoint": {
+      "type": "string",
+      "maxLength": 1000,
+      "title": "Endpoint"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "endpoint"
+    ],
+    "title": "PushAddress"
+   },
+   "PushDeviceInput": {
+    "properties": {
+     "endpoint": {
+      "type": "string",
+      "maxLength": 1000,
+      "title": "Endpoint"
+     },
+     "p256dh": {
+      "type": "string",
+      "maxLength": 100,
+      "title": "P256Dh"
+     },
+     "auth": {
+      "type": "string",
+      "maxLength": 50,
+      "title": "Auth"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "endpoint",
+     "p256dh",
+     "auth"
+    ],
+    "title": "PushDeviceInput",
+    "description": "What the browser gives for its notifications."
+   },
+   "PushKey": {
+    "properties": {
+     "key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Key"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key"
+    ],
+    "title": "PushKey"
+   },
    "RatingRow": {
     "properties": {
      "student": {
@@ -29415,7 +29623,7 @@
        "$ref": "#/components/schemas/RuleInput"
       },
       "type": "array",
-      "maxItems": 8,
+      "maxItems": 10,
       "minItems": 1,
       "title": "Rules"
      }

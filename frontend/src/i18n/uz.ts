@@ -1806,4 +1806,32 @@ export const uz = {
   'log.field.student_name': 'Egasi',
   'log.field.lesson_id': 'Dars',
   'lesson.gradeShort': 'Baho',
+
+  // --- without internet ---
+  'offline.lost': "Internet yo'q.",
+  'offline.since': "Ekranda soat {time} dagi ma'lumot.",
+  'offline.waiting': 'Davomat shu qurilmada saqlandi, internet kelganda yuboriladi:',
+  'offline.refused': "Davomat qabul qilinmadi, ochib ko'ring:",
+  'offline.saved': "Davomat shu qurilmada saqlandi. Internet kelganda o'zi yuboriladi.",
+  'offline.sent': '{count} ta dars davomati yuborildi',
+  'offline.waitingHere': 'Soat {time} da shu qurilmada saqlangan, hali yuborilmagan.',
+  'offline.refusedHere': 'Soat {time} da belgilaganingiz qabul qilinmadi',
+  'offline.changed': 'Bu darsni siz internetsiz turganingizda boshqa joydan ham belgilashgan. Pastda sizning belgilaringiz: saqlasangiz, ular qoladi.',
+  'offline.drop': "Belgilarimni o'chirish",
+  'device.install': "Ilovani o'rnatish",
+  'device.apple': "iPhone'ga o'rnatish: Safari'da \"Ulashish\" tugmasini, keyin \"Bosh ekranga qo'shish\"ni bosing. Bildirishnomalar shundan keyin yoqiladi.",
+  'device.notify': 'Bildirishnomalarni yoqish',
+  'device.notifyOff': "Bildirishnomalarni o'chirish",
+  'device.notify.done': 'Bildirishnomalar yoqildi',
+  'device.notifyOffDone': "Bildirishnomalar o'chirildi",
+  'device.notify.denied': 'Brauzer ruxsat bermadi. Sayt sozlamalarida bildirishnomalarga ruxsat bering.',
+  'error.push_off': 'Bu serverda bildirishnomalar yoqilmagan.',
+  'messageKind.unmarked': 'Davomat esdan chiqdi',
+  'messageKind.new_lead': 'Yangi ariza',
+  'messageWhen.unmarked': "Dars tugagach 30 daqiqada davomat belgilanmasa, o'qituvchiga",
+  'messageWhen.new_lead': 'Saytdan, reklamadan yoki tanishi orqali ariza kelsa, lidlar bilan ishlaydigan xodimlarga',
+  'messageChannel.push': 'Bildirishnoma',
+
+  // --- without internet, more ---
+  'device.notify.unreachable': "Brauzerning bildirishnoma xizmati javob bermadi. Boshqa internetda qayta urinib ko'ring.",
 };

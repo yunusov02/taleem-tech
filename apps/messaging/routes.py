@@ -1,18 +1,27 @@
 import uuid
 
-from fastapi import APIRouter
+from fastapi import APIRouter, status as http
 
 from apps.auth.permissions import Permission
-from apps.auth.tenancy import TenantDependency, can
+from apps.auth.tenancy import EVERYBODY, TenantDependency, can
 from apps.crud import PageParameters, matches, paginate
-from apps.messaging import service
+from apps.messaging import devices, service
 from apps.messaging.models import Message
-from apps.messaging.schemas import MessageRead, RulesInput, RulesRead
+from apps.messaging.schemas import (
+    MessageRead,
+    PushAddress,
+    PushDeviceInput,
+    PushKey,
+    RulesInput,
+    RulesRead,
+)
+from apps.messaging.webpush import public_key
 from apps.schemas import Page
 from apps.types import MessageKind, MessageStatus
 
 messages = APIRouter()
 message_rules = APIRouter()
+push_devices = APIRouter(dependencies=[EVERYBODY])
 
 READ = can(Permission.STUDENTS_MANAGE, Permission.LEADS_READ)
 MANAGE = can(Permission.SETTINGS_MANAGE)
@@ -56,3 +65,22 @@ async def change_rules(data: RulesInput, tenant: TenantDependency):
     """Applies to messages that are not in the queue yet."""
     await service.change_rules(tenant, data.rules)
     return await service.describe_rules(tenant.session)
+
+
+# --- notifications of this browser ----------------------------------------
+
+
+@push_devices.get("")
+async def get_push_key() -> PushKey:
+    return PushKey(key=public_key())
+
+
+@push_devices.put("", status_code=http.HTTP_204_NO_CONTENT)
+async def allow_push(data: PushDeviceInput, tenant: TenantDependency) -> None:
+    """From now on it shows what is meant for the person who is logged in."""
+    await devices.allow(tenant.user, data)
+
+
+@push_devices.delete("", status_code=http.HTTP_204_NO_CONTENT)
+async def forbid_push(data: PushAddress, tenant: TenantDependency) -> None:
+    await devices.forget(tenant.user, data.endpoint)

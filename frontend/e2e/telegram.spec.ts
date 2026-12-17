@@ -53,13 +53,19 @@ test('a parent opens Tizm in Telegram', async ({ page, request }) => {
   const id = isPhone() ? 9001 : 9002;
   const get = await staff(request);
   const { items } = await get('/students?debtors=true&status=active');
-  const { id: studentId } = items[isPhone() ? 0 : 1];
-  const student = await get(`/students/${studentId}`);
+  // Other tests add students too, but nobody answers for those.
+  let student;
+  for (const { id: studentId } of isPhone() ? items : items.toReversed()) {
+    student = await get(`/students/${studentId}`);
+    if (student.guardians.length) break;
+  }
   await share(request, id, student.guardians[0].phone_number);
 
   await open(page, id);
   await expect(page).toHaveURL(/\/family/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // A mother of two sees one child at a time.
+  await page.goto(`/family?student=${student.id}`);
   await expect(page.getByText("To'lanishi kerak")).toBeVisible();
   for (const name of ['Yaqin darslar', 'Davomat', "To'lovlar va hisob"])
     await expect(page.getByRole('heading', { name })).toBeVisible();

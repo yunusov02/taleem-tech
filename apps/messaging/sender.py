@@ -8,16 +8,21 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
 from apps.db.session import AsyncSessionLocal
+from apps.centre.models import Centre
 from apps.messaging import channels
 from apps.messaging.channels import Blocked, SendError, TryLater
-from apps.messaging.models import Message, MessageRule, TelegramAccount
+from apps.messaging.models import Message, MessageRule, PushDevice, TelegramAccount
+from apps.messaging.templates import FOR_STAFF
+from apps.messaging.webpush import has_push, push
 from apps.telegram.bot import open_button
-from apps.types import MessageChannel, MessageStatus
+from apps.types import MessageChannel, MessageKind, MessageStatus
+from apps.users.models import User
 
 logger = logging.getLogger(__name__)
 
 AT_ONCE = 500  # the next run goes on with the rest
 MAX_ATTEMPTS = 5
+LONGEST_PUSH = 1000  # characters, the phone shows fewer
 
 
 async def send_due() -> int:
@@ -71,7 +76,74 @@ async def _send(session: AsyncSession, message: Message) -> None:
 
 
 async def _deliver(session: AsyncSession, message: Message) -> MessageChannel | None:
-    """Telegram is free, so it comes first. None: there is no way to this person."""
+    """SMS costs money, so it comes last. None: there is no way to this person."""
+    # Whoever has turned notifications on wants them there. The report is long: a
+    # notification shows its first lines, so it stays in Telegram if it can.
+    ways = [_by_push, _by_telegram]
+    if message.kind is MessageKind.DAILY_REPORT:
+        ways.reverse()
+    for way in ways:
+        if channel := await way(session, message):
+            return channel
+    if channels.has_sms():
+        statement = select(MessageRule.use_sms).where(
+            MessageRule.centre_id == message.centre_id,
+            MessageRule.kind == message.kind,
+        )
+        if (await session.exec(statement)).first():
+            await channels.sms(message.phone_number, message.text)
+            return MessageChannel.SMS
+    return None
+
+
+def _page(message: Message) -> str:
+    """What opens when the notification is pressed."""
+    if message.lead_id:
+        return f"/leads/{message.lead_id}"
+    return f"/lessons/{message.lesson_id}" if message.lesson_id else "/overview"
+
+
+async def _by_push(session: AsyncSession, message: Message) -> MessageChannel | None:
+    """To every browser where this person has allowed it."""
+    if not has_push() or message.kind not in FOR_STAFF:
+        return None
+    devices = (
+        select(PushDevice)
+        .join(User, User.id == PushDevice.user_id)
+        .where(User.phone_number == message.phone_number)
+    )
+    centre = await session.get_one(Centre, message.centre_id)
+    trouble: TryLater | None = None
+    is_sent = False
+    for device in (await session.exec(devices)).all():
+        try:
+            await push(
+                device.endpoint,
+                device.p256dh,
+                device.auth,
+                seconds=int((message.expires_at - clock.now()).total_seconds()),
+                title=centre.name,
+                text=message.text[:LONGEST_PUSH],
+                url=_page(message),
+                tag=message.key,
+            )
+            is_sent = True
+        except Blocked:
+            await session.delete(device)
+        except TryLater as error:
+            trouble = error
+        except SendError as error:
+            logger.error("A notification was refused: %s", error)
+    if is_sent:
+        return MessageChannel.PUSH
+    if trouble:
+        raise trouble
+    return None
+
+
+async def _by_telegram(
+    session: AsyncSession, message: Message
+) -> MessageChannel | None:
     if channels.has_telegram():
         statement = select(TelegramAccount).where(
             TelegramAccount.phone_number == message.phone_number,
@@ -89,13 +161,4 @@ async def _deliver(session: AsyncSession, message: Message) -> MessageChannel | 
                 return MessageChannel.TELEGRAM
             except Blocked:
                 account.blocked_at = clock.now()
-
-    if channels.has_sms():
-        statement = select(MessageRule.use_sms).where(
-            MessageRule.centre_id == message.centre_id,
-            MessageRule.kind == message.kind,
-        )
-        if (await session.exec(statement)).first():
-            await channels.sms(message.phone_number, message.text)
-            return MessageChannel.SMS
     return None

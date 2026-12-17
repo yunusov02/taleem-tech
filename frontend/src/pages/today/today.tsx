@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { $api, type Schema } from '@/api/client';
 import { useBranch } from '@/api/lists';
 import { useCan, useMe } from '@/api/me';
+import { queryClient } from '@/api/query';
 import { t } from '@/i18n';
 import { formatDay, formatMoment, formatMoney, formatNumber, today } from '@/i18n/format';
 import { Empty, Load, Page, Sheet } from '@/ui/page';
@@ -127,6 +128,7 @@ function Lessons() {
   const query = $api.useQuery('get', '/timetable/calendar', {
     params: { query: { day_from: day, day_to: day, branch_id } },
   });
+  usePrepared(query.data);
   return (
     <Sheet title={t('today.lessons')} isFlush>
       <Load query={query}>
@@ -140,6 +142,19 @@ function Lessons() {
       </Load>
     </Sheet>
   );
+}
+
+/** A teacher's lessons of today are loaded in advance: they open without internet too. */
+function usePrepared(lessons?: Schema['LessonRead'][]) {
+  const { membership_id } = useMe();
+  useEffect(() => {
+    for (const { id, teacher, substitute_teacher, status } of lessons ?? []) {
+      if ((substitute_teacher ?? teacher)?.id !== membership_id || status === 'cancelled') continue;
+      const init = { params: { path: { lesson_id: id } } };
+      void queryClient.prefetchQuery($api.queryOptions('get', '/lessons/{lesson_id}', init));
+      void queryClient.prefetchQuery($api.queryOptions('get', '/lessons/{lesson_id}/study', init));
+    }
+  }, [lessons, membership_id]);
 }
 
 function MyTasks() {

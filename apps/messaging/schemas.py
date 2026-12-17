@@ -1,8 +1,9 @@
 import uuid
 from datetime import datetime
 
-from pydantic import Field
+from pydantic import Field, field_validator, model_validator
 
+from apps.messaging.webpush import check_keys, is_push_service
 from apps.schemas import Input, Output, Reference
 from apps.types import MessageChannel, MessageKind, MessageStatus
 
@@ -49,3 +50,30 @@ class RulesRead(Output):
     # What the server is able to do, whatever the centre has chosen.
     telegram_bot: str | None  # its name, without @
     has_sms: bool
+
+
+class PushKey(Output):
+    key: str | None  # empty: this server sends no notifications
+
+
+class PushAddress(Input):
+    endpoint: str = Field(max_length=1000)
+
+    @field_validator("endpoint")
+    @classmethod
+    def _known_service(cls, endpoint: str) -> str:
+        if not is_push_service(endpoint):
+            raise ValueError("Not an address of a push service")
+        return endpoint
+
+
+class PushDeviceInput(PushAddress):
+    """What the browser gives for its notifications."""
+
+    p256dh: str = Field(max_length=100)
+    auth: str = Field(max_length=50)
+
+    @model_validator(mode="after")
+    def _keys_work(self):
+        check_keys(self.p256dh, self.auth)
+        return self
