@@ -100,6 +100,12 @@ o'tkazib yuboriladi.
 - O'quvchi `student.code` bilan topiladi. To'lov tizimi ulangan bo'lsa, kassir shu turdagi to'lovni qo'lda yoza olmaydi, aks holda pul ikki marta tushadi.
 - To'langandan keyingi bekor qilish refund bo'lib yoziladi va balans manfiy bo'lishi mumkin: pul kartaga qaytib bo'lgan.
 
+**Chegirma va muzlatish**
+
+- Narxga faqat `Discount` qatori ta'sir qiladi. Qoidalar (`discount_rule`) shu qatorlarni yozadi: `apps/enrollment/discounts.py` (aka-uka, promokod), `apps/payments/prepayment.py` (oldindan to'lov).
+- `give_siblings` guruhlarni qulflaydi va o'zi commit qiladi, shuning uchun u tranzaksiya oxirida, boshqa hech narsa qulflanmaganda chaqiriladi. Odam olib tashlagan chegirmani (`ended_by_id`) qoida qaytarmaydi.
+- Muzlatish kunlari `enrollment_freeze` da, `Enrollment.status` faqat bugungi holat. Biror kunda o'quvchi darsda bo'lishi kerakmi, degan savolga `frozen_on(day)` javob beradi. Har kecha 00:30 da `refresh_places` holatlarni yangilaydi.
+
 **Foyda va zarar**
 
 - `apps/finance/report.py` yagona joy. Daromad ledgerdan (darslar narxi), ish haqi varaqadan, qolgani kassa kitobidan olinadi. Oy `cash_entry.period` bo'yicha, u bo'sh bo'lsa, to'langan kuni bo'yicha.

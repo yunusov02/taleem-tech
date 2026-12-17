@@ -28,6 +28,7 @@ type Status = Schema['MessageStatus'];
 export const KINDS: Kind[] = [
   'absence',
   'debt',
+  'frozen',
   'lesson_moved',
   'lesson_cancelled',
   'trial',

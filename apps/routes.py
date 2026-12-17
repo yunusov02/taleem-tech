@@ -10,7 +10,7 @@ from apps.branch.routes import router as branches
 from apps.centre.routes import centre, custom_fields, logos
 from apps.course.routes import router as courses
 from apps.dashboard.routes import router as dashboard
-from apps.enrollment.routes import discounts, enrollments
+from apps.enrollment.routes import discount_rules, discounts, enrollments
 from apps.family.access import get_family
 from apps.family.routes import router as family
 from apps.finance.routes import (
@@ -75,6 +75,7 @@ for path, router, tag in (
     ("/waitlist", waitlist_entries, "Groups"),
     ("/enrollments", enrollments, "Enrollments"),
     ("/discounts", discounts, "Enrollments"),
+    ("/discount-rules", discount_rules, "Enrollments"),
     ("/lessons", lessons, "Lessons"),
     ("/holidays", holidays, "Lessons"),
     ("/payments", payments, "Payments"),

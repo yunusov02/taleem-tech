@@ -7,11 +7,14 @@ from apps import clock
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import Tenant
 from apps.crud import save
-from apps.enrollment.models import Discount, Enrollment
+from apps.enrollment.discounts import give_siblings, use_code
+from apps.enrollment.freezing import end as end_freeze
+from apps.enrollment.models import Discount, Enrollment, Freeze
 from apps.enrollment.schemas import (
     DiscountInput,
     EnrollmentInput,
     EnrollmentUpdate,
+    FreezeInput,
     LeaveInput,
     TransferInput,
 )
@@ -23,12 +26,13 @@ from apps.group.waitlist import got_a_place
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.payments.billing import lock_group, reprice
 from apps.student.models import Student
-from apps.types import DiscountKind, EnrollmentStatus, StudentStatus
+from apps.types import DiscountKind, EnrollmentStatus, FreezeReason, StudentStatus
 
 
 async def enroll(
     tenant: Tenant, data: EnrollmentInput, *, commit: bool = True
 ) -> Enrollment:
+    """Without `commit` the caller also calls `give_siblings` at the end."""
     if data.price is not None:
         tenant.require(Permission.PRICES_MANAGE)
     student = await tenant.get(Student, data.student_id)
@@ -61,7 +65,12 @@ async def enroll(
         created_by_id=tenant.id,
     )
     await got_a_place(tenant.session, student.id, group)
-    await save(tenant.session, enrollment, commit=commit)
+    await save(tenant.session, enrollment, commit=False)
+    if data.promo_code:
+        await use_code(tenant, enrollment, data.promo_code)
+    if commit:
+        await save(tenant.session)
+        await give_siblings(tenant.session)
     return enrollment
 
 
@@ -74,25 +83,81 @@ async def update(
     tenant: Tenant, enrollment: Enrollment, data: EnrollmentUpdate
 ) -> None:
     _require_current(enrollment)
-    if "price" in data.model_fields_set:
-        tenant.require(Permission.PRICES_MANAGE)
-        enrollment.price = data.price
-    if data.status is not None:
-        enrollment.status = data.status
+    tenant.require(Permission.PRICES_MANAGE)
+    enrollment.price = data.price
     await save(tenant.session, enrollment)
 
 
-async def _marked_after(tenant: Tenant, enrollment: Enrollment, day: date) -> bool:
+async def _was_marked(
+    tenant: Tenant, enrollment: Enrollment, since: date, until: date | None = None
+) -> bool:
     statement = (
         select(LessonAttendance.id)
         .join(Lesson, Lesson.id == LessonAttendance.lesson_id)
         .where(
             LessonAttendance.enrollment_id == enrollment.id,
-            Lesson.starts_at >= clock.at(day + clock.DAY),
+            Lesson.starts_at >= clock.at(since),
         )
         .limit(1)
     )
+    if until is not None:
+        statement = statement.where(Lesson.starts_at < clock.at(until + clock.DAY))
     return (await tenant.session.exec(statement)).first() is not None
+
+
+# --- a break --------------------------------------------------------------
+
+
+async def freeze(tenant: Tenant, enrollment: Enrollment, data: FreezeInput) -> None:
+    """No lessons and no charges on these days. Days that have passed are fine too."""
+    session = tenant.session
+    today = clock.today()
+    starts_on, ends_on = data.starts_on or today, data.ends_on
+    if starts_on < enrollment.joined_on or (ends_on or starts_on) < starts_on:
+        raise ApiError(ErrorCode.WRONG_DATES)
+    await lock_group(session, enrollment.group_id)  # no marks meanwhile
+    await session.refresh(enrollment, ["status"])
+    _require_current(enrollment)
+    others = select(Freeze.id).where(
+        Freeze.enrollment_id == enrollment.id,
+        or_(Freeze.ends_on.is_(None), Freeze.ends_on >= starts_on),
+    )
+    if ends_on is not None:
+        others = others.where(Freeze.starts_on <= ends_on)
+    if (await session.exec(others)).first():
+        raise ApiError(ErrorCode.ALREADY_FROZEN)
+    if await _was_marked(tenant, enrollment, starts_on, ends_on):
+        raise ApiError(ErrorCode.MARKED_LATER)
+
+    if starts_on <= today and (ends_on is None or today <= ends_on):
+        enrollment.status = EnrollmentStatus.FROZEN
+    row = Freeze(
+        enrollment_id=enrollment.id,
+        starts_on=starts_on,
+        ends_on=ends_on,
+        reason=FreezeReason.ASKED,
+        comment=data.comment,
+        created_by_id=tenant.id,
+    )
+    await save(session, row)
+
+
+async def unfreeze(tenant: Tenant, enrollment: Enrollment) -> None:
+    """From today the student comes again. A break that has not begun is called off."""
+    _require_current(enrollment)
+    rows = select(Freeze).where(
+        Freeze.enrollment_id == enrollment.id,
+        or_(Freeze.ends_on.is_(None), Freeze.ends_on >= clock.today()),
+    )
+    current = (await tenant.session.exec(rows.order_by(Freeze.starts_on))).first()
+    if current is None:
+        raise ApiError(ErrorCode.NOT_FROZEN)
+    end_freeze(current)
+    enrollment.status = EnrollmentStatus.ACTIVE
+    await save(tenant.session, enrollment)
+
+
+# --- leaving --------------------------------------------------------------
 
 
 async def transfer(
@@ -119,7 +184,7 @@ async def transfer(
     old, new = groups[enrollment.group_id], groups[data.group_id]
     await session.refresh(enrollment, ["status"])
     _require_current(enrollment)
-    if await _marked_after(tenant, enrollment, since - clock.DAY):
+    if await _was_marked(tenant, enrollment, since):
         raise ApiError(ErrorCode.MARKED_LATER)
 
     status, came_from = enrollment.status, enrollment.id
@@ -156,9 +221,27 @@ async def transfer(
                     valid_to=discount.valid_to,
                     reason=discount.reason,
                     created_by_id=tenant.id,
+                    rule_id=discount.rule_id,
+                    payment_id=discount.payment_id,
                 )
             )
+    breaks = select(Freeze).where(
+        Freeze.enrollment_id == enrollment.id,
+        or_(Freeze.ends_on.is_(None), Freeze.ends_on >= since),
+    )
+    for row in (await session.exec(breaks)).all():
+        session.add(
+            Freeze(
+                enrollment_id=moved.id,
+                starts_on=max(since, row.starts_on),
+                ends_on=row.ends_on,
+                reason=row.reason,
+                comment=row.comment,
+                created_by_id=tenant.id,
+            )
+        )
     await save(session, moved)
+    await give_siblings(session)
     return moved
 
 
@@ -169,7 +252,7 @@ async def leave(tenant: Tenant, enrollment: Enrollment, data: LeaveInput) -> Non
     await lock_group(tenant.session, enrollment.group_id)  # no marks meanwhile
     await tenant.session.refresh(enrollment, ["status"])
     _require_current(enrollment)
-    if await _marked_after(tenant, enrollment, left_on):
+    if await _was_marked(tenant, enrollment, left_on + clock.DAY):
         raise ApiError(ErrorCode.MARKED_LATER)
 
     enrollment.left_on = left_on
@@ -180,6 +263,7 @@ async def leave(tenant: Tenant, enrollment: Enrollment, data: LeaveInput) -> Non
         enrollment.left_reason = data.reason
     enrollment.left_comment = data.comment
     await save(tenant.session, enrollment)
+    await give_siblings(tenant.session)
 
 
 async def remove(tenant: Tenant, enrollment: Enrollment) -> None:
@@ -192,6 +276,7 @@ async def remove(tenant: Tenant, enrollment: Enrollment) -> None:
         raise ApiError(ErrorCode.HAS_ATTENDED)
     enrollment.deleted_at = clock.now()
     await save(tenant.session, enrollment)
+    await give_siblings(tenant.session)
 
 
 # --- discounts ------------------------------------------------------------
@@ -218,12 +303,14 @@ async def end_discount(
     if valid_to is not None and valid_to < discount.valid_from:
         raise ApiError(ErrorCode.WRONG_DATES)
     discount.valid_to = valid_to
+    discount.ended_by_id = None if valid_to is None else tenant.id
     await _reprice(tenant, discount)
 
 
 async def delete_discount(tenant: Tenant, discount: Discount) -> None:
     """As if it had never been given: past charges change too."""
     discount.deleted_at = clock.now()
+    discount.ended_by_id = tenant.id
     await _reprice(tenant, discount)
 
 

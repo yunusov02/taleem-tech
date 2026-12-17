@@ -12,13 +12,15 @@ from apps.auth.models import Membership
 from apps.auth.tenancy import Tenant
 from apps.branch.models import Branch
 from apps.crud import save
+from apps.enrollment.freezing import thaw
 from apps.errors import ApiError, ErrorCode
 from apps.finance.models import CashEntry
 from apps.finance.service import get_shift, reverse_cash_entry
 from apps.online.models import OnlinePayment, PaymentProvider
+from apps.payments import prepayment
 from apps.payments.billing import get_balance
 from apps.payments.models import LedgerEntry, Payment
-from apps.payments.schemas import CorrectionInput, PaymentInput
+from apps.payments.schemas import CorrectionInput, MoneyInput, RefundInput
 from apps.student.models import Student
 from apps.types import (
     CashCategory,
@@ -87,8 +89,11 @@ async def write(
             category=CashCategory.STUDENT_PAYMENT,
             occurred_at=payment.paid_at,
         ),
-        commit=commit,
+        commit=False,
     )
+    if not is_refund:
+        await thaw(session, [student.id])
+    await save(session, commit=commit)
     return payment
 
 
@@ -111,15 +116,17 @@ async def _check_method(
 async def record(
     tenant: Tenant,
     kind: PaymentKind,
-    data: PaymentInput,
+    data: MoneyInput,
     *,
     paid_on: date | None = None,
+    prepaid_rule_id: uuid.UUID | None = None,
     commit: bool = True,
 ) -> Payment:
     """A payment or a refund, written down by a person.
 
     `paid_on` is for money that was taken before the centre began to work here. It has
-    been counted long ago, so it belongs to no cash shift.
+    been counted long ago, so it belongs to no cash shift. `prepaid_rule_id`: the
+    discount for paying ahead that this money gives a right to.
     """
     session = tenant.session
     is_refund = kind is PaymentKind.REFUND
@@ -134,7 +141,12 @@ async def record(
     shift = None
     if paid_on is None:
         shift = await get_shift(tenant, branch.id, data.method)
-    return await write(
+    offer = None
+    if prepaid_rule_id is not None:
+        offer = await prepayment.prepare(
+            tenant, student.id, prepaid_rule_id, data.amount
+        )
+    payment = await write(
         session,
         student,
         kind,
@@ -145,8 +157,19 @@ async def record(
         paid_at=None if paid_on is None else clock.at(paid_on, NOON),
         shift_id=shift.id if shift else None,
         created_by_id=tenant.id,
-        commit=commit,
+        commit=False,
     )
+    if offer is not None:
+        await prepayment.give(tenant, payment, offer)
+    await save(session, commit=commit)
+    return payment
+
+
+async def give_back(tenant: Tenant, data: RefundInput) -> Payment:
+    if data.ends_prepaid:
+        await tenant.check((Student, data.student_id))
+        await prepayment.end_prepaid(tenant, data.student_id)
+    return await record(tenant, PaymentKind.REFUND, data)
 
 
 async def cancel(tenant: Tenant, payment_id: uuid.UUID, reason: str) -> None:
@@ -175,6 +198,7 @@ async def cancel(tenant: Tenant, payment_id: uuid.UUID, reason: str) -> None:
     cash = select(CashEntry).where(CashEntry.payment_id == payment.id)
     await _reverse(tenant, (await session.exec(ledger)).one(), reason)
     await reverse_cash_entry(tenant, (await session.exec(cash)).one(), reason)
+    await prepayment.forget_payment(tenant, payment)
     await save(session)
 
 
@@ -202,8 +226,10 @@ async def correct(
             branch_id=student.branch_id,
             created_by_id=tenant.id,
         ),
-        commit=commit,
+        commit=False,
     )
+    await thaw(tenant.session, [student.id])
+    await save(tenant.session, commit=commit)
 
 
 async def reverse_correction(tenant: Tenant, entry: LedgerEntry, reason: str) -> None:

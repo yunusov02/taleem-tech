@@ -12,6 +12,8 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 import apps.models  # noqa: F401  (relationships refer to each other by name)
 from apps.centre.models import Centre
 from apps.db.session import AsyncSessionLocal, Scope, engine, enter_centre
+from apps.enrollment import freezing
+from apps.enrollment.discounts import give_siblings
 from apps.lessons.planner import plan_centre
 from apps.messaging.channels import has_sms, has_telegram
 from apps.messaging.sender import send_due
@@ -33,6 +35,10 @@ worker.conf.update(
         "plan-lessons": {
             "task": "apps.worker.plan_lessons",
             "schedule": crontab(hour=0, minute=10),
+        },
+        "refresh-places": {
+            "task": "apps.worker.refresh_places",
+            "schedule": crontab(hour=0, minute=30),
         },
         "close-abandoned-payments": {
             "task": "apps.worker.close_abandoned_payments",
@@ -69,6 +75,16 @@ async def plan_all() -> None:
     await for_each_centre(_plan)
 
 
+async def _refresh(session: AsyncSession, centre: Centre) -> None:
+    await freezing.refresh(session)
+    await session.commit()
+    await give_siblings(session)
+
+
+async def refresh_all() -> None:
+    await for_each_centre(_refresh)
+
+
 async def _close(session: AsyncSession, centre: Centre) -> None:
     await close_abandoned(session)
 
@@ -99,6 +115,11 @@ async def _run(job) -> None:
 @worker.task
 def plan_lessons() -> None:
     asyncio.run(_run(plan_all))
+
+
+@worker.task
+def refresh_places() -> None:
+    asyncio.run(_run(refresh_all))
 
 
 @worker.task

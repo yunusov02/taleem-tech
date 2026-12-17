@@ -103,6 +103,8 @@ class ErrorCode(str, Enum):
     ALREADY_WAITING = "already_waiting", 409, "The student is already waiting for this"
     NOT_IN_GROUP = "not_in_group", 409, "The student is no longer in this group"
     MARKED_LATER = "marked_later", 409, "The student was marked after this day"
+    ALREADY_FROZEN = "already_frozen", 409, "The place is already frozen on these days"
+    NOT_FROZEN = "not_frozen", 409, "The place is not frozen"
     HAS_ATTENDED = "has_attended", 409, "The student has attended lessons"
     ROOM_IN_ANOTHER_BRANCH = (
         "room_in_another_branch",
@@ -150,6 +152,20 @@ class ErrorCode(str, Enum):
 
     # --- money ---
     REFUND_TOO_LARGE = "refund_too_large", 409, "The refund is more than the balance"
+    PREPAYMENT_TOO_SMALL = (
+        "prepayment_too_small",
+        409,
+        "For this discount {amount} has to be paid",
+    )
+    SIBLING_RULE_EXISTS = (
+        "sibling_rule_exists",
+        409,
+        "There is already a discount for brothers and sisters",
+    )
+    PROMO_CODE_TAKEN = "promo_code_taken", 409, "There is already such a promo code"
+    PROMO_UNKNOWN = "promo_unknown", 404, "There is no such promo code"
+    PROMO_OVER = "promo_over", 409, "The promo code no longer works"
+    PROMO_USED = "promo_used", 409, "The student already has a promo code"
     PAYMENT_CANCELLED = "payment_cancelled", 409, "The payment is already cancelled"
     PAYMENT_ONLINE = (
         "payment_online",

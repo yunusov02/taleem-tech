@@ -8,13 +8,13 @@ from sqlmodel import func, select
 
 from apps import clock
 from apps.auth.models import Membership
+from apps.enrollment.freezing import frozen_on
 from apps.enrollment.models import Enrollment
 from apps.family.access import Family
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.online.models import PaymentProvider
 from apps.payments.billing import get_balance
 from apps.payments.models import LedgerEntry
-from apps.types import EnrollmentStatus
 
 AHEAD = timedelta(days=14)
 MARKS = 30
@@ -42,7 +42,7 @@ async def _lessons(family: Family, student_id: uuid.UUID) -> list[dict[str, Any]
         Enrollment.group_id == Lesson.group_id,
         Enrollment.student_id == student_id,
         Enrollment.deleted_at.is_(None),
-        Enrollment.status != EnrollmentStatus.FROZEN,
+        ~frozen_on(day),
         Enrollment.joined_on <= day,
         or_(Enrollment.left_on.is_(None), Enrollment.left_on >= day),
     )

@@ -119,6 +119,19 @@ class DiscountKind(str, Enum):
     AMOUNT = "amount"  # taken off the price once per month, course or lesson
 
 
+class DiscountReason(str, Enum):
+    """Why a rule gives a discount."""
+
+    SIBLING = "sibling"
+    PREPAYMENT = "prepayment"
+    PROMO = "promo"
+
+
+class FreezeReason(str, Enum):
+    ASKED = "asked"  # a journey, an illness
+    DEBT = "debt"  # by itself, until the debt is paid
+
+
 class PaymentKind(str, Enum):
     PAYMENT = "payment"
     REFUND = "refund"
@@ -270,6 +283,7 @@ class MessageKind(str, Enum):
     """Why a message is sent. Nobody writes them by hand."""
 
     DEBT = "debt"
+    FROZEN = "frozen"
     ABSENCE = "absence"
     LESSON_MOVED = "lesson_moved"
     LESSON_CANCELLED = "lesson_cancelled"

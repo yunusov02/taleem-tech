@@ -23,18 +23,21 @@ from apps.auth.models import Membership, MembershipRole, Role
 from apps.centre.models import Centre
 from apps.centre.service import get_settings
 from apps.crud import one_at_a_time
-from apps.enrollment.models import Enrollment
+from apps.enrollment.freezing import frozen_on
+from apps.enrollment.models import Enrollment, Freeze
 from apps.group.models import Group
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.marketing.models import Lead, LeadTask
 from apps.messaging.models import Message, MessageRule
 from apps.messaging.report import write_report
 from apps.messaging.templates import DEFAULTS, render, say_day, say_money
+from apps.payments.billing import balance_of
 from apps.payments.models import LedgerEntry
 from apps.student.models import Guardian, Student, StudentGuardian
 from apps.types import (
     AttendanceStatus,
     EnrollmentStatus,
+    FreezeReason,
     LeadTaskKind,
     LessonStatus,
     MessageKind,
@@ -83,6 +86,7 @@ class Collector:
             (MessageKind.LESSON_MOVED, self._lessons),
             (MessageKind.TRIAL, self._trials),
             (MessageKind.DEBT, self._debts),
+            (MessageKind.FROZEN, self._frozen),
             (MessageKind.DAILY_REPORT, self._reports),
         ):
             # Moved and cancelled lessons are looked for together.
@@ -265,7 +269,7 @@ class Collector:
         day = clock.local_date(lesson.starts_at)
         statement = select(Enrollment.student_id).where(
             Enrollment.group_id == lesson.group_id,
-            Enrollment.status != EnrollmentStatus.FROZEN,
+            ~frozen_on(day),
             Enrollment.joined_on <= day,
             or_(Enrollment.left_on.is_(None), Enrollment.left_on >= day),
         )
@@ -371,6 +375,31 @@ class Collector:
                 [contact.guardian or contact.own],
                 {"student": contact.name, "amount": say_money(-debts[student_id])},
                 expires_at=first + REMIND_DAYS,
+                branch_id=contact.branch_id,
+                student_id=student_id,
+            )
+
+    async def _frozen(self) -> None:
+        """Places that were closed for a debt. Those who have paid since are not told."""
+        statement = (
+            select(Freeze.id, Enrollment.student_id, balance_of(Enrollment.student_id))
+            .join(Enrollment, Enrollment.id == Freeze.enrollment_id)
+            .where(
+                Freeze.reason == FreezeReason.DEBT,
+                Freeze.starts_on == self.today,
+                Enrollment.status == EnrollmentStatus.FROZEN,
+            )
+        )
+        rows = (await self.session.exec(statement)).all()
+        contacts = await self._contacts({student_id for _, student_id, _ in rows})
+        for _, student_id, balance in rows:
+            contact = contacts[student_id]
+            self._add(
+                MessageKind.FROZEN,
+                f"frozen:{student_id}:{self.today}",  # once, however many groups
+                [contact.guardian or contact.own],
+                {"student": contact.name, "amount": say_money(-balance)},
+                expires_at=clock.at(self.today + clock.DAY, EVENING),
                 branch_id=contact.branch_id,
                 student_id=student_id,
             )

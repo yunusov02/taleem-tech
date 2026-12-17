@@ -28,7 +28,7 @@ import { Picker, type Found } from '@/ui/picker';
 import { useStudentSearch } from '@/pages/students/search';
 
 type Enrollment = Schema['EnrollmentRead'];
-type Opened = 'price' | 'discount' | 'transfer' | 'leave';
+type Opened = 'price' | 'discount' | 'promo' | 'freeze' | 'transfer' | 'leave';
 
 const TONE = {
   active: 'good',
@@ -73,6 +73,7 @@ export function EnrollmentList({
                 {place.left_reason && `, ${t(`leftReason.${place.left_reason}`)}`}
               </small>
               {place.left_comment && <small>{place.left_comment}</small>}
+              {place.freeze && to === null && <small>{describeFreeze(place.freeze)}</small>}
               <Discounts place={place} />
             </div>
             <Actions place={place} />
@@ -81,6 +82,14 @@ export function EnrollmentList({
       })}
     </ul>
   );
+}
+
+function describeFreeze({ reason, starts_on, ends_on, comment }: Schema['FreezeRead']): string {
+  if (reason === 'debt') return t('enroll.frozenDebt', { from: formatDate(starts_on) });
+  const days = ends_on
+    ? t('enroll.frozenDays', { from: formatDate(starts_on), to: formatDate(ends_on) })
+    : t('enroll.frozenSince', { from: formatDate(starts_on) });
+  return comment ? `${days}, ${comment}` : days;
 }
 
 function Discounts({ place }: { place: Enrollment }) {
@@ -142,12 +151,11 @@ function Actions({ place }: { place: Enrollment }) {
   const params = { path: { enrollment_id: place.id } };
   const close = () => setOpened(null);
 
-  function setStatus(status: 'active' | 'frozen') {
+  const unfreeze = () =>
     run(
-      () => send(api.PATCH('/enrollments/{enrollment_id}', { params, body: { status } })),
-      t(status === 'frozen' ? 'enroll.frozen' : 'enroll.unfrozen'),
+      () => send(api.POST('/enrollments/{enrollment_id}/unfreeze', { params })),
+      t('enroll.unfrozen'),
     );
-  }
 
   const actions: MenuAction[] = [];
   if (can('prices.manage'))
@@ -157,9 +165,10 @@ function Actions({ place }: { place: Enrollment }) {
     );
   if (can('groups.manage'))
     actions.push(
-      place.status === 'active'
-        ? { label: t('enroll.freeze'), onSelect: () => setStatus('frozen') }
-        : { label: t('enroll.unfreeze'), onSelect: () => setStatus('active') },
+      { label: t('enroll.promo'), onSelect: () => setOpened('promo') },
+      place.freeze
+        ? { label: t('enroll.unfreeze'), onSelect: unfreeze }
+        : { label: t('enroll.freeze'), onSelect: () => setOpened('freeze') },
       { label: t('enroll.transfer'), onSelect: () => setOpened('transfer') },
       { label: t('enroll.leave'), onSelect: () => setOpened('leave'), isDangerous: true },
       {
@@ -184,6 +193,8 @@ function Actions({ place }: { place: Enrollment }) {
       <Menu label={t('action.manage')} actions={actions} />
       {opened === 'price' && <PriceDialog place={place} onClose={close} />}
       {opened === 'discount' && <DiscountDialog place={place} onClose={close} />}
+      {opened === 'promo' && <PromoDialog place={place} onClose={close} />}
+      {opened === 'freeze' && <FreezeDialog place={place} onClose={close} />}
       {opened === 'transfer' && <TransferDialog place={place} onClose={close} />}
       {opened === 'leave' && <LeaveDialog place={place} onClose={close} />}
     </>
@@ -268,6 +279,69 @@ function DiscountDialog({ place, onClose }: DialogProps) {
           />
         </div>
         <TextField form={form} name="reason" label={t('enroll.discountReason')} isOptional />
+      </FormBody>
+    </Dialog>
+  );
+}
+
+function PromoDialog({ place, onClose }: DialogProps) {
+  const form = useForm({ code: '' }, async (body) => {
+    await send(
+      api.POST('/enrollments/{enrollment_id}/promo-code', {
+        params: { path: { enrollment_id: place.id } },
+        body,
+      }),
+    );
+    toast(t('enroll.discountDone'));
+    onClose();
+  });
+  return (
+    <Dialog title={t('enroll.promo')} onClose={onClose}>
+      <FormBody form={form} action={t('enroll.promo')} onCancel={onClose}>
+        <TextField
+          form={form}
+          name="code"
+          label={t('rule.code')}
+          maxLength={30}
+          autoCapitalize="characters"
+          autoFocus
+        />
+      </FormBody>
+    </Dialog>
+  );
+}
+
+function FreezeDialog({ place, onClose }: DialogProps) {
+  const form = useForm(
+    { starts_on: today(), ends_on: '', comment: '' },
+    async ({ starts_on, ends_on, comment }) => {
+      await send(
+        api.POST('/enrollments/{enrollment_id}/freeze', {
+          params: { path: { enrollment_id: place.id } },
+          body: { starts_on, ends_on: orNull(ends_on), comment: orNull(comment) },
+        }),
+      );
+      toast(t('enroll.frozen'));
+      onClose();
+    },
+  );
+  return (
+    <Dialog title={t('enroll.freeze')} onClose={onClose}>
+      <p className="muted">{t('enroll.freezeText')}</p>
+      <FormBody form={form} action={t('enroll.freeze')} onCancel={onClose}>
+        <div className="form-row">
+          <TextField form={form} name="starts_on" label={t('enroll.since')} type="date" />
+          <TextField
+            form={form}
+            name="ends_on"
+            label={t('enroll.lastDay')}
+            hint={t('enroll.freezeForever')}
+            type="date"
+            min={form.values.starts_on}
+            isOptional
+          />
+        </div>
+        <TextField form={form} name="comment" label={t('common.note')} isOptional />
       </FormBody>
     </Dialog>
   );
@@ -369,13 +443,18 @@ export function EnrollDialog({
   const [isFull, setFull] = useState(false);
   const student_id = student?.id ?? chosen?.id ?? '';
   const form = useForm(
-    { group_id: group?.id ?? '', joined_on: today(), price: '' },
+    { group_id: group?.id ?? '', joined_on: today(), price: '', promo_code: '' },
     async (values) => {
       setFull(false);
       try {
         await send(
           api.POST('/enrollments', {
-            body: { ...values, student_id, price: orNull(values.price) ?? undefined },
+            body: {
+              ...values,
+              student_id,
+              price: orNull(values.price) ?? undefined,
+              promo_code: orNull(values.promo_code),
+            },
           }),
         );
       } catch (error) {
@@ -411,6 +490,14 @@ export function EnrollDialog({
             />
           )}
           <TextField form={form} name="joined_on" label={t('enroll.since')} type="date" />
+          <TextField
+            form={form}
+            name="promo_code"
+            label={t('rule.code')}
+            maxLength={30}
+            autoCapitalize="characters"
+            isOptional
+          />
           {can('prices.manage') && (
             <MoneyField
               form={form}

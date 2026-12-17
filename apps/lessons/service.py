@@ -12,6 +12,7 @@ from apps.auth.tenancy import Tenant
 from apps.centre.service import get_settings
 from apps.course.models import Curriculum
 from apps.crud import apply, save
+from apps.enrollment.freezing import frozen_on
 from apps.enrollment.models import Enrollment
 from apps.errors import ApiError, ErrorCode
 from apps.group.conflicts import check_lesson, lock_schedule
@@ -35,7 +36,7 @@ from apps.payments.billing import (
 )
 from apps.room.models import Room
 from apps.student.models import Student
-from apps.types import EnrollmentStatus, LessonStatus
+from apps.types import LessonStatus
 
 # Everything LessonRead shows, in the same query.
 WITH_DETAILS = (
@@ -200,7 +201,7 @@ async def _expected(
         .join(Student, Student.id == Enrollment.student_id)
         .where(
             Enrollment.group_id == lesson.group_id,
-            Enrollment.status != EnrollmentStatus.FROZEN,
+            ~frozen_on(day),
             Enrollment.joined_on <= day,
             or_(Enrollment.left_on.is_(None), Enrollment.left_on >= day),
         )

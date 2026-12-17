@@ -18,6 +18,8 @@ import { LogoForm } from './logo';
 // The last days are not in every month.
 const DAYS = Array.from({ length: 28 }, (_, index) => String(index + 1));
 
+const FREEZE_AFTER = [1, 3, 5, 7, 10, 14, 20, 25];
+
 export function CentreSettings() {
   const centre = $api.useQuery('get', '/centre');
   const rules = $api.useQuery('get', '/centre/settings');
@@ -82,11 +84,16 @@ function RulesForm({ rules }: { rules: Schema['SettingsRead'] }) {
       charge_excused: rules.charge_excused,
       require_cash_shift: rules.require_cash_shift,
       payment_due_day: String(rules.payment_due_day),
+      freeze_debt_days: rules.freeze_debt_days ? String(rules.freeze_debt_days) : '',
     },
-    async ({ payment_due_day, ...body }) => {
+    async ({ payment_due_day, freeze_debt_days, ...body }) => {
       await send(
         api.PATCH('/centre/settings', {
-          body: { ...body, payment_due_day: Number(payment_due_day) },
+          body: {
+            ...body,
+            payment_due_day: Number(payment_due_day),
+            freeze_debt_days: freeze_debt_days ? Number(freeze_debt_days) : null,
+          },
         }),
       );
       toast(t('common.saved'));
@@ -100,6 +107,17 @@ function RulesForm({ rules }: { rules: Schema['SettingsRead'] }) {
         label={t('settings.dueDay')}
         hint={t('settings.dueDayHint')}
         options={DAYS.map((day) => ({ value: day, label: t('settings.dayOfMonth', { day }) }))}
+      />
+      <SelectField
+        form={form}
+        name="freeze_debt_days"
+        label={t('settings.freezeDebt')}
+        hint={t('settings.freezeDebtHint')}
+        empty={t('settings.freezeNever')}
+        options={FREEZE_AFTER.map((days) => ({
+          value: String(days),
+          label: t('settings.freezeAfter', { count: days }),
+        }))}
       />
       <CheckField form={form} name="charge_absent_monthly" label={t('settings.absentMonthly')} />
       <CheckField

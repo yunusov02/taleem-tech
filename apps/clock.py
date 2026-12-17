@@ -1,5 +1,6 @@
 """One source of time. Instants are stored in UTC, calendar days are Tashkent days."""
 
+from calendar import monthrange
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -35,6 +36,13 @@ def at(day: date, clock_time: time = time.min) -> datetime:
 
 def month_of(day: date) -> date:
     return day.replace(day=1)
+
+
+def months_later(day: date, months: int) -> date:
+    """The same day of another month, or its last day if that one is shorter."""
+    years, month = divmod(day.year * 12 + day.month - 1 + months, 12)
+    last = monthrange(years, month + 1)[1]
+    return date(years, month + 1, min(day.day, last))
 
 
 def next_month(month: date) -> date:

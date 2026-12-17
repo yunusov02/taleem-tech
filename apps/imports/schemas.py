@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, Field
 
-from apps.payments.schemas import PaymentInput
+from apps.payments.schemas import MoneyInput
 from apps.schemas import Money, Price
 from apps.student.schemas import StudentInput
 
@@ -30,7 +30,7 @@ class StudentRow(StudentInput):
     balance: Annotated[Decimal, Field(max_digits=14, decimal_places=2)] | None = None
 
 
-class PaymentRow(PaymentInput):
+class PaymentRow(MoneyInput):
     paid_on: date
 
 

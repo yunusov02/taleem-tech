@@ -24,7 +24,7 @@ from apps.auth.session import TokenDependency
 from apps.branch.models import Branch
 from apps.centre.models import Centre
 from apps.db.session import Scope, SessionDependency, enter_centre
-from apps.enrollment.models import Discount, Enrollment
+from apps.enrollment.models import Discount, Enrollment, Freeze
 from apps.errors import ApiError, ErrorCode, not_found
 from apps.finance.models import CashEntry, CashShift, ExpenseTemplate, Payroll
 from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
@@ -120,9 +120,9 @@ class Tenant:
             elif model in GROUP_COLUMN:
                 groups = select(Group.id).where(Group.branch_id.in_(self.branch_ids))
                 rules.append(GROUP_COLUMN[model].in_(groups))
-            elif model is Discount:
+            elif model in (Discount, Freeze):
                 allowed = select(Enrollment.id).where(*self.visible(Enrollment))
-                rules.append(Discount.enrollment_id.in_(allowed))
+                rules.append(model.enrollment_id.in_(allowed))
             elif model is WaitlistEntry:
                 allowed = select(Student.id).where(*self.visible(Student))
                 rules.append(WaitlistEntry.student_id.in_(allowed))

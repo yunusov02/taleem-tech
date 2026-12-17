@@ -38,7 +38,7 @@ from apps.marketing.models import Lead, LeadStage
 from apps.marketing.schemas import LeadInput
 from apps.marketing.service import create_lead
 from apps.payments.models import Payment
-from apps.payments.schemas import CorrectionInput, PaymentInput
+from apps.payments.schemas import CorrectionInput, MoneyInput
 from apps.payments.service import correct, record
 from apps.room.models import Room
 from apps.schemas import Input
@@ -758,7 +758,7 @@ class Payments(Importer[PaymentRow]):
         }
 
     async def load(self, data: PaymentRow) -> None:
-        payment = PaymentInput.model_validate(data.model_dump(exclude={"paid_on"}))
+        payment = MoneyInput.model_validate(data.model_dump(exclude={"paid_on"}))
         await record(
             self.tenant,
             PaymentKind.PAYMENT,

@@ -28,8 +28,13 @@ from apps.centre.service import create_centre
 from apps.course.models import Course, Curriculum
 from apps.crud import save
 from apps.db.session import AsyncSessionLocal, engine
+from apps.enrollment.discounts import create_rule
 from apps.enrollment.models import Enrollment
-from apps.enrollment.schemas import DiscountInput, EnrollmentInput
+from apps.enrollment.schemas import (
+    DiscountInput,
+    DiscountRuleInput,
+    EnrollmentInput,
+)
 from apps.enrollment.service import add_discount, enroll
 from apps.finance.models import ExpenseTemplate, Payroll
 from apps.finance.payroll import approve, count_month, pay
@@ -99,6 +104,12 @@ STAFF = [
     ("ustoz2", RoleCode.TEACHER),
     ("ustoz3", RoleCode.TEACHER),
 ]
+DISCOUNTS = [
+    ("sibling", "Aka-uka", Decimal(10), {}),
+    ("prepayment", "3 oy oldindan", Decimal(10), {"months": 3}),
+    ("prepayment", "6 oy oldindan", Decimal(15), {"months": 6}),
+    ("promo", "Yangi yil", Decimal(20), {"code": "YANGIYIL", "months": 1}),
+]
 BILLS = [
     ("Ijara", "rent", 6_000_000),
     ("Internet", "internet", 250_000),
@@ -154,6 +165,7 @@ class Demo:
         self.name, self.login = name, login
         self.staff = {}
         self.groups = []
+        self.guardian: dict | None = None
         self.campaigns = []
 
     @asynccontextmanager
@@ -226,6 +238,12 @@ class Demo:
                 tenant.session.add(template)
             await save(tenant.session)
 
+            for reason, name, value, extra in DISCOUNTS:
+                rule = DiscountRuleInput(
+                    reason=reason, name=name, kind="percent", value=value, **extra
+                )
+                await create_rule(tenant, rule)
+
             for name, source, budget in CAMPAIGNS:
                 data = CampaignInput(
                     name=name,
@@ -268,27 +286,29 @@ class Demo:
                 await self.add_student(self.groups[-1], room.branch_id)
 
     async def add_student(self, group_id, branch_id) -> None:
-        guardian = {
-            "full_name": fake.name(),
-            "phone_number": next(phones),
-            "relation": random.choice(["father", "mother"]),
-            "is_primary": True,
-        }
+        # Some are brothers and sisters of the student before them.
+        if self.guardian is None or random.random() > 0.12:
+            self.guardian = {
+                "full_name": fake.name(),
+                "phone_number": next(phones),
+                "relation": random.choice(["father", "mother"]),
+                "is_primary": True,
+            }
         data = StudentInput(
             **person(),
             phone_number=next(phones),
             branch_id=branch_id,
             birthday=fake.date_of_birth(minimum_age=9, maximum_age=22),
             gender=random.choice(["male", "female"]),
-            guardians=[guardian],
+            guardians=[self.guardian],
         )
         async with self.work() as tenant:
             student = await create_student(tenant, data)
             place = EnrollmentInput(student_id=student.id, group_id=group_id)
             enrollment = await enroll(tenant, place)
-            if random.random() < 0.15:
+            if random.random() < 0.05:
                 discount = DiscountInput(
-                    kind="percent", value=Decimal(10), reason="Aka-uka chegirmasi"
+                    kind="percent", value=Decimal(10), reason="Direktor ruxsati"
                 )
                 await add_discount(tenant, enrollment, discount)
             # Most people pay for the first month when they join.

@@ -15,6 +15,7 @@ from tests import routes
 # Roadmap, section 3.5.
 LIST = 4
 LONGER = {
+    "/audit-log": 5,  # and the names of everything it mentions
     "/payrolls": 5,  # lines
     "/expense-templates": 5,  # when each of them was paid
     "/finance/profit": 18,  # six months: lessons, the cash book, pay, the plan

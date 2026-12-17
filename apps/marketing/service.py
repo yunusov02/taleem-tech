@@ -13,6 +13,7 @@ from apps.branch.models import Branch
 from apps.centre.service import check_custom_values
 from apps.course.models import Course
 from apps.crud import apply, one_at_a_time, save
+from apps.enrollment.discounts import give_siblings
 from apps.enrollment.schemas import EnrollmentInput
 from apps.enrollment.service import enroll
 from apps.errors import ApiError, ErrorCode, not_found
@@ -191,6 +192,7 @@ async def convert_lead(tenant: Tenant, lead_id: uuid.UUID, data: ConvertInput) -
             _set_stage(tenant, lead, stage)
             break
     await save(tenant.session, lead)
+    await give_siblings(tenant.session)
 
 
 def _set_stage(tenant: Tenant, lead: Lead, stage: LeadStage) -> None:

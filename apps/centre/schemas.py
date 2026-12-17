@@ -34,6 +34,7 @@ class SettingsInput(Input):
     charge_excused: bool
     payment_due_day: int = Field(ge=1, le=28)
     default_discount_kind: DiscountKind
+    freeze_debt_days: int | None = Field(ge=1, le=25)
     require_cash_shift: bool
 
 
@@ -46,6 +47,7 @@ class SettingsRead(Output):
     charge_excused: bool
     payment_due_day: int
     default_discount_kind: DiscountKind
+    freeze_debt_days: int | None
     require_cash_shift: bool
 
 

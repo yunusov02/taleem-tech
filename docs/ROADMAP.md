@@ -381,7 +381,6 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - Kirish login va parol bilan, qtest akkaunti orqali emas (Q2).
 - Dars mavzusini faqat `groups.manage` huquqi bor xodim belgilaydi, o'qituvchi emas.
 - Landingda aloqa telefoni va Telegram yo'q: haqiqiysi berilgach qo'shiladi.
-- O'zgarishlar jurnalining ekrani yo'q (5-bosqich), API'si bor.
 
 ### Bosqich 4 — Bot, SMS, import va pilot (kod tayyor, pilot qoldi)
 
@@ -407,7 +406,8 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - [x] Click, Payme, Uzum. Bir to'lov ikki marta yozilmaydi. Kunlik jami va kabinetdan olingan Excel ro'yxati bilan solishtirish bor. Payme fiskal cheki: IKPU yuboriladi, chek havolasi saqlanadi. Rasmiy hujjatlar bo'yicha yozilgan va testdan o'tgan, haqiqiy shartnoma bilan hali sinalmagan (Q4).
 - [x] Moliya sahifasi: foyda va zarar (pul qaysi oyga tegishli bo'lsa, o'sha oyda), oy rejasi (markaz yoki filial bo'yicha), guruhlar rentabelligi (umumiy xarajat dars soatlariga qarab bo'linadi), kassa kitobi, kassadan bankka ko'chirish, egasining puli, doimiy xarajatlar va ularni to'lash vaqti. Kassa smenasini yopish avvaldan bor edi.
 - [x] Ish haqi: 7 ta formula (fiks, dars narxidan foiz, to'langan puldan foiz, har dars, har soat, o'quvchi boshiga, har kelgan uchun), guruh bo'yicha qoida, o'rinbosar, avans, bonus va jarima, oylik varaqasi. Tasdiqlangan oydagi dars keyin tuzatilsa, farqi keyingi oyga alohida qator bo'lib tushadi (3 oygacha). O'qituvchi hisobini dars va o'quvchi kesimida ko'radi. Chop etiladigan vedomost PDF shablonlar bilan qilinadi.
-- [ ] Chegirmalar (aka-uka, oldindan to'lov, promokod), refund, avtomatik muzlatish.
+- [x] Chegirma qoidalari: aka-uka (bir ota-onaning bolalariga tizim o'zi beradi va to'xtatadi), oldindan to'lov (kassir tanlaydi, tizim summani hisoblaydi), promokod. Pul qaytarishda oldindan to'lov chegirmasi bekor qilinsa, o'tgan darslar to'liq narxda qayta hisoblanadi. Muzlatish sanali: boshlanishi, tugashi, sababi. Qarzdorni avtomatik muzlatish markaz sozlamasida, to'lasa shu zahoti ochiladi.
+- [x] O'zgarishlar jurnali ekrani: kim, qachon, nimani o'zgartirgan, eski va yangi qiymati, filtrlar.
 - [x] Telegram orqali kirish: login telefon raqami, bir martalik kodni bot yuboradi (5 daqiqa, bir marta, 5 ta xato urinish). Doimiy parol ixtiyoriy, kod bilan kirgan odam uni 15 daqiqa ichida eskisini bilmasdan almashtiradi. Haqiqiy bot bilan hali sinalmagan.
 - [x] Markaz logosi: direktor yuklaydi, chap menyuda Tizm logosi o'rnida logo va yonida markaz nomi turadi. Logo bo'lmasa, nom yonida Tizm belgisi. Bosh sahifa, kirish sahifasi va ranglar o'zgarmaydi.
 - [ ] PDF shablonlar (shartnoma, chek, vedomost), referal, QR davomat.

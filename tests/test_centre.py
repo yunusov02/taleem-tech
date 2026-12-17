@@ -194,11 +194,11 @@ async def test_enrollment_rules(ceo, own):
     body = {"student_id": own.ids["student_id"], "group_id": own.ids["group_id"]}
     assert await status(ceo.post("/enrollments", json=body)) == 409
     path = f"/enrollments/{own.ids['enrollment_id']}"
-    await ok(ceo.patch(path, json={"status": "frozen"}))
+    await ok(ceo.post(f"{path}/freeze", json={"starts_on": "2026-12-01"}))
     lesson = f"/lessons/{own.ids['lesson_id']}"
     assert (await ok(ceo.get(lesson)))["roster"] == []
     await ok(ceo.post(f"{path}/leave", json={"left_on": "2026-12-10"}))
-    assert await status(ceo.patch(path, json={"status": "active"})) == 409
+    assert await status(ceo.post(f"{path}/unfreeze")) == 409
     assert (
         await status(ceo.post("/enrollments", json={**body, "joined_on": "2026-12-09"}))
         == 409
@@ -216,7 +216,7 @@ async def test_special_price_needs_a_permission(own, log_in):
     enrollment = await ok(admin.post("/enrollments", json=body))
     path = f"/enrollments/{enrollment['id']}"
     assert await status(admin.patch(path, json={"price": "1"})) == 403
-    assert await status(admin.patch(path, json={"status": "frozen"})) == 200
+    assert await status(admin.post(f"{path}/freeze", json={})) == 200
 
 
 async def test_journal(ceo, own):
@@ -336,6 +336,7 @@ async def test_audit_log(ceo, own):
     assert (change["old"], change["new"]) == ({"name": "Room 1"}, {"name": "Room 2"})
     assert change["membership_id"] == own.staff[RoleCode.CEO]
     assert (change["action"], change["roles"]) == ("update", "Direktor")
+    assert (change["name"], change["staff_name"]) == ("Room 2", "Ceo Own")
 
     await ok(ceo.delete(f"/leads/{own.ids['lead_id']}"))
     assert (await log("lead"))[0]["action"] == "delete"
@@ -356,6 +357,16 @@ async def test_audit_log(ceo, own):
     mark["marks"][0]["status"] = "excused"
     await ok(ceo.put(lesson, json=mark))
     assert (await log("lesson_attendance"))[0]["old"]["status"] == "present"
+
+    body = {"student_id": own.free_student, "group_id": own.ids["group_id"]}
+    await ok(ceo.post("/enrollments", json=body))
+    created = (await log("enrollment"))[0]
+    assert created["name"] == "Vali Aliyev, Group A"
+    assert created["names"][created["new"]["group_id"]] == "Group A"
+    today = await ok(ceo.get("/audit-log", params={"day_from": "2026-12-16"}))
+    assert today["total"] > 0
+    later = {"day_from": "2026-12-17", "day_to": "2026-12-31"}
+    assert (await ok(ceo.get("/audit-log", params=later)))["total"] == 0
 
 
 async def test_failed_request_leaves_no_trace(ceo, own):

@@ -8,6 +8,7 @@ from apps.auth.tenancy import Tenant
 from apps.branch.models import Branch
 from apps.centre.service import check_custom_values
 from apps.crud import apply, save, soft_delete
+from apps.enrollment.discounts import give_siblings
 from apps.enrollment.models import Enrollment
 from apps.errors import ApiError, ErrorCode, not_found
 from apps.group.service import TAKES_PLACE
@@ -138,6 +139,7 @@ async def _get_link(
 async def add_guardian(tenant: Tenant, student: Student, data: GuardianInput) -> None:
     await _link_guardian(tenant, student.id, data)
     await save(tenant.session)
+    await give_siblings(tenant.session)
 
 
 async def update_guardian(
@@ -160,3 +162,4 @@ async def remove_guardian(
     link = await _get_link(tenant, student.id, guardian_id)
     await tenant.session.delete(link)
     await save(tenant.session)
+    await give_siblings(tenant.session)

@@ -944,6 +944,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/students/{student_id}/prepayment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Prepayment
+         * @description The discounts for paying ahead, with the sum that has to be paid now.
+         */
+        get: operations["get_prepayment_api_v1_students__student_id__prepayment_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{student_id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Refund
+         * @description How much may be given back.
+         */
+        get: operations["get_refund_api_v1_students__student_id__refund_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students/{student_id}/ledger": {
         parameters: {
             query?: never;
@@ -1270,6 +1310,43 @@ export interface paths {
         patch: operations["update_enrollment_api_v1_enrollments__enrollment_id__patch"];
         trace?: never;
     };
+    "/enrollments/{enrollment_id}/freeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Freeze
+         * @description A break: the place is kept, nothing is charged.
+         */
+        post: operations["freeze_api_v1_enrollments__enrollment_id__freeze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enrollments/{enrollment_id}/unfreeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unfreeze */
+        post: operations["unfreeze_api_v1_enrollments__enrollment_id__unfreeze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/enrollments/{enrollment_id}/leave": {
         parameters: {
             query?: never;
@@ -1324,6 +1401,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/enrollments/{enrollment_id}/promo-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Use Promo Code
+         * @description The director has allowed it beforehand, so no right to prices is needed.
+         */
+        post: operations["use_promo_code_api_v1_enrollments__enrollment_id__promo_code_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/discounts/{discount_id}": {
         parameters: {
             query?: never;
@@ -1340,6 +1437,48 @@ export interface paths {
         head?: never;
         /** End Discount */
         patch: operations["end_discount_api_v1_discounts__discount_id__patch"];
+        trace?: never;
+    };
+    "/discount-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rules */
+        get: operations["list_rules_api_v1_discount_rules_get"];
+        put?: never;
+        /**
+         * Create Rule
+         * @description The one for siblings is given at once to everybody who has a right to it.
+         */
+        post: operations["create_rule_api_v1_discount_rules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/discount-rules/{discount_rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Rule
+         * @description Discounts that were given by a code or for a payment stay.
+         */
+        delete: operations["delete_rule_api_v1_discount_rules__discount_rule_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Rule */
+        patch: operations["update_rule_api_v1_discount_rules__discount_rule_id__patch"];
         trace?: never;
     };
     "/lessons": {
@@ -2612,6 +2751,8 @@ export interface components {
             created_at: string;
             /** Membership Id */
             membership_id: string | null;
+            /** Staff Name */
+            staff_name: string | null;
             /** Roles */
             roles: string;
             action: components["schemas"]["AuditAction"];
@@ -2622,6 +2763,8 @@ export interface components {
              * Format: uuid
              */
             entity_id: string;
+            /** Name */
+            name: string | null;
             /** Old */
             old: {
                 [key: string]: unknown;
@@ -2629,6 +2772,10 @@ export interface components {
             /** New */
             new: {
                 [key: string]: unknown;
+            };
+            /** Names */
+            names: {
+                [key: string]: string;
             };
         };
         /** BoardColumn */
@@ -3254,6 +3401,119 @@ export interface components {
             /** Reason */
             reason: string | null;
         };
+        /**
+         * DiscountReason
+         * @description Why a rule gives a discount.
+         * @enum {string}
+         */
+        DiscountReason: "sibling" | "prepayment" | "promo";
+        /** DiscountRuleInput */
+        DiscountRuleInput: {
+            reason: components["schemas"]["DiscountReason"];
+            /** Name */
+            name: string;
+            kind: components["schemas"]["DiscountKind"];
+            /** Value */
+            value: number | string;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active?: boolean;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on?: string;
+            /**
+             * For Everyone
+             * @description Siblings: the first one too
+             * @default false
+             */
+            for_everyone?: boolean;
+            /**
+             * Months
+             * @description Paid ahead, or how long a code lasts
+             */
+            months?: number | null;
+            /** Code */
+            code?: string | null;
+            /**
+             * Ends On
+             * @description A code works until then
+             */
+            ends_on?: string | null;
+            /**
+             * Max Uses
+             * @description Students per code
+             */
+            max_uses?: number | null;
+        };
+        /** DiscountRuleRead */
+        DiscountRuleRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            reason: components["schemas"]["DiscountReason"];
+            /** Name */
+            name: string;
+            kind: components["schemas"]["DiscountKind"];
+            /** Value */
+            value: string;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** For Everyone */
+            for_everyone: boolean;
+            /** Months */
+            months: number | null;
+            /** Code */
+            code: string | null;
+            /** Ends On */
+            ends_on: string | null;
+            /** Max Uses */
+            max_uses: number | null;
+            /** Used */
+            used: number;
+        };
+        /** DiscountRuleUpdate */
+        DiscountRuleUpdate: {
+            /** Name */
+            name?: string | null;
+            kind?: components["schemas"]["DiscountKind"] | null;
+            /** Value */
+            value?: number | string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Starts On */
+            starts_on?: string | null;
+            /**
+             * For Everyone
+             * @description Siblings: the first one too
+             */
+            for_everyone?: boolean | null;
+            /**
+             * Months
+             * @description Paid ahead, or how long a code lasts
+             */
+            months?: number | null;
+            /**
+             * Ends On
+             * @description A code works until then
+             */
+            ends_on?: string | null;
+            /**
+             * Max Uses
+             * @description Students per code
+             */
+            max_uses?: number | null;
+        };
         /** DiscountUpdate */
         DiscountUpdate: {
             /**
@@ -3299,6 +3559,8 @@ export interface components {
             joined_on?: string | null;
             /** Price */
             price?: number | string | null;
+            /** Promo Code */
+            promo_code?: string | null;
         };
         /** EnrollmentRead */
         EnrollmentRead: {
@@ -3324,6 +3586,7 @@ export interface components {
             transferred_from_id: string | null;
             /** Price */
             price: string | null;
+            freeze: components["schemas"]["FreezeRead"] | null;
             /** Discounts */
             discounts: components["schemas"]["DiscountRead"][];
         };
@@ -3334,10 +3597,11 @@ export interface components {
         EnrollmentStatus: "active" | "frozen" | "completed" | "transferred" | "left";
         /** EnrollmentUpdate */
         EnrollmentUpdate: {
-            /** Price */
-            price?: number | string | null;
-            /** Status */
-            status?: ("active" | "frozen") | null;
+            /**
+             * Price
+             * @description null: back to the price of the group
+             */
+            price: number | string | null;
         };
         /**
          * ErrorBody
@@ -3367,7 +3631,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /**
          * ExistingStaffInput
          * @description A job for somebody who already has an account, e.g. in another centre.
@@ -3597,6 +3861,33 @@ export interface components {
              */
             end_time: string;
         };
+        /** FreezeInput */
+        FreezeInput: {
+            /** Starts On */
+            starts_on?: string | null;
+            /** Ends On */
+            ends_on?: string | null;
+            /** Comment */
+            comment?: string | null;
+        };
+        /** FreezeRead */
+        FreezeRead: {
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Ends On */
+            ends_on: string | null;
+            reason: components["schemas"]["FreezeReason"];
+            /** Comment */
+            comment: string | null;
+        };
+        /**
+         * FreezeReason
+         * @enum {string}
+         */
+        FreezeReason: "asked" | "debt";
         /** FunnelRow */
         FunnelRow: {
             stage: components["schemas"]["StageRead"];
@@ -4410,7 +4701,7 @@ export interface components {
          * @description Why a message is sent. Nobody writes them by hand.
          * @enum {string}
          */
-        MessageKind: "debt" | "absence" | "lesson_moved" | "lesson_cancelled" | "trial" | "daily_report";
+        MessageKind: "debt" | "frozen" | "absence" | "lesson_moved" | "lesson_cancelled" | "trial" | "daily_report";
         /** MessageRead */
         MessageRead: {
             /**
@@ -4773,10 +5064,7 @@ export interface components {
              */
             period: string;
         };
-        /**
-         * PaymentInput
-         * @description Who took the money, and when, is decided by the server.
-         */
+        /** PaymentInput */
         PaymentInput: {
             /**
              * Student Id
@@ -4790,6 +5078,8 @@ export interface components {
             branch_id?: string | null;
             /** Comment */
             comment?: string | null;
+            /** Prepaid Rule Id */
+            prepaid_rule_id?: string | null;
         };
         /**
          * PaymentKind
@@ -4918,6 +5208,32 @@ export interface components {
          * @enum {string}
          */
         Permission: "settings.manage" | "roles.manage" | "audit.read" | "branches.manage" | "rooms.manage" | "courses.manage" | "staff.read" | "staff.manage" | "accounts.manage" | "students.read" | "students.manage" | "groups.read" | "groups.manage" | "attendance.mark" | "payments.read" | "payments.create" | "payments.cancel" | "prices.manage" | "finance.read" | "finance.manage" | "payroll.read" | "payroll.manage" | "leads.read" | "leads.manage";
+        /** PrepaymentOffer */
+        PrepaymentOffer: {
+            /**
+             * Rule Id
+             * Format: uuid
+             */
+            rule_id: string;
+            /** Name */
+            name: string;
+            /** Months */
+            months: number;
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+            /**
+             * Until
+             * Format: date
+             */
+            until: string;
+            /** Amount */
+            amount: string;
+            /** Saved */
+            saved: string;
+        };
         /**
          * PriceType
          * @enum {string}
@@ -4968,6 +5284,11 @@ export interface components {
             previous: string;
             /** Plan */
             plan: string | null;
+        };
+        /** PromoCodeInput */
+        PromoCodeInput: {
+            /** Code */
+            code: string;
         };
         /**
          * ProviderInput
@@ -5066,6 +5387,33 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** RefundInput */
+        RefundInput: {
+            /**
+             * Student Id
+             * Format: uuid
+             */
+            student_id: string;
+            /** Amount */
+            amount: number | string;
+            method: components["schemas"]["PaymentMethod"];
+            /** Branch Id */
+            branch_id?: string | null;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Ends Prepaid
+             * @default false
+             */
+            ends_prepaid?: boolean;
+        };
+        /** RefundRead */
+        RefundRead: {
+            /** Balance */
+            balance: string;
+            /** Without Prepaid */
+            without_prepaid: string | null;
         };
         /** ReverseInput */
         ReverseInput: {
@@ -5285,6 +5633,8 @@ export interface components {
             /** Payment Due Day */
             payment_due_day: number;
             default_discount_kind: components["schemas"]["DiscountKind"];
+            /** Freeze Debt Days */
+            freeze_debt_days: number | null;
             /** Require Cash Shift */
             require_cash_shift: boolean;
         };
@@ -5299,6 +5649,8 @@ export interface components {
             /** Payment Due Day */
             payment_due_day?: number | null;
             default_discount_kind?: components["schemas"]["DiscountKind"] | null;
+            /** Freeze Debt Days */
+            freeze_debt_days?: number | null;
             /** Require Cash Shift */
             require_cash_shift?: boolean | null;
         };
@@ -7398,6 +7750,8 @@ export interface operations {
                 entity?: string | null;
                 entity_id?: string | null;
                 staff_id?: string | null;
+                day_from?: string | null;
+                day_to?: string | null;
                 /** @description Search */
                 q?: string | null;
                 skip?: number;
@@ -9243,6 +9597,86 @@ export interface operations {
             };
         };
     };
+    get_prepayment_api_v1_students__student_id__prepayment_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepaymentOffer"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_refund_api_v1_students__student_id__refund_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_ledger_api_v1_students__student_id__ledger_get: {
         parameters: {
             query?: {
@@ -10360,6 +10794,90 @@ export interface operations {
             };
         };
     };
+    freeze_api_v1_enrollments__enrollment_id__freeze_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FreezeInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    unfreeze_api_v1_enrollments__enrollment_id__unfreeze_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     leave_group_api_v1_enrollments__enrollment_id__leave_post: {
         parameters: {
             query?: never;
@@ -10492,6 +11010,50 @@ export interface operations {
             };
         };
     };
+    use_promo_code_api_v1_enrollments__enrollment_id__promo_code_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromoCodeInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     delete_discount_api_v1_discounts__discount_id__delete: {
         parameters: {
             query?: never;
@@ -10552,6 +11114,168 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EnrollmentRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_rules_api_v1_discount_rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountRuleRead"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_rule_api_v1_discount_rules_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountRuleInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountRuleRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_rule_api_v1_discount_rules__discount_rule_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                discount_rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_rule_api_v1_discount_rules__discount_rule_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                discount_rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountRuleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountRuleRead"];
                 };
             };
             /** @description Unprocessable Entity */
@@ -11221,7 +11945,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PaymentInput"];
+                "application/json": components["schemas"]["RefundInput"];
             };
         };
         responses: {

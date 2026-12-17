@@ -27,6 +27,9 @@ CATEGORIES = (
     "cleaning", "amortization", "software", "marketing", "other_expense",
 )
 NEW_CATEGORIES = ("transfer", "owner_in", "owner_out")
+MESSAGE_KINDS = (
+    "debt", "absence", "lesson_moved", "lesson_cancelled", "trial", "daily_report",
+)
 # Alembic does not compare them: table, name, before, after.
 CHECKS = [
     (
@@ -55,6 +58,15 @@ CHECKS = [
             f"category IN {CATEGORIES + NEW_CATEGORIES}",
         )
         for table in ("cash_entry", "expense_template")
+    ),
+    *(
+        (
+            table,
+            f"ck_{table}_message_kind",
+            f"kind IN {MESSAGE_KINDS}",
+            f"kind IN {MESSAGE_KINDS + ('frozen',)}",
+        )
+        for table in ("message", "message_rule")
     ),
 ]
 
@@ -157,14 +169,93 @@ def upgrade() -> None:
     op.create_index('uq_budget_line', 'budget', ['centre_id', 'month', 'branch_id', 'category'], unique=True, postgresql_nulls_not_distinct=True)
     op.add_column('cash_entry', sa.Column('period', sa.Date(), nullable=True))
     op.create_check_constraint(op.f('ck_cash_entry_period'), 'cash_entry', 'extract(day from period) = 1')
+    op.create_table('discount_rule',
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('reason', sa.Enum('sibling', 'prepayment', 'promo', name='discount_reason', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=100), nullable=False),
+    sa.Column('kind', sa.Enum('percent', 'amount', name='discount_kind', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('value', sa.Numeric(precision=14, scale=2), nullable=False),
+    sa.Column('is_active', sa.Boolean(), nullable=False),
+    sa.Column('starts_on', sa.Date(), nullable=False),
+    sa.Column('for_everyone', sa.Boolean(), nullable=False),
+    sa.Column('months', sa.Integer(), nullable=True),
+    sa.Column('code', sqlmodel.sql.sqltypes.AutoString(length=30), nullable=True),
+    sa.Column('ends_on', sa.Date(), nullable=True),
+    sa.Column('max_uses', sa.Integer(), nullable=True),
+    sa.CheckConstraint("(reason = 'promo') = (code IS NOT NULL)", name=op.f('ck_discount_rule_code')),
+    sa.CheckConstraint("kind <> 'percent' OR value <= 100", name=op.f('ck_discount_rule_percent')),
+    sa.CheckConstraint("reason <> 'prepayment' OR months IS NOT NULL", name=op.f('ck_discount_rule_prepaid_months')),
+    sa.CheckConstraint('ends_on >= starts_on', name=op.f('ck_discount_rule_dates')),
+    sa.CheckConstraint('max_uses > 0', name=op.f('ck_discount_rule_max_uses')),
+    sa.CheckConstraint('months > 0', name=op.f('ck_discount_rule_months')),
+    sa.CheckConstraint('value > 0', name=op.f('ck_discount_rule_value')),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_discount_rule_centre_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_discount_rule'))
+    )
+    op.create_index(op.f('ix_discount_rule_centre_id'), 'discount_rule', ['centre_id'], unique=False)
+    op.create_index('uq_discount_rule_code', 'discount_rule', ['centre_id', 'code'], unique=True, postgresql_where=sa.text('deleted_at IS NULL'))
+    op.create_index('uq_discount_rule_sibling', 'discount_rule', ['centre_id'], unique=True, postgresql_where=sa.text("deleted_at IS NULL AND reason = 'sibling'"))
+    op.create_table('enrollment_freeze',
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('enrollment_id', sa.Uuid(), nullable=False),
+    sa.Column('starts_on', sa.Date(), nullable=False),
+    sa.Column('ends_on', sa.Date(), nullable=True),
+    sa.Column('reason', sa.Enum('asked', 'debt', name='freeze_reason', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('comment', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('created_by_id', sa.Uuid(), nullable=True),
+    sa.CheckConstraint('ends_on >= starts_on', name=op.f('ck_enrollment_freeze_dates')),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_enrollment_freeze_centre_id')),
+    sa.ForeignKeyConstraint(['created_by_id'], ['membership.id'], name=op.f('fk_enrollment_freeze_created_by_id')),
+    sa.ForeignKeyConstraint(['enrollment_id'], ['enrollment.id'], name=op.f('fk_enrollment_freeze_enrollment_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_enrollment_freeze'))
+    )
+    op.create_index(op.f('ix_enrollment_freeze_centre_id'), 'enrollment_freeze', ['centre_id'], unique=False)
+    op.create_index(op.f('ix_enrollment_freeze_created_by_id'), 'enrollment_freeze', ['created_by_id'], unique=False)
+    op.create_index(op.f('ix_enrollment_freeze_enrollment_id'), 'enrollment_freeze', ['enrollment_id'], unique=False)
+    op.add_column('centre_settings', sa.Column('freeze_debt_days', sa.Integer(), nullable=True))
+    op.add_column('discount', sa.Column('rule_id', sa.Uuid(), nullable=True))
+    op.add_column('discount', sa.Column('payment_id', sa.Uuid(), nullable=True))
+    op.add_column('discount', sa.Column('ended_by_id', sa.Uuid(), nullable=True))
+    op.create_index(op.f('ix_discount_ended_by_id'), 'discount', ['ended_by_id'], unique=False)
+    op.create_index(op.f('ix_discount_payment_id'), 'discount', ['payment_id'], unique=False)
+    op.create_index(op.f('ix_discount_rule_id'), 'discount', ['rule_id'], unique=False)
+    op.create_foreign_key(op.f('fk_discount_rule_id'), 'discount', 'discount_rule', ['rule_id'], ['id'])
+    op.create_foreign_key(op.f('fk_discount_payment_id'), 'discount', 'payment', ['payment_id'], ['id'])
+    op.create_foreign_key(op.f('fk_discount_ended_by_id'), 'discount', 'membership', ['ended_by_id'], ['id'])
     # ### end Alembic commands ###
+    op.create_check_constraint(
+        op.f("ck_centre_settings_freeze_debt_days"),
+        "centre_settings",
+        "freeze_debt_days BETWEEN 1 AND 25",
+    )
+    # Until now only the place itself knew that it was frozen.
+    op.execute(
+        "INSERT INTO enrollment_freeze (id, centre_id, enrollment_id, starts_on, reason, created_at)"
+        " SELECT gen_random_uuid(), centre_id, id, GREATEST(joined_on, current_date),"
+        " 'asked', now() FROM enrollment WHERE status = 'frozen'"
+    )
 
     for table, name, old, new in CHECKS:
         op.drop_constraint(op.f(name), table, type_="check")
         op.create_check_constraint(op.f(name), table, new)
 
     # The same policy as for every other table, see 0001.
-    for table in ("payment_provider", "online_payment", "centre_logo", "budget"):
+    for table in (
+        "payment_provider",
+        "online_payment",
+        "centre_logo",
+        "budget",
+        "discount_rule",
+        "enrollment_freeze",
+    ):
         op.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
         op.execute(
             f"CREATE POLICY own_centre ON {table} USING "
@@ -176,6 +267,8 @@ def downgrade() -> None:
     """Downgrade schema."""
     op.execute("DELETE FROM payroll_line WHERE kind = 'correction'")
     op.execute("DELETE FROM salary_rule WHERE kind IN ('percent_paid', 'per_visit')")
+    for table in ("message", "message_rule"):
+        op.execute(f"DELETE FROM {table} WHERE kind = 'frozen'")
     # The cash book does not let anybody change it.
     op.execute("ALTER TABLE cash_entry DISABLE TRIGGER USER")
     op.execute(
@@ -187,6 +280,24 @@ def downgrade() -> None:
         op.drop_constraint(op.f(name), table, type_="check")
         op.create_check_constraint(op.f(name), table, old)
     # ### commands auto generated by Alembic - please adjust! ###
+    op.drop_constraint(op.f('fk_discount_ended_by_id'), 'discount', type_='foreignkey')
+    op.drop_constraint(op.f('fk_discount_payment_id'), 'discount', type_='foreignkey')
+    op.drop_constraint(op.f('fk_discount_rule_id'), 'discount', type_='foreignkey')
+    op.drop_index(op.f('ix_discount_rule_id'), table_name='discount')
+    op.drop_index(op.f('ix_discount_payment_id'), table_name='discount')
+    op.drop_index(op.f('ix_discount_ended_by_id'), table_name='discount')
+    op.drop_column('discount', 'ended_by_id')
+    op.drop_column('discount', 'payment_id')
+    op.drop_column('discount', 'rule_id')
+    op.drop_column('centre_settings', 'freeze_debt_days')
+    op.drop_index(op.f('ix_enrollment_freeze_enrollment_id'), table_name='enrollment_freeze')
+    op.drop_index(op.f('ix_enrollment_freeze_created_by_id'), table_name='enrollment_freeze')
+    op.drop_index(op.f('ix_enrollment_freeze_centre_id'), table_name='enrollment_freeze')
+    op.drop_table('enrollment_freeze')
+    op.drop_index('uq_discount_rule_sibling', table_name='discount_rule')
+    op.drop_index('uq_discount_rule_code', table_name='discount_rule')
+    op.drop_index(op.f('ix_discount_rule_centre_id'), table_name='discount_rule')
+    op.drop_table('discount_rule')
     op.drop_constraint(op.f('ck_cash_entry_period'), 'cash_entry', type_='check')
     op.drop_column('cash_entry', 'period')
     op.drop_index('uq_budget_line', table_name='budget')

@@ -1911,6 +1911,40 @@
       }
      },
      {
+      "name": "day_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day From"
+      }
+     },
+     {
+      "name": "day_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day To"
+      }
+     },
+     {
       "name": "q",
       "in": "query",
       "required": false,
@@ -5025,6 +5059,128 @@
     }
    }
   },
+  "/students/{student_id}/prepayment": {
+   "get": {
+    "tags": [
+     "Students"
+    ],
+    "summary": "Get Prepayment",
+    "description": "The discounts for paying ahead, with the sum that has to be paid now.",
+    "operationId": "get_prepayment_api_v1_students__student_id__prepayment_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PrepaymentOffer"
+         },
+         "title": "Response Get Prepayment Api V1 Students  Student Id  Prepayment Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/students/{student_id}/refund": {
+   "get": {
+    "tags": [
+     "Students"
+    ],
+    "summary": "Get Refund",
+    "description": "How much may be given back.",
+    "operationId": "get_refund_api_v1_students__student_id__refund_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RefundRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/students/{student_id}/ledger": {
    "get": {
     "tags": [
@@ -7189,6 +7345,133 @@
     }
    }
   },
+  "/enrollments/{enrollment_id}/freeze": {
+   "post": {
+    "tags": [
+     "Enrollments"
+    ],
+    "summary": "Freeze",
+    "description": "A break: the place is kept, nothing is charged.",
+    "operationId": "freeze_api_v1_enrollments__enrollment_id__freeze_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FreezeInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnrollmentRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/enrollments/{enrollment_id}/unfreeze": {
+   "post": {
+    "tags": [
+     "Enrollments"
+    ],
+    "summary": "Unfreeze",
+    "operationId": "unfreeze_api_v1_enrollments__enrollment_id__unfreeze_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnrollmentRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/enrollments/{enrollment_id}/leave": {
    "post": {
     "tags": [
@@ -7394,6 +7677,75 @@
     }
    }
   },
+  "/enrollments/{enrollment_id}/promo-code": {
+   "post": {
+    "tags": [
+     "Enrollments"
+    ],
+    "summary": "Use Promo Code",
+    "description": "The director has allowed it beforehand, so no right to prices is needed.",
+    "operationId": "use_promo_code_api_v1_enrollments__enrollment_id__promo_code_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PromoCodeInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnrollmentRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/discounts/{discount_id}": {
    "patch": {
     "tags": [
@@ -7481,6 +7833,229 @@
        "type": "string",
        "format": "uuid",
        "title": "Discount Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/discount-rules": {
+   "get": {
+    "tags": [
+     "Enrollments"
+    ],
+    "summary": "List Rules",
+    "operationId": "list_rules_api_v1_discount_rules_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DiscountRuleRead"
+         },
+         "type": "array",
+         "title": "Response List Rules Api V1 Discount Rules Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Enrollments"
+    ],
+    "summary": "Create Rule",
+    "description": "The one for siblings is given at once to everybody who has a right to it.",
+    "operationId": "create_rule_api_v1_discount_rules_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DiscountRuleInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DiscountRuleRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/discount-rules/{discount_rule_id}": {
+   "patch": {
+    "tags": [
+     "Enrollments"
+    ],
+    "summary": "Update Rule",
+    "operationId": "update_rule_api_v1_discount_rules__discount_rule_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "discount_rule_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Discount Rule Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DiscountRuleUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DiscountRuleRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Enrollments"
+    ],
+    "summary": "Delete Rule",
+    "description": "Discounts that were given by a code or for a payment stay.",
+    "operationId": "delete_rule_api_v1_discount_rules__discount_rule_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "discount_rule_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Discount Rule Id"
       }
      }
     ],
@@ -8709,7 +9284,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/PaymentInput"
+        "$ref": "#/components/schemas/RefundInput"
        }
       }
      },
@@ -13976,6 +14551,17 @@
       ],
       "title": "Membership Id"
      },
+     "staff_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Staff Name"
+     },
      "roles": {
       "type": "string",
       "title": "Roles"
@@ -13992,6 +14578,17 @@
       "format": "uuid",
       "title": "Entity Id"
      },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
      "old": {
       "additionalProperties": true,
       "type": "object",
@@ -14001,6 +14598,13 @@
       "additionalProperties": true,
       "type": "object",
       "title": "New"
+     },
+     "names": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Names"
      }
     },
     "type": "object",
@@ -14008,12 +14612,15 @@
      "id",
      "created_at",
      "membership_id",
+     "staff_name",
      "roles",
      "action",
      "entity",
      "entity_id",
+     "name",
      "old",
-     "new"
+     "new",
+     "names"
     ],
     "title": "AuditRead"
    },
@@ -16045,6 +16652,343 @@
     ],
     "title": "DiscountRead"
    },
+   "DiscountReason": {
+    "type": "string",
+    "enum": [
+     "sibling",
+     "prepayment",
+     "promo"
+    ],
+    "title": "DiscountReason",
+    "description": "Why a rule gives a discount."
+   },
+   "DiscountRuleInput": {
+    "properties": {
+     "reason": {
+      "$ref": "#/components/schemas/DiscountReason"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 2,
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/DiscountKind"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Value"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active",
+      "default": true
+     },
+     "starts_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Starts On"
+     },
+     "for_everyone": {
+      "type": "boolean",
+      "title": "For Everyone",
+      "description": "Siblings: the first one too",
+      "default": false
+     },
+     "months": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 24.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Months",
+      "description": "Paid ahead, or how long a code lasts"
+     },
+     "code": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{3,30}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
+     },
+     "ends_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends On",
+      "description": "A code works until then"
+     },
+     "max_uses": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Uses",
+      "description": "Students per code"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "reason",
+     "name",
+     "kind",
+     "value"
+    ],
+    "title": "DiscountRuleInput"
+   },
+   "DiscountRuleRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "reason": {
+      "$ref": "#/components/schemas/DiscountReason"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/DiscountKind"
+     },
+     "value": {
+      "type": "string",
+      "title": "Value"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     },
+     "starts_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Starts On"
+     },
+     "for_everyone": {
+      "type": "boolean",
+      "title": "For Everyone"
+     },
+     "months": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Months"
+     },
+     "code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
+     },
+     "ends_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends On"
+     },
+     "max_uses": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Uses"
+     },
+     "used": {
+      "type": "integer",
+      "title": "Used"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "reason",
+     "name",
+     "kind",
+     "value",
+     "is_active",
+     "starts_on",
+     "for_everyone",
+     "months",
+     "code",
+     "ends_on",
+     "max_uses",
+     "used"
+    ],
+    "title": "DiscountRuleRead"
+   },
+   "DiscountRuleUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DiscountKind"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     },
+     "starts_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starts On"
+     },
+     "for_everyone": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "For Everyone",
+      "description": "Siblings: the first one too"
+     },
+     "months": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 24.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Months",
+      "description": "Paid ahead, or how long a code lasts"
+     },
+     "ends_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends On",
+      "description": "A code works until then"
+     },
+     "max_uses": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Uses",
+      "description": "Students per code"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "DiscountRuleUpdate"
+   },
    "DiscountUpdate": {
     "properties": {
      "valid_to": {
@@ -16169,6 +17113,18 @@
        }
       ],
       "title": "Price"
+     },
+     "promo_code": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 30
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Promo Code"
      }
     },
     "additionalProperties": false,
@@ -16256,6 +17212,16 @@
       ],
       "title": "Price"
      },
+     "freeze": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FreezeRead"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "discounts": {
       "items": {
        "$ref": "#/components/schemas/DiscountRead"
@@ -16276,6 +17242,7 @@
      "left_comment",
      "transferred_from_id",
      "price",
+     "freeze",
      "discounts"
     ],
     "title": "EnrollmentRead"
@@ -16306,26 +17273,15 @@
         "type": "null"
        }
       ],
-      "title": "Price"
-     },
-     "status": {
-      "anyOf": [
-       {
-        "type": "string",
-        "enum": [
-         "active",
-         "frozen"
-        ]
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Status"
+      "title": "Price",
+      "description": "null: back to the price of the group"
      }
     },
     "additionalProperties": false,
     "type": "object",
+    "required": [
+     "price"
+    ],
     "title": "EnrollmentUpdate"
    },
    "ErrorBody": {
@@ -16413,6 +17369,8 @@
      "already_waiting",
      "not_in_group",
      "marked_later",
+     "already_frozen",
+     "not_frozen",
      "has_attended",
      "room_in_another_branch",
      "day_or_weekday",
@@ -16428,6 +17386,12 @@
      "topic_of_another_course",
      "not_on_the_roster",
      "refund_too_large",
+     "prepayment_too_small",
+     "sibling_rule_exists",
+     "promo_code_taken",
+     "promo_unknown",
+     "promo_over",
+     "promo_used",
      "payment_cancelled",
      "payment_online",
      "provider_incomplete",
@@ -17072,6 +18036,100 @@
     ],
     "title": "FreePlace",
     "description": "From `start_time` to `end_time` everything that was asked for is free."
+   },
+   "FreezeInput": {
+    "properties": {
+     "starts_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starts On"
+     },
+     "ends_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends On"
+     },
+     "comment": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "FreezeInput"
+   },
+   "FreezeRead": {
+    "properties": {
+     "starts_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Starts On"
+     },
+     "ends_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends On"
+     },
+     "reason": {
+      "$ref": "#/components/schemas/FreezeReason"
+     },
+     "comment": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     }
+    },
+    "type": "object",
+    "required": [
+     "starts_on",
+     "ends_on",
+     "reason",
+     "comment"
+    ],
+    "title": "FreezeRead"
+   },
+   "FreezeReason": {
+    "type": "string",
+    "enum": [
+     "asked",
+     "debt"
+    ],
+    "title": "FreezeReason"
    },
    "FunnelRow": {
     "properties": {
@@ -19523,6 +20581,7 @@
     "type": "string",
     "enum": [
      "debt",
+     "frozen",
      "absence",
      "lesson_moved",
      "lesson_cancelled",
@@ -20592,6 +21651,18 @@
        }
       ],
       "title": "Comment"
+     },
+     "prepaid_rule_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prepaid Rule Id"
      }
     },
     "additionalProperties": false,
@@ -20601,8 +21672,7 @@
      "amount",
      "method"
     ],
-    "title": "PaymentInput",
-    "description": "Who took the money, and when, is decided by the server."
+    "title": "PaymentInput"
    },
    "PaymentKind": {
     "type": "string",
@@ -20991,6 +22061,52 @@
     ],
     "title": "Permission"
    },
+   "PrepaymentOffer": {
+    "properties": {
+     "rule_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Rule Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "months": {
+      "type": "integer",
+      "title": "Months"
+     },
+     "since": {
+      "type": "string",
+      "format": "date",
+      "title": "Since"
+     },
+     "until": {
+      "type": "string",
+      "format": "date",
+      "title": "Until"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     },
+     "saved": {
+      "type": "string",
+      "title": "Saved"
+     }
+    },
+    "type": "object",
+    "required": [
+     "rule_id",
+     "name",
+     "months",
+     "since",
+     "until",
+     "amount",
+     "saved"
+    ],
+    "title": "PrepaymentOffer"
+   },
    "PriceType": {
     "type": "string",
     "enum": [
@@ -21118,6 +22234,22 @@
      "plan"
     ],
     "title": "ProfitRow"
+   },
+   "PromoCodeInput": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 30,
+      "minLength": 1,
+      "title": "Code"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "title": "PromoCodeInput"
    },
    "ProviderInput": {
     "properties": {
@@ -21453,6 +22585,92 @@
     ],
     "title": "Reference",
     "description": "Enough to show a link to another object."
+   },
+   "RefundInput": {
+    "properties": {
+     "student_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Student Id"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Amount"
+     },
+     "method": {
+      "$ref": "#/components/schemas/PaymentMethod"
+     },
+     "branch_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Branch Id"
+     },
+     "comment": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     },
+     "ends_prepaid": {
+      "type": "boolean",
+      "title": "Ends Prepaid",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "student_id",
+     "amount",
+     "method"
+    ],
+    "title": "RefundInput"
+   },
+   "RefundRead": {
+    "properties": {
+     "balance": {
+      "type": "string",
+      "title": "Balance"
+     },
+     "without_prepaid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Without Prepaid"
+     }
+    },
+    "type": "object",
+    "required": [
+     "balance",
+     "without_prepaid"
+    ],
+    "title": "RefundRead"
    },
    "ReverseInput": {
     "properties": {
@@ -21897,7 +23115,7 @@
        "$ref": "#/components/schemas/RuleInput"
       },
       "type": "array",
-      "maxItems": 6,
+      "maxItems": 7,
       "minItems": 1,
       "title": "Rules"
      }
@@ -22139,6 +23357,17 @@
      "default_discount_kind": {
       "$ref": "#/components/schemas/DiscountKind"
      },
+     "freeze_debt_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Freeze Debt Days"
+     },
      "require_cash_shift": {
       "type": "boolean",
       "title": "Require Cash Shift"
@@ -22151,6 +23380,7 @@
      "charge_excused",
      "payment_due_day",
      "default_discount_kind",
+     "freeze_debt_days",
      "require_cash_shift"
     ],
     "title": "SettingsRead"
@@ -22212,6 +23442,19 @@
         "type": "null"
        }
       ]
+     },
+     "freeze_debt_days": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 25.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Freeze Debt Days"
      },
      "require_cash_shift": {
       "anyOf": [

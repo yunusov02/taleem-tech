@@ -3,8 +3,10 @@ import { useCan, type Permission } from '@/api/me';
 import { t, type Key } from '@/i18n';
 import { Page, Segments, useFilters } from '@/ui/page';
 import { CentreSettings } from './centre';
+import { DiscountSettings } from './discounts';
 import { FieldSettings } from './fields';
 import { HolidaySettings } from './holidays';
+import { ChangeLog } from './log';
 import { MessageSettings } from './messages';
 import { PaymentSettings } from './payments';
 import { RoleSettings } from './roles';
@@ -16,9 +18,11 @@ const TABS: Tab[] = [
   { value: 'centre', text: 'settings.centre', needs: 'settings.manage', View: CentreSettings },
   { value: 'messages', text: 'settings.messages', needs: 'settings.manage', View: MessageSettings },
   { value: 'online', text: 'settings.online', needs: 'settings.manage', View: PaymentSettings },
+  { value: 'discounts', text: 'settings.discounts', needs: 'prices.manage', View: DiscountSettings },
   { value: 'holidays', text: 'settings.holidays', needs: 'settings.manage', View: HolidaySettings },
   { value: 'stages', text: 'settings.stages', needs: 'settings.manage', View: StageSettings },
   { value: 'fields', text: 'settings.fields', needs: 'settings.manage', View: FieldSettings },
+  { value: 'log', text: 'settings.log', needs: 'audit.read', View: ChangeLog },
   { value: 'roles', text: 'settings.roles', needs: 'roles.manage', View: RoleSettings },
 ];
 
@@ -34,7 +38,9 @@ export function SettingsPage() {
           label={t('menu.settings')}
           value={shown?.value ?? ''}
           options={tabs.map(({ value, text }) => ({ value, label: t(text) }))}
-          onChange={(tab) => filters.set({ tab })}
+          onChange={(tab) => 
+            filters.set({ tab, staff: null, entity: null, from: null, to: null })
+          }
         />
       </div>
       {shown && <shown.View />}

@@ -8,7 +8,7 @@ from apps.schemas import Input, Money, Output, PositiveMoney, Reference
 from apps.types import LedgerKind, PaymentKind, PaymentMethod, PaymentStatus
 
 
-class PaymentInput(Input):
+class MoneyInput(Input):
     """Who took the money, and when, is decided by the server."""
 
     student_id: uuid.UUID
@@ -16,6 +16,30 @@ class PaymentInput(Input):
     method: PaymentMethod
     branch_id: uuid.UUID | None = None  # left out: the student's branch
     comment: str | None = Field(default=None, max_length=500)
+
+
+class PaymentInput(MoneyInput):
+    prepaid_rule_id: uuid.UUID | None = None  # one of the offers for paying ahead
+
+
+class RefundInput(MoneyInput):
+    # The discount for paying ahead is taken back, also for lessons that are over.
+    ends_prepaid: bool = False
+
+
+class PrepaymentOffer(Output):
+    rule_id: uuid.UUID
+    name: str
+    months: int
+    since: date
+    until: date
+    amount: Money  # to pay now
+    saved: Money
+
+
+class RefundRead(Output):
+    balance: Money
+    without_prepaid: Money | None  # if the discount for paying ahead is taken back
 
 
 class CancelPaymentInput(Input):

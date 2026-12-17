@@ -48,7 +48,7 @@ ZERO = Decimal(0)
 BILLED_AT = func.coalesce(Lesson.scheduled_for, Lesson.starts_at)
 
 
-def _round(amount: Decimal) -> Decimal:
+def round_money(amount: Decimal) -> Decimal:
     return amount.quantize(SOM, ROUND_HALF_UP)
 
 
@@ -67,7 +67,7 @@ def discount_on(discounts: Iterable[Discount], price: Decimal, day: date) -> Dec
         ):
             percent = discount.kind is DiscountKind.PERCENT
             total += price * discount.value / 100 if percent else discount.value
-    return min(_round(total), price)
+    return min(round_money(total), price)
 
 
 def is_charged(
@@ -133,13 +133,16 @@ async def lessons_in_period(
         for group_id, group in by_course.items():
             numbers[group_id] = max(group.lessons_total or 1, held.get(group_id, 0))
     if by_month:
-        numbers |= await _lessons_in_month(session, by_month, month)
+        days = await lesson_days(session, by_month, month)
+        numbers |= {group_id: max(len(dates), 1) for group_id, dates in days.items()}
     return numbers
 
 
-async def _lessons_in_month(
-    session: AsyncSession, group_ids: list[uuid.UUID], month: date
-) -> dict[uuid.UUID, int]:
+async def lesson_days(
+    session: AsyncSession, group_ids: Iterable[uuid.UUID], month: date
+) -> dict[uuid.UUID, list[date]]:
+    """The days of all lessons that are paid for in this month."""
+    group_ids = list(group_ids)
     lessons = await session.exec(
         select(Lesson.group_id, BILLED_AT, Lesson.status, Lesson.is_bonus).where(
             Lesson.group_id.in_(group_ids),
@@ -147,11 +150,13 @@ async def _lessons_in_month(
             *in_period(month),
         )
     )
-    count: Counter = Counter()
+    days: dict[uuid.UUID, list[date]] = {group_id: [] for group_id in group_ids}
     existing: dict[uuid.UUID, Counter] = defaultdict(Counter)
     for group_id, billed_at, status, is_bonus in lessons:
-        existing[group_id][clock.local_date(billed_at)] += 1
-        count[group_id] += status is not LessonStatus.CANCELLED and not is_bonus
+        day = clock.local_date(billed_at)
+        existing[group_id][day] += 1
+        if status is not LessonStatus.CANCELLED and not is_bonus:
+            days[group_id].append(day)
 
     # Lessons that the schedule asks for but that are not in the table: not created
     # yet, or outside the dates of the group. The month is counted as a whole, so a
@@ -165,7 +170,6 @@ async def _lessons_in_month(
         times[group_time.group_id].append(group_time)
     last = clock.next_month(month) - clock.DAY
     holidays = await get_holidays(session, month, last)
-    numbers = {}
     for group_id in group_ids:
         planned = Counter(
             clock.local_date(slot.starts_at)
@@ -173,9 +177,8 @@ async def _lessons_in_month(
         )
         for day in holidays:
             del planned[day]
-        missing = (planned - existing[group_id]).total()
-        numbers[group_id] = max(count[group_id] + missing, 1)
-    return numbers
+        days[group_id] += (planned - existing[group_id]).elements()
+    return days
 
 
 async def settle(
@@ -230,8 +233,8 @@ async def settle(
     difference: dict[tuple[Any, ...], Decimal] = defaultdict(Decimal)
     for enrollment_id, student_id, price, discount in attended:
         owner = (enrollment_id, student_id)
-        difference[*owner, LedgerKind.CHARGE] -= _round(price / number)
-        difference[*owner, LedgerKind.DISCOUNT] += _round(discount / number)
+        difference[*owner, LedgerKind.CHARGE] -= round_money(price / number)
+        difference[*owner, LedgerKind.DISCOUNT] += round_money(discount / number)
     for enrollment_id, student_id, kind, amount in posted:
         difference[enrollment_id, student_id, kind] -= amount
 

@@ -40,6 +40,8 @@ class CentreSettings(SoftDelete, table=True):
     __tablename__ = "centre_settings"
     __table_args__ = (
         CheckConstraint("payment_due_day BETWEEN 1 AND 28", name="payment_due_day"),
+        # Fewer than in the shortest month: the next payment day starts anew.
+        CheckConstraint("freeze_debt_days BETWEEN 1 AND 25", name="freeze_debt_days"),
     )
 
     centre_id: uuid.UUID = Field(foreign_key="centre.id", primary_key=True)
@@ -53,6 +55,8 @@ class CentreSettings(SoftDelete, table=True):
     default_discount_kind: DiscountKind = Field(
         default=DiscountKind.PERCENT, sa_type=choice(DiscountKind), nullable=False
     )
+    # So many days after the payment day a debtor's places are frozen. Empty: never.
+    freeze_debt_days: int | None = Field(default=None)
     # Cash can be taken only while a cash shift is open.
     require_cash_shift: bool = Field(default=False, nullable=False)
 

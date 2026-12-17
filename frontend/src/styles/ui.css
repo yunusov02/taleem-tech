@@ -628,6 +628,10 @@ select {
   background: #e3eafb;
 }
 
+.sheet__head > :has(> .segments) {
+  min-width: 0; /* so that a long row of tabs scrolls inside the sheet */
+}
+
 .segments button {
   min-height: 36px;
   padding: 0 15px;

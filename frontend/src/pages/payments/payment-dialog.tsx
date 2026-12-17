@@ -5,9 +5,10 @@ import { useBranch, useBranches } from '@/api/lists';
 import { hasCode } from '@/api/problem';
 import { send } from '@/api/query';
 import { t } from '@/i18n';
-import { formatMoney } from '@/i18n/format';
+import { formatDate, formatMoney } from '@/i18n/format';
 import { Dialog } from '@/ui/dialog';
 import {
+  CheckField,
   ChoiceField,
   FormBody,
   MoneyField,
@@ -73,10 +74,31 @@ function PaymentForm({
   const student = $api.useQuery('get', '/students/{student_id}', {
     params: { path: { student_id: studentId } },
   }).data;
+  const params = { path: { student_id: studentId } };
+  const refund = $api.useQuery(
+    'get',
+    '/students/{student_id}/refund',
+    { params },
+    { enabled: !!isRefund },
+  ).data;
+  const offers = $api.useQuery(
+    'get',
+    '/students/{student_id}/prepayment',
+    { params },
+    { enabled: !isRefund },
+  ).data;
+  const hasPrepaid = !!refund?.without_prepaid;
   const last = METHODS.find((method) => method === stored.get(LAST_METHOD));
   const form = useForm(
-    { amount: '', method: last ?? ('cash' as Method), branch_id: branch, comment: '' },
-    async ({ amount, method, branch_id, comment }) => {
+    {
+      amount: '',
+      method: last ?? ('cash' as Method),
+      branch_id: branch,
+      comment: '',
+      prepaid_rule_id: '',
+      ends_prepaid: true,
+    },
+    async ({ amount, method, branch_id, comment, prepaid_rule_id, ends_prepaid }) => {
       setNeedsShift(false);
       const body = {
         student_id: studentId,
@@ -87,7 +109,13 @@ function PaymentForm({
       };
       try {
         await send(
-          isRefund ? api.POST('/payments/refund', { body }) : api.POST('/payments', { body }),
+          isRefund
+            ? api.POST('/payments/refund', {
+                body: { ...body, ends_prepaid: hasPrepaid && ends_prepaid },
+              })
+            : api.POST('/payments', {
+                body: { ...body, prepaid_rule_id: orNull(prepaid_rule_id) },
+              }),
         );
       } catch (error) {
         setNeedsShift(hasCode(error, 'shift_required'));
@@ -101,8 +129,11 @@ function PaymentForm({
     },
   );
 
-  const balance = Number(student?.balance ?? 0);
-  const whole = plainNumber(student?.balance?.replace('-', ''));
+  // A student who leaves has not kept the promise that the discount was given for.
+  const rest = hasPrepaid && form.values.ends_prepaid ? refund?.without_prepaid : student?.balance;
+  const balance = Number(rest ?? 0);
+  const whole = plainNumber(rest?.replace('-', ''));
+  const chosen = offers?.find(({ rule_id }) => rule_id === form.values.prepaid_rule_id);
   const isUseful = isRefund ? balance > 0 : balance < 0;
   return (
     <FormBody
@@ -123,6 +154,40 @@ function PaymentForm({
             </button>
           )}
         </div>
+      )}
+      {hasPrepaid && (
+        <CheckField
+          form={form}
+          name="ends_prepaid"
+          label={t('payment.endsPrepaid')}
+          hint={t('payment.endsPrepaidHint')}
+        />
+      )}
+      {!!offers?.length && (
+        <SelectField
+          form={{
+            ...form,
+            set: (values) => {
+              const offer = offers.find(({ rule_id }) => rule_id === values.prepaid_rule_id);
+              form.set(offer ? { ...values, amount: plainNumber(offer.amount) } : values);
+            },
+          }}
+          name="prepaid_rule_id"
+          label={t('payment.ahead')}
+          hint={
+            chosen &&
+            t('payment.aheadHint', {
+              from: formatDate(chosen.since),
+              to: formatDate(chosen.until),
+              saved: formatMoney(chosen.saved),
+            })
+          }
+          empty={t('payment.aheadNo')}
+          options={offers.map(({ rule_id, name, amount }) => ({
+            value: rule_id,
+            label: `${name}: ${formatMoney(amount)}`,
+          }))}
+        />
       )}
       <MoneyField form={form} name="amount" label={t('payment.amount')} autoFocus />
       <ChoiceField

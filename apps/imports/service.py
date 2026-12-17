@@ -4,6 +4,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from apps.auth.tenancy import Tenant
 from apps.crud import one_at_a_time
+from apps.enrollment.discounts import give_siblings
 from apps.errors import ApiError, ErrorCode
 from apps.imports.importers import IMPORTERS, Importer
 from apps.imports.row import Row
@@ -73,6 +74,7 @@ async def run(
         await session.rollback()
     else:
         await session.commit()
+        await give_siblings(session)
     return ImportResult(
         total=len(rows),
         created=0 if errors or check_only else len(rows),

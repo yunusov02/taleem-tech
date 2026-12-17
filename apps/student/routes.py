@@ -11,9 +11,15 @@ from apps.crud import PageParameters, matches, paginate
 from apps.enrollment.models import Enrollment
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.lessons.schemas import StudentAttendanceRead
+from apps.payments import prepayment
 from apps.payments.billing import balance_of
 from apps.payments.routes import get_statement
-from apps.payments.schemas import CorrectionInput, Statement
+from apps.payments.schemas import (
+    CorrectionInput,
+    PrepaymentOffer,
+    RefundRead,
+    Statement,
+)
 from apps.payments.service import correct
 from apps.schemas import Page
 from apps.student import service
@@ -190,6 +196,26 @@ async def get_attendance(
         for row in result["items"]
     ]
     return {"items": items, "total": result["total"]}
+
+
+@router.get(
+    "/{student_id}/prepayment",
+    response_model=list[PrepaymentOffer],
+    dependencies=[can(Permission.PAYMENTS_CREATE)],
+)
+async def get_prepayment(student: OwnedStudent, tenant: TenantDependency):
+    """The discounts for paying ahead, with the sum that has to be paid now."""
+    return await prepayment.get_offers(tenant, student.id)
+
+
+@router.get(
+    "/{student_id}/refund",
+    response_model=RefundRead,
+    dependencies=[can(Permission.PAYMENTS_CANCEL)],
+)
+async def get_refund(student: OwnedStudent, tenant: TenantDependency):
+    """How much may be given back."""
+    return await prepayment.get_refund(tenant, student.id)
 
 
 @router.get(

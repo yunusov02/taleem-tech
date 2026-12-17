@@ -16,6 +16,7 @@ from apps.payments.schemas import (
     CancelPaymentInput,
     PaymentInput,
     PaymentRead,
+    RefundInput,
     Statement,
 )
 from apps.schemas import Page
@@ -94,7 +95,9 @@ async def get_payment(payment: OwnedPayment):
     dependencies=[CREATE],
 )
 async def take_payment(data: PaymentInput, tenant: TenantDependency):
-    payment = await service.record(tenant, PaymentKind.PAYMENT, data)
+    payment = await service.record(
+        tenant, PaymentKind.PAYMENT, data, prepaid_rule_id=data.prepaid_rule_id
+    )
     return await _detail(tenant, payment.id)
 
 
@@ -104,8 +107,8 @@ async def take_payment(data: PaymentInput, tenant: TenantDependency):
     status_code=status.HTTP_201_CREATED,
     dependencies=[CANCEL],
 )
-async def give_refund(data: PaymentInput, tenant: TenantDependency):
-    payment = await service.record(tenant, PaymentKind.REFUND, data)
+async def give_refund(data: RefundInput, tenant: TenantDependency):
+    payment = await service.give_back(tenant, data)
     return await _detail(tenant, payment.id)
 
 

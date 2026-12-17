@@ -15,7 +15,12 @@ from apps.centre.models import (  # noqa: F401
     CustomField,
 )
 from apps.course.models import Course, Curriculum  # noqa: F401
-from apps.enrollment.models import Discount, Enrollment  # noqa: F401
+from apps.enrollment.models import (  # noqa: F401
+    Discount,
+    DiscountRule,
+    Enrollment,
+    Freeze,
+)
 from apps.finance.models import (  # noqa: F401
     Budget,
     CashEntry,
