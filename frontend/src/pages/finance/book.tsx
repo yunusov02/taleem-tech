@@ -12,7 +12,7 @@ import { Dialog } from '@/ui/dialog';
 import { FormBody, TextField, useForm } from '@/ui/form';
 import { Signed } from '@/ui/money';
 import { toast } from '@/ui/overlays';
-import { Empty, Facts, FilterSelect, Load, Pager, Sheet, useFilters } from '@/ui/page';
+import { Empty, Facts, FilterDays, FilterSelect, Load, Pager, Sheet, useFilters } from '@/ui/page';
 import { Table } from '@/ui/table';
 import { CATEGORIES, toCategoryOptions, type Category } from './categories';
 import { EntryDialog, TransferDialog } from './entry-dialogs';
@@ -79,24 +79,7 @@ export function CashBook() {
           options={METHODS.map((value) => ({ value, label: t(`method.${value}`) }))}
           onChange={(method) => filters.set({ method })}
         />
-        <input
-          type="date"
-          className="filter"
-          aria-label={t('payment.dayFrom')}
-          title={t('payment.dayFrom')}
-          value={filters.get('from')}
-          max={filters.get('to') || undefined}
-          onChange={(event) => filters.set({ from: event.target.value })}
-        />
-        <input
-          type="date"
-          className="filter"
-          aria-label={t('payment.dayTo')}
-          title={t('payment.dayTo')}
-          value={filters.get('to')}
-          min={filters.get('from') || undefined}
-          onChange={(event) => filters.set({ to: event.target.value })}
-        />
+        <FilterDays filters={filters} />
       </div>
       <Sheet
         isFlush

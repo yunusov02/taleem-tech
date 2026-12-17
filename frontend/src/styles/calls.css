@@ -230,7 +230,16 @@
   gap: 8px;
 }
 
+/* A message does not lie on the call. */
+:root:has(.live-calls) .toasts {
+  inset: 16px 16px auto auto;
+}
+
 @media (width < 900px) {
+  .extensions li {
+    grid-template-columns: minmax(0, 1fr) 64px auto;
+  }
+
   /* Above the menu. */
   .live-calls {
     inset: auto 12px calc(84px + env(safe-area-inset-bottom)) 12px;

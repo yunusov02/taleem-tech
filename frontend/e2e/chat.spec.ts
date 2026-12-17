@@ -37,7 +37,7 @@ test('a group talks, and nobody else sees it', async ({ browser }, { project }) 
   await dialog.getByLabel('Guruh nomi').fill(name);
   for (const role of ['moliya', "o'qituvchi"]) {
     await dialog.getByLabel('Ism yoki lavozim').fill(role);
-    await dialog.locator('.people button').first().click();
+    await dialog.locator('.members button').first().click();
   }
   await expect(dialog.getByText('Tanlandi: 2')).toBeVisible();
   await dialog.getByRole('button', { name: 'Guruh ochish' }).click();

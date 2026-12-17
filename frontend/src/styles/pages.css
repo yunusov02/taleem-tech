@@ -53,6 +53,10 @@
   .numbers__item strong {
     font-size: 1.12rem;
   }
+
+  .numbers__item:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 .reminder {
@@ -492,6 +496,30 @@
   background: var(--ink-soft);
 }
 
+/* Every stage scrolls by itself: the stages beside it and their names stay in sight. */
+@media (width >= 900px) and (height >= 560px) {
+  .board {
+    grid-template-rows: minmax(0, 1fr);
+    max-height: calc(100dvh - 194px);
+    padding-bottom: 8px;
+  }
+
+  .board__column {
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .board__column header {
+    position: sticky;
+    z-index: 1;
+    top: -10px;
+    margin: -10px -10px 0;
+    padding: 14px 16px 6px;
+    background: inherit;
+  }
+}
+
 @media (width < 760px) {
   .board {
     grid-auto-columns: 82vw;
@@ -566,6 +594,7 @@
 
 .places li {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
@@ -578,6 +607,7 @@
 
 .places__text {
   display: grid;
+  flex: 1 1 190px;
   gap: 2px;
   min-width: 0;
 }
@@ -630,7 +660,9 @@
 
 /* --- journal --- */
 
+/* The hidden texts for a screen reader stay inside, else the page itself gets wider. */
 .journal {
+  position: relative;
   overflow-x: auto;
   padding-bottom: 6px;
 }
@@ -712,11 +744,12 @@
 
 @media (width < 760px) {
   .journal :is(thead td, tbody th) {
-    min-width: 122px;
-    max-width: 122px;
+    min-width: 136px;
+    max-width: 136px;
     padding-left: 10px;
     font-size: 0.87rem;
     line-height: 1.2;
+    overflow-wrap: anywhere;
   }
 }
 

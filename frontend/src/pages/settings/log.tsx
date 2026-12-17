@@ -3,7 +3,7 @@ import { useColleagues } from '@/api/lists';
 import { t } from '@/i18n';
 import { formatMoment } from '@/i18n/format';
 import { toOptions } from '@/ui/form';
-import { Chip, Empty, FilterSelect, Load, Pager, Sheet, useFilters } from '@/ui/page';
+import { Chip, Empty, FilterDays, FilterSelect, Load, Pager, Sheet, useFilters } from '@/ui/page';
 import { Table } from '@/ui/table';
 import { describeChange, ENTITIES, entityName } from './changes';
 
@@ -39,24 +39,7 @@ export function ChangeLog() {
           options={ENTITIES.map((value) => ({ value, label: entityName(value) }))}
           onChange={(value) => filters.set({ entity: value })}
         />
-        <input
-          type="date"
-          className="filter"
-          aria-label={t('payment.dayFrom')}
-          title={t('payment.dayFrom')}
-          value={filters.get('from')}
-          max={filters.get('to') || undefined}
-          onChange={(event) => filters.set({ from: event.target.value })}
-        />
-        <input
-          type="date"
-          className="filter"
-          aria-label={t('payment.dayTo')}
-          title={t('payment.dayTo')}
-          value={filters.get('to')}
-          min={filters.get('from') || undefined}
-          onChange={(event) => filters.set({ to: event.target.value })}
-        />
+        <FilterDays filters={filters} />
       </div>
       <Sheet isFlush title={t('settings.log')}>
         <Load query={query}>

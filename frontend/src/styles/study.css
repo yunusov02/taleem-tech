@@ -128,7 +128,7 @@
 
 .scores__parts {
   display: grid;
-  grid-auto-columns: 92px;
+  grid-auto-columns: minmax(56px, 92px);
   grid-auto-flow: column;
   gap: 8px;
 }

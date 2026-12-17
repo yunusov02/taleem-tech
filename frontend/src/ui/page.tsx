@@ -201,6 +201,64 @@ export function FilterSelect({
   );
 }
 
+/** From one day to another. An empty field of a day does not say by itself which it is. */
+export function FilterDays({ filters }: { filters: Filters }) {
+  const from = filters.get('from');
+  const to = filters.get('to');
+  return (
+    <>
+      <label className="filter filter--day" data-chosen={from ? true : undefined}>
+        <span>{t('payment.dayFrom')}</span>
+        <input
+          type="date"
+          value={from}
+          max={to || undefined}
+          onChange={(event) => filters.set({ from: event.target.value })}
+        />
+      </label>
+      <label className="filter filter--day" data-chosen={to ? true : undefined}>
+        <span>{t('payment.dayTo')}</span>
+        <input
+          type="date"
+          value={to}
+          min={from || undefined}
+          onChange={(event) => filters.set({ to: event.target.value })}
+        />
+      </label>
+    </>
+  );
+}
+
+/**
+ * On a phone a long row is scrolled: what is chosen must be seen, and so must be
+ * that there is more. The styles fade the side with `data-before` or `data-after`.
+ */
+export function useLongRow(chosen: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = ref.current;
+    const button = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && button) row.scrollLeft = button.offsetLeft - 40;
+  }, [chosen]);
+  useEffect(() => {
+    const row = ref.current;
+    if (!row) return;
+    const look = () => {
+      row.toggleAttribute('data-before', row.scrollLeft > 2);
+      row.toggleAttribute('data-after', row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
+    };
+    look();
+    const observer = new ResizeObserver(look);
+    observer.observe(row);
+    row.addEventListener('scroll', look, { passive: true });
+    return () => {
+      observer.disconnect();
+      row.removeEventListener('scroll', look);
+    };
+  }, []);
+  return ref;
+}
+
 /** The same data in another way, or another part of it. */
 export function Segments<Value extends string>({
   label,
@@ -213,12 +271,7 @@ export function Segments<Value extends string>({
   options: { value: Value; label: string }[];
   onChange: (value: Value) => void;
 }) {
-  const group = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    // On a phone a long row is scrolled: what is chosen must be seen.
-    const chosen = group.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (group.current && chosen) group.current.scrollLeft = chosen.offsetLeft - 40;
-  }, [value]);
+  const group = useLongRow(value);
   return (
     <div className="segments" role="group" aria-label={label} ref={group}>
       {options.map((option) => (

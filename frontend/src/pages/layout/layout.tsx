@@ -1,5 +1,5 @@
 import { ChevronDown, Menu as MenuIcon } from 'lucide-react';
-import { Fragment, Suspense, useEffect, useState } from 'react';
+import { Fragment, Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { paint } from '@/api/brand';
 import { $api } from '@/api/client';
@@ -51,6 +51,12 @@ function Frame() {
     paint(centre.colour);
     return () => paint();
   }, [centre.colour]);
+  const menu = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    // The menu scrolls by itself: the page on the screen must be seen in it.
+    menu.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+  }, [pathname]);
   const groups = groupsFor(
     ({ needs, without, isFor }) =>
       (!needs || can(needs)) && !(without && can(without)) && (!isFor || isFor(me)),
@@ -68,7 +74,7 @@ function Frame() {
           <Brand centre={centre} />
         </NavLink>
         <BranchChoice />
-        <nav aria-label={t('menu.label')}>
+        <nav aria-label={t('menu.label')} ref={menu}>
           <Groups groups={groups} />
         </nav>
         <Account />
@@ -164,13 +170,14 @@ function UnreadChats() {
 function PhoneMenu({ first, groups }: { first: MenuItem[]; groups: MenuGroup[] }) {
   const [isOpen, setOpen] = useState(false);
   const { centre } = useMe();
+  const isBehind = !first.some(isAt(useLocation().pathname));
   return (
     <>
       <nav className="tabbar" aria-label={t('menu.label')}>
         {first.map((item) => (
           <MenuLink key={item.to} item={item} />
         ))}
-        <button type="button" onClick={() => setOpen(true)}>
+        <button type="button" className={isBehind ? 'active' : ''} onClick={() => setOpen(true)}>
           <MenuIcon aria-hidden />
           <span>{t('menu.more')}</span>
           <UnreadChats />

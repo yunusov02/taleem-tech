@@ -25,9 +25,11 @@ export function problem(error: unknown): string {
   const rule = String(error.details?.rule ?? '');
   if (error.code === 'already_exists' && rule.includes('phone')) return t('error.phone_taken');
   if (error.code === 'already_exists' && rule.includes('username')) return t('error.username_taken');
+  const key: Key = `error.${error.code}`;
+  if (t(key) === key) return t('error.unexpected');
   const details = Object.entries(error.details ?? {});
   return t(
-    `error.${error.code}`,
+    key,
     Object.fromEntries(details.map(([name, value]) => [name, readable(name, value)])),
   );
 }
@@ -37,7 +39,7 @@ export function rowProblem(error: Schema['RowError']): string {
   const key = `field.${error.code}` as Key;
   if (t(key) !== key) return t(key);
   const message = problem(error);
-  return message.startsWith('error.') ? t('field.wrong') : message;
+  return message === t('error.unexpected') ? t('field.wrong') : message;
 }
 
 /** Messages for the fields of a form, by the name of the field. */

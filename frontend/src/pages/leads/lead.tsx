@@ -12,7 +12,7 @@ import { useCustomFacts } from '@/ui/custom-fields';
 import { Dialog } from '@/ui/dialog';
 import { FormBody, orNull, SelectField, TextField, toOptions, useForm } from '@/ui/form';
 import { ask, toast, useAction } from '@/ui/overlays';
-import { Empty, Facts, Load, Page, Sheet } from '@/ui/page';
+import { Empty, Facts, Load, Page, Sheet, useLongRow } from '@/ui/page';
 import { CallHistory, PhoneLink } from '@/pages/calls/parts';
 import { LeadDialog } from './lead-form';
 import { StageChip } from './leads';
@@ -37,6 +37,7 @@ function LeadCard({ lead }: { lead: Lead }) {
   const custom = useCustomFacts('lead', lead.custom_values);
   const [opened, setOpened] = useState<'edit' | 'task' | 'trial' | 'convert' | null>(null);
   const close = () => setOpened(null);
+  const row = useLongRow(lead.stage.id);
 
   async function remove() {
     const isSure = await ask({
@@ -93,7 +94,7 @@ function LeadCard({ lead }: { lead: Lead }) {
       }
     >
       {canManage && (
-        <div className="stages" role="group" aria-label={t('lead.stage')}>
+        <div className="stages" role="group" aria-label={t('lead.stage')} ref={row}>
           {stages.map((stage) => (
             <button
               key={stage.id}

@@ -75,6 +75,18 @@
   --wash-deep: color-mix(in oklab, var(--blue), #fff 76%);
 }
 
+/* The page does not jump sideways between a short page and a long one. */
+html {
+  scrollbar-gutter: stable;
+}
+
+@media (width < 900px) {
+  /* What is scrolled to does not stop under the menu at the bottom. */
+  html {
+    scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
 *,
 ::before,
 ::after {

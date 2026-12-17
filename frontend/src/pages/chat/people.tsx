@@ -57,7 +57,7 @@ function People({
           );
           if (!people.length) return <Empty text={t('chat.nobody')} />;
           return (
-            <ul className="people">
+            <ul className="members">
               {people.map((person) => {
                 const isChosen = chosen?.includes(person.id);
                 return (
@@ -203,7 +203,7 @@ export function GroupDialog({ chat, onClose }: { chat: ChatPage; onClose: () => 
             </Button>
           </div>
         )}
-        <ul className="people">
+        <ul className="members">
           {here.map((person) => (
             <li key={person.id}>
               <Initials name={person.name} />

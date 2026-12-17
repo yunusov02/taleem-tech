@@ -1,9 +1,10 @@
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { problem } from '@/api/problem';
 import { t } from '@/i18n';
 import { Button } from './button';
-import { Dialog } from './dialog';
+import { Dialog, openDialogs } from './dialog';
 import { createStore } from './store';
 
 // --- short messages -------------------------------------------------------
@@ -61,9 +62,10 @@ export function useAction() {
   return { run, isBusy };
 }
 
-/** Drawn once, above everything. */
+/** Drawn once, above everything: also above an open dialog, and there it can be pressed. */
 export function Overlays() {
   const asked = question.use();
+  const dialog = openDialogs.use().at(-1);
   return (
     <>
       {asked && (
@@ -80,24 +82,27 @@ export function Overlays() {
           </div>
         </Dialog>
       )}
-      <div className="toasts" role="status" aria-live="polite">
-        {toasts.use().map(({ id, text, isError, paper }) => (
-          <div key={id} className={isError ? 'toast toast--error' : 'toast'}>
-            {isError ? <CircleAlert aria-hidden /> : <CircleCheck aria-hidden />}
-            <span>
-              {text}
-              {paper && (
-                <a href={paper.href} target="_blank" rel="noreferrer">
-                  {paper.label}
-                </a>
-              )}
-            </span>
-            <button type="button" aria-label={t('action.close')} onClick={() => removeToast(id)}>
-              <X aria-hidden />
-            </button>
-          </div>
-        ))}
-      </div>
+      {createPortal(
+        <div className="toasts" role="status" aria-live="polite">
+          {toasts.use().map(({ id, text, isError, paper }) => (
+            <div key={id} className={isError ? 'toast toast--error' : 'toast'}>
+              {isError ? <CircleAlert aria-hidden /> : <CircleCheck aria-hidden />}
+              <span>
+                {text}
+                {paper && (
+                  <a href={paper.href} target="_blank" rel="noreferrer">
+                    {paper.label}
+                  </a>
+                )}
+              </span>
+              <button type="button" aria-label={t('action.close')} onClick={() => removeToast(id)}>
+                <X aria-hidden />
+              </button>
+            </div>
+          ))}
+        </div>,
+        dialog ?? document.body,
+      )}
     </>
   );
 }

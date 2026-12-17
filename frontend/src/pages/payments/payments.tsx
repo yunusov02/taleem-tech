@@ -18,6 +18,7 @@ import {
   Chip,
   Empty,
   Facts,
+  FilterDays,
   FilterSelect,
   Load,
   Page,
@@ -101,24 +102,7 @@ function List() {
   return (
     <>
       <div className="filters">
-        <input
-          type="date"
-          className="filter"
-          aria-label={t('payment.dayFrom')}
-          title={t('payment.dayFrom')}
-          value={filters.get('from')}
-          max={filters.get('to') || undefined}
-          onChange={(event) => filters.set({ from: event.target.value })}
-        />
-        <input
-          type="date"
-          className="filter"
-          aria-label={t('payment.dayTo')}
-          title={t('payment.dayTo')}
-          value={filters.get('to')}
-          min={filters.get('from') || undefined}
-          onChange={(event) => filters.set({ to: event.target.value })}
-        />
+        <FilterDays filters={filters} />
         <FilterSelect
           label={t('payment.method')}
           value={filters.get('method')}

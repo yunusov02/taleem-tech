@@ -505,6 +505,7 @@ select {
 .page-head__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
@@ -565,6 +566,7 @@ select {
 
 .state {
   display: grid;
+  align-content: center;
   justify-items: center;
   gap: 12px;
   padding: 44px 20px;
@@ -601,6 +603,43 @@ select {
   .filter {
     flex: 1 1 140px;
     max-width: none;
+  }
+}
+
+.filter--day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: none;
+  padding: 0 10px 0 13px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--round-control);
+  background: var(--paper);
+}
+
+.filter--day:focus-within {
+  border-color: var(--blue);
+}
+
+.filter--day span {
+  flex: none;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.filter--day input {
+  flex: 1;
+  min-width: 118px;
+  min-height: 39px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+
+@media (width < 600px) {
+  .filter--day {
+    flex-basis: 100%;
   }
 }
 
@@ -655,6 +694,27 @@ select {
 .segments button[aria-pressed='true'] {
   background: var(--paper);
   color: var(--ink);
+}
+
+/* A mouse has nothing to scroll a row with: there it goes on in the next line. */
+@media (width >= 900px) {
+  .segments {
+    flex-wrap: wrap;
+    border-radius: 22px;
+  }
+}
+
+/* There is more on this side. */
+:is(.segments, .stages)[data-after] {
+  mask-image: linear-gradient(to left, transparent, #000 44px);
+}
+
+:is(.segments, .stages)[data-before] {
+  mask-image: linear-gradient(to right, transparent, #000 44px);
+}
+
+:is(.segments, .stages)[data-before][data-after] {
+  mask-image: linear-gradient(to right, transparent, #000 44px calc(100% - 44px), transparent);
 }
 
 .pager {
@@ -721,6 +781,29 @@ select {
 
 .table tr:hover td:first-child a {
   color: var(--blue-deep);
+}
+
+/* If a table is still too wide, it scrolls by itself and not the whole page. */
+.table-box {
+  position: relative;
+  overflow-x: auto;
+}
+
+/* A tablet or a small notebook: beside the menu there is room for the main columns. */
+@media (760px <= width < 1280px) {
+  .table .wide-only {
+    display: none;
+  }
+
+  .table :is(th, td) {
+    padding-inline: 10px;
+  }
+
+  .table th {
+    line-height: 1.25;
+    vertical-align: bottom;
+    white-space: normal;
+  }
 }
 
 /* Many short columns: their titles take two lines. */
@@ -863,18 +946,29 @@ select {
   position: relative;
 }
 
+/* Where it is, is counted in ui/menu.tsx. */
 .menu__list {
-  position: absolute;
-  z-index: 3;
-  top: calc(100% + 4px);
-  right: 0;
+  position: fixed;
+  z-index: 9;
+  inset: auto;
   width: max-content;
   max-width: 280px;
+  margin: 0;
+  color: var(--ink);
   padding: 6px;
   border: 1.5px solid var(--line);
   border-radius: 16px;
   background: var(--paper);
   box-shadow: 0 18px 40px -18px #0e1a4759;
+}
+
+/* It is often inside a list: the rows of that list have a look of their own. */
+.menu .menu__list > li {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .menu__list button {

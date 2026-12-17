@@ -14,11 +14,8 @@
   gap: 14px;
   height: 100dvh;
   padding: 18px 12px 12px;
-  overflow-y: auto;
   background: var(--blue);
   color: #fff;
-  scrollbar-width: thin;
-  scrollbar-color: #ffffff55 transparent;
 }
 
 .sidebar__logo {
@@ -66,10 +63,16 @@
   overflow-wrap: anywhere;
 }
 
+/* Only the links scroll: the branch and the account are always at hand. */
 .sidebar nav {
   display: grid;
+  flex: 1;
+  align-content: start;
   gap: 4px;
-  margin-bottom: auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff55 transparent;
 }
 
 .menu-group {
@@ -192,7 +195,6 @@
 
 .content {
   width: 100%;
-  max-width: 1320px;
   padding: 26px clamp(16px, 3vw, 36px) 48px;
 }
 
@@ -253,7 +255,7 @@
     height: 21px;
   }
 
-  .tabbar a.active {
+  .tabbar .active {
     background: var(--blue);
     color: #fff;
   }

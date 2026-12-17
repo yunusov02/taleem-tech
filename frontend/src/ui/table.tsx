@@ -59,31 +59,33 @@ export function Table<Row>({
   }
 
   return (
-    <table
-      className="table"
-      data-opens={to || onOpen ? true : undefined}
-      data-lead={lead ? true : undefined}
-    >
-      <thead>
-        <tr>
-          {columns.map((column) => (
-            <th key={column.title} scope="col" className={classOf(column)}>
-              {column.title}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={rowKey(row)} onClick={(event) => open(event, row)}>
-            {columns.map((column, index) => (
-              <td key={column.title} className={classOf(column)}>
-                {index ? column.cell(row) : first(row, column.cell(row))}
-              </td>
+    <div className="table-box">
+      <table
+        className="table"
+        data-opens={to || onOpen ? true : undefined}
+        data-lead={lead ? true : undefined}
+      >
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th key={column.title} scope="col" className={classOf(column)}>
+                {column.title}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={rowKey(row)} onClick={(event) => open(event, row)}>
+              {columns.map((column, index) => (
+                <td key={column.title} className={classOf(column)}>
+                  {index ? column.cell(row) : first(row, column.cell(row))}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -182,6 +182,7 @@ export const uz = {
   'error.not_found': "Topilmadi. O'chirilgan bo'lishi mumkin.",
   'error.method_not_allowed': 'Bu amal mavjud emas.',
   'error.invalid_input': "Ba'zi maydonlar noto'g'ri to'ldirilgan.",
+  'error.unexpected': "Amal bajarilmadi. Qayta urinib ko'ring.",
   'error.internal_error': "Serverda xato yuz berdi. Birozdan keyin qayta urinib ko'ring.",
   'error.session_store_down': "Server vaqtincha ishlamayapti. Birozdan keyin qayta urinib ko'ring.",
   'error.wrong_dates': "Tugash vaqti boshlanishidan oldin bo'lib qolgan.",

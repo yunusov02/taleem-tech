@@ -183,6 +183,7 @@ export const ru: Messages = {
   'error.not_found': 'Не найдено. Возможно, уже удалено.',
   'error.method_not_allowed': 'Такого действия нет.',
   'error.invalid_input': 'Некоторые поля заполнены неверно.',
+  'error.unexpected': 'Не получилось. Попробуйте ещё раз.',
   'error.internal_error': 'Ошибка на сервере. Попробуйте чуть позже.',
   'error.session_store_down': 'Сервер временно недоступен. Попробуйте чуть позже.',
   'error.wrong_dates': 'Конец раньше начала.',
