@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { t } from '@/i18n';
 import { COUNTRY, type Place } from './place';
 
-// Another server of map pictures needs a change in deploy/nginx.conf as well.
+// Another server of map pictures needs a change in infra/nginx.conf as well.
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const SOURCE =
   '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';

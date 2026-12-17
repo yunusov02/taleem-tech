@@ -6,9 +6,9 @@ OnFailure=tizm-alert@%n.service
 
 [Service]
 User=tizm
-WorkingDirectory=/srv/tizm/app
+WorkingDirectory=/srv/tizm/app/backend
 # The address of the visitor is taken from X-Forwarded-For, but only from nginx here.
-ExecStart=/srv/tizm/app/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8010 --workers 2 --proxy-headers --forwarded-allow-ips 127.0.0.1
+ExecStart=/srv/tizm/app/backend/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8010 --workers 2 --proxy-headers --forwarded-allow-ips 127.0.0.1
 Restart=always
 RestartSec=3
 NoNewPrivileges=true

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# A new version on the server. Run as the user tizm: /srv/tizm/app/deploy/release.sh
+# A new version on the server. Run as the user tizm: /srv/tizm/app/infra/release.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 www=/srv/tizm/www
 
 git pull --ff-only
-venv/bin/pip install --quiet --requirement requirements.txt
+(cd backend && venv/bin/pip install --quiet --requirement requirements.txt)
 (cd frontend && npm ci --no-fund --no-audit && npm run build)
 
-venv/bin/alembic upgrade head
+(cd backend && venv/bin/alembic upgrade head)
 sudo systemctl restart tizm-api tizm-worker
 
 for _ in {1..20}; do
@@ -31,6 +31,6 @@ echo "Tayyor: $(git log -1 --format='%h %s')"
 # This one runs as root from its own copy.
 for file in domains.sh own-domain.conf; do
     copy=/usr/local/lib/tizm/$file
-    [[ ! -e $copy ]] || cmp --silent "deploy/$file" "$copy" ||
-        echo "deploy/$file o'zgargan: docs/deploy.md, 11-bo'limdagi install qatorlarini bajaring"
+    [[ ! -e $copy ]] || cmp --silent "infra/$file" "$copy" ||
+        echo "infra/$file o'zgargan: docs/deploy.md, 11-bo'limdagi install qatorlarini bajaring"
 done

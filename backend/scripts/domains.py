@@ -1,4 +1,4 @@
-"""The own addresses of centres, for deploy/domains.sh: it gets their certificates.
+"""The own addresses of centres, for infra/domains.sh: it gets their certificates.
 
     venv/bin/python -m scripts.domains list
     venv/bin/python -m scripts.domains live ustoz.uz

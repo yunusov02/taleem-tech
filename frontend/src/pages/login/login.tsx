@@ -71,7 +71,7 @@ export function LoginPage() {
   );
 }
 
-/** At the own address of a centre the first page is drawn by the server: apps/site. */
+/** At the own address of a centre the first page is drawn by the server: backend/apps/site. */
 function Home() {
   const own = brand();
   if (!own)

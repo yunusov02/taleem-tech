@@ -32,7 +32,7 @@ export async function makeSmall(
   }
 }
 
-// The server takes no more (apps/pictures.py).
+// The server takes no more (backend/apps/pictures.py).
 const MOST_BYTES = 300 * 1024;
 
 /** A photo with many details becomes smaller until the server takes it. */

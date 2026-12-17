@@ -177,7 +177,7 @@
   outline-offset: 4px;
 }
 
-/* The same as COLOURS in apps/site/page.py. */
+/* The same as COLOURS in backend/apps/site/page.py. */
 .swatches [data-colour='blue'] {
   background: #3264de;
 }

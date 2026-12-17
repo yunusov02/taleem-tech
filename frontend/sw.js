@@ -5,7 +5,7 @@
  */
 const CACHE = 'tizm';
 // The same page for every address but one: at the own address of a centre `/` is its
-// public page, see apps/site.
+// public page, see backend/apps/site.
 const PAGE = '/login';
 const PATIENCE = 5000;
 

@@ -2,6 +2,15 @@
 
 O'quv markazlarini boshqarish tizimi. Backend: FastAPI, SQLModel, PostgreSQL, Redis, Celery. Interfeys (`frontend/`): React, TypeScript, Vite.
 
+| Papka | Nima bor |
+| --- | --- |
+| `backend/` | API, fon vazifalari, migratsiyalar, testlar, demo ma'lumot |
+| `frontend/` | interfeys va brauzer testlari |
+| `docs/` | reja, o'rnatish, ochiq API hujjati |
+| `infra/` | nginx, systemd, zaxira nusxa, yangi versiyani chiqarish |
+
+Quyida `apps/...`, `tests/...` kabi yo'llar `backend/` ichida. `make` buyruqlari ildizdan ishlaydi, `.env` ham ildizda turadi.
+
 Reja va bosqichlar: [docs/ROADMAP.md](docs/ROADMAP.md). Serverga o'rnatish: [docs/deploy.md](docs/deploy.md)
 
 ## Ishga tushirish
@@ -9,8 +18,8 @@ Reja va bosqichlar: [docs/ROADMAP.md](docs/ROADMAP.md). Serverga o'rnatish: [doc
 Python 3.12, Node 24, PostgreSQL va Redis kerak.
 
 ```bash
-python3.12 -m venv venv
-venv/bin/pip install -r requirements-dev.txt
+python3.12 -m venv backend/venv
+backend/venv/bin/pip install -r backend/requirements-dev.txt
 cp .env.example .env        # qiymatlarni to'ldiring
 make migrate
 make run                    # http://localhost:8000, API: /api/v1/docs
@@ -283,7 +292,7 @@ o'tkazib yuboriladi.
 
 **O'z domeni va rang**
 
-- `apps/brand/`: markaz Sozlamalarda domen yozadi, `_tizm.<domen>` TXT yozuvi uning egasi ekanini, `A` yozuvi bizga olib kelishini ko'rsatadi. Keyin `deploy/domains.sh` sertifikat oladi va manzil ishga tushadi (`Centre.domain`). Isboti yo'qolgan domenni boshqa markaz olishi mumkin.
+- `apps/brand/`: markaz Sozlamalarda domen yozadi, `_tizm.<domen>` TXT yozuvi uning egasi ekanini, `A` yozuvi bizga olib kelishini ko'rsatadi. Keyin `infra/domains.sh` sertifikat oladi va manzil ishga tushadi (`Centre.domain`). Isboti yo'qolgan domenni boshqa markaz olishi mumkin.
 - `apps/brand/hosts.py` har so'rovda manzilga qaraydi. Markaz manzilida faqat `/api/`, `/c/`, `/` va ikonkalar ochiq: `/admin`, `/mcp`, `/oauth` yo'q. Notanish nomga 400 qaytadi.
 - O'sha manzilda kirgan sessiya faqat shu markazga tegishli (`within` tokenda), boshqa markazga o'tkazib bo'lmaydi.
 - Reklama, vakansiya va sayt havolalari `centre.public_url` dan olinadi. Bot, sertifikat, webhook, MCP va onlayn to'lov havolalari doim `PUBLIC_URL` da.

@@ -1,6 +1,6 @@
 # Serverga o'rnatish
 
-Bitta server: nginx → FastAPI (127.0.0.1:8010), Celery, PostgreSQL 16, Redis. Hamma fayllar `deploy/` da.
+Bitta server: nginx → FastAPI (127.0.0.1:8010), Celery, PostgreSQL 16, Redis. Hamma fayllar `infra/` da.
 
 | Fayl | Vazifasi |
 | --- | --- |
@@ -27,7 +27,7 @@ sudo useradd --system --create-home --home-dir /srv/tizm --shell /bin/bash tizm
 sudo mkdir -p /srv/tizm/www /var/www/certbot
 sudo chown -R tizm: /srv/tizm && sudo chmod 755 /srv/tizm
 sudo -u tizm git clone <repo> /srv/tizm/app
-sudo -u tizm python3.12 -m venv /srv/tizm/app/venv
+sudo -u tizm python3.12 -m venv /srv/tizm/app/backend/venv
 ```
 
 `release.sh` xizmatlarni qayta ishga tushira olishi uchun (`sudo visudo -f /etc/sudoers.d/tizm`):
@@ -66,12 +66,12 @@ sudo systemctl stop nginx
 sudo certbot certonly --standalone -d tizm.qtest.uz
 sudo certbot reconfigure --cert-name tizm.qtest.uz --webroot -w /var/www/certbot \
   --deploy-hook "systemctl reload nginx"      # keyingi yangilanishlar nginx to'xtamasdan
-sudo ln -s /srv/tizm/app/deploy/nginx.conf /etc/nginx/sites-enabled/tizm.qtest.uz
-sudo cp /srv/tizm/app/deploy/systemd/* /etc/systemd/system/
+sudo ln -s /srv/tizm/app/infra/nginx.conf /etc/nginx/sites-enabled/tizm.qtest.uz
+sudo cp /srv/tizm/app/infra/systemd/* /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable tizm-api tizm-worker
 sudo systemctl enable --now tizm-backup.timer
-sudo -u tizm /srv/tizm/app/deploy/release.sh
+sudo -u tizm /srv/tizm/app/infra/release.sh
 sudo nginx -t && sudo systemctl start nginx
 ```
 
@@ -86,7 +86,7 @@ sudo nginx -t && sudo systemctl start nginx
 
 1. @BotFather'da `/newbot` bilan bot oching. Tokenni va bot nomini `.env` ga yozing:
    `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_NAME` (`@` belgisisiz). Token parol bilan teng.
-2. `cd /srv/tizm/app && sudo -u tizm venv/bin/python -m scripts.telegram` botni saytga ulaydi.
+2. `cd /srv/tizm/app/backend && sudo -u tizm venv/bin/python -m scripts.telegram` botni saytga ulaydi.
    Token, `PUBLIC_URL` yoki `SECRET_KEY` almashsa, yana bir marta ishga tushiring.
 3. `sudo systemctl restart tizm-api tizm-worker`.
 4. SMS kerak bo'lsa: `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_SENDER`. Xabar matnlarini Eskiz
@@ -137,13 +137,13 @@ Markaz Sozlamalarda o'z domenini yozadi va DNS yozuvlarini kiritadi. Yozuvlar jo
 
 ```bash
 sudo certbot register --agree-tos -m <texnik aloqa pochtasi>   # 5-qadamda kiritilgan bo'lsa, shart emas
-sudo install -D -m 755 /srv/tizm/app/deploy/domains.sh /usr/local/lib/tizm/domains.sh
-sudo install -D -m 644 /srv/tizm/app/deploy/own-domain.conf /usr/local/lib/tizm/own-domain.conf
+sudo install -D -m 755 /srv/tizm/app/infra/domains.sh /usr/local/lib/tizm/domains.sh
+sudo install -D -m 644 /srv/tizm/app/infra/own-domain.conf /usr/local/lib/tizm/own-domain.conf
 sudo systemctl enable --now tizm-domains.timer
 ```
 
 - Skript root bo'lib ishlaydi, shuning uchun nusxasi `tizm` foydalanuvchisi o'zgartira olmaydigan joyda turadi. Bu ikki fayl yangi versiyada o'zgarsa, `release.sh` aytadi: `install` qatorlarini qayta bajaring.
-- Tekshirish: `sudo systemctl start tizm-domains`, keyin `journalctl -u tizm-domains`. Holatlar: `cd /srv/tizm/app && sudo -u tizm venv/bin/python -m scripts.domains list`.
+- Tekshirish: `sudo systemctl start tizm-domains`, keyin `journalctl -u tizm-domains`. Holatlar: `cd /srv/tizm/app/backend && sudo -u tizm venv/bin/python -m scripts.domains list`.
 - Let's Encrypt rad etsa, 6 soatdan keyin yana uriniladi. Markaz buni sozlamada ko'radi.
 - Server manzili (IP) almashsa, o'z domeni bor markazlar `A` yozuvini o'zi o'zgartirishi kerak. Oldindan xabar bering.
 - `www` o'zi qo'shilmaydi: markaz bitta nomni tanlaydi, qolganini domen kabinetida shunga yo'naltiradi.
@@ -152,7 +152,7 @@ sudo systemctl enable --now tizm-domains.timer
 ## Yangi versiya
 
 ```bash
-sudo -u tizm /srv/tizm/app/deploy/release.sh
+sudo -u tizm /srv/tizm/app/infra/release.sh
 ```
 
 Skript API javob berganini tekshiradi, shundan keyin sahifani almashtiradi. Ochiq turgan eski

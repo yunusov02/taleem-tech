@@ -11,7 +11,7 @@ import { PeriodFilter, usePeriod } from './period';
 
 type Kind = Schema['ListKind'];
 
-/** The same permissions as on the server: apps/analytics/lists.py. */
+/** The same permissions as on the server: backend/apps/analytics/lists.py. */
 const LISTS: { kind: Kind; needs: Needs; isOfPeriod?: boolean }[] = [
   { kind: 'students', needs: 'students.manage' },
   { kind: 'debtors', needs: 'payments.read' },

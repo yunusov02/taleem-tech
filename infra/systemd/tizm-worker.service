@@ -6,10 +6,10 @@ OnFailure=tizm-alert@%n.service
 
 [Service]
 User=tizm
-WorkingDirectory=/srv/tizm/app
+WorkingDirectory=/srv/tizm/app/backend
 StateDirectory=tizm
 # With `--beat` there must be exactly one of these.
-ExecStart=/srv/tizm/app/venv/bin/celery -A apps.worker worker --beat --schedule /var/lib/tizm/beat --concurrency 2 --loglevel info
+ExecStart=/srv/tizm/app/backend/venv/bin/celery -A apps.worker worker --beat --schedule /var/lib/tizm/beat --concurrency 2 --loglevel info
 Restart=always
 RestartSec=5
 TimeoutStopSec=60

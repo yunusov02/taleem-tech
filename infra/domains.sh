@@ -12,7 +12,7 @@ new=$(mktemp)
 trap 'rm -f "$new"' EXIT
 
 # Nothing that comes from the database runs as root: only these lines are read from it.
-tizm() { (cd "$app" && sudo -u tizm venv/bin/python -m scripts.domains "$@"); }
+tizm() { (cd "$app/backend" && sudo -u tizm venv/bin/python -m scripts.domains "$@"); }
 
 # Our own files are right before and after it, so one wrong name cannot stop the others.
 put() { # name, up to which line of the template

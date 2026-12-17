@@ -9,6 +9,6 @@ User=tizm
 EnvironmentFile=/srv/tizm/app/.env
 StateDirectory=tizm/backups
 StateDirectoryMode=0700
-ExecStart=/srv/tizm/app/deploy/backup.sh /var/lib/tizm/backups
+ExecStart=/srv/tizm/app/infra/backup.sh /var/lib/tizm/backups
 NoNewPrivileges=true
 PrivateTmp=true

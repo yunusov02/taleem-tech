@@ -5,4 +5,4 @@ Description=Tell the team that %i has failed
 Type=oneshot
 User=tizm
 EnvironmentFile=/srv/tizm/app/.env
-ExecStart=/srv/tizm/app/deploy/alert.sh %i
+ExecStart=/srv/tizm/app/infra/alert.sh %i

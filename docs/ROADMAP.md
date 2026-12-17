@@ -8,11 +8,11 @@ Auditdagi faktlar alohida Docker muhitida, repo nusxasi va fake data ustida **is
 
 ## Holat (2026-12-17)
 
-**0-, 1-, 2-, 3- va 4-bosqich kodi tayyor.** Keyingi qadam: serverga qo'yish ([deploy.md](deploy.md)), haqiqiy bot va SMS bilan sinash, pilot.
+**Hamma bosqichlarning (0–7) kodi yozilgan, faqat qtest integratsiyasi ochiq** (kodi kerak, Q2). Keyingi qadam: serverga qo'yish ([deploy.md](deploy.md)), tashqi xizmatlarni haqiqiy akkauntlar bilan sinash, pilot.
 
-- Har bosqich oldingisining ustida: `feat/stage-0-hardening`, `feat/stage-1-erd-ledger`, `feat/stage-2-api-v1`, `feat/stage-3-frontend`, `feat/stage-4-bot-import`.
-- Testlar: backend 429, interfeys 20 ta unit va 9 ta brauzer ssenariysi (kompyuter va telefon o'lchamida).
-- Administrator lid → o'quvchi → guruh → davomat → to'lov yo'lini brauzerda oxirigacha bosib o'tadi.
+- Har bosqich oldingisining ustida, oxirgisi `feat/stage-7-assistant`. Hech biri hali `main` ga qo'shilmagan.
+- Testlar: backend 973, interfeys 54 ta unit va 29 ta brauzer ssenariysi, har biri kompyuter va telefon o'lchamida.
+- **Haqiqiy xizmat bilan hali sinalmagan:** Telegram bot, Eskiz SMS, Click, Payme, Uzum, OnlinePBX, Claude kaliti, Let's Encrypt, push xabarlar. Ular o'rnida testlarda soxta javoblar turadi.
 - Serverga hali qo'yilmagan: DNS yozuvi va server kirish huquqi kerak.
 
 Quyidagi 1-, 3- va 4-bo'limlar tuzatishdan **oldingi** kodni (`main`) tasvirlaydi.
@@ -357,7 +357,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - [x] Ekranlar: dashboard, lidlar (kanban, ro'yxat, kartochka, vazifalar), o'quvchilar (ro'yxat, filtr, profil), kurslar, guruhlar, jadval (kun, hafta, oy), davomat, to'lovlar, qarzdorlar, xodimlar, filial va xonalar, sozlamalar.
 - [x] Telefonda ishlaydi: davomat va to'lov qabul qilish birinchi navbatda.
 - [x] Landing: o'zbekcha, qtest uslubida, ariza formasi → CRM'ga lid. Matn va tuzilish: [landing.md](landing.md).
-- [ ] Deploy: DNS, HTTPS, nginx, kunlik backup, xatolar monitoringi. **Fayllar tayyor va sinalgan** (`deploy/`, [deploy.md](deploy.md)), serverga qo'yish qoldi.
+- [ ] Deploy: DNS, HTTPS, nginx, kunlik backup, xatolar monitoringi. **Fayllar tayyor va sinalgan** (`infra/`, [deploy.md](deploy.md)), serverga qo'yish qoldi.
 
 **Tayyor mezoni:** administrator lid → o'quvchi → guruh → davomat → to'lov yo'lini yangi interfeysda to'liq bajaradi. **Bajarildi:** `frontend/e2e/office.spec.ts`, kompyuter va telefon o'lchamida.
 
@@ -416,7 +416,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - [x] Coin tizimi va mini do'kon. Sozlamada yoqiladi. Coin darsga o'z vaqtida kelgani uchun o'zi yoziladi (davomat tuzatilsa, coin ham tuzatiladi), yaxshi natija uchun qo'lda beriladi: o'qituvchi faqat o'z guruhiga beradi, ayirishni faqat o'quvchilarni boshqaradigan xodim qiladi. Balans pul kabi qatorlar yig'indisi, bazada qator o'zgarmaydi. Do'konda sovg'a, rasmi, narxi va soni bor; buyurtmani ofis yoki Mini App'dan ota-ona beradi, coin shu zahoti yechiladi, bekor bo'lsa qaytadi. Guruhda shu oyning reytingi: coin sarflagan orqaga tushmaydi. Pulga aloqasi yo'q.
 - [x] Direktor ekranlari (Mini App) va ota-ona onlayn to'lovi. «Umumiy» sahifasi telefonda bir ekranda: oy tushumi o'tgan oyning shu kuni bilan (grafik), bugungi tushum, qarz, davomat, o'quvchilar, filiallar solishtiruvi va e'tibor kerak bo'lgan ishlar: belgilanmagan darslar, kechikkan vazifalar, hech kim qo'ng'iroq rejalashtirmagan lidlar, ketma-ket 3 darsga kelmagan o'quvchilar, yarmi ham to'lmagan guruhlar. `finance.read` huquqi borlar uchun, Mini App ularda shu sahifadan boshlanadi.
 
-### Bosqich 6 — O'quv jarayoni, HR, tahlil
+### Bosqich 6 — O'quv jarayoni, HR, tahlil (kod tayyor, qtest qoldi)
 
 - [x] Mock imtihonlar. Guruhda imtihon ochiladi, natijani o'qituvchi yoki ofis kiritadi, ball o'zi hisoblanadi: IELTS (to'rt bo'lim o'rtachasi, yarim ballgacha yaxlitlanadi), CEFR (75 ball, B1 38 dan, B2 51 dan, C1 65 dan), DTM (to'g'ri javoblar: 1,1, 3,1 va 2,1 balldan, jami 189) va markazning o'z testi (eng yuqori ballni o'zi belgilaydi).
 - [ ] qtest integratsiyasi: guruh va natijalar sinxroni. qtest kodi kerak (Q2), busiz boshlab bo'lmaydi.
@@ -428,7 +428,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - [x] Sayt konstruktori. Har markazning `tizm.qtest.uz/c/<nomi>` manzilida ochiq sahifasi bo'ladi. «Sayt» bo'limida marketing yoki direktor sarlavha, surat, rang va bo'limlarni tanlaydi: kurslar, biz haqimizda, raqamlar, o'qituvchilar, natijalar, fikrlar, suratlar, savollar, manzillar, ariza. Yonida sahifa telefonda va kompyuterda qanday ko'rinishi darrov chiqadi. Kurslar, narxlar, filiallar va telefon Tizmdan o'zi olinadi. Ariza lidlarga tushadi, reklama havolasi bilan kelgan bo'lsa, o'sha reklamaga yoziladi. O'z domeni 7-bosqichda.
 - [x] IP-telefoniya (OnlinePBX). Markaz raqamiga qo'ng'iroq bo'lsa, xodim ekranida kim ekani chiqadi: ota-ona, farzandi, guruhi, balansi yoki lid va bosqichi. Notanish raqam lid bo'ladi. Javob berilmagan qo'ng'iroq «Qayta qo'ng'iroq kerak» ro'yxatida turadi, xodimlarga xabar boradi, gaplashilgach o'zi yopiladi. Raqam ustiga bosilsa, xodimning telefoni jiringlab, o'sha raqamni teradi. Suhbat yozuvi va izoh qo'ng'iroq kartochkasida, o'quvchi va lid sahifasida tarix bor. Soxta OnlinePBX bilan tekshirilgan, haqiqiy shartnoma bilan hali sinalmagan.
 
-### Bosqich 7 — Farqlovchi funksiyalar
+### Bosqich 7 — Farqlovchi funksiyalar (kod tayyor)
 
 - [x] MCP server: OAuth, faqat o'qish, foydalanuvchi roli doirasida, har so'rov jurnalda. Ichki AI chat shu vositalardan foydalanadi. Chat haqiqiy Claude kaliti bilan hali sinalmagan.
 - [x] Churn modeli va markazlar benchmarki. Har hafta qoidalar o'tgan oylarga qo'yib ko'riladi: o'sha kuni ro'yxatda kim bo'lardi va bir oy ichida kim ketdi. Natija «Tahlil» sahifasida yoziladi. Kamida 40 ta ketgan o'quvchi yig'ilsa, markazning o'z modeli o'rganadi va u ko'rmagan oylarda qoidalardan kamida 15% ko'p ketganni topsagina ishlatiladi. Benchmark ixtiyoriy: qatnashgan markaz davomat, to'lov, ketish, guruh to'lishi, lid konversiyasi va bitta o'quvchidan tushumni boshqalarniki bilan solishtiradi, kamida 5 markaz bo'lgandagina. Haqiqiy markazlar ma'lumotida hali sinalmagan.
@@ -441,11 +441,11 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 
 Foydalanuvchi qarori (2026-12-17): hamma bosqichlar tugagach, repozitoriy ildizida faqat shular qoladi.
 
-- [ ] `backend/`: `apps`, `migrations`, `tests`, `scripts`, `fake_data`, `main.py`, `alembic.ini`, `pytest.ini`, `requirements*.txt`.
-- [ ] `frontend/`: hozirgidek.
-- [ ] `docs/`: hozirgidek.
-- [ ] `infra/`: hozirgi `deploy/` (Docker, nginx, zaxira nusxa).
-- [ ] `README.md`, `LICENSE`, `Makefile`, `.env.example`, `.github` ildizda qoladi. CI, Docker, Makefile va hujjatlardagi yo'llar yangilanadi, fayllar `git mv` bilan ko'chiriladi, to'liq testlar qayta o'tkaziladi.
+- [x] `backend/`: `apps`, `migrations`, `tests`, `scripts`, `fake_data`, `main.py`, `alembic.ini`, `pytest.ini`, `requirements*.txt`.
+- [x] `frontend/`: hozirgidek.
+- [x] `docs/`: hozirgidek.
+- [x] `infra/`: avvalgi `deploy/` (nginx, systemd, zaxira nusxa).
+- [x] `README.md`, `LICENSE`, `Makefile`, `.env.example`, `.github` ildizda qoladi. CI, Docker, Makefile va hujjatlardagi yo'llar yangilanadi, fayllar `git mv` bilan ko'chiriladi, to'liq testlar qayta o'tkaziladi.
 
 ## 6. Spetsifikatsiyadan farqlar
 

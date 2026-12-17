@@ -1,15 +1,14 @@
-VENV_DIR = venv
-PYTHON = $(VENV_DIR)/bin/python
-UVICORN = $(VENV_DIR)/bin/uvicorn
+# From the folder `backend`, where all of them run.
+PYTHON = cd backend && venv/bin/python
 
 
 run:
-	$(UVICORN) main:app --reload --host localhost --port 8000
+	$(PYTHON) -m uvicorn main:app --reload --host localhost --port 8000
 
 
 # Creates the coming lessons every night.
 worker:
-	$(VENV_DIR)/bin/celery -A apps.worker worker --beat --schedule /tmp/tizm-beat --loglevel info
+	$(PYTHON) -m celery -A apps.worker worker --beat --schedule /tmp/tizm-beat --loglevel info
 
 
 # The interface: http://localhost:5173, the API must be running.
@@ -19,7 +18,7 @@ web:
 
 # The TypeScript client of the API. Run it after every change of the API.
 client:
-	$(PYTHON) -m scripts.openapi frontend/openapi.json
+	$(PYTHON) -m scripts.openapi ../frontend/openapi.json
 	cd frontend && npm run client
 
 
@@ -37,7 +36,7 @@ demo:
 
 
 shell:
-	python3 -i main.py
+	$(PYTHON) -i main.py
 
 
 test:

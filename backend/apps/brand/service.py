@@ -189,7 +189,7 @@ async def check_all() -> None:
             logger.exception("The own address %s was not checked", domain_id)
 
 
-# --- for deploy/domains.sh, which works as root ----------------------------
+# --- for infra/domains.sh, which works as root ----------------------------
 
 
 async def list_for_server() -> list[tuple[str, str]]:

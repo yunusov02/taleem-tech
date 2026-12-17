@@ -39,7 +39,7 @@
 }
 
 /* The colour that a centre has chosen for itself: the same as COLOURS in
-   apps/site/page.py, and THEMES in api/brand.ts. The other shades follow from it. */
+   backend/apps/site/page.py, and THEMES in api/brand.ts. The other shades follow from it. */
 :root[data-colour='green'] {
   --blue: #1c7a4a;
 }

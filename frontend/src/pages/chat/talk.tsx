@@ -39,7 +39,7 @@ type Message = Schema['ChatMessageRead'];
 
 const EVERY = 3000;
 const ONE_BREATH = 5 * 60_000; // messages of one person in a row are one thought
-const MAY_CHANGE = 60 * 60_000; // apps/chat/service.py
+const MAY_CHANGE = 60 * 60_000; // backend/apps/chat/service.py
 const LARGEST = { width: 1600, height: 1600 };
 
 /** One open conversation. It is asked for again and again while somebody looks at it. */
