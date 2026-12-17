@@ -39,11 +39,12 @@ async function telephone(request: APIRequestContext, extension: string) {
   };
 }
 
-// The projects run side by side: each of them has a telephone of its own.
+// The projects run side by side: each of them has a telephone of its own, and not the
+// one of demo-admin, who is busy in office.spec.ts.
 const desk = () =>
   test.info().project.name === 'phone'
     ? { user: 'demo-menejer', extension: '102' }
-    : { user: 'demo-admin', extension: '101' };
+    : { user: 'demo-marketing', extension: '103' };
 
 // One after another: on a phone the card of a call lies over the list.
 test.describe.configure({ mode: 'serial' });
@@ -74,11 +75,17 @@ test('a stranger calls, is written down and becomes a lead', async ({ page, requ
 
   await call.tell('call_answered');
   await expect(card.getByText('Gaplashyapsiz')).toBeVisible();
+  await card.getByRole('button', { name: "Yig'ish" }).click();
+  await expect(card.getByLabel('Izoh')).toBeHidden();
+  await card.getByRole('button', { name: 'Ochish' }).click();
   await card.getByLabel('Izoh').fill("Ertalabki guruhni so'radi");
   await call.tell('call_end', { dialog_duration: '95', call_duration: '101' });
   await expect(card.getByText('Suhbat tugadi, 1:35')).toBeVisible();
   await expect(card.getByLabel('Izoh')).toHaveValue("Ertalabki guruhni so'radi");
   await card.getByRole('button', { name: 'Saqlash' }).click();
+  await expect(card).toBeHidden();
+  await page.reload();
+  await expect(page.locator('.live-calls')).toBeAttached();
   await expect(card).toBeHidden();
 
   await page.goto(`/calls?q=${call.digits}`);

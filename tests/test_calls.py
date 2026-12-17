@@ -221,6 +221,11 @@ async def test_parent_calls_and_somebody_answers(office, session):
     # We know this person: no second card.
     assert [lead.source for lead in await leads_of(session, MOTHER)] == []
 
+    # The card stays until something is written down.
+    [live] = await office.call("GET", "/calls/live")
+    await office.call("PATCH", f"/calls/{live['id']}", {"note": "Ertaga keladi"})
+    assert await office.call("GET", "/calls/live") == []
+
 
 async def test_stranger_becomes_a_lead_once(office, session):
     for call in ("c1", "c2"):

@@ -2420,4 +2420,6 @@ export const ru: Messages = {
   'log.field.hook_key': 'Ключ вебхука',
   'log.field.makes_leads': 'Незнакомый номер становится лидом',
   'log.field.extension': 'Внутренний номер',
+  'live.fold': 'Свернуть',
+  'live.unfold': 'Развернуть',
 };

@@ -270,7 +270,9 @@ async def get_live(tenant: Tenant) -> list[PhoneCall]:
         (PhoneCall.state == CallState.RINGING)
         & (PhoneCall.started_at > now - RINGS_FOR),
         PhoneCall.state == CallState.TALKING,
-        (PhoneCall.state == CallState.DONE) & (PhoneCall.ended_at > now - STAYS_FOR),
+        (PhoneCall.state == CallState.DONE)
+        & (PhoneCall.ended_at > now - STAYS_FOR)
+        & PhoneCall.note.is_(None),  # written down: there is nothing left to do
     )
     # While it rings nobody has it yet. Without a list of telephones: everybody's.
     for_me = or_(

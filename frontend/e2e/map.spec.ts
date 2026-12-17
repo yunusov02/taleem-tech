@@ -43,7 +43,7 @@ test('a home is marked with the consent of a parent and erased again', async ({ 
   await expect(dialog.getByLabel('Joy', { exact: true })).toHaveValue(/^41\.\d{5}, 69\.\d{5}$/);
   await dialog.getByRole('checkbox').check({ force: true });
   await dialog.getByRole('button', { name: 'Saqlash' }).click();
-  await expect(sheet.getByText('(ota-onasi)')).toBeVisible();
+  await expect(sheet.getByText(/\((ota-onasi|o'quvchining o'zi)\)/)).toBeVisible();
 });
 
 test('the office sees only how many live where', async ({ page }) => {

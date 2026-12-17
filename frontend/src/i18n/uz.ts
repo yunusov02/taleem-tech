@@ -2419,4 +2419,6 @@ export const uz = {
   'log.field.hook_key': 'Webhook kaliti',
   'log.field.makes_leads': "Notanish raqam lid bo'ladi",
   'log.field.extension': 'Ichki raqam',
+  'live.fold': "Yig'ish",
+  'live.unfold': 'Ochish',
 };
