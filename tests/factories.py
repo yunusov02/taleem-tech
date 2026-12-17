@@ -8,6 +8,12 @@ from sqlmodel import select
 
 from apps import clock
 from apps.analytics.models import StudentContact
+from apps.assistant.models import (
+    AssistantCall,
+    AssistantChat,
+    AssistantConnection,
+    AssistantTurn,
+)
 from apps.auth.models import Membership, MembershipRole, Role
 from apps.auth.security import hash_password
 from apps.branch.models import Branch
@@ -405,6 +411,28 @@ async def build_centre(name: str, number: int) -> World:
             )
         )
         await add(KpiGoal(metric="attendance", value=Decimal(85)))
+        chat = await add(
+            AssistantChat(membership_id=staff[RoleCode.CEO].id, title="Qarzlar")
+        )
+        await add(AssistantTurn(chat_id=chat.id, question="Kim qarzdor?", answer="Ali"))
+        connection = await add(
+            AssistantConnection(
+                membership_id=staff[RoleCode.MANAGER].id,
+                client_id="https://program.example/about.json",
+                name="Claude",
+                site="program.example",
+                refresh_hash="0" * 64,
+            )
+        )
+        await add(
+            AssistantCall(
+                membership_id=staff[RoleCode.MANAGER].id,
+                connection_id=connection.id,
+                source="mcp",
+                tool="today",
+                milliseconds=5,
+            )
+        )
         custom_field = await add(
             CustomField(entity="student", key="school", label="Maktab", type="text")
         )
@@ -457,5 +485,7 @@ async def build_centre(name: str, number: int) -> World:
         "document_id": str(document.id),
         "leave_id": str(leave.id),
         "observation_id": str(observation.id),
+        "connection_id": str(connection.id),
+        "chat_id": str(chat.id),
     }
     return w

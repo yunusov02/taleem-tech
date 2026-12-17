@@ -39,7 +39,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || origin !== self.location.origin) return;
   if (pathname.startsWith('/assets/')) event.respondWith(savedFile(request));
   else if (pathname.startsWith('/api/v1/logos/')) event.respondWith(savedFile(request, true));
-  else if (request.mode === 'navigate' && !/^\/(api|admin|c)(\/|$)/.test(pathname))
+  else if (request.mode === 'navigate' && !/^\/(api|admin|c|mcp|oauth|\.well-known)(\/|$)/.test(pathname))
     event.respondWith(page(event));
 });
 

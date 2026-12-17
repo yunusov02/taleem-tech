@@ -21586,6 +21586,586 @@
     }
    }
   },
+  "/assistant": {
+   "get": {
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "Get State",
+    "operationId": "get_state_api_v1_assistant_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssistantState"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/assistant/questions": {
+   "post": {
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "Ask Question",
+    "description": "Events: `chat` (its id), `tool` (what is being read), `text` (the next words of\nthe answer), `error` (a code). The end of the stream is the end of the answer.",
+    "operationId": "ask_question_api_v1_assistant_questions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Question"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "text/event-stream": {}
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/assistant/chats": {
+   "get": {
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "List Chats",
+    "description": "One's own, the last ones first.",
+    "operationId": "list_chats_api_v1_assistant_chats_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ChatRead"
+         },
+         "type": "array",
+         "title": "Response List Chats Api V1 Assistant Chats Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/assistant/chats/{chat_id}": {
+   "get": {
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "Get Chat",
+    "operationId": "get_chat_api_v1_assistant_chats__chat_id__get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "chat_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Chat Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatDetail"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "Delete Chat",
+    "operationId": "delete_chat_api_v1_assistant_chats__chat_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "chat_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Chat Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/assistant/connections/check": {
+   "post": {
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "Check Program",
+    "description": "Who is asking to be connected. The person sees it before they answer.",
+    "operationId": "check_program_api_v1_assistant_connections_check_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConnectInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Program"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/assistant/connections": {
+   "get": {
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "List Connections",
+    "description": "One's own. Whoever answers for the settings sees those of everybody.",
+    "operationId": "list_connections_api_v1_assistant_connections_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ConnectionRead"
+         },
+         "type": "array",
+         "title": "Response List Connections Api V1 Assistant Connections Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "Connect Program",
+    "description": "Where to send the person: with a code for the program, or with a refusal.",
+    "operationId": "connect_program_api_v1_assistant_connections_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConnectAnswer"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WayBack"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/assistant/connections/{connection_id}": {
+   "delete": {
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "End Connection",
+    "description": "The program is turned away from its next question on.",
+    "operationId": "end_connection_api_v1_assistant_connections__connection_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "connection_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Connection Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/assistant/calls": {
+   "get": {
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "List Calls",
+    "description": "What the AI has read, for whom, and with which words it has asked.",
+    "operationId": "list_calls_api_v1_assistant_calls_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "staff_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Staff Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_AssistantCallRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/messages": {
    "get": {
     "tags": [
@@ -22324,6 +22904,114 @@
     ],
     "title": "ApplicationInput",
     "description": "From the landing page."
+   },
+   "AssistantCallRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "member": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "source": {
+      "$ref": "#/components/schemas/AssistantSource"
+     },
+     "connection": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "tool": {
+      "type": "string",
+      "title": "Tool"
+     },
+     "arguments": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Arguments"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "milliseconds": {
+      "type": "integer",
+      "title": "Milliseconds"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "created_at",
+     "member",
+     "source",
+     "connection",
+     "tool",
+     "arguments",
+     "error",
+     "milliseconds"
+    ],
+    "title": "AssistantCallRead"
+   },
+   "AssistantSource": {
+    "type": "string",
+    "enum": [
+     "chat",
+     "mcp"
+    ],
+    "title": "AssistantSource"
+   },
+   "AssistantState": {
+    "properties": {
+     "is_on": {
+      "type": "boolean",
+      "title": "Is On"
+     },
+     "has_chat": {
+      "type": "boolean",
+      "title": "Has Chat"
+     },
+     "address": {
+      "type": "string",
+      "title": "Address"
+     },
+     "asked": {
+      "type": "integer",
+      "title": "Asked"
+     },
+     "limit": {
+      "type": "integer",
+      "title": "Limit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "is_on",
+     "has_chat",
+     "address",
+     "asked",
+     "limit"
+    ],
+    "title": "AssistantState"
    },
    "AttendanceInput": {
     "properties": {
@@ -24438,6 +25126,64 @@
     ],
     "title": "CertificateRead"
    },
+   "ChatDetail": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "asked_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Asked At"
+     },
+     "turns": {
+      "items": {
+       "$ref": "#/components/schemas/TurnRead"
+      },
+      "type": "array",
+      "title": "Turns"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "asked_at",
+     "turns"
+    ],
+    "title": "ChatDetail"
+   },
+   "ChatRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "asked_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Asked At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "asked_at"
+    ],
+    "title": "ChatRead"
+   },
    "CloseInput": {
     "properties": {
      "status": {
@@ -24705,6 +25451,185 @@
     ],
     "title": "Comparison",
     "description": "Their list of payments next to ours."
+   },
+   "ConnectAnswer": {
+    "properties": {
+     "client_id": {
+      "type": "string",
+      "maxLength": 3000,
+      "title": "Client Id"
+     },
+     "redirect_uri": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Redirect Uri"
+     },
+     "code_challenge": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "title": "Code Challenge"
+     },
+     "code_challenge_method": {
+      "type": "string",
+      "const": "S256",
+      "title": "Code Challenge Method"
+     },
+     "response_type": {
+      "type": "string",
+      "const": "code",
+      "title": "Response Type"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
+     },
+     "resource": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resource"
+     },
+     "is_allowed": {
+      "type": "boolean",
+      "title": "Is Allowed"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "client_id",
+     "redirect_uri",
+     "code_challenge",
+     "code_challenge_method",
+     "response_type",
+     "is_allowed"
+    ],
+    "title": "ConnectAnswer"
+   },
+   "ConnectInput": {
+    "properties": {
+     "client_id": {
+      "type": "string",
+      "maxLength": 3000,
+      "title": "Client Id"
+     },
+     "redirect_uri": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Redirect Uri"
+     },
+     "code_challenge": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "title": "Code Challenge"
+     },
+     "code_challenge_method": {
+      "type": "string",
+      "const": "S256",
+      "title": "Code Challenge Method"
+     },
+     "response_type": {
+      "type": "string",
+      "const": "code",
+      "title": "Response Type"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
+     },
+     "resource": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resource"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "client_id",
+     "redirect_uri",
+     "code_challenge",
+     "code_challenge_method",
+     "response_type"
+    ],
+    "title": "ConnectInput",
+    "description": "What a program has put into the address of the page (OAuth 2.1)."
+   },
+   "ConnectionRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "site": {
+      "type": "string",
+      "title": "Site"
+     },
+     "member": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "used_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Used At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "site",
+     "member",
+     "created_at",
+     "used_at"
+    ],
+    "title": "ConnectionRead"
    },
    "ContactInput": {
     "properties": {
@@ -25290,6 +26215,10 @@
      "has_phone_line": {
       "type": "boolean",
       "title": "Has Phone Line"
+     },
+     "uses_assistant": {
+      "type": "boolean",
+      "title": "Uses Assistant"
      }
     },
     "type": "object",
@@ -25298,7 +26227,8 @@
      "name",
      "logo_url",
      "uses_coins",
-     "has_phone_line"
+     "has_phone_line",
+     "uses_assistant"
     ],
     "title": "CurrentCentre"
    },
@@ -26822,6 +27752,13 @@
      "phone_line_silent",
      "no_extension",
      "no_recording",
+     "assistant_off",
+     "chat_off",
+     "chat_busy",
+     "chat_failed",
+     "questions_over",
+     "program_unknown",
+     "program_wrong",
      "prize_is_over",
      "order_closed",
      "referral_self",
@@ -33174,6 +34111,27 @@
     ],
     "title": "OverviewLessons"
    },
+   "Page_AssistantCallRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AssistantCallRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[AssistantCallRead]"
+   },
    "Page_AuditRead_": {
     "properties": {
      "items": {
@@ -34438,7 +35396,8 @@
      "leads.manage",
      "site.manage",
      "calls.read",
-     "calls.listen"
+     "calls.listen",
+     "assistant.use"
     ],
     "title": "Permission"
    },
@@ -34842,6 +35801,34 @@
      "plan"
     ],
     "title": "ProfitRow"
+   },
+   "Program": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "site": {
+      "type": "string",
+      "title": "Site"
+     },
+     "is_proven": {
+      "type": "boolean",
+      "title": "Is Proven"
+     },
+     "sends_to": {
+      "type": "string",
+      "title": "Sends To"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "site",
+     "is_proven",
+     "sends_to"
+    ],
+    "title": "Program"
    },
    "Progress": {
     "properties": {
@@ -35392,6 +36379,34 @@
      "key"
     ],
     "title": "PushKey"
+   },
+   "Question": {
+    "properties": {
+     "question": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 2,
+      "title": "Question"
+     },
+     "chat_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chat Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "question"
+    ],
+    "title": "Question"
    },
    "RatingRow": {
     "properties": {
@@ -36478,6 +37493,10 @@
       "type": "boolean",
       "title": "Asks Home"
      },
+     "uses_assistant": {
+      "type": "boolean",
+      "title": "Uses Assistant"
+     },
      "require_cash_shift": {
       "type": "boolean",
       "title": "Require Cash Shift"
@@ -36495,6 +37514,7 @@
      "referral_welcome",
      "coins_per_lesson",
      "asks_home",
+     "uses_assistant",
      "require_cash_shift"
     ],
     "title": "SettingsRead"
@@ -36623,6 +37643,17 @@
        }
       ],
       "title": "Asks Home"
+     },
+     "uses_assistant": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Uses Assistant"
      },
      "require_cash_shift": {
       "anyOf": [
@@ -39015,6 +40046,68 @@
     ],
     "title": "TrialInput"
    },
+   "TurnRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "answer": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answer"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "is_coming": {
+      "type": "boolean",
+      "title": "Is Coming"
+     },
+     "tools": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Tools"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "created_at",
+     "question",
+     "answer",
+     "error",
+     "is_coming",
+     "tools"
+    ],
+    "title": "TurnRead"
+   },
    "Usual": {
     "properties": {
      "months": {
@@ -39579,6 +40672,19 @@
     "additionalProperties": false,
     "type": "object",
     "title": "WaitlistUpdate"
+   },
+   "WayBack": {
+    "properties": {
+     "address": {
+      "type": "string",
+      "title": "Address"
+     }
+    },
+    "type": "object",
+    "required": [
+     "address"
+    ],
+    "title": "WayBack"
    },
    "WeakGroup": {
     "properties": {

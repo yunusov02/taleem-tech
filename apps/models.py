@@ -1,6 +1,12 @@
 """Imports every model, so that SQLModel.metadata describes the whole database."""
 
 from apps.analytics.models import StudentContact  # noqa: F401
+from apps.assistant.models import (  # noqa: F401
+    AssistantCall,
+    AssistantChat,
+    AssistantConnection,
+    AssistantTurn,
+)
 from apps.audit.models import AuditLog  # noqa: F401
 from apps.auth.models import (  # noqa: F401
     Membership,

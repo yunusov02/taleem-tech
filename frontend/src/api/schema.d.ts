@@ -4156,6 +4156,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get State */
+        get: operations["get_state_api_v1_assistant_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Question
+         * @description Events: `chat` (its id), `tool` (what is being read), `text` (the next words of
+         *     the answer), `error` (a code). The end of the stream is the end of the answer.
+         */
+        post: operations["ask_question_api_v1_assistant_questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Chats
+         * @description One's own, the last ones first.
+         */
+        get: operations["list_chats_api_v1_assistant_chats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/chats/{chat_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Chat */
+        get: operations["get_chat_api_v1_assistant_chats__chat_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Chat */
+        delete: operations["delete_chat_api_v1_assistant_chats__chat_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/connections/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Program
+         * @description Who is asking to be connected. The person sees it before they answer.
+         */
+        post: operations["check_program_api_v1_assistant_connections_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Connections
+         * @description One's own. Whoever answers for the settings sees those of everybody.
+         */
+        get: operations["list_connections_api_v1_assistant_connections_get"];
+        put?: never;
+        /**
+         * Connect Program
+         * @description Where to send the person: with a code for the program, or with a refusal.
+         */
+        post: operations["connect_program_api_v1_assistant_connections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/connections/{connection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * End Connection
+         * @description The program is turned away from its next question on.
+         */
+        delete: operations["end_connection_api_v1_assistant_connections__connection_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Calls
+         * @description What the AI has read, for whom, and with which words it has asked.
+         */
+        get: operations["list_calls_api_v1_assistant_calls_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/messages": {
         parameters: {
             query?: never;
@@ -4325,6 +4485,50 @@ export interface components {
             website?: string;
             /** Campaign */
             campaign?: string | null;
+        };
+        /** AssistantCallRead */
+        AssistantCallRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            member: components["schemas"]["Reference"];
+            source: components["schemas"]["AssistantSource"];
+            connection: components["schemas"]["Reference"] | null;
+            /** Tool */
+            tool: string;
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+            /** Error */
+            error: string | null;
+            /** Milliseconds */
+            milliseconds: number;
+        };
+        /**
+         * AssistantSource
+         * @enum {string}
+         */
+        AssistantSource: "chat" | "mcp";
+        /** AssistantState */
+        AssistantState: {
+            /** Is On */
+            is_on: boolean;
+            /** Has Chat */
+            has_chat: boolean;
+            /** Address */
+            address: string;
+            /** Asked */
+            asked: number;
+            /** Limit */
+            limit: number;
         };
         /** AttendanceInput */
         AttendanceInput: {
@@ -4990,6 +5194,38 @@ export interface components {
             /** Link */
             link: string;
         };
+        /** ChatDetail */
+        ChatDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Asked At
+             * Format: date-time
+             */
+            asked_at: string;
+            /** Turns */
+            turns: components["schemas"]["TurnRead"][];
+        };
+        /** ChatRead */
+        ChatRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Asked At
+             * Format: date-time
+             */
+            asked_at: string;
+        };
         /**
          * CloseInput
          * @description `completed`: the course is over. `cancelled`: the group fell apart.
@@ -5095,6 +5331,77 @@ export interface components {
             not_paid_here: components["schemas"]["OnlinePaymentRead"][];
             /** Only There */
             only_there: string[];
+        };
+        /** ConnectAnswer */
+        ConnectAnswer: {
+            /** Client Id */
+            client_id: string;
+            /** Redirect Uri */
+            redirect_uri: string;
+            /** Code Challenge */
+            code_challenge: string;
+            /**
+             * Code Challenge Method
+             * @constant
+             */
+            code_challenge_method: "S256";
+            /**
+             * Response Type
+             * @constant
+             */
+            response_type: "code";
+            /** State */
+            state?: string | null;
+            /** Resource */
+            resource?: string | null;
+            /** Is Allowed */
+            is_allowed: boolean;
+        };
+        /**
+         * ConnectInput
+         * @description What a program has put into the address of the page (OAuth 2.1).
+         */
+        ConnectInput: {
+            /** Client Id */
+            client_id: string;
+            /** Redirect Uri */
+            redirect_uri: string;
+            /** Code Challenge */
+            code_challenge: string;
+            /**
+             * Code Challenge Method
+             * @constant
+             */
+            code_challenge_method: "S256";
+            /**
+             * Response Type
+             * @constant
+             */
+            response_type: "code";
+            /** State */
+            state?: string | null;
+            /** Resource */
+            resource?: string | null;
+        };
+        /** ConnectionRead */
+        ConnectionRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Site */
+            site: string;
+            member: components["schemas"]["Reference"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Used At */
+            used_at: string | null;
         };
         /** ContactInput */
         ContactInput: {
@@ -5287,6 +5594,8 @@ export interface components {
             uses_coins: boolean;
             /** Has Phone Line */
             has_phone_line: boolean;
+            /** Uses Assistant */
+            uses_assistant: boolean;
         };
         /** CurrentUser */
         CurrentUser: {
@@ -5758,7 +6067,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "parent_needed" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "site_address_taken" | "too_many_pictures" | "phone_line_off" | "phone_line_refused" | "phone_line_silent" | "no_extension" | "no_recording" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "parent_needed" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "site_address_taken" | "too_many_pictures" | "phone_line_off" | "phone_line_refused" | "phone_line_silent" | "no_extension" | "no_recording" | "assistant_off" | "chat_off" | "chat_busy" | "chat_failed" | "questions_over" | "program_unknown" | "program_wrong" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /** ExamDetail */
         ExamDetail: {
             /**
@@ -7896,6 +8205,13 @@ export interface components {
             /** Unmarked */
             unmarked: number;
         };
+        /** Page[AssistantCallRead] */
+        Page_AssistantCallRead_: {
+            /** Items */
+            items: components["schemas"]["AssistantCallRead"][];
+            /** Total */
+            total: number;
+        };
         /** Page[AuditRead] */
         Page_AuditRead_: {
             /** Items */
@@ -8317,7 +8633,7 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "settings.manage" | "roles.manage" | "audit.read" | "branches.manage" | "rooms.manage" | "courses.manage" | "staff.read" | "staff.manage" | "accounts.manage" | "students.read" | "students.manage" | "locations.read" | "groups.read" | "groups.manage" | "attendance.mark" | "payments.read" | "payments.create" | "payments.cancel" | "prices.manage" | "finance.read" | "finance.manage" | "payroll.read" | "payroll.manage" | "leads.read" | "leads.manage" | "site.manage" | "calls.read" | "calls.listen";
+        Permission: "settings.manage" | "roles.manage" | "audit.read" | "branches.manage" | "rooms.manage" | "courses.manage" | "staff.read" | "staff.manage" | "accounts.manage" | "students.read" | "students.manage" | "locations.read" | "groups.read" | "groups.manage" | "attendance.mark" | "payments.read" | "payments.create" | "payments.cancel" | "prices.manage" | "finance.read" | "finance.manage" | "payroll.read" | "payroll.manage" | "leads.read" | "leads.manage" | "site.manage" | "calls.read" | "calls.listen" | "assistant.use";
         /** PersonKpi */
         PersonKpi: {
             staff: components["schemas"]["Reference"];
@@ -8469,6 +8785,17 @@ export interface components {
             previous: string;
             /** Plan */
             plan: string | null;
+        };
+        /** Program */
+        Program: {
+            /** Name */
+            name: string;
+            /** Site */
+            site: string;
+            /** Is Proven */
+            is_proven: boolean;
+            /** Sends To */
+            sends_to: string;
         };
         /** Progress */
         Progress: {
@@ -8644,6 +8971,13 @@ export interface components {
         PushKey: {
             /** Key */
             key: string | null;
+        };
+        /** Question */
+        Question: {
+            /** Question */
+            question: string;
+            /** Chat Id */
+            chat_id?: string | null;
         };
         /** RatingRow */
         RatingRow: {
@@ -8987,6 +9321,8 @@ export interface components {
             coins_per_lesson: number | null;
             /** Asks Home */
             asks_home: boolean;
+            /** Uses Assistant */
+            uses_assistant: boolean;
             /** Require Cash Shift */
             require_cash_shift: boolean;
         };
@@ -9011,6 +9347,8 @@ export interface components {
             coins_per_lesson?: number | null;
             /** Asks Home */
             asks_home?: boolean | null;
+            /** Uses Assistant */
+            uses_assistant?: boolean | null;
             /** Require Cash Shift */
             require_cash_shift?: boolean | null;
         };
@@ -9765,6 +10103,29 @@ export interface components {
             /** Assigned To Id */
             assigned_to_id?: string | null;
         };
+        /** TurnRead */
+        TurnRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string | null;
+            /** Error */
+            error: string | null;
+            /** Is Coming */
+            is_coming: boolean;
+            /** Tools */
+            tools: string[];
+        };
         /**
          * Usual
          * @description Of the last whole months. Zero months: the centre is new.
@@ -9937,6 +10298,11 @@ export interface components {
             status?: ("waiting" | "cancelled") | null;
             /** Note */
             note?: string | null;
+        };
+        /** WayBack */
+        WayBack: {
+            /** Address */
+            address: string;
         };
         /** WeakGroup */
         WeakGroup: {
@@ -22995,6 +23361,406 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeskOrderRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_state_api_v1_assistant_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantState"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    ask_question_api_v1_assistant_questions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Question"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_chats_api_v1_assistant_chats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatRead"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_chat_api_v1_assistant_chats__chat_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatDetail"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_chat_api_v1_assistant_chats__chat_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    check_program_api_v1_assistant_connections_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_connections_api_v1_assistant_connections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionRead"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    connect_program_api_v1_assistant_connections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectAnswer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WayBack"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    end_connection_api_v1_assistant_connections__connection_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_calls_api_v1_assistant_calls_get: {
+        parameters: {
+            query?: {
+                staff_id?: string | null;
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AssistantCallRead_"];
                 };
             };
             /** @description Unprocessable Entity */

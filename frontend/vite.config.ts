@@ -22,8 +22,13 @@ function serviceWorker(): Plugin {
 }
 
 const API = process.env.API_URL ?? 'http://localhost:8000';
-// Public pages of centres are drawn by the server as well: apps/site.
-const PROXY = { '/api': API, '^/c/': API };
+const PROXY = {
+  '/api': API,
+  // Public pages of centres are drawn by the server as well: apps/site.
+  '^/c/': API,
+  // For other AI programs: apps/assistant.
+  '^/(mcp$|oauth/|\\.well-known/oauth-)': API,
+};
 
 export default defineConfig({
   plugins: [react(), serviceWorker()],

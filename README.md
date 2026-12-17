@@ -241,6 +241,16 @@ o'tkazib yuboriladi.
 - Suhbat yozuvi OnlinePBX'da qoladi, bizda saqlanmaydi. Eshitish uchun alohida ruxsat: `calls.listen`.
 - Jonli oyna `/calls/live` ni har 4 soniyada so'raydi, faqat ichki raqami bor xodimda (`membership.extension`).
 
+**AI yordamchi**
+
+- Ikki eshik, bitta vositalar to'plami: Tizm ichidagi suhbat (`apps/assistant/chat.py`, Claude API) va boshqa dasturlar uchun `/mcp` (`mcp.py`, kirish `oauth.py`). Vositalar `tools.py` da, hammasi faqat o'qiydi.
+- Yangi vosita `@tool(Permission.X)` bilan yoziladi: nomi, izohi va argumentlari funksiyaning o'zidan olinadi. Sahifadagi servis chaqiriladi, hisob qayta yozilmaydi. Nomi `tool.<nomi>` matniga ham qo'shiladi.
+- Telefon, manzil, hujjat va izoh AI'ga aytilmaydi. Yangi vosita qo'shilsa, buni `test_telephones_and_addresses_are_not_told` tekshiradi.
+- Markaz yoqmaguncha (`uses_assistant`) ikkala eshik ham yopiq. Har bir chaqiruv `assistant_call` jurnaliga yoziladi.
+- Suhbat matni faqat egasiga ko'rinadi, direktorga ham emas. O'chirilgan suhbatdan bo'sh qatorlar qoladi: oylik chegara shulardan sanaladi.
+- AI javobi HTML sifatida chiqarilmaydi (`frontend/src/pages/assistant/markdown.ts`). Faqat Tizm sahifalari havola bo'ladi, rasm va tashqi manzil bo'lmaydi: o'quvchi ismiga yozilgan buyruq ma'lumotni tashqariga chiqara olmasin.
+- Dastur parolni bilmaydi. Parol almashtirilsa yoki "Uzish" bosilsa, keyingi so'rovi rad etiladi.
+
 **Model va so'rovlar**
 
 - So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.

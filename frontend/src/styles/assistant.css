@@ -1,0 +1,384 @@
+/* --- the conversation: the list stays, the talk scrolls with the page --- */
+
+.chat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  align-items: start;
+  gap: 16px;
+}
+
+.chats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  order: 1;
+}
+
+.chats__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.chats__actions .button:last-child {
+  display: none; /* a dialog on phones only */
+}
+
+.chat-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.chat-list li {
+  display: flex;
+  align-items: center;
+  border-radius: var(--round-control);
+}
+
+.chat-list li:hover {
+  background: var(--blue-tint);
+}
+
+.chat-list li[data-current] {
+  background: #e3eafb;
+}
+
+.chat-list li > button:first-child {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 4px 9px 12px;
+  overflow: hidden;
+  font-size: 0.94rem;
+  font-weight: 560;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-list small {
+  display: block;
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.chat__talk {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  min-height: min(680px, calc(100dvh - 190px));
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-sheet);
+  background: var(--paper);
+}
+
+.chat__talk > * {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.chat__note {
+  padding-top: 10px;
+  color: var(--ink-faint);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.chat__begin {
+  align-self: center;
+  padding: 24px 0;
+}
+
+.chat__begin h2 {
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+  font-stretch: 112%;
+}
+
+.chat__begin p {
+  max-width: 60ch;
+}
+
+.chat__begin ul {
+  display: grid;
+  margin-top: 20px;
+}
+
+.chat__begin li + li {
+  border-top: 1px solid var(--line);
+}
+
+.chat__begin li button {
+  width: 100%;
+  padding: 14px 4px;
+  color: var(--blue-deep);
+  font-weight: 600;
+  text-align: left;
+}
+
+.chat__begin li button:hover {
+  background: var(--blue-tint);
+}
+
+.chat__turns {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+  padding-bottom: 24px;
+}
+
+.chat__turns > div {
+  scroll-margin-bottom: 130px; /* what is written last is not under the field */
+}
+
+.turn {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.turn__question {
+  justify-self: end;
+  max-width: 85%;
+  padding: 10px 16px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--blue-tint);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.turn__state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-faint);
+  font-size: 0.92rem;
+}
+
+.turn__sources {
+  color: var(--ink-faint);
+  font-size: 0.84rem;
+}
+
+.turn__failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  color: var(--bad-ink);
+}
+
+.answer {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.answer ul,
+.answer ol {
+  display: grid;
+  gap: 5px;
+  padding-left: 22px;
+}
+
+.answer ul {
+  list-style: disc;
+}
+
+.answer ol {
+  list-style: decimal;
+}
+
+.answer__table {
+  overflow-x: auto;
+}
+
+.answer table {
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  overflow-wrap: normal;
+}
+
+.answer :is(th, td) {
+  padding: 8px 16px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.answer th {
+  color: var(--ink-faint);
+  font-size: 0.84rem;
+  font-weight: 560;
+}
+
+.answer .number {
+  text-align: right;
+}
+
+.composer {
+  position: sticky;
+  bottom: 16px;
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--blue-soft);
+  border-radius: 24px;
+  background: var(--paper);
+}
+
+.composer:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-tint);
+}
+
+.composer textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 200px;
+  padding: 8px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  resize: none;
+  field-sizing: content;
+}
+
+.composer__send {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+}
+
+.composer__send:disabled {
+  background: var(--off-tint);
+  color: var(--ink-faint);
+  cursor: default;
+}
+
+@media (width < 900px) {
+  .chat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chats {
+    order: 0;
+  }
+
+  .chats__list {
+    display: none;
+  }
+
+  .chats__actions .button:last-child {
+    display: inline-flex;
+  }
+
+  .chat__talk {
+    min-height: calc(100dvh - 310px);
+    padding: 16px 14px;
+  }
+
+  .composer {
+    bottom: calc(84px + env(safe-area-inset-bottom)); /* above the menu */
+  }
+
+  .composer textarea {
+    font-size: 1rem; /* or an iPhone would zoom in */
+  }
+}
+
+/* --- other programs --- */
+
+.connect-steps {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+}
+
+.connect-steps ol {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.sheet__note {
+  padding: 6px 14px 14px;
+}
+
+.assistant-settings {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  max-width: 680px;
+}
+
+.assistant-settings dl,
+.connect__facts {
+  display: grid;
+  gap: 14px;
+}
+
+.assistant-settings dt,
+.connect__facts dt {
+  color: var(--ink-faint);
+  font-size: 0.88rem;
+}
+
+/* --- may this program read Tizm? --- */
+
+.connect {
+  justify-items: center;
+  gap: 20px;
+}
+
+.connect .login__head {
+  width: 100%;
+  max-width: 520px;
+}
+
+.connect__sheet {
+  align-self: center;
+  width: 100%;
+  max-width: 520px;
+}
+
+.connect h1 {
+  overflow-wrap: anywhere;
+}
+
+.connect__proof {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--round-control);
+  background: var(--good-tint);
+  color: var(--good-ink);
+}
+
+.connect__proof--no {
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+}
+
+.connect__proof svg {
+  margin-top: 2px;
+}
+
+.connect__done {
+  display: grid;
+  gap: 12px;
+}
+
+.connect__done > svg {
+  width: 36px;
+  height: 36px;
+  color: var(--green);
+}

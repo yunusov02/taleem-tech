@@ -53,6 +53,13 @@ class Settings(BaseSettings):
     # Signs notifications of the browser: scripts/push_key.py. Empty: no notifications.
     PUSH_PRIVATE_KEY: str | None = None
 
+    # The assistant (apps/assistant): a key of the Claude API. Empty: no chat, but other
+    # programs can still be connected.
+    ANTHROPIC_API_KEY: str | None = None
+    ASSISTANT_MODEL: str = "claude-opus-5-5"
+    # We pay for the answers: so many questions a month for one centre.
+    ASSISTANT_QUESTIONS: int = 300
+
     # Where unexpected errors are sent. Empty: only to the log.
     SENTRY_DSN: str | None = None
 

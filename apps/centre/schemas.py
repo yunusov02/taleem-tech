@@ -39,6 +39,7 @@ class SettingsInput(Input):
     referral_welcome: Money = Field(ge=0)
     coins_per_lesson: int | None = Field(ge=0, le=1000)
     asks_home: bool
+    uses_assistant: bool
     require_cash_shift: bool
 
 
@@ -56,6 +57,7 @@ class SettingsRead(Output):
     referral_welcome: Money
     coins_per_lesson: int | None
     asks_home: bool
+    uses_assistant: bool
     require_cash_shift: bool
 
 

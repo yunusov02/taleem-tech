@@ -42,6 +42,7 @@ const GROUPS = {
     'payroll.manage',
   ],
   leads: ['leads.read', 'leads.manage', 'calls.read', 'calls.listen', 'site.manage'],
+  assistant: ['assistant.use'],
 } as const satisfies Record<string, Permission[]>;
 
 // A permission that is in no group could not be given: then this line does not compile.

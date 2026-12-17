@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 
 import apps.models  # noqa: F401  (relationships refer to each other by name)
 from apps.analytics.routes import analytics, reports
+from apps.assistant.routes import assistant
 from apps.audit.routes import router as audit
 from apps.auth.role_routes import router as roles
 from apps.auth.routes import public_router as public_auth
@@ -151,6 +152,7 @@ for path, router, tag in (
     ("", coins, "Coins"),
     ("/prizes", prizes, "Coins"),
     ("/prize-orders", orders, "Coins"),
+    ("/assistant", assistant, "Assistant"),
     ("/messages", messages, "Messages"),
     ("/message-rules", message_rules, "Messages"),
     ("/push-devices", push_devices, "Messages"),

@@ -280,6 +280,7 @@ class Demo:
             rules.referral_bonus = Decimal(50_000)
             rules.referral_welcome = Decimal(30_000)
             rules.coins_per_lesson = 10
+            rules.uses_assistant = True
             rules.asks_home = True
             await save(tenant.session, rules)
 

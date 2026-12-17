@@ -38,6 +38,7 @@ async def test_log_in_by_username_or_phone(anonymous, own, login, session):
         "logo_url": None,
         "uses_coins": False,
         "has_phone_line": True,
+        "uses_assistant": False,
     }
     statement = select(User.last_login_at).where(User.username == "own-ceo")
     assert (await session.exec(statement)).one() is not None

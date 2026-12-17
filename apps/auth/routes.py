@@ -171,6 +171,7 @@ async def me(token: TokenDependency, tenant: TenantDependency) -> Me:
             logo_url=centre.logo_url,
             uses_coins=rules.coins_per_lesson is not None,
             has_phone_line=await get_line(tenant.session) is not None,
+            uses_assistant=rules.uses_assistant,
         ),
         roles=[Reference(id=role.id, name=role.name) for role in tenant.roles],
         permissions=sorted(tenant.permissions),

@@ -265,6 +265,21 @@ class ErrorCode(str, Enum):
     PHONE_LINE_SILENT = "phone_line_silent", 502, "The telephone service is silent"
     NO_EXTENSION = "no_extension", 409, "You have no telephone of your own here"
     NO_RECORDING = "no_recording", 404, "There is no recording of this call"
+    ASSISTANT_OFF = "assistant_off", 409, "The centre has not switched the assistant on"
+    CHAT_OFF = "chat_off", 409, "This server has no key for the AI: there is no chat"
+    CHAT_BUSY = "chat_busy", 503, "The AI is busy or cannot be reached, try again"
+    CHAT_FAILED = "chat_failed", 502, "The AI could not answer"
+    QUESTIONS_OVER = (
+        "questions_over",
+        409,
+        "The centre has asked its {limit} questions of this month",
+    )
+    PROGRAM_UNKNOWN = (
+        "program_unknown",
+        400,
+        "Nothing can be learnt about this program: {reason}",
+    )
+    PROGRAM_WRONG = "program_wrong", 400, "The program asks in a wrong way: {reason}"
     PRIZE_IS_OVER = "prize_is_over", 409, "This prize is out of stock"
     ORDER_CLOSED = "order_closed", 409, "The order is already closed"
     REFERRAL_SELF = "referral_self", 409, "A student cannot bring themselves"

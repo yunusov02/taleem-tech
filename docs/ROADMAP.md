@@ -430,7 +430,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 
 ### Bosqich 7 — Farqlovchi funksiyalar
 
-- [ ] MCP server: OAuth, faqat o'qish, foydalanuvchi roli doirasida, har so'rov jurnalda. Ichki AI chat shu vositalardan foydalanadi.
+- [x] MCP server: OAuth, faqat o'qish, foydalanuvchi roli doirasida, har so'rov jurnalda. Ichki AI chat shu vositalardan foydalanadi. Chat haqiqiy Claude kaliti bilan hali sinalmagan.
 - [ ] ML churn modeli va markazlar benchmarki (yetarli tarix yig'ilgach).
 - [ ] Ochiq API va webhook, white-label, o'z domeni, nasiya.
 

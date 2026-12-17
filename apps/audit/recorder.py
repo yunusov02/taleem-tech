@@ -17,6 +17,10 @@ LOGS = {
     "coin_entry",
     "lead_stage_change",
     "phone_call",
+    # What somebody asks the AI is between the two of them.
+    "assistant_chat",
+    "assistant_turn",
+    "assistant_call",
 }
 # Created in bulk, and the row already says who created it and when.
 BULK = {
@@ -34,6 +38,8 @@ HIDDEN = {
     "password_hash",
     "secret",
     "hook_key",
+    "refresh_hash",
+    "previous_hash",
     "content",
     "latitude",
     "longitude",
@@ -97,7 +103,7 @@ def record_changes(session: Session) -> None:
                 changes.append((row, action, old, new))
 
     for row in session.deleted:
-        if hasattr(row, "id"):
+        if hasattr(row, "id") and row.__tablename__ not in LOGS:
             old = {key: _readable(key, getattr(row, key)) for key in _columns(row)}
             changes.append((row, AuditAction.DELETE, old, {}))
 

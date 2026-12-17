@@ -69,6 +69,8 @@ class CentreSettings(SoftDelete, table=True):
     coins_per_lesson: int | None = Field(default=None)
     # Parents may send from Telegram where the student lives: apps/homes.
     asks_home: bool = Field(default=False, nullable=False)
+    # Names and numbers of the centre may be shown to an AI: apps/assistant.
+    uses_assistant: bool = Field(default=False, nullable=False)
     # Cash can be taken only while a cash shift is open.
     require_cash_shift: bool = Field(default=False, nullable=False)
 

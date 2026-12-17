@@ -55,6 +55,7 @@ export const ENTITIES = [
   'site',
   'site_picture',
   'phone_line',
+  'assistant_connection',
 ] as const;
 
 const KINDS: Record<string, string> = {
@@ -108,7 +109,7 @@ const MONEY = new Set([
 ]);
 const IN_COINS = new Set(['prize', 'prize_order']);
 // For the program, not for people.
-const HIDDEN = new Set(['created_by_id', 'deleted_at', 'media_type', 'logo_id', 'picture_id', 'prize_id', 'is_counted', 'cover_id', 'blocks']);
+const HIDDEN = new Set(['created_by_id', 'deleted_at', 'media_type', 'logo_id', 'picture_id', 'prize_id', 'is_counted', 'cover_id', 'blocks', 'client_id', 'refresh_hash', 'refreshed_at']);
 
 const isKey = (key: string): key is Key => key in uz;
 

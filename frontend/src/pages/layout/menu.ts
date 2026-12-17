@@ -1,5 +1,6 @@
 import {
   Banknote,
+  BotMessageSquare,
   BriefcaseBusiness,
   BookOpen,
   Building2,
@@ -50,6 +51,13 @@ export const MENU: MenuItem[] = [
     text: 'menu.analytics',
     icon: ChartSpline,
     needs: ['finance.read', 'students.manage'],
+  },
+  {
+    to: '/assistant',
+    text: 'assistant.title',
+    icon: BotMessageSquare,
+    needs: 'assistant.use',
+    isFor: ({ centre }) => centre.uses_assistant,
   },
   { to: '/leads', text: 'menu.leads', icon: Filter, needs: 'leads.read' },
   { to: '/tasks', text: 'menu.tasks', icon: ListTodo, needs: 'leads.read' },

@@ -121,6 +121,15 @@ Kod o'zgarmaydi, hammasi markaz sozlamalarida: Sozlamalar, "Telefoniya".
 5. Markaz raqamiga qo'ng'iroq qilib ko'riladi: sozlamada oxirgi qo'ng'iroq vaqti chiqishi kerak.
 6. Suhbat yozilsa, salomlashuvga "suhbat yoziladi" degan ogohlantirish qo'shiladi.
 
+## 10. AI yordamchi
+
+Har bir markaz uni o'zi yoqadi: Sozlamalar, "AI yordamchi". Yoqilmaguncha hech qanday ma'lumot chiqmaydi.
+
+1. Suhbat uchun platform.claude.com da tashkilot ochiladi, to'lov limiti qo'yiladi va API kalit olinadi. Kalit `.env` dagi `ANTHROPIC_API_KEY` ga yoziladi, `tizm-api` qayta ishga tushiriladi. Kalitsiz ham Claude, ChatGPT yoki Cursor'ni ulash ishlaydi.
+2. `ASSISTANT_QUESTIONS` bitta markazning oylik savollar chegarasi. Haqiqiy narxni birinchi haftadan keyin `assistant_turn` jadvalidagi tokenlardan hisoblang.
+3. Tekshirish: "AI yordamchi" sahifasida savol bering, keyin Claude'ga `https://tizm.qtest.uz/mcp` manzilini konnektor qilib qo'shing.
+4. O'quvchilarning ismi va to'lovlari chet eldagi serverga boradi. Markaz bilan shartnoma va ota-onalar roziligini yurist ko'rib chiqsin.
+
 ## Yangi versiya
 
 ```bash

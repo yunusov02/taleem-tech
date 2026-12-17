@@ -18,6 +18,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
 from apps.analytics.models import StudentContact
+from apps.assistant.models import AssistantChat, AssistantConnection
 from apps.auth.models import Membership, MembershipBranch, MembershipRole, Role
 from apps.auth.permissions import Permission
 from apps.auth.security import password_version, read_token
@@ -72,7 +73,14 @@ GROUP_COLUMN: dict[type[SQLModel], Any] = {
 }
 
 # Rows about somebody who works here: `membership_id` says about whom.
-OF_STAFF = (Payroll, SalaryRule, StaffDocument, StaffLeave, Observation)
+OF_STAFF = (
+    Payroll,
+    SalaryRule,
+    StaffDocument,
+    StaffLeave,
+    Observation,
+    AssistantConnection,
+)
 # And about a student.
 OF_STUDENT = (
     OnlinePayment,
@@ -134,6 +142,13 @@ class Tenant:
     def visible(self, model: type[SQLModel]) -> list[ColumnElement[bool]]:
         """Conditions for a list query. Never forget them: `tenant.select` adds them."""
         rules = []
+
+        # What somebody asks the AI is nobody else's business. Which programs read the
+        # data of the centre is also the business of whoever answers for its settings.
+        if model is AssistantChat or (
+            model is AssistantConnection and not self.can(Permission.SETTINGS_MANAGE)
+        ):
+            rules.append(model.membership_id == self.id)
 
         if self.branch_ids is not None:
             if model in BRANCH_COLUMN:

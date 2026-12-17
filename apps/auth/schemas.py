@@ -60,6 +60,7 @@ class CurrentCentre(Reference):
     logo_url: str | None  # empty: ours stands in the menu
     uses_coins: bool
     has_phone_line: bool  # calls come here
+    uses_assistant: bool  # an AI may read the data of the centre
 
 
 class Me(BaseModel):

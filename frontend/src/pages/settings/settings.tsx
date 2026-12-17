@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { useCan, type Permission } from '@/api/me';
 import { t, type Key } from '@/i18n';
 import { Page, Segments, useFilters } from '@/ui/page';
+import { AssistantSettings } from './assistant';
 import { CentreSettings } from './centre';
 import { ContractSettings } from './contract';
 import { DiscountSettings } from './discounts';
@@ -21,6 +22,7 @@ const TABS: Tab[] = [
   { value: 'messages', text: 'settings.messages', needs: 'settings.manage', View: MessageSettings },
   { value: 'online', text: 'settings.online', needs: 'settings.manage', View: PaymentSettings },
   { value: 'telephone', text: 'settings.telephone', needs: 'settings.manage', View: TelephoneSettings },
+  { value: 'assistant', text: 'assistant.title', needs: 'settings.manage', View: AssistantSettings },
   { value: 'discounts', text: 'settings.discounts', needs: 'prices.manage', View: DiscountSettings },
   { value: 'contract', text: 'settings.contract', needs: 'settings.manage', View: ContractSettings },
   { value: 'holidays', text: 'settings.holidays', needs: 'settings.manage', View: HolidaySettings },

@@ -47,6 +47,9 @@ class Permission(str, Enum):
     CALLS_READ = "calls.read"  # who has called, and to call from here
     CALLS_LISTEN = "calls.listen"  # recordings
 
+    # Asks the AI about what the other permissions let this person see.
+    ASSISTANT_USE = "assistant.use"
+
 
 # Whoever has these can give themselves everything else. They can be handed out only
 # by somebody who has them too.
@@ -98,6 +101,7 @@ DEFAULT_ROLES: dict[RoleCode, DefaultRole] = {
                 P.LOCATIONS_READ,
                 P.SITE_MANAGE,
                 P.CALLS_LISTEN,
+                P.ASSISTANT_USE,
                 P.ROOMS_MANAGE,
                 P.COURSES_MANAGE,
                 P.STAFF_READ,
@@ -114,7 +118,14 @@ DEFAULT_ROLES: dict[RoleCode, DefaultRole] = {
     RoleCode.FINANCE: DefaultRole(
         "Moliyachi",
         frozenset(
-            _MONEY | {P.STUDENTS_READ, P.STAFF_READ, P.PAYROLL_READ, P.PAYROLL_MANAGE}
+            _MONEY
+            | {
+                P.STUDENTS_READ,
+                P.STAFF_READ,
+                P.PAYROLL_READ,
+                P.PAYROLL_MANAGE,
+                P.ASSISTANT_USE,
+            }
         ),
     ),
     RoleCode.HR: DefaultRole(
@@ -131,7 +142,15 @@ DEFAULT_ROLES: dict[RoleCode, DefaultRole] = {
     ),
     RoleCode.MARKETING: DefaultRole(
         "Marketing",
-        frozenset({P.LEADS_READ, P.LEADS_MANAGE, P.SITE_MANAGE, P.CALLS_READ}),
+        frozenset(
+            {
+                P.LEADS_READ,
+                P.LEADS_MANAGE,
+                P.SITE_MANAGE,
+                P.CALLS_READ,
+                P.ASSISTANT_USE,
+            }
+        ),
     ),
     RoleCode.TECH_STAFF: DefaultRole("Texnik xodim", frozenset()),
 }

@@ -462,6 +462,11 @@ class CallerKind(str, Enum):
     STAFF = "staff"
 
 
+class AssistantSource(str, Enum):
+    CHAT = "chat"  # the page of the assistant in Tizm
+    MCP = "mcp"  # another program that somebody has connected
+
+
 # --- settings -------------------------------------------------------------
 
 
