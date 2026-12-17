@@ -29,6 +29,7 @@ export const KINDS: Kind[] = [
   'absence',
   'debt',
   'frozen',
+  'arrived',
   'lesson_moved',
   'lesson_cancelled',
   'trial',

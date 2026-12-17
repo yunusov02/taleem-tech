@@ -2,13 +2,12 @@ import uuid
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
 from sqlmodel import func, select
 
 from apps import clock
 from apps.auth.models import Membership
-from apps.enrollment.freezing import frozen_on
+from apps.enrollment.freezing import in_group_on
 from apps.enrollment.models import Enrollment
 from apps.family.access import Family
 from apps.lessons.models import Lesson, LessonAttendance
@@ -43,10 +42,7 @@ async def _lessons(family: Family, student_id: uuid.UUID) -> list[dict[str, Any]
     studies = select(Enrollment.id).where(
         Enrollment.group_id == Lesson.group_id,
         Enrollment.student_id == student_id,
-        Enrollment.deleted_at.is_(None),
-        ~frozen_on(day),
-        Enrollment.joined_on <= day,
-        or_(Enrollment.left_on.is_(None), Enrollment.left_on >= day),
+        in_group_on(day),
     )
     statement = (
         select(Lesson)

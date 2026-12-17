@@ -15,6 +15,8 @@ from apps import clock
 from apps.auth.codes import code_for_bot
 from apps.db.redis import forget, keep, kept
 from apps.db.session import AsyncSessionLocal, Scope, enter_centre
+from apps.door.bot import scan
+from apps.door.code import MARK as DOOR
 from apps.marketing.campaigns import Invitation, find_by_code, receive
 from apps.messaging.models import TelegramAccount
 from apps.settings import settings
@@ -126,7 +128,18 @@ async def answer(session: AsyncSession, update: dict[str, Any]) -> Answer:
     # The link of a campaign or of a friend: https://t.me/bot?start=<code>
     command, _, code = str(message.get("text", "")).partition(" ")
     found = None
-    if command == "/start" and code:
+    if command == "/start" and code.startswith(DOOR):
+        # The screen at the entrance. A stranger first sends the number, and scans again.
+        if account := await find_account(session, person["id"]):
+            account.blocked_at = None
+            text = await scan(session, code.strip(), account.phone_number, language)
+            return {
+                "method": "sendMessage",
+                "chat_id": person["id"],
+                "text": text,
+                "reply_markup": open_button(language),
+            }
+    elif command == "/start" and code:
         found = await find_by_code(session, code.strip()[:30])
 
     if contact := message.get("contact"):

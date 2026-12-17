@@ -23,6 +23,7 @@ from apps.auth.models import Membership, MembershipRole, Role
 from apps.centre.models import Centre
 from apps.centre.service import get_settings
 from apps.crud import one_at_a_time
+from apps.door.models import Arrival
 from apps.enrollment.freezing import frozen_on
 from apps.enrollment.models import Enrollment, Freeze
 from apps.group.models import Group
@@ -55,6 +56,7 @@ REMIND_DAYS = timedelta(days=3)  # if the job did not run on the day itself
 REPORT_AT = time(20, 30)  # most lessons are over, and it is not night yet
 REPORT_WITHIN = timedelta(hours=1)
 A_DAY = timedelta(days=1)
+NEWS = timedelta(hours=1)  # so long it is worth saying that a child has come
 
 
 @dataclass(frozen=True)
@@ -82,6 +84,7 @@ class Collector:
         await one_at_a_time(self.session, "messages")
         self._rules = await get_rules(self.session)
         for kind, find in (
+            (MessageKind.ARRIVED, self._arrivals),
             (MessageKind.ABSENCE, self._absences),
             (MessageKind.LESSON_MOVED, self._lessons),
             (MessageKind.TRIAL, self._trials),
@@ -165,6 +168,41 @@ class Collector:
                 ),
             )
         return contacts
+
+    # --- somebody has come ---
+
+    async def _arrivals(self) -> None:
+        """Seen by the screen at the entrance. Old news interests nobody."""
+        told = select(Message.id).where(
+            Message.kind == MessageKind.ARRIVED,
+            Message.lesson_id == Arrival.lesson_id,
+            Message.student_id == Arrival.student_id,
+        )
+        statement = (
+            select(Arrival, Lesson, Group.name)
+            .join(Lesson, Lesson.id == Arrival.lesson_id)
+            .join(Group, Group.id == Lesson.group_id)
+            .where(Arrival.created_at >= self.now - NEWS, ~told.exists())
+        )
+        rows = (await self.session.exec(statement)).all()
+        contacts = await self._contacts(row[0].student_id for row in rows)
+        for arrival, lesson, group in rows:
+            if contact := contacts.get(arrival.student_id):
+                came_at = clock.local_time(arrival.created_at)
+                self._add(
+                    MessageKind.ARRIVED,
+                    f"arrived:{lesson.id}:{arrival.student_id}",
+                    [contact.guardian],
+                    {
+                        "student": contact.name,
+                        "group": group,
+                        "time": f"{came_at:%H:%M}",
+                    },
+                    expires_at=arrival.created_at + NEWS,
+                    branch_id=contact.branch_id,
+                    student_id=arrival.student_id,
+                    lesson_id=lesson.id,
+                )
 
     # --- somebody did not come ---
 

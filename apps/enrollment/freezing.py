@@ -44,6 +44,16 @@ def frozen_on(day: Any) -> ColumnElement[bool]:
     )
 
 
+def in_group_on(day: Any) -> ColumnElement[bool]:
+    """SQL condition on Enrollment: is the student expected at a lesson of this day?"""
+    return and_(
+        Enrollment.deleted_at.is_(None),
+        ~frozen_on(day),
+        Enrollment.joined_on <= day,
+        or_(Enrollment.left_on.is_(None), Enrollment.left_on >= day),
+    )
+
+
 def end(freeze: Freeze) -> None:
     """From today the student comes again."""
     if freeze.starts_on >= clock.today():

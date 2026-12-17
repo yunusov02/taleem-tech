@@ -284,6 +284,7 @@ class MessageKind(str, Enum):
 
     DEBT = "debt"
     FROZEN = "frozen"
+    ARRIVED = "arrived"
     ABSENCE = "absence"
     LESSON_MOVED = "lesson_moved"
     LESSON_CANCELLED = "lesson_cancelled"

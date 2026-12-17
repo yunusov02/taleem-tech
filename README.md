@@ -111,6 +111,12 @@ o'tkazib yuboriladi.
 - `settle_referral` (`apps/payments/referral.py`) har to'lov, qaytarish va bekor qilishdan keyin chaqiriladi. Bonus `ledger_entry.referral_id` bo'yicha topiladi, shuning uchun takror chaqirilsa ham bir marta beriladi.
 - Havoladagi kod `r-` bilan boshlanadi va o'quvchi id'sidan yasaladi. Reklama kodlari bilan birga `find_by_code` da o'qiladi.
 
+**Kirish ekrani (QR davomat)**
+
+- `apps/door`: kod `branch id + vaqt + imzo` dan iborat, bazada saqlanmaydi (`code.py`). Bot uni `/start d-...` bo'lib oladi.
+- `Arrival` faqat taklif: davomat formasi undan to'ldiriladi, hisob-kitobga ta'siri yo'q. Xodimniki darrov `staff_attendance` ga yoziladi.
+- QR chizishda `segno.make_qr`: `segno.make` qisqa matndan micro QR yasaydi, uni ko'p kamera o'qimaydi.
+
 **PDF hujjatlar**
 
 - Hammasi `apps/documents` da, PDF qanday chizilishini faqat `paper.py` biladi (fpdf2, shrift `fonts/` ichida). Yangi hujjat `Paper` ga yozadi va `answer(paper, nom)` qaytaradi.

@@ -11,6 +11,7 @@ from apps.centre.routes import centre, custom_fields, logos
 from apps.course.routes import router as courses
 from apps.dashboard.routes import router as dashboard
 from apps.documents.routes import contract_template, contracts
+from apps.door.routes import cards, links, screen
 from apps.enrollment.routes import discount_rules, discounts, enrollments
 from apps.family.access import get_family
 from apps.family.routes import router as family
@@ -47,6 +48,7 @@ public_api_router.include_router(applications, prefix="/applications", tags=["La
 public_api_router.include_router(telegram, prefix="/telegram", tags=["Telegram"])
 public_api_router.include_router(webhooks, prefix="/online")
 public_api_router.include_router(logos, prefix="/logos")
+public_api_router.include_router(screen, prefix="/doors", tags=["Door"])
 
 # For students and parents, who have no account: another kind of token.
 family_api_router = APIRouter(prefix=API_PREFIX, dependencies=[Depends(get_family)])
@@ -78,6 +80,8 @@ for path, router, tag in (
     ("/discounts", discounts, "Enrollments"),
     ("/discount-rules", discount_rules, "Enrollments"),
     ("/contracts", contracts, "Documents"),
+    ("/branches", links, "Door"),
+    ("", cards, "Door"),
     ("/contract-template", contract_template, "Documents"),
     ("/lessons", lessons, "Lessons"),
     ("/holidays", holidays, "Lessons"),

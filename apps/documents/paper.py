@@ -70,7 +70,8 @@ class Paper(FPDF):
 
     def qr(self, text: str, *, x: float, y: float, size: float) -> None:
         """Drawn as squares: sharp on any printer."""
-        code = segno.make(text, error="m")
+        # Not `make`: a short text would become a micro code, which few cameras read.
+        code = segno.make_qr(text, error="m")
         matrix = [bytes(row) for row in code.matrix]
         cell = size / len(matrix)
         self.set_fill_color(0)

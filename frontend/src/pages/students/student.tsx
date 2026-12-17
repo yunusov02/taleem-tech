@@ -14,7 +14,7 @@ import { Menu } from '@/ui/menu';
 import { Balance } from '@/ui/money';
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Chip, Empty, Facts, Load, Page, Pager, Segments, Sheet, useFilters } from '@/ui/page';
-import { paperUrl } from '@/ui/paper';
+import { openPaper, paperUrl } from '@/ui/paper';
 import { Table } from '@/ui/table';
 import { EnrollDialog, EnrollmentList } from '@/pages/enrollments/enrollments';
 import { MessageList } from '@/pages/messages/messages';
@@ -82,7 +82,13 @@ function Profile({ student }: { student: Student }) {
             label={t('action.manage')}
             actions={[
               ...(can('students.manage')
-                ? [{ label: t('action.edit'), icon: Pencil, onSelect: () => setOpened('edit') }]
+                ? [
+                    { label: t('action.edit'), icon: Pencil, onSelect: () => setOpened('edit') },
+                    {
+                      label: t('card.ofStudent'),
+                      onSelect: () => openPaper(`/students/${student.id}/card`),
+                    },
+                  ]
                 : []),
               ...(can('payments.cancel')
                 ? [{ label: t('payment.refund'), onSelect: () => setOpened('refund') }]

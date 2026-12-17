@@ -59,6 +59,8 @@ class RosterRow(Output):
     student: Reference
     status: AttendanceStatus | None  # empty: not marked yet
     note: str | None
+    arrived_at: datetime | None = None  # by the screen at the entrance
+    suggested: AttendanceStatus | None = None
 
 
 class Guest(Output):

@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, QrCode, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { $api, api, type Schema } from '@/api/client';
 import { useColleagues, useRooms } from '@/api/lists';
@@ -11,11 +11,13 @@ import { FormBody, orNull, SelectField, TextField, toOptions, useForm } from '@/
 import { Menu, type MenuAction } from '@/ui/menu';
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Empty, Load, Page, Sheet } from '@/ui/page';
+import { DoorDialog } from './door';
 
 type Branch = Schema['BranchRead'];
 type Room = Schema['RoomRead'];
 type Opened =
   | { what: 'branch'; branch?: Branch }
+  | { what: 'door'; branch: Branch }
   | { what: 'room'; branchId: string; room?: Room };
 
 export function BranchesPage() {
@@ -41,6 +43,11 @@ export function BranchesPage() {
       label: t('action.edit'),
       icon: Pencil,
       onSelect: () => setOpened({ what: 'branch', branch }),
+    },
+    {
+      label: t('door.title'),
+      icon: QrCode,
+      onSelect: () => setOpened({ what: 'door', branch }),
     },
     {
       label: t('action.delete'),
@@ -142,6 +149,7 @@ export function BranchesPage() {
         }
       </Load>
       {opened?.what === 'branch' && <BranchDialog branch={opened.branch} onClose={close} />}
+      {opened?.what === 'door' && <DoorDialog branch={opened.branch} onClose={close} />}
       {opened?.what === 'room' && (
         <RoomDialog branchId={opened.branchId} room={opened.room} onClose={close} />
       )}

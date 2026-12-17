@@ -27,6 +27,7 @@ DEFAULTS: dict[MessageKind, Template] = {
         "{student}ning darslari {amount} so'm qarz sababli vaqtincha to'xtatildi. "
         "To'lov qilinsa, darslar o'sha kuni davom etadi. {centre}"
     ),
+    MessageKind.ARRIVED: _template("{student} darsga keldi: {group}, soat {time}."),
     MessageKind.ABSENCE: _template(
         "{student} {day}, {time} dagi {group} darsiga kelmadi. {centre}"
     ),

@@ -98,7 +98,11 @@ function Attendance({ lesson }: { lesson: Lesson }) {
   const { run, isBusy } = useAction();
   const [marks, setMarks] = useState<Marks>(() =>
     Object.fromEntries(
-      roster.map(({ student, status, note }) => [student.id, { status, note: note ?? '' }]),
+      // What the entrance has seen is only a suggestion until it is saved.
+      roster.map(({ student, status, suggested, note }) => [
+        student.id,
+        { status: status ?? (canMark ? suggested : null) ?? null, note: note ?? '' },
+      ]),
     ),
   );
   const isCancelled = lesson.status === 'cancelled';
@@ -154,10 +158,11 @@ function Attendance({ lesson }: { lesson: Lesson }) {
       {isEarly && !isCancelled && <p className="note">{t('lesson.notYet')}</p>}
       {roster.length ? (
         <ul className="roster">
-          {roster.map(({ student }) => (
+          {roster.map(({ student, arrived_at }) => (
             <RosterRow
               key={student.id}
               student={student}
+              arrivedAt={arrived_at}
               mark={marks[student.id] ?? { status: null, note: '' }}
               isOpen={isOpen}
               onMark={(change) => mark(student.id, change)}
@@ -186,11 +191,13 @@ function Attendance({ lesson }: { lesson: Lesson }) {
 
 function RosterRow({
   student,
+  arrivedAt,
   mark,
   isOpen,
   onMark,
 }: {
   student: Schema['Reference'];
+  arrivedAt?: string | null;
   mark: Marks[string];
   isOpen: boolean;
   onMark: (change: Partial<Marks[string]>) => void;
@@ -201,6 +208,7 @@ function RosterRow({
     <li>
       <span className="roster__name">
         {canOpen ? <Link to={`/students/${student.id}`}>{student.name}</Link> : student.name}
+        {arrivedAt && <small>{t('lesson.arrived', { time: formatTime(arrivedAt) })}</small>}
         {mark.note && !isWriting && <small>{mark.note}</small>}
       </span>
       {isOpen && (

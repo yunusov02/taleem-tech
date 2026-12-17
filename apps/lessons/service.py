@@ -12,7 +12,8 @@ from apps.auth.tenancy import Tenant
 from apps.centre.service import get_settings
 from apps.course.models import Curriculum
 from apps.crud import apply, save
-from apps.enrollment.freezing import frozen_on
+from apps.door.service import get_arrivals, suggest
+from apps.enrollment.freezing import in_group_on
 from apps.enrollment.models import Enrollment
 from apps.errors import ApiError, ErrorCode
 from apps.group.conflicts import check_lesson, lock_schedule
@@ -199,12 +200,7 @@ async def _expected(
     statement = (
         select(Enrollment)
         .join(Student, Student.id == Enrollment.student_id)
-        .where(
-            Enrollment.group_id == lesson.group_id,
-            ~frozen_on(day),
-            Enrollment.joined_on <= day,
-            or_(Enrollment.left_on.is_(None), Enrollment.left_on >= day),
-        )
+        .where(Enrollment.group_id == lesson.group_id, in_group_on(day))
         .options(joinedload(Enrollment.student), *options)
         .order_by(Student.last_name, Student.first_name)
     )
@@ -224,14 +220,18 @@ async def _marked(tenant: Tenant, lesson: Lesson) -> dict[uuid.UUID, LessonAtten
 async def get_roster(tenant: Tenant, lesson: Lesson) -> list[dict]:
     """Who should be at the lesson, and who has been marked."""
     marked = await _marked(tenant, lesson)
+    arrivals = await get_arrivals(tenant.session, lesson)
     rows = [
         {
             "student": enrollment.student,
+            "arrived_at": arrived_at,
+            "suggested": suggest(lesson, arrived_at),
             "status": mark.status if mark else None,
             "note": mark.note if mark else None,
         }
         for enrollment in await _expected(tenant, lesson)
         for mark in [marked.pop(enrollment.student_id, None)]
+        for arrived_at in [arrivals.get(enrollment.student_id)]
     ]
     # Marked earlier, but frozen since then.
     rows += [

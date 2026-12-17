@@ -33,6 +33,7 @@ import {
 import { Menu } from '@/ui/menu';
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Empty, Facts, Load, Page, Segments, Sheet, useFilters } from '@/ui/page';
+import { openPaper } from '@/ui/paper';
 import { EnrollDialog, EnrollmentList } from '@/pages/enrollments/enrollments';
 import { GroupDialog, useTeacherOptions } from './group-form';
 import { GroupStatusChip, priceOf } from './groups';
@@ -47,7 +48,8 @@ export function GroupPage() {
 }
 
 function GroupCard({ group }: { group: Group }) {
-  const canManage = useCan()('groups.manage');
+  const can = useCan();
+  const canManage = can('groups.manage');
   const navigate = useNavigate();
   const filters = useFilters();
   const { run } = useAction();
@@ -76,6 +78,9 @@ function GroupCard({ group }: { group: Group }) {
         { label: t('action.edit'), icon: Pencil, onSelect: () => setOpened('edit') },
         { label: t('group.changeTeacher'), onSelect: () => setOpened('teacher') },
         { label: t('lesson.extra'), onSelect: () => setOpened('lesson') },
+        ...(can('students.manage')
+          ? [{ label: t('card.ofGroup'), onSelect: () => openPaper(`/groups/${group.id}/cards`) }]
+          : []),
         { label: t('group.close'), isDangerous: true, onSelect: () => setOpened('close') },
         { label: t('action.delete'), icon: Trash2, isDangerous: true, onSelect: remove },
       ]

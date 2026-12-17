@@ -6,6 +6,10 @@ export function paperUrl(path: string, query: Record<string, string> = {}): stri
   return `/api/v1${path}?${new URLSearchParams({ ...query, language: fileLanguage })}`;
 }
 
+export function openPaper(path: string): void {
+  window.open(paperUrl(path), '_blank', 'noreferrer');
+}
+
 export function PaperButton({
   href,
   label,

@@ -221,6 +221,7 @@ class ErrorCode(str, Enum):
 
     # --- Telegram and messages ---
     TELEGRAM_LAUNCH = "telegram_launch", 400, "Open the page from Telegram again"
+    CARD_UNKNOWN = "card_unknown", 404, "There is no student with this code"
     REFERRAL_SELF = "referral_self", 409, "A student cannot bring themselves"
     REFERRAL_PAID = (
         "referral_paid",
