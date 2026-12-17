@@ -653,4 +653,4 @@ async def test_cost_per_row(ceo, own):
         assert result["errors"] == []
         costs.append(len(statements))
     per_row = (costs[1] - costs[0]) / 45
-    assert per_row <= 20, per_row
+    assert per_row <= 22, per_row  # two of them tell the webhook of this centre

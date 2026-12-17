@@ -1,6 +1,10 @@
 """Imports every model, so that SQLModel.metadata describes the whole database."""
 
-from apps.analytics.models import StudentContact  # noqa: F401
+from apps.analytics.models import (  # noqa: F401
+    Benchmark,
+    RiskCheck,
+    StudentContact,
+)
 from apps.assistant.models import (  # noqa: F401
     AssistantCall,
     AssistantChat,
@@ -68,6 +72,7 @@ from apps.messaging.models import (  # noqa: F401
     TelegramAccount,
 )
 from apps.online.models import OnlinePayment, PaymentProvider  # noqa: F401
+from apps.open.models import ApiKey, Webhook, WebhookDelivery  # noqa: F401
 from apps.payments.models import LedgerEntry, Payment  # noqa: F401
 from apps.room.models import Room  # noqa: F401
 from apps.site.models import Site, SitePicture  # noqa: F401

@@ -7,6 +7,7 @@ from sqlmodel import Field
 
 from apps import clock
 from apps.auth.models import Membership
+from apps.branch.models import Branch
 from apps.db.basemodel import (
     MONEY,
     TIMESTAMP,
@@ -50,6 +51,7 @@ class Payment(Table, CentreOwned, table=True):
     cancel_reason: str | None = Field(default=None)
 
     student: Student = related()
+    branch: Branch = related()
     created_by: Membership | None = related(foreign_keys="Payment.created_by_id")
 
 

@@ -258,6 +258,14 @@ o'tkazib yuboriladi.
 - AI javobi HTML sifatida chiqarilmaydi (`frontend/src/pages/assistant/markdown.ts`). Faqat Tizm sahifalari havola bo'ladi, rasm va tashqi manzil bo'lmaydi: o'quvchi ismiga yozilgan buyruq ma'lumotni tashqariga chiqara olmasin.
 - Dastur parolni bilmaydi. Parol almashtirilsa yoki "Uzish" bosilsa, keyingi so'rovi rad etiladi.
 
+**Ochiq API va webhook**
+
+- `apps/open/app.py` alohida ilova: manzili `/api/open/v1`, hujjati `/api/open/v1/docs`. Maydonlari `apps/open/schemas.py` da va sahifalarimiznikiga bog'liq emas. **1-versiyadagi maydon olib tashlanmaydi va ma'nosi o'zgarmaydi**: uni birovning dasturi o'qiydi. Dasturchilar uchun `docs/api.md`.
+- Kalit markazniki, odamniki emas: uni yaratgan xodim ketsa ham ishlayveradi. Bazada faqat izi turadi. Kalitga berish mumkin bo'lgan huquqlar `FOR_KEYS` da. Yangi endpoint `may(Permission....)` bilan yoziladi va `tests/test_open.py` dagi `NEEDED` ga qo'shiladi.
+- Yangiliklarni hech kim qo'lda yozmaydi: `apps/open/events.py` sessiya saqlayotgan qatorlarni kuzatadi va `webhook_delivery` ga o'sha tranzaksiyaning o'zida yozadi. Yangi hodisa: `WebhookEvent`, `events.py`, `delivery.py` dagi `SHOWS` va `NEEDS`, `openApi.event.*` matnlari. `update(...)` bilan to'g'ridan-to'g'ri o'zgartirilgan qatorlar ko'rinmaydi.
+- `worker.deliver_webhooks` har daqiqada yuboradi. Jurnal 30 kun saqlanadi.
+- Boshqa odam tanlagan manzilga so'rov faqat `apps/outside.py` orqali: u ichki tarmoqqa kirmaydi va yo'naltirishga ergashmaydi.
+
 **Model va so'rovlar**
 
 - So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.

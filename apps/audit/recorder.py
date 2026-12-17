@@ -18,6 +18,7 @@ LOGS = {
     "lead_stage_change",
     "phone_call",
     "risk_check",
+    "webhook_delivery",
     # What somebody asks the AI is between the two of them.
     "assistant_chat",
     "assistant_turn",
@@ -40,6 +41,7 @@ HIDDEN = {
     "secret",
     "hook_key",
     "refresh_hash",
+    "key_hash",
     "previous_hash",
     "content",
     "latitude",

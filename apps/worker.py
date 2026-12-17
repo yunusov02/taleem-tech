@@ -24,6 +24,7 @@ from apps.messaging.triggers import Collector
 from apps.messaging.webpush import has_push
 from apps.monitoring import start_monitoring
 from apps.online.gateway import close_abandoned
+from apps.open.delivery import deliver_due, forget_old
 from apps.settings import settings
 
 start_monitoring()
@@ -51,6 +52,15 @@ worker.conf.update(
         "close-abandoned-payments": {
             "task": "apps.worker.close_abandoned_payments",
             "schedule": crontab(hour=3, minute=20),
+        },
+        "forget-deliveries": {
+            "task": "apps.worker.forget_deliveries",
+            "schedule": crontab(hour=3, minute=50),
+        },
+        "deliver-webhooks": {
+            "task": "apps.worker.deliver_webhooks",
+            "schedule": crontab(),
+            "options": {"expires": 50},
         },
         "send-messages": {
             "task": "apps.worker.send_messages",
@@ -115,6 +125,14 @@ async def close_all() -> None:
     await for_each_centre(_close)
 
 
+async def _forget(session: AsyncSession, centre: Centre) -> None:
+    await forget_old(session)
+
+
+async def forget_all() -> None:
+    await for_each_centre(_forget)
+
+
 async def _collect(session: AsyncSession, centre: Centre) -> None:
     await Collector(session, centre).collect()
     await session.commit()
@@ -152,6 +170,16 @@ def check_the_risks() -> None:
 @worker.task
 def close_abandoned_payments() -> None:
     asyncio.run(_run(close_all))
+
+
+@worker.task
+def deliver_webhooks() -> None:
+    asyncio.run(_run(deliver_due))
+
+
+@worker.task
+def forget_deliveries() -> None:
+    asyncio.run(_run(forget_all))
 
 
 @worker.task

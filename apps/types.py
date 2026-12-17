@@ -203,6 +203,27 @@ class ComparedBy(str, Enum):
     PER_STUDENT = "per_student"
 
 
+class WebhookEvent(str, Enum):
+    """What other programs of a centre are told: apps/open/events.py."""
+
+    STUDENT_CREATED = "student.created"
+    STUDENT_UPDATED = "student.updated"
+    ENROLLMENT_CREATED = "enrollment.created"
+    ENROLLMENT_ENDED = "enrollment.ended"
+    PAYMENT_CREATED = "payment.created"  # a refund as well
+    PAYMENT_CANCELLED = "payment.cancelled"
+    LEAD_CREATED = "lead.created"
+    LEAD_UPDATED = "lead.updated"
+    LESSON_HELD = "lesson.held"
+    PING = "ping"  # a test
+
+
+class DeliveryState(str, Enum):
+    WAITING = "waiting"
+    DELIVERED = "delivered"
+    FAILED = "failed"
+
+
 class ListKind(str, Enum):
     """A list that can be taken away as an Excel file: apps/analytics/lists.py."""
 

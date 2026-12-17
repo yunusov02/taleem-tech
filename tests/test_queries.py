@@ -47,7 +47,8 @@ PAGES = {
     "/students/{student_id}": 7,  # parents, and who has brought whom
     "/payrolls/details/{staff_id}": 15,  # as /my-pay, and the person
 }
-ATTENDANCE = 25  # with the page that is shown afterwards
+# With the page that is shown afterwards. Two of them are for the webhook of this centre.
+ATTENDANCE = 27
 
 
 @contextmanager

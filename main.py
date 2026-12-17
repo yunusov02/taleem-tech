@@ -6,6 +6,7 @@ from apps.assistant.oauth import oauth
 from apps.errors import ErrorBody, register_errors
 from apps.middleware_setup import register_middleware
 from apps.monitoring import start_monitoring
+from apps.open.app import OPEN_PREFIX, open_api
 from apps.routes import (
     API_PREFIX,
     api_router,
@@ -35,4 +36,5 @@ app.include_router(site_pages)  # HTML for everybody, not a part of the API
 # For other programs, at the addresses that their standards ask for.
 app.include_router(oauth)
 app.include_router(mcp)
+app.mount(OPEN_PREFIX, open_api)
 admin_setup(app)

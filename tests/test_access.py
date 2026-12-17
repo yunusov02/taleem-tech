@@ -325,7 +325,7 @@ async def test_every_enum_value_is_allowed_by_the_database(session):
         )
     )
     rules = {
-        (table.strip('"'), name): set(re.findall(r"'(\w+)'", definition))
+        (table.strip('"'), name): set(re.findall(r"'([\w.]+)'", definition))
         for table, name, definition in rows
     }
     for table in SQLModel.metadata.tables.values():

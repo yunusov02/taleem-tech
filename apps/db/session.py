@@ -18,6 +18,7 @@ from sqlmodel import Session
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps.audit.recorder import record_changes
+from apps.open.events import tell
 from apps.settings import settings
 
 # Created by the migration. It has no login and is subject to row level security.
@@ -104,6 +105,7 @@ def _before_flush(session: Session, context: Any, instances: Any) -> None:
         if getattr(row, "centre_id", scope) is None:
             row.centre_id = scope.centre_id
     record_changes(session)
+    tell(session)
 
 
 async def get_session() -> AsyncIterator[AsyncSession]:

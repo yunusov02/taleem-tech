@@ -279,6 +279,9 @@ class ErrorCode(str, Enum):
         400,
         "Nothing can be learnt about this program: {reason}",
     )
+    KEY_UNKNOWN = "key_unknown", 401, "The key is wrong or does not work any more"
+    KEY_NOT_ALLOWED = "key_not_allowed", 403, "This key has no permission {permission}"
+    TOO_MANY_PROGRAMS = "too_many_programs", 409, "There are {limit} of them already"
     PROGRAM_WRONG = "program_wrong", 400, "The program asks in a wrong way: {reason}"
     PRIZE_IS_OVER = "prize_is_over", 409, "This prize is out of stock"
     ORDER_CLOSED = "order_closed", 409, "The order is already closed"

@@ -29,6 +29,9 @@ TABLES = (
     "assistant_connection",
     "assistant_call",
     "risk_check",
+    "api_key",
+    "webhook",
+    "webhook_delivery",
 )
 
 
@@ -137,6 +140,63 @@ def upgrade() -> None:
     )
     op.add_column('centre_settings', sa.Column('shares_figures', sa.Boolean(), server_default=sa.false(), nullable=False))
     op.add_column('centre_settings', sa.Column('uses_assistant', sa.Boolean(), server_default=sa.false(), nullable=False))
+    op.create_table('api_key',
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=100), nullable=False),
+    sa.Column('starts_with', sqlmodel.sql.sqltypes.AutoString(length=16), nullable=False),
+    sa.Column('key_hash', sqlmodel.sql.sqltypes.AutoString(length=64), nullable=False),
+    sa.Column('permissions', postgresql.JSONB(astext_type=sa.Text()), nullable=False),
+    sa.Column('created_by_id', sa.Uuid(), nullable=True),
+    sa.Column('used_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('ended_at', sa.DateTime(timezone=True), nullable=True),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_api_key_centre_id')),
+    sa.ForeignKeyConstraint(['created_by_id'], ['membership.id'], name=op.f('fk_api_key_created_by_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_api_key'))
+    )
+    op.create_index(op.f('ix_api_key_centre_id'), 'api_key', ['centre_id'], unique=False)
+    op.create_index(op.f('ix_api_key_created_by_id'), 'api_key', ['created_by_id'], unique=False)
+    op.create_index('uq_api_key_hash', 'api_key', ['key_hash'], unique=True)
+    op.create_table('webhook',
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('url', sqlmodel.sql.sqltypes.AutoString(length=500), nullable=False),
+    sa.Column('events', postgresql.JSONB(astext_type=sa.Text()), nullable=False),
+    sa.Column('secret', sqlmodel.sql.sqltypes.AutoString(length=64), nullable=False),
+    sa.Column('is_active', sa.Boolean(), nullable=False),
+    sa.Column('failing_since', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('created_by_id', sa.Uuid(), nullable=True),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_webhook_centre_id')),
+    sa.ForeignKeyConstraint(['created_by_id'], ['membership.id'], name=op.f('fk_webhook_created_by_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_webhook'))
+    )
+    op.create_index(op.f('ix_webhook_centre_id'), 'webhook', ['centre_id'], unique=False)
+    op.create_index(op.f('ix_webhook_created_by_id'), 'webhook', ['created_by_id'], unique=False)
+    op.create_table('webhook_delivery',
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('webhook_id', sa.Uuid(), nullable=False),
+    sa.Column('event', sa.Enum('student.created', 'student.updated', 'enrollment.created', 'enrollment.ended', 'payment.created', 'payment.cancelled', 'lead.created', 'lead.updated', 'lesson.held', 'ping', name='webhook_event', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('entity_id', sa.Uuid(), nullable=True),
+    sa.Column('body', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('state', sa.Enum('waiting', 'delivered', 'failed', name='delivery_state', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('tries', sa.Integer(), nullable=False),
+    sa.Column('next_try_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('tried_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('answer', sqlmodel.sql.sqltypes.AutoString(length=50), nullable=True),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_webhook_delivery_centre_id')),
+    sa.ForeignKeyConstraint(['webhook_id'], ['webhook.id'], name=op.f('fk_webhook_delivery_webhook_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_webhook_delivery'))
+    )
+    op.create_index(op.f('ix_webhook_delivery_centre_id'), 'webhook_delivery', ['centre_id'], unique=False)
+    op.create_index('ix_webhook_delivery_entity_id', 'webhook_delivery', ['entity_id'], unique=False)
+    op.create_index('ix_webhook_delivery_list', 'webhook_delivery', ['webhook_id', 'created_at'], unique=False)
+    op.create_index('ix_webhook_delivery_waiting', 'webhook_delivery', ['next_try_at'], unique=False, postgresql_where=sa.text("state = 'waiting'"))
     # ### end Alembic commands ###
     for permission, roles in PERMISSIONS.items():
         op.execute(
@@ -169,6 +229,18 @@ def downgrade() -> None:
             f"UPDATE role SET permissions = array_remove(permissions, '{permission}')"
         )
     # ### commands auto generated by Alembic - please adjust! ###
+    op.drop_index('ix_webhook_delivery_waiting', table_name='webhook_delivery')
+    op.drop_index('ix_webhook_delivery_list', table_name='webhook_delivery')
+    op.drop_index('ix_webhook_delivery_entity_id', table_name='webhook_delivery')
+    op.drop_index(op.f('ix_webhook_delivery_centre_id'), table_name='webhook_delivery')
+    op.drop_table('webhook_delivery')
+    op.drop_index(op.f('ix_webhook_created_by_id'), table_name='webhook')
+    op.drop_index(op.f('ix_webhook_centre_id'), table_name='webhook')
+    op.drop_table('webhook')
+    op.drop_index('uq_api_key_hash', table_name='api_key')
+    op.drop_index(op.f('ix_api_key_created_by_id'), table_name='api_key')
+    op.drop_index(op.f('ix_api_key_centre_id'), table_name='api_key')
+    op.drop_table('api_key')
     op.drop_column('centre_settings', 'uses_assistant')
     op.drop_table('benchmark')
     op.drop_column('centre_settings', 'shares_figures')

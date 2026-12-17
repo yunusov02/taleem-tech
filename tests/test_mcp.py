@@ -11,6 +11,7 @@ import httpx
 import pytest
 from sqlmodel import select
 
+from apps import outside
 from apps.assistant import clients
 from apps.assistant.models import AssistantCall, AssistantConnection
 from apps.assistant.registry import TOOLS
@@ -363,8 +364,8 @@ async def test_a_program_with_a_document(ceo, anonymous, monkeypatch):
     }
     asked = []
 
-    async def fetch(parts):
-        asked.append(parts.geturl())
+    async def fetch(address):
+        asked.append(address)
         return json.dumps(told).encode()
 
     monkeypatch.setattr(clients, "_fetch", fetch)
@@ -409,8 +410,8 @@ async def test_documents_inside_our_network(monkeypatch):
         "224.0.0.1",
         "0.0.0.0",
     ):
-        assert not clients.is_public(ipaddress.ip_address(inside)), inside
-    assert clients.is_public(ipaddress.ip_address("93.184.215.14"))
+        assert not outside.is_public(ipaddress.ip_address(inside)), inside
+    assert outside.is_public(ipaddress.ip_address("93.184.215.14"))
     # A name that leads home.
     with pytest.raises(ApiError):
         await clients.find_client("https://localhost/about.json")

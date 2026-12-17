@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 from datetime import date, time
 from decimal import Decimal
+from uuid import uuid4
 
 from sqlmodel import select
 
@@ -46,6 +47,7 @@ from apps.marketing.models import (
     LeadTask,
 )
 from apps.online.models import OnlinePayment, PaymentProvider
+from apps.open.models import ApiKey, Webhook, WebhookDelivery
 from apps.payments.models import LedgerEntry, Payment
 from apps.room.models import Room
 from apps.student.models import Guardian, Student, StudentGuardian
@@ -433,6 +435,27 @@ async def build_centre(name: str, number: int) -> World:
                 milliseconds=5,
             )
         )
+        api_key = await add(
+            ApiKey(
+                name="Sayt",
+                starts_with="tizm_Ab3dE",
+                key_hash=uuid4().hex * 2,
+                permissions=["students.read"],
+                created_by_id=staff[RoleCode.CEO].id,
+            )
+        )
+        # Nothing is sent from tests: it listens to nothing that they do.
+        hook = await add(
+            Webhook(
+                url="https://program.example/news",
+                events=[],
+                secret="whsec_secret",
+                created_by_id=staff[RoleCode.CEO].id,
+            )
+        )
+        delivery = await add(
+            WebhookDelivery(webhook_id=hook.id, event="ping", state="delivered")
+        )
         custom_field = await add(
             CustomField(entity="student", key="school", label="Maktab", type="text")
         )
@@ -487,5 +510,8 @@ async def build_centre(name: str, number: int) -> World:
         "observation_id": str(observation.id),
         "connection_id": str(connection.id),
         "chat_id": str(chat.id),
+        "api_key_id": str(api_key.id),
+        "hook_id": str(hook.id),
+        "delivery_id": str(delivery.id),
     }
     return w

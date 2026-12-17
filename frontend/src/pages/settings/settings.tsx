@@ -10,6 +10,7 @@ import { FieldSettings } from './fields';
 import { HolidaySettings } from './holidays';
 import { ChangeLog } from './log';
 import { MessageSettings } from './messages';
+import { OpenApiSettings } from './open-api';
 import { PaymentSettings } from './payments';
 import { RoleSettings } from './roles';
 import { StageSettings } from './stages';
@@ -23,6 +24,7 @@ const TABS: Tab[] = [
   { value: 'online', text: 'settings.online', needs: 'settings.manage', View: PaymentSettings },
   { value: 'telephone', text: 'settings.telephone', needs: 'settings.manage', View: TelephoneSettings },
   { value: 'assistant', text: 'assistant.title', needs: 'settings.manage', View: AssistantSettings },
+  { value: 'api', text: 'settings.openApi', needs: 'settings.manage', View: OpenApiSettings },
   { value: 'discounts', text: 'settings.discounts', needs: 'prices.manage', View: DiscountSettings },
   { value: 'contract', text: 'settings.contract', needs: 'settings.manage', View: ContractSettings },
   { value: 'holidays', text: 'settings.holidays', needs: 'settings.manage', View: HolidaySettings },

@@ -7,12 +7,9 @@ A program says who it is in one of two ways:
   `client_id` is what it has told, signed by us. It can call itself anything.
 """
 
-import asyncio
 import hashlib
-import ipaddress
 import json
 import re
-import socket
 from datetime import timedelta
 from typing import Any
 from urllib.parse import SplitResult, urlsplit
@@ -20,6 +17,7 @@ from urllib.parse import SplitResult, urlsplit
 import httpx
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
+from apps import outside
 from apps.auth.security import create_token, decode_token
 from apps.db.redis import keep, kept
 from apps.errors import ApiError, ErrorCode
@@ -152,7 +150,7 @@ async def _ask(address: str) -> Client:
 
     parts = _check(address)
     try:
-        told = json.loads(await _fetch(parts))
+        told = json.loads(await _fetch(address))
     except (httpx.HTTPError, OSError, ValueError) as error:
         raise _unknown("its document cannot be read") from error
     known = _read(told)
@@ -171,50 +169,20 @@ async def _ask(address: str) -> Client:
 
 def _check(address: str) -> SplitResult:
     try:
-        parts = urlsplit(address)
-        port = parts.port
+        parts = outside.split_address(address)
     except ValueError as error:
         raise _unknown("its address is wrong") from error
-    is_plain = (
-        len(address) <= 500
-        and parts.hostname
-        and parts.path.startswith("/")
-        and not {".", ".."} & set(parts.path.split("/"))
-        and port in (None, 443)
-        and not (parts.fragment or parts.username or parts.password)
-        and address.isascii()
-        and address.isprintable()
-        and " " not in address
-    )
-    if not is_plain:
-        raise _unknown("its address is wrong")
+    if not parts.path:
+        raise _unknown("its address names no document")
     return parts
 
 
-async def _fetch(parts: SplitResult) -> bytes:
-    """Somebody else chooses this address, so it must not lead inside our network.
-
-    The name is looked up once, every address behind it must be a public one, and the
-    connection goes to exactly that address: the name cannot change in between.
-    """
-    host = parts.hostname or ""
-    loop = asyncio.get_running_loop()
-    found = await loop.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
-    addresses = [ipaddress.ip_address(row[4][0]) for row in found]
-    if not addresses or not all(map(is_public, addresses)):
-        raise OSError("Not a public address")
-    target = f"[{addresses[0]}]" if addresses[0].version == 6 else str(addresses[0])
-    path = parts.path + (f"?{parts.query}" if parts.query else "")
-
-    async with (
-        httpx.AsyncClient(timeout=TIMEOUT, trust_env=False) as client,
-        client.stream(
-            "GET",
-            f"https://{target}{path}",
-            headers={"Host": host, "Accept": "application/json"},
-            extensions={"sni_hostname": host},  # the certificate is checked against it
-        ) as response,
-    ):
+async def _fetch(address: str) -> bytes:
+    """Somebody else chooses this address: apps/outside.py looks where it leads."""
+    headers = {"Accept": "application/json"}
+    async with outside.ask(
+        "GET", address, timeout=TIMEOUT, headers=headers
+    ) as response:
         if response.status_code != 200:  # a redirect could lead anywhere
             raise OSError(f"Answered {response.status_code}")
         body = b""
@@ -223,10 +191,3 @@ async def _fetch(parts: SplitResult) -> bytes:
             if len(body) > LARGEST:
                 raise OSError("Too large")
     return body
-
-
-def is_public(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
-    inner = getattr(address, "ipv4_mapped", None) or getattr(address, "sixtofour", None)
-    if inner is not None:
-        return is_public(inner)
-    return address.is_global and not address.is_multicast

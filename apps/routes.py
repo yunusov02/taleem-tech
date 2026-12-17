@@ -40,6 +40,7 @@ from apps.marketing.routes import campaigns, lead_stages, lead_tasks, leads
 from apps.messaging.routes import message_rules, messages, push_devices
 from apps.monitoring import router as health
 from apps.online.routes import online_payments, payment_providers, webhooks
+from apps.open.routes import api_keys, centre_webhooks
 from apps.payments.routes import ledger, payments
 from apps.room.routes import router as rooms
 from apps.site.routes import site, site_pictures
@@ -153,6 +154,8 @@ for path, router, tag in (
     ("/prizes", prizes, "Coins"),
     ("/prize-orders", orders, "Coins"),
     ("/assistant", assistant, "Assistant"),
+    ("/api-keys", api_keys, "Programs"),
+    ("/webhooks", centre_webhooks, "Programs"),
     ("/messages", messages, "Messages"),
     ("/message-rules", message_rules, "Messages"),
     ("/push-devices", push_devices, "Messages"),
