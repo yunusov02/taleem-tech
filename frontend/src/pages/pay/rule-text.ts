@@ -20,7 +20,7 @@ export function isPercent(kind: Kind): boolean {
 /** "40% of the price of the lessons" */
 export function ruleText({ kind, value }: Schema['RuleName']): string {
   return t(`salaryRule.${kind}`, {
-    value: isPercent(kind) ? `${formatNumber(value)}%` : formatMoney(value),
+    value: isPercent(kind) ? formatNumber(value) : formatMoney(value),
   });
 }
 
@@ -29,7 +29,7 @@ export function quantityText(kind: Kind, quantity: string | null): string | null
   if (quantity === null || (kind === 'fixed' && Number(quantity) === 1)) return null;
   const value =
     kind === 'fixed'
-      ? `${formatNumber(Math.round(Number(quantity) * 100))}%`
+      ? formatNumber(Math.round(Number(quantity) * 100))
       : isPercent(kind)
         ? formatMoney(Math.round(Number(quantity)))
         : formatNumber(quantity);

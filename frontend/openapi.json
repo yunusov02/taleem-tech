@@ -7287,7 +7287,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/TransferInput"
+        "$ref": "#/components/schemas/apps__enrollment__schemas__TransferInput"
        }
       }
      }
@@ -9704,6 +9704,48 @@
     ],
     "parameters": [
      {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     },
+     {
       "name": "branch_id",
       "in": "query",
       "required": false,
@@ -9784,48 +9826,6 @@
         }
        ],
        "title": "Day To"
-      }
-     },
-     {
-      "name": "q",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string",
-         "maxLength": 100
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "description": "Search",
-       "title": "Q"
-      },
-      "description": "Search"
-     },
-     {
-      "name": "skip",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "integer",
-       "minimum": 0,
-       "default": 0,
-       "title": "Skip"
-      }
-     },
-     {
-      "name": "limit",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "integer",
-       "maximum": 100,
-       "minimum": 1,
-       "default": 20,
-       "title": "Limit"
       }
      }
     ],
@@ -9915,6 +9915,188 @@
       "description": "Unprocessable Entity"
      }
     }
+   }
+  },
+  "/cash-entries/summary": {
+   "get": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Get Cash Summary",
+    "description": "Totals for the same filters as the list, and how much money there is now.",
+    "operationId": "get_cash_summary_api_v1_cash_entries_summary_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/CashCategory"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Category"
+      }
+     },
+     {
+      "name": "method",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/PaymentMethod"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Method"
+      }
+     },
+     {
+      "name": "day_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day From"
+      }
+     },
+     {
+      "name": "day_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CashSummary"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/cash-entries/transfer": {
+   "post": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Transfer Cash",
+    "description": "From the cash box to the bank, or to another branch. It is not an expense.",
+    "operationId": "transfer_cash_api_v1_cash_entries_transfer_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/apps__finance__schemas__TransferInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
    }
   },
   "/cash-entries/{entry_id}/reverse": {
@@ -11240,6 +11422,222 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/PayDetails"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/finance/profit": {
+   "get": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Get Profit",
+    "description": "Income, expenses and the plan of a month. Without a month: this one.",
+    "operationId": "get_profit_api_v1_finance_profit_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "month",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Month"
+      }
+     },
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfitRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/finance/budget": {
+   "put": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Set Budget",
+    "description": "The whole plan of a month. Lines that are left out are deleted.",
+    "operationId": "set_budget_api_v1_finance_budget_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BudgetInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/finance/groups": {
+   "get": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Get Group Profits",
+    "description": "What every group brings in, the worst one first.",
+    "operationId": "get_group_profits_api_v1_finance_groups_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "month",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Month"
+      }
+     },
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GroupProfits"
         }
        }
       }
@@ -13871,6 +14269,67 @@
     "type": "object",
     "title": "BranchUpdate"
    },
+   "BudgetInput": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "format": "date",
+      "title": "Month"
+     },
+     "branch_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Branch Id"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/BudgetLine"
+      },
+      "type": "array",
+      "title": "Lines"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "month",
+     "lines"
+    ],
+    "title": "BudgetInput"
+   },
+   "BudgetLine": {
+    "properties": {
+     "category": {
+      "$ref": "#/components/schemas/CashCategory"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Amount"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "category",
+     "amount"
+    ],
+    "title": "BudgetLine"
+   },
    "CampaignInput": {
     "properties": {
      "name": {
@@ -14167,6 +14626,29 @@
     ],
     "title": "CancelPaymentInput"
    },
+   "CashBalance": {
+    "properties": {
+     "branch_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Branch Id"
+     },
+     "method": {
+      "$ref": "#/components/schemas/PaymentMethod"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     }
+    },
+    "type": "object",
+    "required": [
+     "branch_id",
+     "method",
+     "amount"
+    ],
+    "title": "CashBalance"
+   },
    "CashCategory": {
     "type": "string",
     "enum": [
@@ -14186,7 +14668,10 @@
      "amortization",
      "software",
      "marketing",
-     "other_expense"
+     "other_expense",
+     "transfer",
+     "owner_in",
+     "owner_out"
     ],
     "title": "CashCategory",
     "description": "Why the centre's own money changed.\n\nThe first two are written by payments and payrolls, the rest by hand."
@@ -14239,6 +14724,18 @@
        }
       ],
       "title": "Expense Template Id"
+     },
+     "period": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Period"
      }
     },
     "additionalProperties": false,
@@ -14302,6 +14799,39 @@
       ],
       "title": "Description"
      },
+     "period": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Period"
+     },
+     "about": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "About"
+     },
+     "created_by": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "payment_id": {
       "anyOf": [
        {
@@ -14361,12 +14891,61 @@
      "method",
      "occurred_at",
      "description",
+     "period",
+     "about",
+     "created_by",
      "payment_id",
      "payroll_id",
      "expense_template_id",
      "reverses_id"
     ],
     "title": "CashEntryRead"
+   },
+   "CashPlace": {
+    "properties": {
+     "branch_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Branch Id"
+     },
+     "method": {
+      "$ref": "#/components/schemas/PaymentMethod"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "branch_id",
+     "method"
+    ],
+    "title": "CashPlace"
+   },
+   "CashSummary": {
+    "properties": {
+     "income": {
+      "type": "string",
+      "title": "Income"
+     },
+     "expense": {
+      "type": "string",
+      "title": "Expense"
+     },
+     "balances": {
+      "items": {
+       "$ref": "#/components/schemas/CashBalance"
+      },
+      "type": "array",
+      "title": "Balances"
+     }
+    },
+    "type": "object",
+    "required": [
+     "income",
+     "expense",
+     "balances"
+    ],
+    "title": "CashSummary",
+    "description": "Of the entries that the filters have left, without transfers."
    },
    "CentreRead": {
     "properties": {
@@ -16050,6 +16629,23 @@
      "is_active": {
       "type": "boolean",
       "title": "Is Active"
+     },
+     "paid_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paid On"
+     },
+     "is_due": {
+      "type": "boolean",
+      "title": "Is Due",
+      "default": false
      }
     },
     "type": "object",
@@ -16755,6 +17351,94 @@
      "course_id"
     ],
     "title": "GroupInput"
+   },
+   "GroupProfit": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "max_students": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Students"
+     },
+     "lessons": {
+      "type": "integer",
+      "title": "Lessons"
+     },
+     "income": {
+      "type": "string",
+      "title": "Income"
+     },
+     "teacher": {
+      "type": "string",
+      "title": "Teacher"
+     },
+     "common": {
+      "type": "string",
+      "title": "Common"
+     },
+     "profit": {
+      "type": "string",
+      "title": "Profit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "students",
+     "max_students",
+     "lessons",
+     "income",
+     "teacher",
+     "common",
+     "profit"
+    ],
+    "title": "GroupProfit"
+   },
+   "GroupProfits": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "format": "date",
+      "title": "Month"
+     },
+     "common": {
+      "type": "string",
+      "title": "Common"
+     },
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/GroupProfit"
+      },
+      "type": "array",
+      "title": "Groups"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "common",
+     "groups"
+    ],
+    "title": "GroupProfits"
    },
    "GroupRead": {
     "properties": {
@@ -20317,6 +21001,124 @@
     ],
     "title": "PriceType"
    },
+   "ProfitMonth": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "format": "date",
+      "title": "Month"
+     },
+     "income": {
+      "type": "string",
+      "title": "Income"
+     },
+     "expense": {
+      "type": "string",
+      "title": "Expense"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "income",
+     "expense"
+    ],
+    "title": "ProfitMonth"
+   },
+   "ProfitRead": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "format": "date",
+      "title": "Month"
+     },
+     "income": {
+      "type": "string",
+      "title": "Income"
+     },
+     "expense": {
+      "type": "string",
+      "title": "Expense"
+     },
+     "profit": {
+      "type": "string",
+      "title": "Profit"
+     },
+     "received": {
+      "type": "string",
+      "title": "Received"
+     },
+     "common_salaries": {
+      "type": "string",
+      "title": "Common Salaries"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/ProfitRow"
+      },
+      "type": "array",
+      "title": "Rows"
+     },
+     "months": {
+      "items": {
+       "$ref": "#/components/schemas/ProfitMonth"
+      },
+      "type": "array",
+      "title": "Months"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "income",
+     "expense",
+     "profit",
+     "received",
+     "common_salaries",
+     "rows",
+     "months"
+    ],
+    "title": "ProfitRead"
+   },
+   "ProfitRow": {
+    "properties": {
+     "category": {
+      "$ref": "#/components/schemas/CashCategory"
+     },
+     "is_income": {
+      "type": "boolean",
+      "title": "Is Income"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     },
+     "previous": {
+      "type": "string",
+      "title": "Previous"
+     },
+     "plan": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan"
+     }
+    },
+    "type": "object",
+    "required": [
+     "category",
+     "is_income",
+     "amount",
+     "previous",
+     "plan"
+    ],
+    "title": "ProfitRow"
+   },
    "ProviderInput": {
     "properties": {
      "kind": {
@@ -23203,44 +24005,6 @@
     ],
     "title": "TopicsInput"
    },
-   "TransferInput": {
-    "properties": {
-     "group_id": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Group Id"
-     },
-     "since": {
-      "anyOf": [
-       {
-        "type": "string",
-        "format": "date"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Since"
-     },
-     "comment": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Comment"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "group_id"
-    ],
-    "title": "TransferInput"
-   },
    "TrialInput": {
     "properties": {
      "lesson_id": {
@@ -23545,6 +24309,87 @@
      "end_time"
     ],
     "title": "WorkHoursRow"
+   },
+   "apps__enrollment__schemas__TransferInput": {
+    "properties": {
+     "group_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Group Id"
+     },
+     "since": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Since"
+     },
+     "comment": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "group_id"
+    ],
+    "title": "TransferInput"
+   },
+   "apps__finance__schemas__TransferInput": {
+    "properties": {
+     "source": {
+      "$ref": "#/components/schemas/CashPlace"
+     },
+     "target": {
+      "$ref": "#/components/schemas/CashPlace"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Amount"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "source",
+     "target",
+     "amount"
+    ],
+    "title": "TransferInput",
+    "description": "Cash is taken to the bank, or to another branch."
    }
   },
   "securitySchemes": {

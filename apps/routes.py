@@ -17,6 +17,7 @@ from apps.finance.routes import (
     cash_entries,
     cash_shifts,
     expense_templates,
+    finance,
     my_pay,
     payrolls,
 )
@@ -85,6 +86,7 @@ for path, router, tag in (
     ("/expense-templates", expense_templates, "Finance"),
     ("/payrolls", payrolls, "Finance"),
     ("/my-pay", my_pay, "Finance"),
+    ("/finance", finance, "Finance"),
     ("/leads", leads, "Leads"),
     ("/lead-stages", lead_stages, "Leads"),
     ("/lead-tasks", lead_tasks, "Leads"),

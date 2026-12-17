@@ -187,6 +187,10 @@ class CashCategory(str, Enum):
     SOFTWARE = "software"
     MARKETING = "marketing"
     OTHER_EXPENSE = "other_expense"
+    # Money that only changes hands: neither income nor expense.
+    TRANSFER = "transfer"  # e.g. from the cash box to the bank
+    OWNER_IN = "owner_in"
+    OWNER_OUT = "owner_out"
 
 
 class ExpenseFrequency(str, Enum):

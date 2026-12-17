@@ -1,5 +1,8 @@
 import uuid
+from datetime import date
+from typing import Any
 
+from sqlalchemy import ColumnElement, Date, cast
 from sqlmodel import func, select
 
 from apps import clock
@@ -16,11 +19,14 @@ from apps.finance.models import (
 )
 from apps.finance.schemas import (
     EXPENSES,
+    INCOME,
     CashEntryInput,
     CloseShiftInput,
+    ExpenseTemplateRead,
     OpenShiftInput,
+    TransferInput,
 )
-from apps.types import PaymentMethod
+from apps.types import CashCategory, ExpenseFrequency, PaymentMethod
 
 # --- cash shifts ----------------------------------------------------------
 
@@ -87,14 +93,64 @@ async def create_entry(tenant: Tenant, data: CashEntryInput) -> CashEntry:
         (Branch, data.branch_id), (ExpenseTemplate, data.expense_template_id)
     )
     shift = await get_shift(tenant, data.branch_id, data.method)
+    is_out = data.category in EXPENSES or data.category is CashCategory.OWNER_OUT
     entry = CashEntry(
         **data.model_dump(exclude={"amount"}),
-        amount=-data.amount if data.category in EXPENSES else data.amount,
+        amount=-data.amount if is_out else data.amount,
         shift_id=shift.id if shift else None,
         created_by_id=tenant.id,
     )
     await save(tenant.session, entry)
     return entry
+
+
+async def get_summary(
+    tenant: Tenant, filters: list[ColumnElement[bool]], branch_id: uuid.UUID | None
+) -> dict[str, Any]:
+    is_income = CashEntry.category.in_((*INCOME, CashCategory.OWNER_IN))
+    amount = func.sum(CashEntry.amount)
+    totals = (
+        select(
+            func.coalesce(amount.filter(is_income), 0),
+            func.coalesce(-amount.filter(~is_income), 0),
+        )
+        .where(CashEntry.category != CashCategory.TRANSFER, *filters)
+        .where(*tenant.visible(CashEntry))
+    )
+    income, expense = (await tenant.session.exec(totals)).one()
+    now = (
+        select(CashEntry.branch_id, CashEntry.method, amount)
+        .where(*tenant.visible(CashEntry))
+        .group_by(CashEntry.branch_id, CashEntry.method)
+        .having(amount != 0)
+        .order_by(amount.desc())
+    )
+    if branch_id is not None:
+        now = now.where(CashEntry.branch_id == branch_id)
+    balances = [
+        {"branch_id": branch, "method": method, "amount": left}
+        for branch, method, left in await tenant.session.exec(now)
+    ]
+    return {"income": income, "expense": expense, "balances": balances}
+
+
+async def transfer(tenant: Tenant, data: TransferInput) -> None:
+    """Two entries whose sum is zero."""
+    for place, amount in ((data.source, -data.amount), (data.target, data.amount)):
+        await tenant.check((Branch, place.branch_id))
+        shift = await get_shift(tenant, place.branch_id, place.method)
+        tenant.session.add(
+            CashEntry(
+                branch_id=place.branch_id,
+                method=place.method,
+                amount=amount,
+                category=CashCategory.TRANSFER,
+                shift_id=shift.id if shift else None,
+                description=data.description,
+                created_by_id=tenant.id,
+            )
+        )
+    await save(tenant.session)
 
 
 async def reverse_cash_entry(
@@ -131,6 +187,8 @@ async def reverse_cash_entry(
         **copied,
         amount=-entry.amount,
         description=reason,
+        # It must disappear from the month it was counted in.
+        period=entry.period or clock.month_of(clock.local_date(entry.occurred_at)),
         reverses_id=entry.id,
         created_by_id=tenant.id,
     )
@@ -139,8 +197,66 @@ async def reverse_cash_entry(
 
 
 async def reverse_by_hand(tenant: Tenant, entry: CashEntry, reason: str) -> CashEntry:
-    if entry.payment_id is not None or entry.payroll_id is not None:
+    if (
+        entry.payment_id is not None
+        or entry.payroll_id is not None
+        or entry.category is CashCategory.TRANSFER
+    ):
         raise ApiError(ErrorCode.ENTRY_AUTOMATIC)
     correction = await reverse_cash_entry(tenant, entry, reason)
     await save(tenant.session)
     return correction
+
+
+# --- repeating expenses ---------------------------------------------------
+
+
+def _period_start(frequency: ExpenseFrequency, today: date) -> date:
+    if frequency is ExpenseFrequency.DAILY:
+        return today
+    if frequency is ExpenseFrequency.WEEKLY:
+        return today - clock.DAY * today.weekday()
+    if frequency is ExpenseFrequency.MONTHLY:
+        return clock.month_of(today)
+    if frequency is ExpenseFrequency.QUARTERLY:
+        return today.replace(month=(today.month - 1) // 3 * 3 + 1, day=1)
+    return today.replace(month=1, day=1)
+
+
+async def read_templates(
+    tenant: Tenant, templates: list[ExpenseTemplate]
+) -> list[ExpenseTemplateRead]:
+    """With when each of them was paid, and whether it is time to pay again."""
+    reversed_ones = select(CashEntry.reverses_id).where(
+        CashEntry.reverses_id.is_not(None)
+    )
+    # Rent for December that was paid in November is paid for December.
+    paid_day = cast(func.timezone(clock.TIMEZONE.key, CashEntry.occurred_at), Date)
+    statement = (
+        select(
+            CashEntry.expense_template_id,
+            func.max(CashEntry.occurred_at),
+            func.max(func.coalesce(CashEntry.period, paid_day)),
+        )
+        .where(
+            CashEntry.expense_template_id.in_([template.id for template in templates]),
+            CashEntry.reverses_id.is_(None),
+            CashEntry.id.not_in(reversed_ones),
+        )
+        .group_by(CashEntry.expense_template_id)
+    )
+    paid = {
+        template_id: (clock.local_date(paid_at), paid_for)
+        for template_id, paid_at, paid_for in await tenant.session.exec(statement)
+    }
+    rows = []
+    for template in templates:
+        row = ExpenseTemplateRead.model_validate(template)
+        paid_on, paid_for = paid.get(template.id, (None, None))
+        row.paid_on = paid_on
+        if template.frequency in (ExpenseFrequency.DAILY, ExpenseFrequency.WEEKLY):
+            paid_for = paid_on  # a month says nothing about the week
+        start = _period_start(template.frequency, clock.today())
+        row.is_due = template.is_active and (paid_for or date.min) < start
+        rows.append(row)
+    return rows

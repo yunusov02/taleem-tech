@@ -197,6 +197,29 @@ def bodies(own, other):
             "/payrolls",
             {"staff_id": teacher, "period": "2026-12-01", "lines": [line]},
         ),
+        "cash.transfer_source": (
+            "POST",
+            "/cash-entries/transfer",
+            {
+                "source": {"branch_id": branch, "method": "terminal"},
+                "target": {"branch_id": own.ids["branch_id"], "method": "transfer"},
+                "amount": "5",
+            },
+        ),
+        "cash.transfer_target": (
+            "POST",
+            "/cash-entries/transfer",
+            {
+                "source": {"branch_id": own.ids["branch_id"], "method": "terminal"},
+                "target": {"branch_id": branch, "method": "transfer"},
+                "amount": "5",
+            },
+        ),
+        "budget.branch": (
+            "PUT",
+            "/finance/budget",
+            {"month": "2026-12-01", "branch_id": branch, "lines": []},
+        ),
         "payroll.count": (
             "POST",
             "/payrolls/count",

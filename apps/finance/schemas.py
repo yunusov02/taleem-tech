@@ -16,9 +16,13 @@ from apps.types import (
     SalaryKind,
 )
 
+Month = Annotated[date, AfterValidator(clock.month_of)]  # any day of the month
+
 # Written only together with their documents.
 AUTOMATIC = {CashCategory.STUDENT_PAYMENT, CashCategory.SALARY}
-EXPENSES = set(CashCategory) - AUTOMATIC - {CashCategory.OTHER_INCOME}
+INCOME = {CashCategory.STUDENT_PAYMENT, CashCategory.OTHER_INCOME}
+NOT_PROFIT = {CashCategory.TRANSFER, CashCategory.OWNER_IN, CashCategory.OWNER_OUT}
+EXPENSES = set(CashCategory) - AUTOMATIC - INCOME - NOT_PROFIT
 
 
 class OpenShiftInput(Input):
@@ -52,13 +56,35 @@ class CashEntryInput(Input):
     method: PaymentMethod
     description: str | None = Field(default=None, max_length=500)
     expense_template_id: uuid.UUID | None = None
+    # For which month. Without it: for the month in which it is paid.
+    period: Month | None = None
 
     @field_validator("category")
     @classmethod
     def _written_by_hand(cls, category: CashCategory) -> CashCategory:
-        if category in AUTOMATIC:
-            raise ValueError("This entry is created by a payment or a payroll")
+        if category in AUTOMATIC or category is CashCategory.TRANSFER:
+            raise ValueError("This entry is created together with its document")
         return category
+
+
+class CashPlace(Input):
+    branch_id: uuid.UUID
+    method: PaymentMethod
+
+
+class TransferInput(Input):
+    """Cash is taken to the bank, or to another branch."""
+
+    source: CashPlace
+    target: CashPlace
+    amount: PositiveMoney
+    description: str | None = Field(default=None, max_length=500)
+
+    @model_validator(mode="after")
+    def _moves(self):
+        if self.source == self.target:
+            raise ValueError("The money stays where it is")
+        return self
 
 
 class ReverseInput(Input):
@@ -74,10 +100,27 @@ class CashEntryRead(Output):
     method: PaymentMethod
     occurred_at: datetime
     description: str | None
+    period: date | None
+    about: str | None  # the student or the colleague
+    created_by: Reference | None
     payment_id: uuid.UUID | None
     payroll_id: uuid.UUID | None
     expense_template_id: uuid.UUID | None
     reverses_id: uuid.UUID | None
+
+
+class CashBalance(Output):
+    branch_id: uuid.UUID
+    method: PaymentMethod
+    amount: Money
+
+
+class CashSummary(Output):
+    """Of the entries that the filters have left, without transfers."""
+
+    income: Money
+    expense: Money
+    balances: list[CashBalance]  # now, whatever the filters are
 
 
 class ExpenseTemplateInput(Input):
@@ -111,6 +154,76 @@ class ExpenseTemplateRead(Output):
     category: CashCategory
     description: str | None
     is_active: bool
+    paid_on: date | None = None  # the last time
+    is_due: bool = False  # nobody has paid in this month (week, quarter...) yet
+
+
+class BudgetLine(Input):
+    category: CashCategory
+    amount: PositiveMoney
+
+    @field_validator("category")
+    @classmethod
+    def _is_profit(cls, category: CashCategory) -> CashCategory:
+        if category in NOT_PROFIT:
+            raise ValueError("It is neither income nor expense")
+        return category
+
+
+class BudgetInput(Input):
+    month: Month
+    branch_id: uuid.UUID | None = None  # the whole centre
+    lines: list[BudgetLine]
+
+    @field_validator("lines")
+    @classmethod
+    def _once_each(cls, lines: list[BudgetLine]) -> list[BudgetLine]:
+        if len({line.category for line in lines}) != len(lines):
+            raise ValueError("A category is listed twice")
+        return lines
+
+
+class ProfitRow(Output):
+    category: CashCategory  # `student_payment`: what the lessons cost
+    is_income: bool
+    amount: Money
+    previous: Money  # a month earlier
+    plan: Money | None
+
+
+class ProfitMonth(Output):
+    month: date
+    income: Money
+    expense: Money
+
+
+class ProfitRead(Output):
+    month: date
+    income: Money
+    expense: Money
+    profit: Money
+    received: Money  # what students have really paid in this month
+    common_salaries: Money  # of one branch: pay that belongs to no branch
+    rows: list[ProfitRow]
+    months: list[ProfitMonth]
+
+
+class GroupProfit(Output):
+    id: uuid.UUID
+    name: str
+    students: int
+    max_students: int | None
+    lessons: int
+    income: Money
+    teacher: Money
+    common: Money  # its part of rent, the office and so on
+    profit: Money
+
+
+class GroupProfits(Output):
+    month: date
+    common: Money
+    groups: list[GroupProfit]
 
 
 class ManualLineInput(Input):
@@ -128,9 +241,6 @@ class ManualLineInput(Input):
         ):
             raise ValueError("A penalty is below zero, the rest is above")
         return self
-
-
-Month = Annotated[date, AfterValidator(clock.month_of)]  # any day of the month
 
 
 class PayrollInput(Input):

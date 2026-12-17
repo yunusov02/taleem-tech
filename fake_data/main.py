@@ -31,10 +31,16 @@ from apps.db.session import AsyncSessionLocal, engine
 from apps.enrollment.models import Enrollment
 from apps.enrollment.schemas import DiscountInput, EnrollmentInput
 from apps.enrollment.service import add_discount, enroll
-from apps.finance.models import Payroll
+from apps.finance.models import ExpenseTemplate, Payroll
 from apps.finance.payroll import approve, count_month, pay
-from apps.finance.schemas import CashEntryInput, PayInput
-from apps.finance.service import create_entry
+from apps.finance.report import set_plan
+from apps.finance.schemas import (
+    BudgetInput,
+    CashEntryInput,
+    PayInput,
+    TransferInput,
+)
+from apps.finance.service import create_entry, get_summary, transfer
 from apps.group.models import Group
 from apps.group.schemas import GroupInput, WaitlistInput
 from apps.group.service import create_group
@@ -93,6 +99,19 @@ STAFF = [
     ("ustoz2", RoleCode.TEACHER),
     ("ustoz3", RoleCode.TEACHER),
 ]
+BILLS = [
+    ("Ijara", "rent", 6_000_000),
+    ("Internet", "internet", 250_000),
+    ("Elektr", "electricity", 900_000),
+]
+PLAN = {
+    "student_payment": 55_000_000,
+    "salary": 35_000_000,
+    "rent": 6_000_000,
+    "electricity": 800_000,
+    "internet": 250_000,
+    "marketing": 1_500_000,
+}
 OFFICE_SALARY = [("fixed", 4_000_000)]
 SALARIES = {
     "ustoz1": [("percent", 40)],
@@ -196,6 +215,16 @@ class Demo:
                         value=Decimal(value),
                     )
                     await save(tenant.session, rule)
+
+            for name, category, amount in BILLS:
+                template = ExpenseTemplate(
+                    branch_id=self.branches[0].id,
+                    name=name,
+                    category=category,
+                    amount=Decimal(amount),
+                )
+                tenant.session.add(template)
+            await save(tenant.session)
 
             for name, source, budget in CAMPAIGNS:
                 data = CampaignInput(
@@ -326,14 +355,30 @@ class Demo:
 
     async def pay_bills(self) -> None:
         async with self.work() as tenant:
-            for category, amount in (("rent", 4_000_000), ("internet", 250_000)):
+            # The cash of the last month is taken to the bank.
+            for row in (await get_summary(tenant, [], None))["balances"]:
+                if row["method"] != "transfer" and row["amount"] > 0:
+                    place = {"branch_id": row["branch_id"], "method": row["method"]}
+                    bank = {"branch_id": self.branches[0].id, "method": "transfer"}
+                    move = TransferInput(
+                        source=place, target=bank, amount=row["amount"]
+                    )
+                    await transfer(tenant, move)
+            for template in (await tenant.session.exec(select(ExpenseTemplate))).all():
                 bill = CashEntryInput(
-                    branch_id=self.branches[0].id,
-                    category=category,
-                    amount=Decimal(amount),
+                    branch_id=template.branch_id,
+                    category=template.category,
+                    amount=template.amount,
                     method="transfer",
+                    expense_template_id=template.id,
                 )
                 await create_entry(tenant, bill)
+            lines = [
+                {"category": category, "amount": Decimal(amount)}
+                for category, amount in PLAN.items()
+            ]
+            plan = BudgetInput(month=clock.today(), lines=lines)
+            await set_plan(tenant, plan)
             month = clock.month_of(clock.month_of(clock.today()) - clock.DAY)
             await count_month(tenant, month)
             statement = select(Payroll.id).where(Payroll.period == month)

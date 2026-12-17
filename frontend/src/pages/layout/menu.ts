@@ -3,6 +3,7 @@ import {
   BookOpen,
   Building2,
   CalendarDays,
+  ChartColumn,
   Wallet,
   ClipboardCheck,
   FileUp,
@@ -43,6 +44,7 @@ export const MENU: MenuItem[] = [
   { to: '/lessons', text: 'menu.lessons', icon: ClipboardCheck, needs: 'groups.read' },
   { to: '/payments', text: 'menu.payments', icon: Wallet, needs: 'payments.read' },
   { to: '/debtors', text: 'menu.debtors', icon: TriangleAlert, needs: 'payments.read' },
+  { to: '/finance', text: 'menu.finance', icon: ChartColumn, needs: 'finance.read' },
   {
     to: '/messages',
     text: 'menu.messages',

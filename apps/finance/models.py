@@ -1,6 +1,7 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Optional
 
 from sqlalchemy import CheckConstraint, Index, text
 from sqlmodel import Field
@@ -19,6 +20,7 @@ from apps.db.basemodel import (
 )
 from apps.group.models import Group
 from apps.hr.models import SalaryRule
+from apps.payments.models import Payment
 from apps.types import (
     CashCategory,
     ExpenseFrequency,
@@ -90,6 +92,7 @@ class CashEntry(Table, CentreOwned, table=True):
         Index("ix_cash_entry_report", "centre_id", "occurred_at"),
         Index("uq_cash_entry_reverses_id", "reverses_id", unique=True),
         CheckConstraint("amount <> 0", name="amount"),
+        CheckConstraint("extract(day from period) = 1", name="period"),
     )
 
     branch_id: uuid.UUID = reference("branch.id")
@@ -101,6 +104,8 @@ class CashEntry(Table, CentreOwned, table=True):
         default_factory=clock.now, sa_type=TIMESTAMP, nullable=False
     )
     description: str | None = Field(default=None)
+    # For which month it is, if not for the one it was paid in. Its first day.
+    period: date | None = Field(default=None)
 
     payment_id: uuid.UUID | None = reference("payment.id", optional=True)
     payroll_id: uuid.UUID | None = reference("payroll.id", optional=True)
@@ -111,6 +116,41 @@ class CashEntry(Table, CentreOwned, table=True):
         "cash_entry.id", optional=True, index=False
     )
     created_by_id: uuid.UUID | None = reference("membership.id", optional=True)
+
+    payment: Payment | None = related()
+    payroll: Optional["Payroll"] = related()
+    created_by: Membership | None = related()
+
+    @property
+    def about(self) -> str | None:
+        """Whose money it is: a student or a colleague."""
+        person = self.payment.student if self.payment else None
+        if self.payroll is not None:
+            person = self.payroll.staff
+        return person.name if person else None
+
+
+class Budget(Table, CentreOwned, table=True):
+    """What is planned for a month: income and expenses, as in finance/report.py."""
+
+    __table_args__ = (
+        Index(
+            "uq_budget_line",
+            "centre_id",
+            "month",
+            "branch_id",
+            "category",
+            unique=True,
+            postgresql_nulls_not_distinct=True,
+        ),
+        CheckConstraint("extract(day from month) = 1", name="month"),
+        CheckConstraint("amount > 0", name="amount"),
+    )
+
+    month: date = Field(nullable=False)
+    branch_id: uuid.UUID | None = reference("branch.id", optional=True)  # or all
+    category: CashCategory = Field(sa_type=choice(CashCategory), nullable=False)
+    amount: Decimal = Field(sa_type=MONEY, nullable=False)
 
 
 class Payroll(Table, CentreOwned, SoftDelete, table=True):

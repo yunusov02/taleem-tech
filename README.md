@@ -100,6 +100,11 @@ o'tkazib yuboriladi.
 - O'quvchi `student.code` bilan topiladi. To'lov tizimi ulangan bo'lsa, kassir shu turdagi to'lovni qo'lda yoza olmaydi, aks holda pul ikki marta tushadi.
 - To'langandan keyingi bekor qilish refund bo'lib yoziladi va balans manfiy bo'lishi mumkin: pul kartaga qaytib bo'lgan.
 
+**Foyda va zarar**
+
+- `apps/finance/report.py` yagona joy. Daromad ledgerdan (darslar narxi), ish haqi varaqadan, qolgani kassa kitobidan olinadi. Oy `cash_entry.period` bo'yicha, u bo'sh bo'lsa, to'langan kuni bo'yicha.
+- `transfer`, `owner_in`, `owner_out` kassada bor, foydaga kirmaydi (`NOT_PROFIT`). Yangi toifa qo'shilsa, u `INCOME`, `EXPENSES` yoki `NOT_PROFIT` dan biriga tushishi kerak.
+
 **Ish haqi**
 
 - `apps/finance/pay.py` faqat hisoblaydi, hech narsa yozmaydi: har formula o'tilgan va davomati belgilangan darslar yig'indisi. `payroll.py` qoralamaga yozadi, tasdiqlaydi va to'laydi.

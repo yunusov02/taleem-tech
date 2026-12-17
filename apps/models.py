@@ -17,6 +17,7 @@ from apps.centre.models import (  # noqa: F401
 from apps.course.models import Course, Curriculum  # noqa: F401
 from apps.enrollment.models import Discount, Enrollment  # noqa: F401
 from apps.finance.models import (  # noqa: F401
+    Budget,
     CashEntry,
     CashShift,
     ExpenseTemplate,

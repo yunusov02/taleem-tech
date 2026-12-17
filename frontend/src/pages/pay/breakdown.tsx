@@ -46,7 +46,7 @@ export function PaySheet({
             <small>{lineNote(line)}</small>
           </div>
           {action?.(line)}
-          <Balance value={line.amount} />
+          <span>{formatMoney(line.amount)}</span>
         </li>
       ))}
       <li className="pay-lines__total">

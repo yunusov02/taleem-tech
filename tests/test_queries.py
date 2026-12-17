@@ -16,6 +16,9 @@ from tests import routes
 LIST = 4
 LONGER = {
     "/payrolls": 5,  # lines
+    "/expense-templates": 5,  # when each of them was paid
+    "/finance/profit": 18,  # six months: lessons, the cash book, pay, the plan
+    "/finance/groups": 18,  # the same for one month, and the lessons that were held
     "/my-pay": 14,  # the rules, the lessons, who came, the prices, what is paid
     "/staff": 6,  # roles and branches
     "/leads/funnel": 5,  # stages, where the leads are, how far they have got

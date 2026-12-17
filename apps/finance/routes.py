@@ -2,7 +2,8 @@ import uuid
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
+from sqlalchemy import ColumnElement
 from sqlalchemy.orm import joinedload
 
 from apps import clock
@@ -11,18 +12,21 @@ from apps.auth.permissions import Permission
 from apps.auth.tenancy import EVERYBODY, Tenant, TenantDependency, can, owned
 from apps.branch.models import Branch
 from apps.crud import PageParameters, apply, matches, paginate, save, soft_delete
-from apps.finance import details, payroll, service
+from apps.finance import details, payroll, report, service
 from apps.finance.models import CashEntry, CashShift, ExpenseTemplate, Payroll
 from apps.finance.schemas import (
     AdvanceInput,
+    BudgetInput,
     CashEntryInput,
     CashEntryRead,
+    CashSummary,
     CloseShiftInput,
     CountInput,
     Done,
     ExpenseTemplateInput,
     ExpenseTemplateRead,
     ExpenseTemplateUpdate,
+    GroupProfits,
     MonthInput,
     OpenShiftInput,
     PayDetails,
@@ -31,9 +35,12 @@ from apps.finance.schemas import (
     PayrollInput,
     PayrollRead,
     PayrollUpdate,
+    ProfitRead,
     ReverseInput,
     ShiftRead,
+    TransferInput,
 )
+from apps.payments.models import Payment
 from apps.schemas import Page
 from apps.types import CashCategory, PaymentMethod, PayrollStatus
 from apps.users.models import User
@@ -43,6 +50,7 @@ cash_entries = APIRouter()
 expense_templates = APIRouter()
 payrolls = APIRouter()
 my_pay = APIRouter()
+finance = APIRouter()
 
 NO_CONTENT = status.HTTP_204_NO_CONTENT
 CASHIER = can(Permission.PAYMENTS_CREATE)
@@ -52,6 +60,13 @@ PAYROLL_READ = can(Permission.PAYROLL_READ)
 PAYROLL_MANAGE = can(Permission.PAYROLL_MANAGE)
 
 WITH_CASHIER = joinedload(CashShift.cashier).joinedload(Membership.user)
+WITH_PEOPLE = (
+    joinedload(CashEntry.payment).joinedload(Payment.student),
+    joinedload(CashEntry.payroll)
+    .joinedload(Payroll.membership)
+    .joinedload(Membership.user),
+    joinedload(CashEntry.created_by).joinedload(Membership.user),
+)
 OwnedShift = Annotated[CashShift, owned(CashShift, "shift_id")]
 OwnedEntry = Annotated[CashEntry, owned(CashEntry, "entry_id")]
 OwnedTemplate = Annotated[ExpenseTemplate, owned(ExpenseTemplate, "template_id")]
@@ -108,29 +123,44 @@ async def close_shift(
 # --- cash book ------------------------------------------------------------
 
 
-@cash_entries.get("", response_model=Page[CashEntryRead], dependencies=[READ])
-async def list_cash_entries(
-    tenant: TenantDependency,
-    page: PageParameters,
+def _entry_filters(
     branch_id: uuid.UUID | None = None,
     category: CashCategory | None = None,
     method: PaymentMethod | None = None,
     day_from: date | None = None,
     day_to: date | None = None,
+) -> list[ColumnElement[bool]]:
+    filters: list[ColumnElement[bool]] = []
+    if branch_id is not None:
+        filters.append(CashEntry.branch_id == branch_id)
+    if category is not None:
+        filters.append(CashEntry.category == category)
+    if method is not None:
+        filters.append(CashEntry.method == method)
+    if day_from is not None:
+        filters.append(CashEntry.occurred_at >= clock.at(day_from))
+    if day_to is not None:
+        filters.append(CashEntry.occurred_at < clock.at(day_to + clock.DAY))
+    return filters
+
+
+EntryFilters = Annotated[list, Depends(_entry_filters)]
+
+
+async def _entry(tenant: Tenant, entry_id: uuid.UUID) -> CashEntry:
+    return await tenant.get(CashEntry, entry_id, *WITH_PEOPLE, fresh=True)
+
+
+@cash_entries.get("", response_model=Page[CashEntryRead], dependencies=[READ])
+async def list_cash_entries(
+    tenant: TenantDependency, page: PageParameters, filters: EntryFilters
 ):
     """All money of the centre: payments, refunds, salaries, expenses."""
-    statement = tenant.select(CashEntry).where(*matches(page.q, CashEntry.description))
-    if branch_id is not None:
-        statement = statement.where(CashEntry.branch_id == branch_id)
-    if category is not None:
-        statement = statement.where(CashEntry.category == category)
-    if method is not None:
-        statement = statement.where(CashEntry.method == method)
-    if day_from is not None:
-        statement = statement.where(CashEntry.occurred_at >= clock.at(day_from))
-    if day_to is not None:
-        end = clock.at(day_to + clock.DAY)
-        statement = statement.where(CashEntry.occurred_at < end)
+    statement = (
+        tenant.select(CashEntry)
+        .where(*matches(page.q, CashEntry.description), *filters)
+        .options(*WITH_PEOPLE)
+    )
     return await paginate(
         tenant.session, statement, page, CashEntry.occurred_at.desc(), CashEntry.id
     )
@@ -143,7 +173,22 @@ async def list_cash_entries(
     dependencies=[MANAGE],
 )
 async def create_cash_entry(data: CashEntryInput, tenant: TenantDependency):
-    return await service.create_entry(tenant, data)
+    entry = await service.create_entry(tenant, data)
+    return await _entry(tenant, entry.id)
+
+
+@cash_entries.get("/summary", response_model=CashSummary, dependencies=[READ])
+async def get_cash_summary(
+    tenant: TenantDependency, filters: EntryFilters, branch_id: uuid.UUID | None = None
+):
+    """Totals for the same filters as the list, and how much money there is now."""
+    return await service.get_summary(tenant, filters, branch_id)
+
+
+@cash_entries.post("/transfer", status_code=NO_CONTENT, dependencies=[MANAGE])
+async def transfer_cash(data: TransferInput, tenant: TenantDependency) -> None:
+    """From the cash box to the bank, or to another branch. It is not an expense."""
+    await service.transfer(tenant, data)
 
 
 @cash_entries.post(
@@ -156,7 +201,8 @@ async def reverse_cash_entry(
     entry: OwnedEntry, data: ReverseInput, tenant: TenantDependency
 ):
     """Entries are never deleted: this adds one with the opposite amount."""
-    return await service.reverse_by_hand(tenant, entry, data.reason)
+    correction = await service.reverse_by_hand(tenant, entry, data.reason)
+    return await _entry(tenant, correction.id)
 
 
 # --- expense templates ----------------------------------------------------
@@ -173,9 +219,10 @@ async def list_expense_templates(
     )
     if branch_id is not None:
         statement = statement.where(ExpenseTemplate.branch_id == branch_id)
-    return await paginate(
+    result = await paginate(
         tenant.session, statement, page, ExpenseTemplate.name, ExpenseTemplate.id
     )
+    return {**result, "items": await service.read_templates(tenant, result["items"])}
 
 
 @expense_templates.post(
@@ -188,7 +235,7 @@ async def create_expense_template(data: ExpenseTemplateInput, tenant: TenantDepe
     await tenant.check((Branch, data.branch_id))
     template = ExpenseTemplate(**data.model_dump())
     await save(tenant.session, template)
-    return template
+    return (await service.read_templates(tenant, [template]))[0]
 
 
 @expense_templates.patch(
@@ -199,7 +246,7 @@ async def update_expense_template(
 ):
     apply(template, data)
     await save(tenant.session, template)
-    return template
+    return (await service.read_templates(tenant, [template]))[0]
 
 
 @expense_templates.delete(
@@ -209,6 +256,38 @@ async def delete_expense_template(
     template: OwnedTemplate, tenant: TenantDependency
 ) -> None:
     await soft_delete(tenant.session, template)
+
+
+# --- profit and loss ------------------------------------------------------
+
+
+@finance.get("/profit", response_model=ProfitRead, dependencies=[READ])
+async def get_profit(
+    tenant: TenantDependency,
+    month: date | None = None,
+    branch_id: uuid.UUID | None = None,
+):
+    """Income, expenses and the plan of a month. Without a month: this one."""
+    first = clock.month_of(month or clock.today())
+    return await report.get_profit(tenant, first, branch_id)
+
+
+@finance.put("/budget", status_code=NO_CONTENT, dependencies=[MANAGE])
+async def set_budget(data: BudgetInput, tenant: TenantDependency) -> None:
+    """The whole plan of a month. Lines that are left out are deleted."""
+    await report.set_plan(tenant, data)
+
+
+# The pay of one teacher can be read from it, so finance alone is not enough.
+@finance.get("/groups", response_model=GroupProfits, dependencies=[READ, PAYROLL_READ])
+async def get_group_profits(
+    tenant: TenantDependency,
+    month: date | None = None,
+    branch_id: uuid.UUID | None = None,
+):
+    """What every group brings in, the worst one first."""
+    first = clock.month_of(month or clock.today())
+    return await report.get_groups(tenant, first, branch_id)
 
 
 # --- payroll --------------------------------------------------------------

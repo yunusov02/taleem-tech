@@ -1774,6 +1774,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cash-entries/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Cash Summary
+         * @description Totals for the same filters as the list, and how much money there is now.
+         */
+        get: operations["get_cash_summary_api_v1_cash_entries_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cash-entries/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transfer Cash
+         * @description From the cash box to the bank, or to another branch. It is not an expense.
+         */
+        post: operations["transfer_cash_api_v1_cash_entries_transfer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cash-entries/{entry_id}/reverse": {
         parameters: {
             query?: never;
@@ -2050,6 +2090,66 @@ export interface paths {
          * @description Everybody sees their own pay. Without a period: this month.
          */
         get: operations["get_my_pay_api_v1_my_pay_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/profit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Profit
+         * @description Income, expenses and the plan of a month. Without a month: this one.
+         */
+        get: operations["get_profit_api_v1_finance_profit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Budget
+         * @description The whole plan of a month. Lines that are left out are deleted.
+         */
+        put: operations["set_budget_api_v1_finance_budget_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Group Profits
+         * @description What every group brings in, the worst one first.
+         */
+        get: operations["get_group_profits_api_v1_finance_groups_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2619,6 +2719,24 @@ export interface components {
             /** Manager Id */
             manager_id?: string | null;
         };
+        /** BudgetInput */
+        BudgetInput: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Branch Id */
+            branch_id?: string | null;
+            /** Lines */
+            lines: components["schemas"]["BudgetLine"][];
+        };
+        /** BudgetLine */
+        BudgetLine: {
+            category: components["schemas"]["CashCategory"];
+            /** Amount */
+            amount: number | string;
+        };
         /** CampaignInput */
         CampaignInput: {
             /** Name */
@@ -2694,6 +2812,17 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** CashBalance */
+        CashBalance: {
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            method: components["schemas"]["PaymentMethod"];
+            /** Amount */
+            amount: string;
+        };
         /**
          * CashCategory
          * @description Why the centre's own money changed.
@@ -2701,7 +2830,7 @@ export interface components {
          *     The first two are written by payments and payrolls, the rest by hand.
          * @enum {string}
          */
-        CashCategory: "student_payment" | "salary" | "other_income" | "rent" | "tax" | "internet" | "electricity" | "utility" | "phone" | "insurance" | "maintenance" | "security" | "cleaning" | "amortization" | "software" | "marketing" | "other_expense";
+        CashCategory: "student_payment" | "salary" | "other_income" | "rent" | "tax" | "internet" | "electricity" | "utility" | "phone" | "insurance" | "maintenance" | "security" | "cleaning" | "amortization" | "software" | "marketing" | "other_expense" | "transfer" | "owner_in" | "owner_out";
         /**
          * CashEntryInput
          * @description Other income, or an expense. Payments and salaries write their own entries.
@@ -2720,6 +2849,8 @@ export interface components {
             description?: string | null;
             /** Expense Template Id */
             expense_template_id?: string | null;
+            /** Period */
+            period?: string | null;
         };
         /** CashEntryRead */
         CashEntryRead: {
@@ -2746,6 +2877,11 @@ export interface components {
             occurred_at: string;
             /** Description */
             description: string | null;
+            /** Period */
+            period: string | null;
+            /** About */
+            about: string | null;
+            created_by: components["schemas"]["Reference"] | null;
             /** Payment Id */
             payment_id: string | null;
             /** Payroll Id */
@@ -2754,6 +2890,27 @@ export interface components {
             expense_template_id: string | null;
             /** Reverses Id */
             reverses_id: string | null;
+        };
+        /** CashPlace */
+        CashPlace: {
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            method: components["schemas"]["PaymentMethod"];
+        };
+        /**
+         * CashSummary
+         * @description Of the entries that the filters have left, without transfers.
+         */
+        CashSummary: {
+            /** Income */
+            income: string;
+            /** Expense */
+            expense: string;
+            /** Balances */
+            balances: components["schemas"]["CashBalance"][];
         };
         /** CentreRead */
         CentreRead: {
@@ -3275,6 +3432,13 @@ export interface components {
             description: string | null;
             /** Is Active */
             is_active: boolean;
+            /** Paid On */
+            paid_on?: string | null;
+            /**
+             * Is Due
+             * @default false
+             */
+            is_due?: boolean;
         };
         /** ExpenseTemplateUpdate */
         ExpenseTemplateUpdate: {
@@ -3521,6 +3685,42 @@ export interface components {
              * @default []
              */
             times?: components["schemas"]["GroupTimeInput"][];
+        };
+        /** GroupProfit */
+        GroupProfit: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Students */
+            students: number;
+            /** Max Students */
+            max_students: number | null;
+            /** Lessons */
+            lessons: number;
+            /** Income */
+            income: string;
+            /** Teacher */
+            teacher: string;
+            /** Common */
+            common: string;
+            /** Profit */
+            profit: string;
+        };
+        /** GroupProfits */
+        GroupProfits: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Common */
+            common: string;
+            /** Groups */
+            groups: components["schemas"]["GroupProfit"][];
         };
         /** GroupRead */
         GroupRead: {
@@ -4723,6 +4923,52 @@ export interface components {
          * @enum {string}
          */
         PriceType: "free" | "monthly" | "course" | "lesson";
+        /** ProfitMonth */
+        ProfitMonth: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Income */
+            income: string;
+            /** Expense */
+            expense: string;
+        };
+        /** ProfitRead */
+        ProfitRead: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Income */
+            income: string;
+            /** Expense */
+            expense: string;
+            /** Profit */
+            profit: string;
+            /** Received */
+            received: string;
+            /** Common Salaries */
+            common_salaries: string;
+            /** Rows */
+            rows: components["schemas"]["ProfitRow"][];
+            /** Months */
+            months: components["schemas"]["ProfitMonth"][];
+        };
+        /** ProfitRow */
+        ProfitRow: {
+            category: components["schemas"]["CashCategory"];
+            /** Is Income */
+            is_income: boolean;
+            /** Amount */
+            amount: string;
+            /** Previous */
+            previous: string;
+            /** Plan */
+            plan: string | null;
+        };
         /**
          * ProviderInput
          * @description What the payment system has given to the centre.
@@ -5598,18 +5844,6 @@ export interface components {
             /** Topics */
             topics: components["schemas"]["TopicInput"][];
         };
-        /** TransferInput */
-        TransferInput: {
-            /**
-             * Group Id
-             * Format: uuid
-             */
-            group_id: string;
-            /** Since */
-            since?: string | null;
-            /** Comment */
-            comment?: string | null;
-        };
         /** TrialInput */
         TrialInput: {
             /**
@@ -5723,6 +5957,30 @@ export interface components {
              * Format: time
              */
             end_time: string;
+        };
+        /** TransferInput */
+        apps__enrollment__schemas__TransferInput: {
+            /**
+             * Group Id
+             * Format: uuid
+             */
+            group_id: string;
+            /** Since */
+            since?: string | null;
+            /** Comment */
+            comment?: string | null;
+        };
+        /**
+         * TransferInput
+         * @description Cash is taken to the bank, or to another branch.
+         */
+        apps__finance__schemas__TransferInput: {
+            source: components["schemas"]["CashPlace"];
+            target: components["schemas"]["CashPlace"];
+            /** Amount */
+            amount: number | string;
+            /** Description */
+            description?: string | null;
         };
     };
     responses: never;
@@ -10157,7 +10415,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TransferInput"];
+                "application/json": components["schemas"]["apps__enrollment__schemas__TransferInput"];
             };
         };
         responses: {
@@ -11512,15 +11770,15 @@ export interface operations {
     list_cash_entries_api_v1_cash_entries_get: {
         parameters: {
             query?: {
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
                 branch_id?: string | null;
                 category?: components["schemas"]["CashCategory"] | null;
                 method?: components["schemas"]["PaymentMethod"] | null;
                 day_from?: string | null;
                 day_to?: string | null;
-                /** @description Search */
-                q?: string | null;
-                skip?: number;
-                limit?: number;
             };
             header?: never;
             path?: never;
@@ -11578,6 +11836,90 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CashEntryRead"];
                 };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_cash_summary_api_v1_cash_entries_summary_get: {
+        parameters: {
+            query?: {
+                branch_id?: string | null;
+                category?: components["schemas"]["CashCategory"] | null;
+                method?: components["schemas"]["PaymentMethod"] | null;
+                day_from?: string | null;
+                day_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashSummary"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    transfer_cash_api_v1_cash_entries_transfer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["apps__finance__schemas__TransferInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unprocessable Entity */
             422: {
@@ -12420,6 +12762,128 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_profit_api_v1_finance_profit_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+                branch_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfitRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    set_budget_api_v1_finance_budget_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_group_profits_api_v1_finance_groups_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+                branch_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupProfits"];
                 };
             };
             /** @description Unprocessable Entity */

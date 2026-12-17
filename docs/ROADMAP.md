@@ -381,7 +381,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - Kirish login va parol bilan, qtest akkaunti orqali emas (Q2).
 - Dars mavzusini faqat `groups.manage` huquqi bor xodim belgilaydi, o'qituvchi emas.
 - Landingda aloqa telefoni va Telegram yo'q: haqiqiysi berilgach qo'shiladi.
-- O'zgarishlar jurnali va kassa xarajatlarining ekrani yo'q (5-bosqich), API'si bor.
+- O'zgarishlar jurnalining ekrani yo'q (5-bosqich), API'si bor.
 
 ### Bosqich 4 — Bot, SMS, import va pilot (kod tayyor, pilot qoldi)
 
@@ -405,7 +405,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 ### Bosqich 5 — Pul va avtomatlashtirish
 
 - [x] Click, Payme, Uzum. Bir to'lov ikki marta yozilmaydi. Kunlik jami va kabinetdan olingan Excel ro'yxati bilan solishtirish bor. Payme fiskal cheki: IKPU yuboriladi, chek havolasi saqlanadi. Rasmiy hujjatlar bo'yicha yozilgan va testdan o'tgan, haqiqiy shartnoma bilan hali sinalmagan (Q4).
-- [ ] Kassa va smena yopish, haqiqiy va doimiy xarajatlar, byudjet, P&L, guruh rentabelligi.
+- [x] Moliya sahifasi: foyda va zarar (pul qaysi oyga tegishli bo'lsa, o'sha oyda), oy rejasi (markaz yoki filial bo'yicha), guruhlar rentabelligi (umumiy xarajat dars soatlariga qarab bo'linadi), kassa kitobi, kassadan bankka ko'chirish, egasining puli, doimiy xarajatlar va ularni to'lash vaqti. Kassa smenasini yopish avvaldan bor edi.
 - [x] Ish haqi: 7 ta formula (fiks, dars narxidan foiz, to'langan puldan foiz, har dars, har soat, o'quvchi boshiga, har kelgan uchun), guruh bo'yicha qoida, o'rinbosar, avans, bonus va jarima, oylik varaqasi. Tasdiqlangan oydagi dars keyin tuzatilsa, farqi keyingi oyga alohida qator bo'lib tushadi (3 oygacha). O'qituvchi hisobini dars va o'quvchi kesimida ko'radi. Chop etiladigan vedomost PDF shablonlar bilan qilinadi.
 - [ ] Chegirmalar (aka-uka, oldindan to'lov, promokod), refund, avtomatik muzlatish.
 - [x] Telegram orqali kirish: login telefon raqami, bir martalik kodni bot yuboradi (5 daqiqa, bir marta, 5 ta xato urinish). Doimiy parol ixtiyoriy, kod bilan kirgan odam uni 15 daqiqa ichida eskisini bilmasdan almashtiradi. Haqiqiy bot bilan hali sinalmagan.
