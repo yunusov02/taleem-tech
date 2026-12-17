@@ -8,7 +8,8 @@ import { createStore } from './store';
 
 // --- short messages -------------------------------------------------------
 
-type Toast = { id: number; text: string; isError: boolean };
+type Paper = { href: string; label: string };
+type Toast = { id: number; text: string; isError: boolean; paper?: Paper };
 const toasts = createStore<Toast[]>([]);
 let lastId = 0;
 
@@ -16,10 +17,11 @@ function removeToast(id: number) {
   toasts.set(toasts.get().filter((toast) => toast.id !== id));
 }
 
-export function toast(text: string, isError = false): void {
+/** With a paper there is time to press its link. */
+export function toast(text: string, isError = false, paper?: Paper): void {
   const id = ++lastId;
-  toasts.set([...toasts.get().slice(-2), { id, text, isError }]);
-  setTimeout(() => removeToast(id), isError ? 8000 : 3500);
+  toasts.set([...toasts.get().slice(-2), { id, text, isError, paper }]);
+  setTimeout(() => removeToast(id), paper ? 12_000 : isError ? 8000 : 3500);
 }
 
 // --- questions ------------------------------------------------------------
@@ -79,10 +81,17 @@ export function Overlays() {
         </Dialog>
       )}
       <div className="toasts" role="status" aria-live="polite">
-        {toasts.use().map(({ id, text, isError }) => (
+        {toasts.use().map(({ id, text, isError, paper }) => (
           <div key={id} className={isError ? 'toast toast--error' : 'toast'}>
             {isError ? <CircleAlert aria-hidden /> : <CircleCheck aria-hidden />}
-            <span>{text}</span>
+            <span>
+              {text}
+              {paper && (
+                <a href={paper.href} target="_blank" rel="noreferrer">
+                  {paper.label}
+                </a>
+              )}
+            </span>
             <button type="button" aria-label={t('action.close')} onClick={() => removeToast(id)}>
               <X aria-hidden />
             </button>

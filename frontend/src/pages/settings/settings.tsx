@@ -3,6 +3,7 @@ import { useCan, type Permission } from '@/api/me';
 import { t, type Key } from '@/i18n';
 import { Page, Segments, useFilters } from '@/ui/page';
 import { CentreSettings } from './centre';
+import { ContractSettings } from './contract';
 import { DiscountSettings } from './discounts';
 import { FieldSettings } from './fields';
 import { HolidaySettings } from './holidays';
@@ -19,6 +20,7 @@ const TABS: Tab[] = [
   { value: 'messages', text: 'settings.messages', needs: 'settings.manage', View: MessageSettings },
   { value: 'online', text: 'settings.online', needs: 'settings.manage', View: PaymentSettings },
   { value: 'discounts', text: 'settings.discounts', needs: 'prices.manage', View: DiscountSettings },
+  { value: 'contract', text: 'settings.contract', needs: 'settings.manage', View: ContractSettings },
   { value: 'holidays', text: 'settings.holidays', needs: 'settings.manage', View: HolidaySettings },
   { value: 'stages', text: 'settings.stages', needs: 'settings.manage', View: StageSettings },
   { value: 'fields', text: 'settings.fields', needs: 'settings.manage', View: FieldSettings },

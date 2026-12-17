@@ -6,7 +6,7 @@ import { useCan } from '@/api/me';
 import { send } from '@/api/query';
 import { t } from '@/i18n';
 import { formatDate, formatMoment, formatMonth, formatPhone } from '@/i18n/format';
-import { Button } from '@/ui/button';
+import { Button, IconButton } from '@/ui/button';
 import { useCustomFacts } from '@/ui/custom-fields';
 import { Dialog } from '@/ui/dialog';
 import { ChoiceField, FormBody, MoneyField, TextField, useForm } from '@/ui/form';
@@ -14,6 +14,7 @@ import { Menu } from '@/ui/menu';
 import { Balance } from '@/ui/money';
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Chip, Empty, Facts, Load, Page, Pager, Segments, Sheet, useFilters } from '@/ui/page';
+import { paperUrl } from '@/ui/paper';
 import { Table } from '@/ui/table';
 import { EnrollDialog, EnrollmentList } from '@/pages/enrollments/enrollments';
 import { MessageList } from '@/pages/messages/messages';
@@ -114,6 +115,7 @@ function Profile({ student }: { student: Student }) {
             </Sheet>
           )}
           <Guardians student={student} />
+          {can('students.manage') && <Contracts studentId={student.id} />}
           <Sheet title={t('student.info')}>
             <Facts
               rows={[
@@ -250,6 +252,49 @@ function Guardians({ student }: { student: Student }) {
           onClose={() => setOpened(null)}
         />
       )}
+    </Sheet>
+  );
+}
+
+/** They are made from the menu of a place in a group, so an empty list says nothing. */
+function Contracts({ studentId }: { studentId: string }) {
+  const { run } = useAction();
+  const { data } = $api.useQuery('get', '/contracts', {
+    params: { query: { student_id: studentId } },
+  });
+  if (!data?.length) return null;
+
+  async function remove({ id, number }: Schema['ContractRead']) {
+    const isSure = await ask({
+      title: t('common.deleteSure', { name: t('contract.number', { number }) }),
+      text: t('contract.deleteText'),
+      action: t('action.delete'),
+      isDangerous: true,
+    });
+    if (!isSure) return;
+    const params = { path: { contract_id: id } };
+    await run(() => send(api.DELETE('/contracts/{contract_id}', { params })), t('common.deleted'));
+  }
+
+  return (
+    <Sheet title={t('contract.list')}>
+      <ul className="people">
+        {data.map((contract) => (
+          <li key={contract.id}>
+            <div>
+              <a href={paperUrl(`/contracts/${contract.id}/file`)} target="_blank" rel="noreferrer">
+                {t('contract.number', { number: contract.number })}
+              </a>
+              <small>{formatDate(contract.signed_on)}</small>
+            </div>
+            <IconButton
+              icon={Trash2}
+              label={`${t('action.delete')}: ${t('contract.number', { number: contract.number })}`}
+              onClick={() => remove(contract)}
+            />
+          </li>
+        ))}
+      </ul>
     </Sheet>
   );
 }

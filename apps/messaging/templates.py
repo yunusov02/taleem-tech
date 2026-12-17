@@ -23,6 +23,10 @@ DEFAULTS: dict[MessageKind, Template] = {
         "Assalomu alaykum! {student}ning o'qish uchun {amount} so'm qarzi bor. "
         "Iltimos, to'lovni amalga oshiring. {centre}"
     ),
+    MessageKind.FROZEN: _template(
+        "{student}ning darslari {amount} so'm qarz sababli vaqtincha to'xtatildi. "
+        "To'lov qilinsa, darslar o'sha kuni davom etadi. {centre}"
+    ),
     MessageKind.ABSENCE: _template(
         "{student} {day}, {time} dagi {group} darsiga kelmadi. {centre}"
     ),
@@ -40,17 +44,17 @@ DEFAULTS: dict[MessageKind, Template] = {
     MessageKind.DAILY_REPORT: _template("{report}"),
 }
 
-_PLACE = re.compile(r"\{(\w*)\}")
+PLACE = re.compile(r"\{(\w*)\}")
 
 
 def unknown_fields(kind: MessageKind, text: str) -> list[str]:
     """Words in braces that this kind of message cannot fill in."""
-    return sorted(set(_PLACE.findall(text)) - DEFAULTS[kind].fields)
+    return sorted(set(PLACE.findall(text)) - DEFAULTS[kind].fields)
 
 
 def render(text: str, values: dict[str, str]) -> str:
     """Not `str.format`: the text was written by a user."""
-    filled = _PLACE.sub(lambda place: values.get(place[1], ""), text)
+    filled = PLACE.sub(lambda place: values.get(place[1], ""), text)
     return re.sub(r"[ \t]+", " ", filled).strip()
 
 

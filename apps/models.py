@@ -15,6 +15,7 @@ from apps.centre.models import (  # noqa: F401
     CustomField,
 )
 from apps.course.models import Course, Curriculum  # noqa: F401
+from apps.documents.models import Contract, ContractTemplate  # noqa: F401
 from apps.enrollment.models import (  # noqa: F401
     Discount,
     DiscountRule,

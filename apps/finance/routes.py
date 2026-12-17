@@ -12,6 +12,9 @@ from apps.auth.permissions import Permission
 from apps.auth.tenancy import EVERYBODY, Tenant, TenantDependency, can, owned
 from apps.branch.models import Branch
 from apps.crud import PageParameters, apply, matches, paginate, save, soft_delete
+from apps.documents.paper import FILE, answer
+from apps.documents.payroll_sheet import get_payroll_sheet
+from apps.documents.words import Language
 from apps.finance import details, payroll, report, service
 from apps.finance.models import CashEntry, CashShift, ExpenseTemplate, Payroll
 from apps.finance.schemas import (
@@ -326,6 +329,16 @@ async def list_payrolls(
         User.last_name,
         Payroll.id,
     )
+
+
+@payrolls.get("/sheet", dependencies=[PAYROLL_READ], **FILE)
+async def get_sheet(
+    tenant: TenantDependency, period: date | None = None, language: Language = "uz"
+):
+    """A PDF on which the staff sign for their pay."""
+    month = clock.month_of(period or clock.today())
+    paper = await get_payroll_sheet(tenant, month, language)
+    return answer(paper, f"vedomost-{month:%Y-%m}")
 
 
 @payrolls.get(

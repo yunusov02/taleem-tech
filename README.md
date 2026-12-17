@@ -106,6 +106,11 @@ o'tkazib yuboriladi.
 - `give_siblings` guruhlarni qulflaydi va o'zi commit qiladi, shuning uchun u tranzaksiya oxirida, boshqa hech narsa qulflanmaganda chaqiriladi. Odam olib tashlagan chegirmani (`ended_by_id`) qoida qaytarmaydi.
 - Muzlatish kunlari `enrollment_freeze` da, `Enrollment.status` faqat bugungi holat. Biror kunda o'quvchi darsda bo'lishi kerakmi, degan savolga `frozen_on(day)` javob beradi. Har kecha 00:30 da `refresh_places` holatlarni yangilaydi.
 
+**PDF hujjatlar**
+
+- Hammasi `apps/documents` da, PDF qanday chizilishini faqat `paper.py` biladi (fpdf2, shrift `fonts/` ichida). Yangi hujjat `Paper` ga yozadi va `answer(paper, nom)` qaytaradi.
+- Shartnoma tuzilganda to'ldirilgan matn `contract.text` ga saqlanadi. PDF har safar shu matndan chiziladi, shuning uchun shablon yoki o'quvchi o'zgarsa ham imzolangan hujjat o'zgarmaydi.
+
 **Foyda va zarar**
 
 - `apps/finance/report.py` yagona joy. Daromad ledgerdan (darslar narxi), ish haqi varaqadan, qolgani kassa kitobidan olinadi. Oy `cash_entry.period` bo'yicha, u bo'sh bo'lsa, to'langan kuni bo'yicha.

@@ -21,6 +21,8 @@ function readLanguage(): Language {
 }
 
 export const language = readLanguage();
+/** Excel and PDF files are made by the server, in two languages. */
+export const fileLanguage = language === 'ru' ? 'ru' : 'uz';
 let messages: Messages = uz;
 
 /** Runs once, before anything is drawn. */

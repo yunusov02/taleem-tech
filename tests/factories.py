@@ -15,6 +15,7 @@ from apps.centre.schemas import CentreInput, Owner
 from apps.centre.service import create_centre
 from apps.course.models import Course, Curriculum
 from apps.db.session import AsyncSessionLocal, Scope, enter_centre
+from apps.documents.models import Contract
 from apps.enrollment.models import Discount, DiscountRule, Enrollment
 from apps.finance.models import (
     CashEntry,
@@ -169,6 +170,14 @@ async def build_centre(name: str, number: int) -> World:
                 is_active=False,
             )
         )
+        contract = await add(
+            Contract(
+                number=1,
+                student_id=student.id,
+                enrollment_id=enrollment.id,
+                text="# Shartnoma",
+            )
+        )
         lesson = await add(
             Lesson(
                 group_id=group.id,
@@ -289,6 +298,7 @@ async def build_centre(name: str, number: int) -> World:
         "group_time_id": str(times[0].id),
         "enrollment_id": str(enrollment.id),
         "discount_id": str(discount.id),
+        "contract_id": str(contract.id),
         "discount_rule_id": str(discount_rule.id),
         "lesson_id": str(lesson.id),
         "holiday_id": str(holiday.id),

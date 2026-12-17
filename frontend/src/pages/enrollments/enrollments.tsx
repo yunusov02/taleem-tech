@@ -24,6 +24,7 @@ import {
 import { Menu, type MenuAction } from '@/ui/menu';
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Chip } from '@/ui/page';
+import { paperUrl } from '@/ui/paper';
 import { Picker, type Found } from '@/ui/picker';
 import { useStudentSearch } from '@/pages/students/search';
 
@@ -163,6 +164,21 @@ function Actions({ place }: { place: Enrollment }) {
       { label: t('enroll.setPrice'), onSelect: () => setOpened('price') },
       { label: t('enroll.discount'), onSelect: () => setOpened('discount') },
     );
+  if (can('students.manage') && place.left_on === null)
+    actions.push({
+      label: t('contract.make'),
+      onSelect: async () => {
+        await run(async () => {
+          const { id, number } = await send(
+            api.POST('/contracts/{enrollment_id}', { params }),
+          );
+          toast(t('contract.made', { number }), false, {
+            href: paperUrl(`/contracts/${id}/file`),
+            label: t('contract.open'),
+          });
+        });
+      },
+    });
   if (can('groups.manage'))
     actions.push(
       { label: t('enroll.promo'), onSelect: () => setOpened('promo') },

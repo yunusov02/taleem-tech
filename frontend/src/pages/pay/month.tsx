@@ -11,6 +11,7 @@ import { Menu, type MenuAction } from '@/ui/menu';
 import { Balance } from '@/ui/money';
 import { ask, useAction } from '@/ui/overlays';
 import { Chip, Empty, Load, Page, Pager, PAGE_SIZE, Sheet, useFilters } from '@/ui/page';
+import { PaperButton, paperUrl } from '@/ui/paper';
 import { Table } from '@/ui/table';
 import { STATUS_TONE } from './breakdown';
 import { AdvanceDialog, PayDialog } from './dialogs';
@@ -72,6 +73,9 @@ export function PayPage() {
             <Button variant="primary" icon={Calculator} isBusy={isBusy} onClick={count}>
               {t('pay.count')}
             </Button>
+            {rows.length > 0 && (
+              <PaperButton href={paperUrl('/payrolls/sheet', { period: month })} label={t('pay.sheet')} />
+            )}
             <Menu label={t('action.manage')} actions={actions} />
           </>
         )

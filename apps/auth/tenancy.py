@@ -24,6 +24,7 @@ from apps.auth.session import TokenDependency
 from apps.branch.models import Branch
 from apps.centre.models import Centre
 from apps.db.session import Scope, SessionDependency, enter_centre
+from apps.documents.models import Contract
 from apps.enrollment.models import Discount, Enrollment, Freeze
 from apps.errors import ApiError, ErrorCode, not_found
 from apps.finance.models import CashEntry, CashShift, ExpenseTemplate, Payroll
@@ -126,9 +127,9 @@ class Tenant:
             elif model is WaitlistEntry:
                 allowed = select(Student.id).where(*self.visible(Student))
                 rules.append(WaitlistEntry.student_id.in_(allowed))
-            elif model is OnlinePayment:
+            elif model in (OnlinePayment, Contract):
                 allowed = select(Student.id).where(*self.visible(Student))
-                rules.append(OnlinePayment.student_id.in_(allowed))
+                rules.append(model.student_id.in_(allowed))
             elif model in (Payroll, SalaryRule):
                 allowed = select(Membership.id).where(*self.visible(Membership))
                 rules.append(model.membership_id.in_(allowed))

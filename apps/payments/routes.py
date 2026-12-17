@@ -9,6 +9,9 @@ from apps import clock
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import Tenant, TenantDependency, can, owned
 from apps.crud import PageParameters, paginate
+from apps.documents.paper import FILE, answer
+from apps.documents.receipt import get_receipt, number_of
+from apps.documents.words import Language
 from apps.payments import service
 from apps.payments.billing import get_balance
 from apps.payments.models import LedgerEntry, Payment
@@ -86,6 +89,15 @@ async def list_payments(
 @payments.get("/{payment_id}", response_model=PaymentRead, dependencies=[READ])
 async def get_payment(payment: OwnedPayment):
     return payment
+
+
+@payments.get("/{payment_id}/receipt", dependencies=[READ], **FILE)
+async def get_payment_receipt(
+    payment: OwnedPayment, tenant: TenantDependency, language: Language = "uz"
+):
+    """A PDF for the printer of a cash desk."""
+    paper = await get_receipt(tenant, payment, language)
+    return answer(paper, f"chek-{number_of(payment.id)}")
 
 
 @payments.post(

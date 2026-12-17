@@ -76,16 +76,20 @@ async def change(
 # --- payments -------------------------------------------------------------
 
 
-def read(payment: OnlinePayment) -> OnlinePaymentRead:
-    receipt = payment.receipts.get("PERFORM") or {}
+def receipt_url(payment: OnlinePayment | None) -> str | None:
+    """The fiscal receipt. It came from outside, and it will become a link."""
+    receipt = (payment and payment.receipts.get("PERFORM")) or {}
     url = str(receipt.get("qr_code_url", ""))
+    return url if url.startswith("https://") else None
+
+
+def read(payment: OnlinePayment) -> OnlinePaymentRead:
     return OnlinePaymentRead.model_validate(
         {
             **payment.model_dump(),
             "provider": payment.provider.kind,
             "student": payment.student,
-            # It came from outside, and it will become a link on a page.
-            "receipt_url": url if url.startswith("https://") else None,
+            "receipt_url": receipt_url(payment),
         }
     )
 

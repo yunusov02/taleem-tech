@@ -436,6 +436,16 @@ select {
   flex: 1;
 }
 
+.toast a {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .toast button svg {
   margin-top: 3px;
   opacity: 0.7;

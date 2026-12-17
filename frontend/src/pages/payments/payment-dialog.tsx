@@ -20,6 +20,7 @@ import {
   useForm,
 } from '@/ui/form';
 import { toast } from '@/ui/overlays';
+import { paperUrl } from '@/ui/paper';
 import { Picker, type Found } from '@/ui/picker';
 import { stored } from '@/ui/storage';
 import { useStudentSearch } from '@/pages/students/search';
@@ -107,8 +108,9 @@ function PaymentForm({
         branch_id: orNull(branch_id),
         comment: orNull(comment),
       };
+      let payment: Schema['PaymentRead'];
       try {
-        await send(
+        payment = await send(
           isRefund
             ? api.POST('/payments/refund', {
                 body: { ...body, ends_prepaid: hasPrepaid && ends_prepaid },
@@ -124,6 +126,8 @@ function PaymentForm({
       stored.set(LAST_METHOD, method);
       toast(
         t(isRefund ? 'payment.refunded' : 'payment.taken', { amount: formatMoney(amount) }),
+        false,
+        { href: paperUrl(`/payments/${payment.id}/receipt`), label: t('payment.receipt') },
       );
       onClose();
     },

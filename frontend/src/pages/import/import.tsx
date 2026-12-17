@@ -4,7 +4,7 @@ import { api, type Schema } from '@/api/client';
 import { useCan } from '@/api/me';
 import { problem, rowProblem } from '@/api/problem';
 import { send } from '@/api/query';
-import { language, t, type Key } from '@/i18n';
+import { fileLanguage, t, type Key } from '@/i18n';
 import { formatMoney } from '@/i18n/format';
 import { Button, LinkButton } from '@/ui/button';
 import { toast } from '@/ui/overlays';
@@ -15,7 +15,6 @@ import { KINDS, type Kind } from './kinds';
 type Result = Schema['ImportResult'];
 
 // The templates are in Latin letters; what is written in them may be in any.
-const LANGUAGE = language === 'ru' ? 'ru' : 'uz';
 
 export function ImportPage() {
   const filters = useFilters();
@@ -48,7 +47,7 @@ function Import({ kind, to }: { kind: Kind; to: string }) {
     setFailure(null);
     try {
       const request = api.POST('/imports', {
-        params: { query: { kind, check_only: isCheck, language: LANGUAGE } },
+        params: { query: { kind, check_only: isCheck, language: fileLanguage } },
         body: { file: '' },
         bodySerializer: () => {
           const form = new FormData();
@@ -75,7 +74,7 @@ function Import({ kind, to }: { kind: Kind; to: string }) {
     await upload(copy, true);
   }
 
-  const query = new URLSearchParams({ kind, language: LANGUAGE });
+  const query = new URLSearchParams({ kind, language: fileLanguage });
   return (
     <div className="import">
       <p className="muted">{t(`import.about.${kind}`)}</p>

@@ -11,6 +11,7 @@ import { formatMoment, localDay, today } from '@/i18n/format';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { FormBody, TextField, useForm } from '@/ui/form';
+import { PaperButton, paperUrl } from '@/ui/paper';
 import { Balance } from '@/ui/money';
 import { toast } from '@/ui/overlays';
 import {
@@ -224,9 +225,15 @@ function DetailDialog({ payment, onClose }: { payment: Payment; onClose: () => v
           [t('payment.cancelReason'), payment.cancel_reason],
         ]}
       />
-      {can('payments.cancel') && isFresh && !isCancelling && (
+      {!isCancelling && (
         <div className="form-actions">
-          <Button onClick={() => setCancelling(true)}>{t('payment.cancel')}</Button>
+          <PaperButton
+            href={paperUrl(`/payments/${payment.id}/receipt`)}
+            label={t('payment.receipt')}
+          />
+          {can('payments.cancel') && isFresh && (
+            <Button onClick={() => setCancelling(true)}>{t('payment.cancel')}</Button>
+          )}
         </div>
       )}
       {isCancelling && (

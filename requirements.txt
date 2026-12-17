@@ -24,6 +24,8 @@ Faker==37.6.0
 fastapi==0.116.1
 fastapi-cli==0.0.10
 fastapi-cloud-cli==0.1.5
+fonttools==4.69.1
+fpdf2==2.9.0
 greenlet==3.2.4
 h11==0.16.0
 httpcore==1.0.9
@@ -45,6 +47,7 @@ packaging==25.0
 passlib==1.7.4
 pathspec==0.12.1
 phonenumbers==9.0.13
+pillow==13.0.0
 platformdirs==4.4.0
 prompt_toolkit==3.0.52
 psycopg2-binary==2.9.10
@@ -64,6 +67,7 @@ redis==5.2.1
 rich==14.1.0
 rich-toolkit==0.15.1
 rignore==0.6.4
+segno==1.6.6
 sentry-sdk==2.36.0
 setuptools==80.9.0
 shellingham==1.5.4
