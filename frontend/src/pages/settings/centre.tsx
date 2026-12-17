@@ -4,8 +4,10 @@ import { t } from '@/i18n';
 import {
   CheckField,
   FormBody,
+  MoneyField,
   orNull,
   PhoneField,
+  plainNumber,
   SelectField,
   TextAreaField,
   TextField,
@@ -85,14 +87,18 @@ function RulesForm({ rules }: { rules: Schema['SettingsRead'] }) {
       require_cash_shift: rules.require_cash_shift,
       payment_due_day: String(rules.payment_due_day),
       freeze_debt_days: rules.freeze_debt_days ? String(rules.freeze_debt_days) : '',
+      referral_bonus: plainNumber(rules.referral_bonus),
+      referral_welcome: plainNumber(rules.referral_welcome),
     },
-    async ({ payment_due_day, freeze_debt_days, ...body }) => {
+    async ({ payment_due_day, freeze_debt_days, referral_bonus, referral_welcome, ...body }) => {
       await send(
         api.PATCH('/centre/settings', {
           body: {
             ...body,
             payment_due_day: Number(payment_due_day),
             freeze_debt_days: freeze_debt_days ? Number(freeze_debt_days) : null,
+            referral_bonus: referral_bonus || '0',
+            referral_welcome: referral_welcome || '0',
           },
         }),
       );
@@ -119,6 +125,22 @@ function RulesForm({ rules }: { rules: Schema['SettingsRead'] }) {
           label: t('settings.freezeAfter', { count: days }),
         }))}
       />
+      <div className="form-row">
+        <MoneyField
+          form={form}
+          name="referral_bonus"
+          label={t('settings.referralBonus')}
+          hint={t('settings.referralHint')}
+          isOptional
+        />
+        <MoneyField
+          form={form}
+          name="referral_welcome"
+          label={t('settings.referralWelcome')}
+          hint={t('settings.referralWelcomeHint')}
+          isOptional
+        />
+      </div>
       <CheckField form={form} name="charge_absent_monthly" label={t('settings.absentMonthly')} />
       <CheckField
         form={form}

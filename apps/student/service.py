@@ -1,5 +1,6 @@
 import uuid
 
+from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
 from sqlmodel import select, update
 
@@ -13,6 +14,8 @@ from apps.enrollment.models import Enrollment
 from apps.errors import ApiError, ErrorCode, not_found
 from apps.group.service import TAKES_PLACE
 from apps.payments.billing import get_balance
+from apps.payments.referral import get_given, settle_referral
+from apps.schemas import Reference
 from apps.student.models import Guardian, Student, StudentGuardian
 from apps.student.schemas import (
     GuardianInput,
@@ -28,7 +31,7 @@ from apps.types import CustomFieldEntity
 async def create_student(
     tenant: Tenant, data: StudentInput, *, commit: bool = True
 ) -> Student:
-    await tenant.check((Branch, data.branch_id))
+    await tenant.check((Branch, data.branch_id), (Student, data.referred_by_id))
     student = Student(**data.model_dump(exclude={"guardians"}))
     student.custom_values = await check_custom_values(
         tenant.session, CustomFieldEntity.STUDENT, data.custom_values
@@ -42,12 +45,42 @@ async def create_student(
 
 async def update_student(tenant: Tenant, student: Student, data: StudentUpdate) -> None:
     await tenant.check((Branch, data.branch_id))
+    values = data.model_dump(include={"referred_by_id"}, exclude_unset=True)
+    is_brought = values.get("referred_by_id", student.referred_by_id)
+    is_changed = is_brought != student.referred_by_id
+    if is_changed:
+        await _check_friend(tenant, student, is_brought)
     apply(student, data)
     if data.custom_values is not None:
         student.custom_values = await check_custom_values(
             tenant.session, CustomFieldEntity.STUDENT, data.custom_values
         )
-    await save(tenant.session, student)
+    await save(tenant.session, student, commit=False)
+    if is_changed:
+        await settle_referral(tenant.session, student)  # perhaps it was forgotten
+    await save(tenant.session)
+
+
+async def _check_friend(
+    tenant: Tenant, student: Student, friend_id: uuid.UUID | None
+) -> None:
+    if friend_id == student.id:
+        raise ApiError(ErrorCode.REFERRAL_SELF)
+    await tenant.check((Student, friend_id))
+    if await get_given(tenant.session, student.id):
+        raise ApiError(ErrorCode.REFERRAL_PAID)
+
+
+async def _add_friends(tenant: Tenant, student: Student, detail: StudentDetail) -> None:
+    friends = select(Student).where(
+        or_(Student.id == student.referred_by_id, Student.referred_by_id == student.id)
+    )
+    for friend in await tenant.session.exec(friends.order_by(Student.created_at)):
+        name = Reference(id=friend.id, name=friend.name)
+        if friend.id == student.referred_by_id:
+            detail.referred_by = name
+        else:
+            detail.has_brought.append(name)
 
 
 async def delete_student(tenant: Tenant, student: Student) -> None:
@@ -69,6 +102,8 @@ async def get_detail(tenant: Tenant, student_id: uuid.UUID) -> StudentDetail:
     if tenant.can(Permission.PAYMENTS_READ):
         detail.balance = await get_balance(tenant.session, student.id)
     detail.guardians = await get_guardians(tenant, student.id)
+    if tenant.can(Permission.STUDENTS_MANAGE):
+        await _add_friends(tenant, student, detail)
     return detail
 
 

@@ -98,6 +98,7 @@ class LeadInput(Input):
     course_id: uuid.UUID | None = None
     campaign_id: uuid.UUID | None = None
     assigned_to_id: uuid.UUID | None = None  # staff
+    referred_by_id: uuid.UUID | None = None  # the student who has told them about us
     custom_values: dict[str, Any] = {}
     # One phone number, another person: a parent asks about a second child.
     allow_duplicate: bool = False
@@ -125,6 +126,7 @@ class LeadRead(Output):
     course: Reference | None
     assigned_to: Reference | None
     campaign: Reference | None
+    referred_by: Reference | None
     student_id: uuid.UUID | None
     lost_reason: LostReason | None
     lost_comment: str | None

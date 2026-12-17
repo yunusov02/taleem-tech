@@ -1820,3 +1820,7 @@ details > .changes {
   align-items: center;
   gap: 14px;
 }
+
+.family__invite {
+  margin-bottom: 14px;
+}

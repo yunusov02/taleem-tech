@@ -87,6 +87,7 @@ class LedgerRead(Output):
     lesson_id: uuid.UUID | None
     payment_id: uuid.UUID | None
     reverses_id: uuid.UUID | None
+    referral: Reference | None  # the newcomer for whom the bonus is
     created_at: datetime
 
 

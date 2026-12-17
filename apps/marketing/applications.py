@@ -4,12 +4,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Path, Request, status
 
-from apps.centre.models import Centre
 from apps.db.redis import RedisError, attempts, count_attempt
 from apps.db.session import Scope, SessionDependency, enter_centre
 from apps.errors import ApiError, ErrorCode
-from apps.marketing.campaigns import find_by_code, receive
-from apps.marketing.models import Campaign
+from apps.marketing.campaigns import Invitation, find_by_code, receive
 from apps.marketing.schemas import ApplicationInput, FormInput, FormRead
 from apps.settings import settings
 
@@ -19,7 +17,7 @@ router = APIRouter()
 # advertisement brings many of them at once.
 PER_HOUR = 5
 PER_HOUR_IN_CAMPAIGN = 30
-Code = Annotated[str, Path(max_length=20)]
+Code = Annotated[str, Path(max_length=30)]
 
 
 async def _slow_down(request: Request, form: str, limit: int) -> None:
@@ -54,11 +52,11 @@ async def apply_for_tizm(
         phone_number=data.phone_number,
         notes="\n".join(filter(None, [data.centre_name, data.comment])),
         # A mark of somebody else's campaign says nothing here.
-        campaign=found[0] if found and found[0].centre_id == centre_id else None,
+        campaign=found.campaign if found and found.centre.id == centre_id else None,
     )
 
 
-async def _open_form(session: SessionDependency, code: str) -> tuple[Campaign, Centre]:
+async def _open_form(session: SessionDependency, code: str) -> Invitation:
     found = await find_by_code(session, code)
     if found is None:
         raise ApiError(ErrorCode.LINK_CLOSED)
@@ -68,11 +66,11 @@ async def _open_form(session: SessionDependency, code: str) -> tuple[Campaign, C
 @router.get("/{code}")
 async def get_form(code: Code, session: SessionDependency) -> FormRead:
     """Whose form it is."""
-    campaign, centre = await _open_form(session, code)
+    found = await _open_form(session, code)
     return FormRead(
-        centre=centre.name,
-        phone=centre.phone,
-        course=campaign.course.name if campaign.course else None,
+        centre=found.centre.name,
+        phone=found.centre.phone,
+        course=found.course.name if found.course else None,
     )
 
 
@@ -80,16 +78,17 @@ async def get_form(code: Code, session: SessionDependency) -> FormRead:
 async def apply_to_centre(
     code: Code, data: FormInput, request: Request, session: SessionDependency
 ) -> None:
-    """Somebody who has followed the link of a campaign wants to study."""
-    campaign, centre = await _open_form(session, code)
+    """Somebody who has followed the link of a campaign or of a friend."""
+    found = await _open_form(session, code)
     await _slow_down(request, code, PER_HOUR_IN_CAMPAIGN)
     if data.website:
         return
-    await enter_centre(session, Scope(centre.id))
+    await enter_centre(session, Scope(found.centre.id))
     await receive(
         session,
         name=data.name,
         phone_number=data.phone_number,
         notes=data.comment,
-        campaign=campaign,
+        campaign=found.campaign,
+        friend=found.friend,
     )

@@ -1,6 +1,6 @@
 import { Pencil, Phone, Plus, Trash2, Wallet } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { $api, api, type Schema } from '@/api/client';
 import { useCan } from '@/api/me';
 import { send } from '@/api/query';
@@ -126,6 +126,24 @@ function Profile({ student }: { student: Student }) {
                 [t('student.address'), student.address],
                 [t('student.notes'), student.notes],
                 [t('student.since'), formatDate(student.created_at)],
+                [
+                  t('student.referredBy'),
+                  student.referred_by && (
+                    <Link to={`/students/${student.referred_by.id}`}>
+                      {student.referred_by.name}
+                    </Link>
+                  ),
+                ],
+                [
+                  t('student.hasBrought'),
+                  student.has_brought?.length
+                    ? student.has_brought.map(({ id, name: friend }) => (
+                        <Link key={id} to={`/students/${id}`} className="line">
+                          {friend}
+                        </Link>
+                      ))
+                    : null,
+                ],
                 ...custom,
               ]}
             />
@@ -338,6 +356,14 @@ function Messages({ id }: { id: string }) {
   return <MessageList studentId={id} />;
 }
 
+/** Why there is a bonus; other rows carry what a person has written. */
+function noteOf({ referral, description }: Schema['LedgerRead'], id: string): string | null {
+  if (!referral || description) return description;
+  return referral.id === id
+    ? t('ledger.cameByFriend')
+    : t('ledger.broughtFriend', { name: referral.name });
+}
+
 function Account({ id }: { id: string }) {
   const filters = useFilters();
   const query = $api.useQuery('get', '/students/{student_id}/ledger', {
@@ -362,7 +388,7 @@ function Account({ id }: { id: string }) {
                   ),
                 },
                 { title: t('common.date'), cell: (row) => formatDate(row.occurred_on) },
-                { title: t('common.note'), cell: (row) => row.description, isWideOnly: true },
+                { title: t('common.note'), cell: (row) => noteOf(row, id), isWideOnly: true },
                 {
                   title: t('common.amount'),
                   cell: (row) => <Balance value={row.amount} />,

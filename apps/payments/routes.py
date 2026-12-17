@@ -3,6 +3,7 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, status
+from sqlalchemy.orm import joinedload
 from sqlmodel import select
 
 from apps import clock
@@ -44,7 +45,11 @@ async def get_statement(
 ) -> Statement:
     # Not limited to the branches of the person asking: the rows must add up to the
     # balance, also when the student goes to a group in another branch.
-    statement = select(LedgerEntry).where(LedgerEntry.student_id == student.id)
+    statement = (
+        select(LedgerEntry)
+        .where(LedgerEntry.student_id == student.id)
+        .options(joinedload(LedgerEntry.referral))
+    )
     result = await paginate(
         tenant.session, statement, page, LedgerEntry.created_at.desc(), LedgerEntry.id
     )

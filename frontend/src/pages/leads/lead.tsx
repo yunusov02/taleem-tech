@@ -1,6 +1,6 @@
 import { CalendarPlus, Pencil, Plus, Trash2, UserRoundPlus } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { $api, api, type Schema } from '@/api/client';
 import { useOpenGroups, useStages } from '@/api/lists';
 import { useCan } from '@/api/me';
@@ -138,6 +138,12 @@ function LeadCard({ lead }: { lead: Lead }) {
                 [t('lead.course'), lead.course?.name],
                 [t('lead.source'), t(`leadSource.${lead.source}`)],
                 [t('menu.campaigns'), lead.campaign?.name],
+                [
+                  t('student.referredBy'),
+                  lead.referred_by && (
+                    <Link to={`/students/${lead.referred_by.id}`}>{lead.referred_by.name}</Link>
+                  ),
+                ],
                 [t('common.branch'), lead.branch.name],
                 [t('lead.assigned'), lead.assigned_to?.name ?? t('lead.nobody')],
                 [t('lead.created'), formatMoment(lead.created_at)],

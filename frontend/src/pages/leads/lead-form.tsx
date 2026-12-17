@@ -19,6 +19,8 @@ import {
   useForm,
 } from '@/ui/form';
 import { toast } from '@/ui/overlays';
+import { Picker, type Found } from '@/ui/picker';
+import { useStudentSearch } from '@/pages/students/search';
 
 export const SOURCES: Schema['LeadSource'][] = [
   'instagram',
@@ -54,9 +56,10 @@ export function LeadDialog({
       course_id: lead?.course?.id ?? '',
       assigned_to_id: lead ? (lead.assigned_to?.id ?? '') : membership_id,
       notes: lead?.notes ?? '',
+      friend: (lead?.referred_by ?? null) as Found | null,
       custom: (lead?.custom_values ?? {}) as CustomValues,
     },
-    async ({ custom, ...values }) => {
+    async ({ custom, friend, ...values }) => {
       const body = {
         ...values,
         name: orNull(values.name),
@@ -64,6 +67,7 @@ export function LeadDialog({
         course_id: orNull(values.course_id),
         assigned_to_id: orNull(values.assigned_to_id),
         notes: orNull(values.notes),
+        referred_by_id: values.source === 'referral' ? (friend?.id ?? null) : null,
         custom_values: custom,
       };
       if (lead) {
@@ -125,6 +129,15 @@ export function LeadDialog({
             isOptional
           />
         </div>
+        {form.values.source === 'referral' && (
+          <Picker
+            label={t('student.referredBy')}
+            chosen={form.values.friend}
+            onChoose={(friend) => form.set({ friend })}
+            useSearch={useStudentSearch}
+            isOptional
+          />
+        )}
         <div className="form-row">
           {branches.length > 1 && (
             <SelectField

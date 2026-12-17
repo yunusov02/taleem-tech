@@ -411,7 +411,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - [x] Telegram orqali kirish: login telefon raqami, bir martalik kodni bot yuboradi (5 daqiqa, bir marta, 5 ta xato urinish). Doimiy parol ixtiyoriy, kod bilan kirgan odam uni 15 daqiqa ichida eskisini bilmasdan almashtiradi. Haqiqiy bot bilan hali sinalmagan.
 - [x] Markaz logosi: direktor yuklaydi, chap menyuda Tizm logosi o'rnida logo va yonida markaz nomi turadi. Logo bo'lmasa, nom yonida Tizm belgisi. Bosh sahifa, kirish sahifasi va ranglar o'zgarmaydi.
 - [x] PDF hujjatlar: shartnoma (markaz matnini o'zi yozadi, tizim raqam beradi va ma'lumotni qo'yadi, tuzilgan shartnoma matni keyin o'zgarmaydi), to'lov cheki (80 mm printer uchun, Payme fiskal chekining QR kodi bilan), ish haqi vedomosti. Odatiy shartnoma matnini huquqshunos ko'rib chiqishi kerak. O'zimizdagi chek fiskal chek emas.
-- [ ] Referal.
+- [x] Referal: do'stini olib kelgan o'quvchiga va yangi kelganga bonus (summalar sozlamada). Yangi o'quvchi birinchi to'laganda hisobga tushadi, puli to'liq qaytsa bonus ham qaytadi. Har bir o'quvchining o'z havolasi bor: ota-ona uni Mini App'dan do'stiga yuboradi, bot yoki ariza sahifasi orqali kelgan odam lid bo'ladi va kim olib kelgani yozilib turadi.
 - [ ] QR davomat.
 - [ ] Coin tizimi va mini do'kon. Coin ham ledger tamoyilida ishlaydi.
 - [ ] Direktor ekranlari (Mini App) va ota-ona onlayn to'lovi.

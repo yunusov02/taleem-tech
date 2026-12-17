@@ -17,6 +17,8 @@ import {
   useForm,
 } from '@/ui/form';
 import { toast } from '@/ui/overlays';
+import { Picker, type Found } from '@/ui/picker';
+import { useStudentSearch } from './search';
 
 type Student = Schema['StudentDetail'];
 const STATUSES: Schema['StudentStatus'][] = ['active', 'frozen', 'graduated', 'left'];
@@ -37,11 +39,12 @@ export function StudentDialog({ student, onClose }: { student?: Student; onClose
       address: student?.address ?? '',
       notes: student?.notes ?? '',
       custom: (student?.custom_values ?? {}) as CustomValues,
+      friend: (student?.referred_by ?? null) as Found | null,
       // Only for a new student: usually a parent stands at the desk.
       guardian_name: '',
       guardian_phone: '',
     },
-    async ({ custom, guardian_name, guardian_phone, ...values }) => {
+    async ({ custom, friend, guardian_name, guardian_phone, ...values }) => {
       const body = {
         ...values,
         phone_number: orNull(values.phone_number),
@@ -49,6 +52,7 @@ export function StudentDialog({ student, onClose }: { student?: Student; onClose
         gender: orNull(values.gender) as Schema['Gender'] | null,
         address: orNull(values.address),
         notes: orNull(values.notes),
+        referred_by_id: friend?.id ?? null,
         custom_values: custom,
       };
       if (student) {
@@ -137,6 +141,13 @@ export function StudentDialog({ student, onClose }: { student?: Student; onClose
           )}
         </div>
         <TextField form={form} name="address" label={t('student.address')} isOptional />
+        <Picker
+          label={t('student.referredBy')}
+          chosen={form.values.friend}
+          onChoose={(friend) => form.set({ friend })}
+          useSearch={useStudentSearch}
+          isOptional
+        />
         <TextAreaField form={form} name="notes" label={t('student.notes')} isOptional rows={2} />
         <CustomFields
           entity="student"

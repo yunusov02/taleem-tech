@@ -51,6 +51,8 @@ class Student(Table, CentreOwned, SoftDelete, table=True):
     latitude: float | None = Field(default=None)
     longitude: float | None = Field(default=None)
     notes: str | None = Field(default=None)
+    # Who has brought this student (apps/payments/referral.py).
+    referred_by_id: uuid.UUID | None = reference("student.id", optional=True)
 
     custom_values: dict[str, Any] = Field(
         default_factory=dict, sa_type=JSONB, nullable=False

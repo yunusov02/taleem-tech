@@ -13,11 +13,9 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
 from apps.auth.codes import code_for_bot
-from apps.centre.models import Centre
 from apps.db.redis import forget, keep, kept
 from apps.db.session import AsyncSessionLocal, Scope, enter_centre
-from apps.marketing.campaigns import find_by_code, receive
-from apps.marketing.models import Campaign
+from apps.marketing.campaigns import Invitation, find_by_code, receive
 from apps.messaging.models import TelegramAccount
 from apps.settings import settings
 from apps.telegram.accounts import find_account, remember
@@ -125,11 +123,11 @@ async def answer(session: AsyncSession, update: dict[str, Any]) -> Answer:
             "reply_markup": open_button(language),
         }
 
-    # The link of a campaign: https://t.me/bot?start=<code>
+    # The link of a campaign or of a friend: https://t.me/bot?start=<code>
     command, _, code = str(message.get("text", "")).partition(" ")
     found = None
     if command == "/start" and code:
-        found = await find_by_code(session, code.strip()[:20])
+        found = await find_by_code(session, code.strip()[:30])
 
     if contact := message.get("contact"):
         # Anybody's card can be sent; only the person's own number is proven.
@@ -152,10 +150,10 @@ async def answer(session: AsyncSession, update: dict[str, Any]) -> Answer:
         if code := await kept(_start(person)):
             found = await find_by_code(session, code)
         if found:
-            await _add_lead(*found, account)
+            await _add_lead(found, account)
             # Only now: if something fails, Telegram sends the number once more.
             await forget(_start(person))
-            return say("lead", open_button(language), found[1].name)
+            return say("lead", open_button(language), found.centre.name)
         if text := await code_for_bot(account):
             return tell_code(text)
         return say("thanks", open_button(language))
@@ -163,33 +161,32 @@ async def answer(session: AsyncSession, update: dict[str, Any]) -> Answer:
     account = await find_account(session, person["id"])
     if account is None:
         if found:
-            await keep(_start(person), found[0].code, A_DAY)
-            return say("ask_lead", _ask_number(language), found[1].name)
+            await keep(_start(person), found.code, A_DAY)
+            return say("ask_lead", _ask_number(language), found.centre.name)
         return say("ask", _ask_number(language))
     account.blocked_at = None  # they write to us, so they can hear us
     if found:
-        await _add_lead(*found, account)
-        return say("lead", open_button(language), found[1].name)
+        await _add_lead(found, account)
+        return say("lead", open_button(language), found.centre.name)
     if text := await code_for_bot(account):
         return tell_code(text)
     return say("known", open_button(language))
 
 
 def _start(person: dict[str, Any]) -> str:
-    """The campaign, until the person has sent the number."""
+    """Whose link it was, until the person has sent the number."""
     return f"telegram-start:{person['id']}"
 
 
-async def _add_lead(
-    campaign: Campaign, centre: Centre, account: TelegramAccount
-) -> None:
+async def _add_lead(found: Invitation, account: TelegramAccount) -> None:
     async with AsyncSessionLocal() as session:
-        await enter_centre(session, Scope(centre.id))
+        await enter_centre(session, Scope(found.centre.id))
         await receive(
             session,
             name=account.name or None,
             phone_number=account.phone_number,
-            campaign=campaign,
+            campaign=found.campaign,
+            friend=found.friend,
         )
 
 

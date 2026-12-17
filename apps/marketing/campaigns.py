@@ -2,6 +2,7 @@
 
 import secrets
 import uuid
+from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy.orm import joinedload
@@ -16,7 +17,9 @@ from apps.crud import PageParameters, apply, matches, one_at_a_time, paginate, s
 from apps.errors import ApiError, ErrorCode
 from apps.marketing.models import Campaign, Lead, LeadStage, LeadStageChange
 from apps.marketing.schemas import CampaignInput, CampaignRead, CampaignUpdate
+from apps.payments.referral import find_friend
 from apps.settings import settings
+from apps.student.models import Student
 from apps.types import LeadSource, LeadStageKind
 
 # Easy to read aloud: without 0 and o, 1 and l.
@@ -104,17 +107,33 @@ async def update_campaign(
 # --- people who follow a link ---------------------------------------------
 
 
-async def find_by_code(
-    session: AsyncSession, code: str
-) -> tuple[Campaign, Centre] | None:
+@dataclass(frozen=True)
+class Invitation:
+    """What a link says: whose it is, and who has brought the person."""
+
+    code: str
+    centre: Centre
+    campaign: Campaign | None = None
+    friend: Student | None = None  # who learns here already
+
+    @property
+    def course(self) -> Course | None:
+        return self.campaign.course if self.campaign else None
+
+
+async def find_by_code(session: AsyncSession, code: str) -> Invitation | None:
     """The session is not bound to a centre: the code says which one it is."""
+    if found := await find_friend(session, code):
+        return Invitation(code, centre=found[1], friend=found[0])
     statement = (
         select(Campaign, Centre)
         .join(Centre, Centre.id == Campaign.centre_id)
         .where(Campaign.code == code, Centre.is_active)
         .options(joinedload(Campaign.course))
     )
-    return (await session.exec(statement)).first()
+    if found := (await session.exec(statement)).first():
+        return Invitation(code, centre=found[1], campaign=found[0])
+    return None
 
 
 async def receive(
@@ -124,6 +143,7 @@ async def receive(
     phone_number: str,
     notes: str | None = None,
     campaign: Campaign | None = None,
+    friend: Student | None = None,
 ) -> None:
     """Somebody has left a phone number. The session is bound to the centre.
 
@@ -146,8 +166,11 @@ async def receive(
 
     stages = select(LeadStage.id).order_by(LeadStage.position)
     stage_id = (await session.exec(stages.limit(1))).first()
+    source = LeadSource.WEBSITE
     if campaign is not None:
-        branch_id = campaign.branch_id
+        branch_id, source = campaign.branch_id, campaign.source
+    elif friend is not None:
+        branch_id, source = friend.branch_id, LeadSource.REFERRAL
     else:
         branches = select(Branch.id).order_by(Branch.created_at)
         branch_id = (await session.exec(branches.limit(1))).first()
@@ -157,9 +180,10 @@ async def receive(
         name=name,
         phone_number=phone_number,
         notes=notes,
-        source=campaign.source if campaign else LeadSource.WEBSITE,
+        source=source,
         campaign_id=campaign.id if campaign else None,
         course_id=campaign.course_id if campaign else None,
+        referred_by_id=friend.id if friend else None,
         branch_id=branch_id,
         stage_id=stage_id,
     )

@@ -23,6 +23,14 @@ export function openOutside(url: string): boolean {
   return Boolean(bridge);
 }
 
+/** Asks whom to send the link to. */
+export function shareInTelegram(url: string, text: string): void {
+  const path = `/share/url?${new URLSearchParams({ url, text })}`.replaceAll('+', '%20');
+  const bridge = (globalThis as { TelegramWebviewProxy?: Bridge }).TelegramWebviewProxy;
+  if (bridge) bridge.postEvent('web_app_open_tg_link', JSON.stringify({ path_full: path }));
+  else window.open(`https://t.me${path}`, '_blank', 'noreferrer');
+}
+
 /** The language of Telegram, until the person chooses another one. */
 export function launchLanguage(): 'uz' | 'ru' {
   try {

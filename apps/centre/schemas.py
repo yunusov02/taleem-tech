@@ -2,7 +2,7 @@ import uuid
 
 from pydantic import Field, field_validator, model_validator
 
-from apps.schemas import Input, Output, partial
+from apps.schemas import Input, Money, Output, partial
 from apps.types import (
     CustomFieldEntity,
     CustomFieldType,
@@ -35,6 +35,8 @@ class SettingsInput(Input):
     payment_due_day: int = Field(ge=1, le=28)
     default_discount_kind: DiscountKind
     freeze_debt_days: int | None = Field(ge=1, le=25)
+    referral_bonus: Money = Field(ge=0)
+    referral_welcome: Money = Field(ge=0)
     require_cash_shift: bool
 
 
@@ -48,6 +50,8 @@ class SettingsRead(Output):
     payment_due_day: int
     default_discount_kind: DiscountKind
     freeze_debt_days: int | None
+    referral_bonus: Money
+    referral_welcome: Money
     require_cash_shift: bool
 
 

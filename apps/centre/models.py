@@ -1,10 +1,11 @@
 import uuid
+from decimal import Decimal
 
 from sqlalchemy import CheckConstraint, Index, LargeBinary, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field
 
-from apps.db.basemodel import CentreOwned, SoftDelete, Table, choice
+from apps.db.basemodel import MONEY, CentreOwned, SoftDelete, Table, choice
 from apps.types import CustomFieldEntity, CustomFieldType, DiscountKind
 
 
@@ -42,6 +43,9 @@ class CentreSettings(SoftDelete, table=True):
         CheckConstraint("payment_due_day BETWEEN 1 AND 28", name="payment_due_day"),
         # Fewer than in the shortest month: the next payment day starts anew.
         CheckConstraint("freeze_debt_days BETWEEN 1 AND 25", name="freeze_debt_days"),
+        CheckConstraint(
+            "referral_bonus >= 0 AND referral_welcome >= 0", name="referral"
+        ),
     )
 
     centre_id: uuid.UUID = Field(foreign_key="centre.id", primary_key=True)
@@ -57,6 +61,9 @@ class CentreSettings(SoftDelete, table=True):
     )
     # So many days after the payment day a debtor's places are frozen. Empty: never.
     freeze_debt_days: int | None = Field(default=None)
+    # For a student who brings a friend, and for the friend. Zero: nothing is given.
+    referral_bonus: Decimal = Field(default=Decimal(0), sa_type=MONEY, nullable=False)
+    referral_welcome: Decimal = Field(default=Decimal(0), sa_type=MONEY, nullable=False)
     # Cash can be taken only while a cash shift is open.
     require_cash_shift: bool = Field(default=False, nullable=False)
 

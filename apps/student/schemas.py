@@ -40,6 +40,7 @@ class StudentInput(Input):
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
     notes: str | None = None
+    referred_by_id: uuid.UUID | None = None  # the student who has brought them
     custom_values: dict[str, Any] = {}
 
     guardians: list[GuardianInput] = []
@@ -70,3 +71,5 @@ class StudentDetail(StudentRead):
     notes: str | None
     custom_values: dict[str, Any]
     guardians: list[GuardianRead] = []
+    referred_by: Reference | None = None
+    has_brought: list[Reference] = []

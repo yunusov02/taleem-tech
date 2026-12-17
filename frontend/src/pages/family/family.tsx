@@ -1,4 +1,4 @@
-import { Phone } from 'lucide-react';
+import { Copy, Phone, Send } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, Navigate } from 'react-router';
 import { $api, type Schema } from '@/api/client';
@@ -15,9 +15,11 @@ import {
   localDay,
   today,
 } from '@/i18n/format';
-import { launch } from '@/telegram';
+import { launch, shareInTelegram } from '@/telegram';
+import { Button } from '@/ui/button';
 import { groupBy } from '@/ui/group-by';
 import { Balance } from '@/ui/money';
+import { toast } from '@/ui/overlays';
 import { Chip, Load, Segments, Sheet, useFilters } from '@/ui/page';
 import { FamilyFrame } from './frame';
 import { Pay } from './pay';
@@ -92,6 +94,9 @@ function StudentPage({ student }: { student: Student }) {
           <Lessons lessons={page.lessons} />
           <Attendance marks={page.marks} />
           <Account entries={page.entries} />
+          {page.invitation && (
+            <Invite invitation={page.invitation} centre={student.centre.name} />
+          )}
         </>
       )}
     </Load>
@@ -120,6 +125,41 @@ function Money({ balance, centre }: { balance: string; centre: Student['centre']
         )}
       </p>
     </section>
+  );
+}
+
+function Invite({
+  invitation: { link, bonus, welcome },
+  centre,
+}: {
+  invitation: NonNullable<Page['invitation']>;
+  centre: string;
+}) {
+  const gift = Number(welcome) > 0;
+  const text = gift
+    ? t('invite.messageGift', { centre, amount: formatMoney(welcome) })
+    : t('invite.message', { centre });
+  return (
+    <Sheet title={t('invite.title')}>
+      <p className="family__invite">
+        {Number(bonus) > 0 && t('invite.bonus', { amount: formatMoney(bonus) })}{' '}
+        {gift && t('invite.welcome', { amount: formatMoney(welcome) })}
+      </p>
+      <div className="form-actions">
+        <Button variant="primary" icon={Send} onClick={() => shareInTelegram(link, text)}>
+          {t('invite.send')}
+        </Button>
+        <Button
+          icon={Copy}
+          onClick={async () => {
+            await navigator.clipboard.writeText(link);
+            toast(t('campaign.copied'));
+          }}
+        >
+          {t('invite.copy')}
+        </Button>
+      </div>
+    </Sheet>
   );
 }
 

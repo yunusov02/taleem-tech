@@ -15,6 +15,7 @@ from apps.lessons.models import Lesson, LessonAttendance
 from apps.online.models import PaymentProvider
 from apps.payments.billing import get_balance
 from apps.payments.models import LedgerEntry
+from apps.payments.referral import describe
 
 AHEAD = timedelta(days=14)
 MARKS = 30
@@ -26,6 +27,7 @@ async def get_page(family: Family, student_id: uuid.UUID) -> dict[str, Any]:
     connected = select(PaymentProvider.id).where(PaymentProvider.is_active).limit(1)
     return {
         "code": student.code,
+        "invitation": await describe(family.session, student),
         "can_pay": (await family.session.exec(connected)).first() is not None,
         "balance": await get_balance(family.session, student.id),
         "lessons": await _lessons(family, student.id),

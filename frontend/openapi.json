@@ -424,7 +424,7 @@
       "required": true,
       "schema": {
        "type": "string",
-       "maxLength": 20,
+       "maxLength": 30,
        "title": "Code"
       }
      }
@@ -467,7 +467,7 @@
      "Landing"
     ],
     "summary": "Apply To Centre",
-    "description": "Somebody who has followed the link of a campaign wants to study.",
+    "description": "Somebody who has followed the link of a campaign or of a friend.",
     "operationId": "apply_to_centre_api_v1_applications__code__post",
     "parameters": [
      {
@@ -476,7 +476,7 @@
       "required": true,
       "schema": {
        "type": "string",
-       "maxLength": 20,
+       "maxLength": 30,
        "title": "Code"
       }
      }
@@ -18019,6 +18019,8 @@
      "lead_is_student",
      "trial_follows_lesson",
      "telegram_launch",
+     "referral_self",
+     "referral_paid",
      "message_unknown_words",
      "file_unreadable",
      "file_too_large",
@@ -18358,6 +18360,29 @@
     "title": "FamilyEntry",
     "description": "One line of the account. Lessons of one month are one line."
    },
+   "FamilyInvitation": {
+    "properties": {
+     "link": {
+      "type": "string",
+      "title": "Link"
+     },
+     "bonus": {
+      "type": "string",
+      "title": "Bonus"
+     },
+     "welcome": {
+      "type": "string",
+      "title": "Welcome"
+     }
+    },
+    "type": "object",
+    "required": [
+     "link",
+     "bonus",
+     "welcome"
+    ],
+    "title": "FamilyInvitation"
+   },
    "FamilyLesson": {
     "properties": {
      "id": {
@@ -18456,6 +18481,16 @@
       "type": "boolean",
       "title": "Can Pay"
      },
+     "invitation": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FamilyInvitation"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "balance": {
       "type": "string",
       "title": "Balance"
@@ -18486,6 +18521,7 @@
     "required": [
      "code",
      "can_pay",
+     "invitation",
      "balance",
      "lessons",
      "marks",
@@ -19999,6 +20035,18 @@
       ],
       "title": "Assigned To Id"
      },
+     "referred_by_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referred By Id"
+     },
      "custom_values": {
       "additionalProperties": true,
       "type": "object",
@@ -20120,6 +20168,16 @@
        }
       ]
      },
+     "referred_by": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "student_id": {
       "anyOf": [
        {
@@ -20176,6 +20234,7 @@
      "course",
      "assigned_to",
      "campaign",
+     "referred_by",
      "student_id",
      "lost_reason",
      "lost_comment",
@@ -20310,6 +20369,18 @@
        }
       ],
       "title": "Assigned To Id"
+     },
+     "referred_by_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referred By Id"
      },
      "custom_values": {
       "anyOf": [
@@ -20470,6 +20541,16 @@
       ],
       "title": "Reverses Id"
      },
+     "referral": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "created_at": {
       "type": "string",
       "format": "date-time",
@@ -20488,6 +20569,7 @@
      "lesson_id",
      "payment_id",
      "reverses_id",
+     "referral",
      "created_at"
     ],
     "title": "LedgerRead"
@@ -23972,6 +24054,14 @@
       ],
       "title": "Freeze Debt Days"
      },
+     "referral_bonus": {
+      "type": "string",
+      "title": "Referral Bonus"
+     },
+     "referral_welcome": {
+      "type": "string",
+      "title": "Referral Welcome"
+     },
      "require_cash_shift": {
       "type": "boolean",
       "title": "Require Cash Shift"
@@ -23985,6 +24075,8 @@
      "payment_due_day",
      "default_discount_kind",
      "freeze_debt_days",
+     "referral_bonus",
+     "referral_welcome",
      "require_cash_shift"
     ],
     "title": "SettingsRead"
@@ -24059,6 +24151,36 @@
        }
       ],
       "title": "Freeze Debt Days"
+     },
+     "referral_bonus": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referral Bonus"
+     },
+     "referral_welcome": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referral Welcome"
      },
      "require_cash_shift": {
       "anyOf": [
@@ -24959,6 +25081,24 @@
       "type": "array",
       "title": "Guardians",
       "default": []
+     },
+     "referred_by": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "has_brought": {
+      "items": {
+       "$ref": "#/components/schemas/Reference"
+      },
+      "type": "array",
+      "title": "Has Brought",
+      "default": []
      }
     },
     "type": "object",
@@ -25084,6 +25224,18 @@
        }
       ],
       "title": "Notes"
+     },
+     "referred_by_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referred By Id"
      },
      "custom_values": {
       "additionalProperties": true,
@@ -25361,6 +25513,18 @@
        }
       ],
       "title": "Notes"
+     },
+     "referred_by_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referred By Id"
      },
      "custom_values": {
       "anyOf": [

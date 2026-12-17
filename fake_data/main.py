@@ -24,7 +24,7 @@ from apps.auth.tenancy import Tenant, load_tenant
 from apps.branch.models import Branch
 from apps.centre.models import Centre
 from apps.centre.schemas import CentreInput, Owner
-from apps.centre.service import create_centre
+from apps.centre.service import create_centre, get_settings
 from apps.course.models import Course, Curriculum
 from apps.crud import save
 from apps.db.session import AsyncSessionLocal, engine
@@ -166,6 +166,7 @@ class Demo:
         self.staff = {}
         self.groups = []
         self.guardian: dict | None = None
+        self.student_id = None  # the last one who has come
         self.campaigns = []
 
     @asynccontextmanager
@@ -244,6 +245,11 @@ class Demo:
                 )
                 await create_rule(tenant, rule)
 
+            rules = await get_settings(tenant.session)
+            rules.referral_bonus = Decimal(50_000)
+            rules.referral_welcome = Decimal(30_000)
+            await save(tenant.session, rules)
+
             for name, source, budget in CAMPAIGNS:
                 data = CampaignInput(
                     name=name,
@@ -302,8 +308,11 @@ class Demo:
             gender=random.choice(["male", "female"]),
             guardians=[self.guardian],
         )
+        if self.student_id and random.random() < 0.08:
+            data.referred_by_id = self.student_id
         async with self.work() as tenant:
             student = await create_student(tenant, data)
+            self.student_id = student.id
             place = EnrollmentInput(student_id=student.id, group_id=group_id)
             enrollment = await enroll(tenant, place)
             if random.random() < 0.05:

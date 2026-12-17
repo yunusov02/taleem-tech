@@ -34,6 +34,7 @@ WITH_DETAILS = (
     joinedload(Lead.stage),
     joinedload(Lead.course),
     joinedload(Lead.campaign),
+    joinedload(Lead.referred_by),
     joinedload(Lead.assigned_to).joinedload(Membership.user),
 )
 
@@ -73,6 +74,7 @@ async def _check_references(tenant: Tenant, data: LeadInput | LeadUpdate) -> Non
         (Course, data.course_id),
         (Campaign, data.campaign_id),
         (Membership, data.assigned_to_id),
+        (Student, data.referred_by_id),
     )
 
 
@@ -178,6 +180,8 @@ async def convert_lead(tenant: Tenant, lead_id: uuid.UUID, data: ConvertInput) -
         raise ApiError(ErrorCode.LEAD_IS_STUDENT)
 
     if data.student is not None:
+        if data.student.referred_by_id is None:
+            data.student.referred_by_id = lead.referred_by_id
         student = await create_student(tenant, data.student, commit=False)
     else:
         student = await tenant.get(Student, data.student_id)

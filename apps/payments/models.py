@@ -85,7 +85,24 @@ class LedgerEntry(Table, CentreOwned, table=True):
     period: date | None = Field(default=None)
 
     payment_id: uuid.UUID | None = reference("payment.id", optional=True)
+    # The newcomer for whom this bonus is (apps/payments/referral.py).
+    referral_id: uuid.UUID | None = reference("student.id", optional=True)
     reverses_id: uuid.UUID | None = reference(
         "ledger_entry.id", optional=True, index=False
     )
     created_by_id: uuid.UUID | None = reference("membership.id", optional=True)
+
+    referral: Student | None = related(foreign_keys="LedgerEntry.referral_id")
+
+    def opposite(
+        self, reason: str | None = None, by: uuid.UUID | None = None
+    ) -> "LedgerEntry":
+        """The row that takes this one back."""
+        copied = {"student_id", "branch_id", "kind", "payment_id", "referral_id"}
+        return LedgerEntry(
+            **self.model_dump(include=copied),
+            amount=-self.amount,
+            description=reason,
+            reverses_id=self.id,
+            created_by_id=by,
+        )

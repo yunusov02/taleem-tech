@@ -165,7 +165,7 @@ export interface paths {
         put?: never;
         /**
          * Apply To Centre
-         * @description Somebody who has followed the link of a campaign wants to study.
+         * @description Somebody who has followed the link of a campaign or of a friend.
          */
         post: operations["apply_to_centre_api_v1_applications__code__post"];
         delete?: never;
@@ -3822,7 +3822,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /**
          * ExistingStaffInput
          * @description A job for somebody who already has an account, e.g. in another centre.
@@ -3930,6 +3930,15 @@ export interface components {
             /** Period */
             period: string | null;
         };
+        /** FamilyInvitation */
+        FamilyInvitation: {
+            /** Link */
+            link: string;
+            /** Bonus */
+            bonus: string;
+            /** Welcome */
+            welcome: string;
+        };
         /** FamilyLesson */
         FamilyLesson: {
             /**
@@ -3977,6 +3986,7 @@ export interface components {
             code: string;
             /** Can Pay */
             can_pay: boolean;
+            invitation: components["schemas"]["FamilyInvitation"] | null;
             /** Balance */
             balance: string;
             /** Lessons */
@@ -4499,6 +4509,8 @@ export interface components {
             campaign_id?: string | null;
             /** Assigned To Id */
             assigned_to_id?: string | null;
+            /** Referred By Id */
+            referred_by_id?: string | null;
             /**
              * Custom Values
              * @default {}
@@ -4542,6 +4554,7 @@ export interface components {
             course: components["schemas"]["Reference"] | null;
             assigned_to: components["schemas"]["Reference"] | null;
             campaign: components["schemas"]["Reference"] | null;
+            referred_by: components["schemas"]["Reference"] | null;
             /** Student Id */
             student_id: string | null;
             lost_reason: components["schemas"]["LostReason"] | null;
@@ -4589,6 +4602,8 @@ export interface components {
             campaign_id?: string | null;
             /** Assigned To Id */
             assigned_to_id?: string | null;
+            /** Referred By Id */
+            referred_by_id?: string | null;
             /** Custom Values */
             custom_values?: {
                 [key: string]: unknown;
@@ -4641,6 +4656,7 @@ export interface components {
             payment_id: string | null;
             /** Reverses Id */
             reverses_id: string | null;
+            referral: components["schemas"]["Reference"] | null;
             /**
              * Created At
              * Format: date-time
@@ -5826,6 +5842,10 @@ export interface components {
             default_discount_kind: components["schemas"]["DiscountKind"];
             /** Freeze Debt Days */
             freeze_debt_days: number | null;
+            /** Referral Bonus */
+            referral_bonus: string;
+            /** Referral Welcome */
+            referral_welcome: string;
             /** Require Cash Shift */
             require_cash_shift: boolean;
         };
@@ -5842,6 +5862,10 @@ export interface components {
             default_discount_kind?: components["schemas"]["DiscountKind"] | null;
             /** Freeze Debt Days */
             freeze_debt_days?: number | null;
+            /** Referral Bonus */
+            referral_bonus?: number | string | null;
+            /** Referral Welcome */
+            referral_welcome?: number | string | null;
             /** Require Cash Shift */
             require_cash_shift?: boolean | null;
         };
@@ -6111,6 +6135,12 @@ export interface components {
              * @default []
              */
             guardians?: components["schemas"]["GuardianRead"][];
+            referred_by?: components["schemas"]["Reference"] | null;
+            /**
+             * Has Brought
+             * @default []
+             */
+            has_brought?: components["schemas"]["Reference"][];
         };
         /** StudentInput */
         StudentInput: {
@@ -6138,6 +6168,8 @@ export interface components {
             longitude?: number | null;
             /** Notes */
             notes?: string | null;
+            /** Referred By Id */
+            referred_by_id?: string | null;
             /**
              * Custom Values
              * @default {}
@@ -6221,6 +6253,8 @@ export interface components {
             longitude?: number | null;
             /** Notes */
             notes?: string | null;
+            /** Referred By Id */
+            referred_by_id?: string | null;
             /** Custom Values */
             custom_values?: {
                 [key: string]: unknown;

@@ -21,6 +21,7 @@ from apps.db.basemodel import (
     related,
 )
 from apps.lessons.models import Lesson
+from apps.student.models import Student
 from apps.types import LeadSource, LeadStageKind, LeadTaskKind, LostReason
 
 
@@ -79,6 +80,8 @@ class Lead(Table, CentreOwned, SoftDelete, table=True):
     lost_reason: LostReason | None = Field(default=None, sa_type=choice(LostReason))
     lost_comment: str | None = Field(default=None)
     student_id: uuid.UUID | None = reference("student.id", optional=True)
+    # The student whose link they have followed, or who has told them about us.
+    referred_by_id: uuid.UUID | None = reference("student.id", optional=True)
 
     custom_values: dict[str, Any] = Field(
         default_factory=dict, sa_type=JSONB, nullable=False
@@ -88,6 +91,7 @@ class Lead(Table, CentreOwned, SoftDelete, table=True):
     stage: LeadStage = related()
     course: Course | None = related()
     campaign: Campaign | None = related()
+    referred_by: Student | None = related(foreign_keys="Lead.referred_by_id")
     assigned_to: Membership | None = related(foreign_keys="Lead.assigned_to_id")
 
 

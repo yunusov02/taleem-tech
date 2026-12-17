@@ -30,7 +30,7 @@ PAGES = {
     "/groups/{group_id}": 8,
     "/groups/{group_id}/journal": 6,
     "/lessons/{lesson_id}": 6,
-    "/students/{student_id}": 6,
+    "/students/{student_id}": 7,  # parents, and who has brought whom
     "/payrolls/details/{staff_id}": 15,  # as /my-pay, and the person
 }
 ATTENDANCE = 23  # with the page that is shown afterwards

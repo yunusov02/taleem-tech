@@ -106,6 +106,11 @@ o'tkazib yuboriladi.
 - `give_siblings` guruhlarni qulflaydi va o'zi commit qiladi, shuning uchun u tranzaksiya oxirida, boshqa hech narsa qulflanmaganda chaqiriladi. Odam olib tashlagan chegirmani (`ended_by_id`) qoida qaytarmaydi.
 - Muzlatish kunlari `enrollment_freeze` da, `Enrollment.status` faqat bugungi holat. Biror kunda o'quvchi darsda bo'lishi kerakmi, degan savolga `frozen_on(day)` javob beradi. Har kecha 00:30 da `refresh_places` holatlarni yangilaydi.
 
+**Referal**
+
+- `settle_referral` (`apps/payments/referral.py`) har to'lov, qaytarish va bekor qilishdan keyin chaqiriladi. Bonus `ledger_entry.referral_id` bo'yicha topiladi, shuning uchun takror chaqirilsa ham bir marta beriladi.
+- Havoladagi kod `r-` bilan boshlanadi va o'quvchi id'sidan yasaladi. Reklama kodlari bilan birga `find_by_code` da o'qiladi.
+
 **PDF hujjatlar**
 
 - Hammasi `apps/documents` da, PDF qanday chizilishini faqat `paper.py` biladi (fpdf2, shrift `fonts/` ichida). Yangi hujjat `Paper` ga yozadi va `answer(paper, nom)` qaytaradi.

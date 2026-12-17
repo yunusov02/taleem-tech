@@ -20,6 +20,7 @@ from apps.online.models import OnlinePayment, PaymentProvider
 from apps.payments import prepayment
 from apps.payments.billing import get_balance
 from apps.payments.models import LedgerEntry, Payment
+from apps.payments.referral import settle_referral
 from apps.payments.schemas import CorrectionInput, MoneyInput, RefundInput
 from apps.student.models import Student
 from apps.types import (
@@ -91,8 +92,10 @@ async def write(
         ),
         commit=False,
     )
+    await settle_referral(session, student)
     if not is_refund:
-        await thaw(session, [student.id])
+        friend = {student.referred_by_id} - {None}  # may have got a bonus
+        await thaw(session, [student.id, *friend])
     await save(session, commit=commit)
     return payment
 
@@ -196,23 +199,12 @@ async def cancel(tenant: Tenant, payment_id: uuid.UUID, reason: str) -> None:
 
     ledger = select(LedgerEntry).where(LedgerEntry.payment_id == payment.id)
     cash = select(CashEntry).where(CashEntry.payment_id == payment.id)
-    await _reverse(tenant, (await session.exec(ledger)).one(), reason)
+    session.add((await session.exec(ledger)).one().opposite(reason, tenant.id))
     await reverse_cash_entry(tenant, (await session.exec(cash)).one(), reason)
     await prepayment.forget_payment(tenant, payment)
+    await session.flush()
+    await settle_referral(session, await session.get_one(Student, payment.student_id))
     await save(session)
-
-
-async def _reverse(tenant: Tenant, entry: LedgerEntry, reason: str) -> None:
-    copied = {"student_id", "branch_id", "kind", "payment_id"}
-    tenant.session.add(
-        LedgerEntry(
-            **entry.model_dump(include=copied),
-            amount=-entry.amount,
-            description=reason,
-            reverses_id=entry.id,
-            created_by_id=tenant.id,
-        )
-    )
 
 
 async def correct(
@@ -238,5 +230,4 @@ async def reverse_correction(tenant: Tenant, entry: LedgerEntry, reason: str) ->
     reversed_by = select(LedgerEntry.id).where(LedgerEntry.reverses_id == entry.id)
     if (await tenant.session.exec(reversed_by)).first():
         raise ApiError(ErrorCode.ENTRY_REVERSED)
-    await _reverse(tenant, entry, reason)
-    await save(tenant.session)
+    await save(tenant.session, entry.opposite(reason, tenant.id))

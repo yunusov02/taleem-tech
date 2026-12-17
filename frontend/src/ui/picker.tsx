@@ -12,12 +12,14 @@ export function Picker({
   onChoose,
   useSearch,
   autoFocus,
+  isOptional,
 }: {
   label: string;
   chosen: Found | null;
   onChoose: (found: Found | null) => void;
   useSearch: (text: string) => { found: Found[]; isLoading: boolean };
   autoFocus?: boolean;
+  isOptional?: boolean;
 }) {
   const id = useId();
   const [text, setText] = useState('');
@@ -43,7 +45,10 @@ export function Picker({
 
   return (
     <div className="field picker">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>
+        {label}
+        {isOptional && <span className="field__optional"> {t('common.optional')}</span>}
+      </label>
       {chosen ? (
         <div className="picker__chosen">
           <span>

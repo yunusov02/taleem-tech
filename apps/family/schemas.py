@@ -42,9 +42,16 @@ class FamilyEntry(Output):
     period: date | None
 
 
+class FamilyInvitation(Output):
+    link: str
+    bonus: Money  # for the student
+    welcome: Money  # for the friend
+
+
 class FamilyPage(Output):
     code: str  # to type in the application of a payment system
     can_pay: bool  # online
+    invitation: FamilyInvitation | None  # if the centre thanks for bringing friends
     balance: Money  # below zero: has to be paid
     lessons: list[FamilyLesson]  # the next two weeks
     marks: list[FamilyMark]  # the newest first
