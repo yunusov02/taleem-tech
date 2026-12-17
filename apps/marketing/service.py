@@ -120,7 +120,7 @@ async def find_by_phone(tenant: Tenant, phone_number: str) -> dict:
     return found
 
 
-async def create_lead(tenant: Tenant, data: LeadInput) -> Lead:
+async def create_lead(tenant: Tenant, data: LeadInput, *, commit: bool = True) -> Lead:
     """A new lead starts in the first stage."""
     await _check_references(tenant, data)
     if not data.allow_duplicate:
@@ -140,7 +140,7 @@ async def create_lead(tenant: Tenant, data: LeadInput) -> Lead:
     change = LeadStageChange(
         lead_id=lead.id, to_stage_id=lead.stage_id, created_by_id=tenant.id
     )
-    await save(tenant.session, change)
+    await save(tenant.session, change, commit=commit)
     return lead
 
 

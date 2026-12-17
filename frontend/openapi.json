@@ -10999,6 +10999,166 @@
      }
     }
    }
+  },
+  "/imports/template": {
+   "get": {
+    "tags": [
+     "Imports"
+    ],
+    "summary": "Get Template",
+    "description": "An empty Excel table with the lists of this centre to choose from.",
+    "operationId": "get_template_api_v1_imports_template_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/ImportKind"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "uz",
+        "ru"
+       ],
+       "type": "string",
+       "default": "uz",
+       "title": "Language"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/imports": {
+   "post": {
+    "tags": [
+     "Imports"
+    ],
+    "summary": "Import File",
+    "description": "All rows or none. Errors in rows are an answer, not a failure: 200.",
+    "operationId": "import_file_api_v1_imports_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/ImportKind"
+      }
+     },
+     {
+      "name": "check_only",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Show what is wrong, change nothing",
+       "default": true,
+       "title": "Check Only"
+      },
+      "description": "Show what is wrong, change nothing"
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "uz",
+        "ru"
+       ],
+       "type": "string",
+       "default": "uz",
+       "title": "Language"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_import_file_api_v1_imports_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ImportResult"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
   }
  },
  "components": {
@@ -11176,6 +11336,20 @@
      "leads"
     ],
     "title": "BoardColumn"
+   },
+   "Body_import_file_api_v1_imports_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_import_file_api_v1_imports_post"
    },
    "Body_log_in_api_v1_auth_token_post": {
     "properties": {
@@ -12881,7 +13055,17 @@
      "applications_closed",
      "lead_exists",
      "lead_is_student",
-     "trial_follows_lesson"
+     "trial_follows_lesson",
+     "file_unreadable",
+     "file_too_large",
+     "file_empty",
+     "too_many_rows",
+     "columns_missing",
+     "not_in_list",
+     "several_match",
+     "row_repeated",
+     "price_for_one_group",
+     "row_loaded"
     ],
     "title": "ErrorCode",
     "description": "The value, the HTTP status and the text. `{...}` is filled from the details.\n\n400: the request makes no sense. 409: it does, but not in the current state."
@@ -14091,6 +14275,65 @@
      "ends_on"
     ],
     "title": "HolidayRead"
+   },
+   "ImportKind": {
+    "type": "string",
+    "enum": [
+     "teachers",
+     "groups",
+     "students",
+     "payments",
+     "leads"
+    ],
+    "title": "ImportKind",
+    "description": "In the order in which a new centre loads them: a group needs its teacher."
+   },
+   "ImportResult": {
+    "properties": {
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "created": {
+      "type": "integer",
+      "title": "Created"
+     },
+     "errors_total": {
+      "type": "integer",
+      "title": "Errors Total"
+     },
+     "errors": {
+      "items": {
+       "$ref": "#/components/schemas/RowError"
+      },
+      "type": "array",
+      "title": "Errors"
+     },
+     "ignored_columns": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Ignored Columns"
+     },
+     "sums": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Sums",
+      "default": {}
+     }
+    },
+    "type": "object",
+    "required": [
+     "total",
+     "created",
+     "errors_total",
+     "errors",
+     "ignored_columns"
+    ],
+    "title": "ImportResult"
    },
    "Journal": {
     "properties": {
@@ -16631,6 +16874,59 @@
      "note"
     ],
     "title": "RosterRow"
+   },
+   "RowError": {
+    "properties": {
+     "row": {
+      "type": "integer",
+      "title": "Row"
+     },
+     "column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Column"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Details",
+      "default": {}
+     }
+    },
+    "type": "object",
+    "required": [
+     "row",
+     "column",
+     "value",
+     "code",
+     "message"
+    ],
+    "title": "RowError"
    },
    "SalaryKind": {
     "type": "string",

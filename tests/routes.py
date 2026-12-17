@@ -35,6 +35,7 @@ LISTS = [path for _, path in GET if "{" not in path]
 QUERY = {
     "/timetable/calendar": "?day_from=2026-12-01&day_to=2026-12-31",
     "/leads/same-phone": "?phone_number=901112233",
+    "/imports/template": "?kind=students",
     "/timetable/free": "?branch_id={branch_id}&minutes=60&weekday=monday",
 }
 

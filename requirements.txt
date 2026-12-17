@@ -16,8 +16,10 @@ click-didyoumean==0.3.1
 click-plugins==1.1.1.2
 click-repl==0.3.0
 cryptography==46.0.1
+defusedxml==0.7.1
 dnspython==2.7.0
 email-validator==2.3.0
+et_xmlfile==2.0.0
 Faker==37.6.0
 fastapi==0.116.1
 fastapi-cli==0.0.10
@@ -37,6 +39,7 @@ markdown-it-py==4.0.0
 MarkupSafe==3.0.2
 mdurl==0.1.2
 mypy_extensions==1.1.0
+openpyxl==3.1.5
 orjson==3.11.3
 packaging==25.0
 passlib==1.7.4

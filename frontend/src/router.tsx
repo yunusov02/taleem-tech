@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import { createBrowserRouter, Link, type RouteObject } from 'react-router';
-import { useCan, type Permission } from '@/api/me';
+import { useCan, type Needs } from '@/api/me';
 import { t } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Empty, Loading, Page } from '@/ui/page';
+import { IMPORT_NEEDS } from '@/pages/import/kinds';
 import { Layout } from '@/pages/layout/layout';
 import { LoginPage } from '@/pages/login/login';
 
-function Only({ needs, children }: { needs: Permission; children: ReactNode }) {
+function Only({ needs, children }: { needs: Needs; children: ReactNode }) {
   return useCan()(needs) ? children : <Empty text={t('page.forbidden')} />;
 }
 
@@ -15,7 +16,7 @@ function Only({ needs, children }: { needs: Permission; children: ReactNode }) {
 function page(
   path: string,
   load: () => Promise<() => ReactNode>,
-  needs?: Permission,
+  needs?: Needs,
 ): RouteObject {
   return {
     path,
@@ -75,6 +76,11 @@ const pages: RouteObject[] = [
   page('/staff', async () => (await import('@/pages/staff/staff-list')).StaffListPage, 'staff.read'),
   page('/staff/:id', async () => (await import('@/pages/staff/staff')).StaffPage, 'staff.read'),
   page('/branches', async () => (await import('@/pages/branches/branches')).BranchesPage),
+  page(
+    '/import',
+    async () => (await import('@/pages/import/import')).ImportPage,
+    IMPORT_NEEDS,
+  ),
   page(
     '/settings',
     async () => (await import('@/pages/settings/settings')).SettingsPage,

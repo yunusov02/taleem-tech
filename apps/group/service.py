@@ -108,7 +108,9 @@ def _check_dates(group: Group) -> None:
         raise ApiError(ErrorCode.WRONG_DATES)
 
 
-async def create_group(tenant: Tenant, data: GroupInput) -> Group:
+async def create_group(
+    tenant: Tenant, data: GroupInput, *, commit: bool = True
+) -> Group:
     course = await tenant.get(Course, data.course_id)
     await tenant.check((Branch, data.branch_id), (Membership, data.teacher_id))
 
@@ -135,7 +137,7 @@ async def create_group(tenant: Tenant, data: GroupInput) -> Group:
     for time in data.times:
         await _add_time(tenant, group, time, data.teacher_id)
     await _replan(tenant, group)
-    await save(tenant.session)
+    await save(tenant.session, commit=commit)
     return group
 
 

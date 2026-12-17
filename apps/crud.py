@@ -63,7 +63,9 @@ async def save(session: AsyncSession, *rows: SQLModel, commit: bool = True) -> N
     try:
         await (session.commit() if commit else session.flush())
     except IntegrityError as error:
-        await session.rollback()
+        # Inside a savepoint, whoever opened it goes back to it.
+        if not session.in_nested_transaction():
+            await session.rollback()
         raise integrity_error(error) from error
 
 

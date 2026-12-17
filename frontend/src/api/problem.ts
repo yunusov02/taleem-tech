@@ -1,6 +1,6 @@
 import { t, type Key } from '@/i18n';
 import { formatDate } from '@/i18n/format';
-import type { ErrorBody } from './client';
+import type { ErrorBody, Schema } from './client';
 
 export function isErrorBody(error: unknown): error is ErrorBody {
   return typeof error === 'object' && error !== null && 'code' in error;
@@ -30,6 +30,14 @@ export function problem(error: unknown): string {
     `error.${error.code}`,
     Object.fromEntries(details.map(([name, value]) => [name, readable(name, value)])),
   );
+}
+
+/** What is wrong with one cell or row of a file: a rule of a field, or of the centre. */
+export function rowProblem(error: Schema['RowError']): string {
+  const key = `field.${error.code}` as Key;
+  if (t(key) !== key) return t(key);
+  const message = problem(error);
+  return message.startsWith('error.') ? t('field.wrong') : message;
 }
 
 /** Messages for the fields of a form, by the name of the field. */

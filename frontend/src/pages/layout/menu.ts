@@ -4,6 +4,7 @@ import {
   CalendarDays,
   Wallet,
   ClipboardCheck,
+  FileUp,
   Filter,
   House,
   ListTodo,
@@ -14,15 +15,16 @@ import {
   IdCard,
   type LucideIcon,
 } from 'lucide-react';
-import type { Permission } from '@/api/me';
+import type { Needs } from '@/api/me';
 import type { Key } from '@/i18n';
+import { IMPORT_NEEDS } from '@/pages/import/kinds';
 
 export type MenuItem = {
   to: string;
   text: Key;
   icon: LucideIcon;
   /** Without it everybody sees the item. */
-  needs?: Permission;
+  needs?: Needs;
 };
 
 export const MENU: MenuItem[] = [
@@ -38,6 +40,7 @@ export const MENU: MenuItem[] = [
   { to: '/courses', text: 'menu.courses', icon: BookOpen },
   { to: '/staff', text: 'menu.staff', icon: IdCard, needs: 'staff.read' },
   { to: '/branches', text: 'menu.branches', icon: Building2 },
+  { to: '/import', text: 'menu.import', icon: FileUp, needs: IMPORT_NEEDS },
   { to: '/settings', text: 'menu.settings', icon: Settings, needs: 'settings.manage' },
 ];
 

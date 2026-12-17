@@ -14,6 +14,7 @@ from apps.enrollment.routes import discounts, enrollments
 from apps.finance.routes import cash_entries, cash_shifts, expense_templates, payrolls
 from apps.group.routes import group_times, groups, timetable, waitlist_entries
 from apps.hr.routes import colleagues, salary_rules, staff, staff_attendance
+from apps.imports.routes import router as imports
 from apps.lessons.routes import holidays
 from apps.lessons.routes import router as lessons
 from apps.marketing.applications import router as applications
@@ -66,5 +67,6 @@ for path, router, tag in (
     ("/leads", leads, "Leads"),
     ("/lead-stages", lead_stages, "Leads"),
     ("/lead-tasks", lead_tasks, "Leads"),
+    ("/imports", imports, "Imports"),
 ):
     api_router.include_router(router, prefix=path, tags=[tag])

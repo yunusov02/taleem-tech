@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
 async function login(page: Page, name: string) {
@@ -105,4 +106,20 @@ test('a visitor finds the application form and the login page', async ({ page })
   await expect(page.getByLabel('Markaz nomi')).toBeInViewport();
   await page.getByRole('link', { name: 'Kirish' }).first().click();
   await expect(page).toHaveURL(/\/login$/);
+});
+
+/** The template goes to the computer and comes back: the server reads its own file. */
+test('a file from Excel is checked before anything is written', async ({ page }) => {
+  await login(page, 'demo-admin');
+  await page.goto('/import?kind=students');
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Shablonni yuklab olish' }).click();
+  const template = await (await download).path();
+  await page.getByLabel('Excel fayl').setInputFiles({
+    name: 'oquvchilar.xlsx',
+    mimeType: 'application/octet-stream',
+    buffer: await readFile(template),
+  });
+  await expect(page.getByText("Faylda to'ldirilgan qator yo'q.")).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Yuklash', exact: true })).toHaveCount(0);
 });

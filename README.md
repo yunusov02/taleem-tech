@@ -95,6 +95,12 @@ boshqa manzilda bo'lsa: `API_URL=http://localhost:8765 npm run e2e`.
 - Darslarni `apps/lessons/planner.py` yaratadi. Takror ishga tushirish hech narsani o'zgartirmaydi: jadvaldagi har bir o'ringa bitta dars, buni baza tekshiradi.
 - Xona, o'qituvchi va guruh bandligi `apps/group/conflicts.py` da. Tekshirishdan oldin `lock_schedule` chaqiriladi.
 
+**Excel import**
+
+- Ustunlar va qatorni o'qish `apps/imports/importers.py` da, har tur uchun bitta klass. Katakchadagi yozuvni (telefon, sana, "600 000 so'm", "Du, Cho, Ju") `cells.py` o'qiydi.
+- Obyektlarni formalar ishlatadigan servislar yaratadi (`create_student(..., commit=False)`), shuning uchun qoidalar bir xil. Tekshirish ham xuddi shu ishni qiladi va oxirida bekor qiladi.
+- Fayl yo to'liq yuklanadi, yo umuman yuklanmaydi. `keys` va `known` bir narsani ikki marta yuklashdan saqlaydi.
+
 **Model va so'rovlar**
 
 - So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.

@@ -39,6 +39,13 @@ class ExistingStaffInput(_Job):
     phone_number: PhoneNumber
 
 
+class ImportedStaffInput(ExistingStaffInput):
+    """A row of an Excel file: nobody writes passwords there."""
+
+    first_name: str = Field(min_length=2, max_length=50)
+    last_name: str = Field(min_length=2, max_length=50)
+
+
 class _StaffChanges(StaffInput):
     is_active: bool
     left_on: date | None

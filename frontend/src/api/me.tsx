@@ -34,7 +34,10 @@ export function useMe(): Me {
   return me;
 }
 
+/** One of them is enough, as in `can(...)` on the server. */
+export type Needs = Permission | readonly Permission[];
+
 export function useCan() {
   const { permissions } = useMe();
-  return (permission: Permission) => permissions.includes(permission);
+  return (needs: Needs) => [needs].flat().some((permission) => permissions.includes(permission));
 }

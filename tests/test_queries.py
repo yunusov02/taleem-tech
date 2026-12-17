@@ -19,6 +19,7 @@ LONGER = {
     "/staff": 6,  # roles and branches
     "/leads/funnel": 5,  # stages, where the leads are, how far they have got
     "/timetable/free": 5,  # the branch, what is busy, rooms
+    "/imports/template": 5,  # branches, groups, custom fields
 }
 PAGES = {
     "/groups/{group_id}": 8,

@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Iterable
 from datetime import date
 
 from sqlalchemy.orm import joinedload, selectinload
@@ -19,6 +20,7 @@ from apps.group.schedule import RUNNING
 from apps.hr.models import StaffAttendance, WorkHours
 from apps.hr.schemas import (
     ExistingStaffInput,
+    ImportedStaffInput,
     StaffAttendanceInput,
     StaffInput,
     StaffRead,
@@ -133,14 +135,18 @@ async def _set_branches(
 
 
 async def _hire(
-    tenant: Tenant, user_id: uuid.UUID, data: StaffInput | ExistingStaffInput
+    tenant: Tenant,
+    user_id: uuid.UUID,
+    data: StaffInput | ExistingStaffInput,
+    *,
+    commit: bool = True,
 ) -> Membership:
     roles = await _get_roles(tenant, data.role_ids)
     member = Membership(user_id=user_id, hired_on=data.hired_on or clock.today())
     await save(tenant.session, member, commit=False)
     await _set_roles(tenant, member, [], roles)
     await _set_branches(tenant, member, data.branch_ids)
-    await save(tenant.session)
+    await save(tenant.session, commit=commit)
     return member
 
 
@@ -152,14 +158,34 @@ async def create_staff(tenant: Tenant, data: StaffInput) -> Membership:
     return await _hire(tenant, user.id, data)
 
 
-async def add_existing(tenant: Tenant, data: ExistingStaffInput) -> Membership:
-    # The account may belong to another centre, which this session cannot see.
+async def find_accounts(phone_numbers: Iterable[str]) -> dict[str, uuid.UUID]:
+    """Also those of other centres, which the session of this one cannot see."""
     async with AsyncSessionLocal() as everywhere:
-        statement = select(User.id).where(User.phone_number == data.phone_number)
-        user_id = (await everywhere.exec(statement)).first()
-    if user_id is None:
+        statement = select(User.phone_number, User.id).where(
+            User.phone_number.in_(phone_numbers)
+        )
+        return dict((await everywhere.exec(statement)).all())
+
+
+async def add_existing(tenant: Tenant, data: ExistingStaffInput) -> Membership:
+    accounts = await find_accounts([data.phone_number])
+    if not accounts:
         raise not_found("Account")
-    return await _hire(tenant, user_id, data)
+    return await _hire(tenant, accounts[data.phone_number], data)
+
+
+async def import_staff(
+    tenant: Tenant, data: ImportedStaffInput, user_id: uuid.UUID | None
+) -> Membership:
+    """A new person cannot log in until somebody gives them a password.
+
+    The caller commits.
+    """
+    if user_id is None:
+        user = User(**data.model_dump(include=PERSONAL))
+        await save(tenant.session, user, commit=False)
+        user_id = user.id
+    return await _hire(tenant, user_id, data, commit=False)
 
 
 async def _works_elsewhere(tenant: Tenant, user_id: uuid.UUID) -> bool:

@@ -179,6 +179,22 @@ class ErrorCode(str, Enum):
         "The time of a trial is the time of its lesson: choose another lesson",
     )
 
+    # --- Excel files ---
+    FILE_UNREADABLE = "file_unreadable", 400, "Not an Excel file (.xlsx)"
+    FILE_TOO_LARGE = "file_too_large", 400, "The file is too large"
+    FILE_EMPTY = "file_empty", 400, "The file has no rows"
+    TOO_MANY_ROWS = "too_many_rows", 400, "More than {limit} rows"
+    COLUMNS_MISSING = "columns_missing", 400, "Columns are missing: {columns}"
+    NOT_IN_LIST = "not_in_list", 400, "There is no {value}"
+    SEVERAL_MATCH = "several_match", 409, "More than one is called {value}"
+    ROW_REPEATED = "row_repeated", 409, "The same as row {row}"
+    PRICE_FOR_ONE_GROUP = (
+        "price_for_one_group",
+        400,
+        "An agreed price belongs to one group, but there are several",
+    )
+    ROW_LOADED = "row_loaded", 409, "This has already been loaded"
+
 
 class FieldError(BaseModel):
     field: str  # "guardians.0.phone_number"

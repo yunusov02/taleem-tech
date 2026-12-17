@@ -1190,3 +1190,116 @@
   color: var(--ink-faint);
   font-size: 0.89rem;
 }
+
+/* --- Excel files --- */
+
+.import {
+  display: grid;
+  gap: 16px;
+}
+
+.import > .muted {
+  max-width: 78ch;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px 32px;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  counter-increment: step;
+}
+
+.steps h2::before {
+  content: counter(step) '. ';
+}
+
+.steps .button {
+  margin-top: 4px;
+}
+
+.drop {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 12px;
+  width: 100%;
+  min-height: 72px;
+  margin-top: 4px;
+  padding: 12px 18px;
+  border: 2px dashed var(--blue-soft);
+  border-radius: 16px;
+  background: var(--blue-tint);
+}
+
+.drop:hover {
+  border-color: var(--blue);
+}
+
+.drop:focus-within {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.drop > :is(svg, .spinner) {
+  grid-row: span 2;
+  width: 24px;
+  height: 24px;
+  color: var(--blue);
+}
+
+.drop strong {
+  overflow-wrap: anywhere;
+  font-weight: 620;
+}
+
+.drop small {
+  color: var(--ink-faint);
+  font-size: 0.89rem;
+}
+
+/* The field itself covers the whole area, so a file can be dropped on it. */
+.drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.steps + .form-error {
+  margin-top: 18px;
+}
+
+.import__note {
+  display: grid;
+  gap: 10px;
+  padding: 0 14px 10px;
+}
+
+.import__ready {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.warning {
+  display: flex;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--round-control);
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+}
+
+.warning svg {
+  margin-top: 2px;
+}
