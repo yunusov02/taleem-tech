@@ -31,12 +31,15 @@ from apps.db.session import AsyncSessionLocal, engine
 from apps.enrollment.models import Enrollment
 from apps.enrollment.schemas import DiscountInput, EnrollmentInput
 from apps.enrollment.service import add_discount, enroll
-from apps.finance.schemas import CashEntryInput, PayInput, PayrollInput
-from apps.finance.service import approve, create_entry, create_payroll, pay
+from apps.finance.models import Payroll
+from apps.finance.payroll import approve, count_month, pay
+from apps.finance.schemas import CashEntryInput, PayInput
+from apps.finance.service import create_entry
 from apps.group.models import Group
 from apps.group.schemas import GroupInput, WaitlistInput
 from apps.group.service import create_group
 from apps.group.waitlist import add as add_waiting
+from apps.hr.models import SalaryRule
 from apps.hr.schemas import StaffInput
 from apps.hr.service import create_staff
 from apps.lessons.models import Holiday, Lesson
@@ -90,6 +93,12 @@ STAFF = [
     ("ustoz2", RoleCode.TEACHER),
     ("ustoz3", RoleCode.TEACHER),
 ]
+OFFICE_SALARY = [("fixed", 4_000_000)]
+SALARIES = {
+    "ustoz1": [("percent", 40)],
+    "ustoz2": [("fixed", 2_000_000), ("per_student", 60_000)],
+    "ustoz3": [("per_lesson", 90_000)],
+}
 ODD = ("monday", "wednesday", "friday")
 EVEN = ("tuesday", "thursday", "saturday")
 HOLIDAYS = [
@@ -180,6 +189,13 @@ class Demo:
                     role_ids=[roles[code]],
                 )
                 self.staff[login] = (await create_staff(tenant, data)).id
+                for kind, value in SALARIES.get(login.split("-")[1], OFFICE_SALARY):
+                    rule = SalaryRule(
+                        membership_id=self.staff[login],
+                        kind=kind,
+                        value=Decimal(value),
+                    )
+                    await save(tenant.session, rule)
 
             for name, source, budget in CAMPAIGNS:
                 data = CampaignInput(
@@ -319,16 +335,12 @@ class Demo:
                 )
                 await create_entry(tenant, bill)
             month = clock.month_of(clock.month_of(clock.today()) - clock.DAY)
-            for login, staff_id in self.staff.items():
-                amount = 6_000_000 if "ustoz" in login else 4_000_000
-                if login == self.login:
-                    continue
-                line = {"kind": "base", "amount": Decimal(amount)}
-                data = PayrollInput(staff_id=staff_id, period=month, lines=[line])
-                payroll = await create_payroll(tenant, data)
-                await approve(tenant, payroll.id)
-                money = PayInput(branch_id=self.branches[0].id, method="transfer")
-                await pay(tenant, payroll.id, money)
+            await count_month(tenant, month)
+            statement = select(Payroll.id).where(Payroll.period == month)
+            money = PayInput(branch_id=self.branches[0].id, method="transfer")
+            for payroll_id in (await tenant.session.exec(statement)).all():
+                await approve(tenant, payroll_id)
+                await pay(tenant, payroll_id, money)
 
     async def receive_lead(self) -> None:
         campaign = random.choice([None, *self.campaigns])

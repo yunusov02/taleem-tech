@@ -172,6 +172,12 @@ class ErrorCode(str, Enum):
     SHIFT_OPEN = "shift_open", 409, "Your cash shift here is already open"
     SHIFT_REQUIRED = "shift_required", 409, "Open a cash shift first"
     SHIFT_CLOSED = "shift_closed", 409, "The cash shift has already been closed"
+    ADVANCE_GIVEN = (
+        "advance_given",
+        409,
+        "An advance was given. Cancel it first",
+    )
+    RULE_USED = "rule_used", 409, "Somebody was paid by this rule. End it instead"
     NOTHING_TO_PAY = "nothing_to_pay", 409, "Nothing is left to pay"
     PAYROLL_STATUS = "payroll_status", 409, "The payroll is already {status}"
 

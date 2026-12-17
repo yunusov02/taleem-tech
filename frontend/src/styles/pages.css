@@ -1429,3 +1429,165 @@
   background: var(--blue);
   color: #fff;
 }
+
+/* --- pay --- */
+
+.pay-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.pay-columns > .sheet {
+  margin: 0;
+}
+
+.pay-columns > :only-child {
+  max-width: 560px;
+}
+
+.month-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.month-picker strong {
+  min-width: 124px;
+  text-align: center;
+  font-weight: 680;
+}
+
+.pay-lines li,
+.pay-rules li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pay-lines li > div,
+.pay-rules li > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.pay-lines li > span {
+  white-space: nowrap;
+}
+
+.pay-lines small,
+.pay-rules small,
+.pay-group summary small {
+  display: block;
+  color: var(--ink-faint);
+  font-size: 0.86rem;
+  font-weight: 400;
+}
+
+.pay-lines .pay-lines__total {
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-size: 1.1rem;
+  font-weight: 720;
+}
+
+.pay-rules li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.pay-rules [data-over] > div:first-child {
+  color: var(--ink-faint);
+}
+
+.pay-now {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.pay-now strong {
+  font-size: 1.5rem;
+  font-weight: 740;
+}
+
+.pay-group {
+  border-top: 1px solid var(--line);
+}
+
+.pay-group summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 20px;
+  cursor: pointer;
+  font-weight: 620;
+}
+
+.pay-group summary:hover {
+  background: #f8faff;
+}
+
+.pay-group summary strong {
+  white-space: nowrap;
+}
+
+.pay-group__body {
+  display: grid;
+  gap: 18px;
+  padding: 4px 20px 20px;
+}
+
+.pay-group__body h3 {
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+}
+
+.pay-group__body li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+}
+
+.pay-group__body li > :first-child {
+  flex: 1;
+}
+
+.pay-group__body li > :last-child {
+  min-width: 108px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pay-group__body .chip {
+  margin-left: 8px;
+}
+
+.pay-extras {
+  display: grid;
+  gap: 10px;
+}
+
+.pay-extras li {
+  display: grid;
+  grid-template-columns: 150px 150px minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+@media (width < 600px) {
+  .pay-extras li {
+    grid-template-columns: 1fr 1fr auto;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pay-extras li input:last-of-type {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+}

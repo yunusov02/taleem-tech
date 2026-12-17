@@ -600,7 +600,7 @@ async def test_payroll(office, own, session):
     await office.call("POST", f"{path}/pay", pay, expected=409)  # not approved
     lines = [
         {"kind": "base", "amount": "1000000"},
-        {"kind": "advance", "amount": "-300000"},
+        {"kind": "penalty", "amount": "-300000"},
     ]
     wrong = [{"kind": "penalty", "amount": "5"}]
     await office.call("PUT", path, {"lines": wrong}, expected=422)

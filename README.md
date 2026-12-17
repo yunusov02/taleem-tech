@@ -100,6 +100,12 @@ o'tkazib yuboriladi.
 - O'quvchi `student.code` bilan topiladi. To'lov tizimi ulangan bo'lsa, kassir shu turdagi to'lovni qo'lda yoza olmaydi, aks holda pul ikki marta tushadi.
 - To'langandan keyingi bekor qilish refund bo'lib yoziladi va balans manfiy bo'lishi mumkin: pul kartaga qaytib bo'lgan.
 
+**Ish haqi**
+
+- `apps/finance/pay.py` faqat hisoblaydi, hech narsa yozmaydi: har formula o'tilgan va davomati belgilangan darslar yig'indisi. `payroll.py` qoralamaga yozadi, tasdiqlaydi va to'laydi.
+- Qoralama qayta hisoblansa, faqat `is_counted` qatorlar almashadi, qo'lda yozilganlari va avanslar qoladi. Tasdiqlangan hisob o'zgarmaydi, farq keyingi oyga `correction` bo'lib tushadi.
+- Yangi formula: `SalaryKind`, `_part` yoki `_add`, migratsiyadagi CHECK va `salaryRule.*` matnlari.
+
 **Xatolar**
 
 - Hamma xato bitta ko'rinishda: `{code, message, details, fields}`. Frontend `code` ga qarab o'z tilida yozadi.

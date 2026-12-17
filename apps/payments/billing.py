@@ -87,7 +87,7 @@ def period_of(group: Group, day: date) -> date | None:
     return None if group.price_type is PriceType.COURSE else clock.month_of(day)
 
 
-def _in_period(period: date | None) -> list[ColumnElement[bool]]:
+def in_period(period: date | None) -> list[ColumnElement[bool]]:
     if period is None:
         return []
     return [
@@ -105,49 +105,77 @@ def _is_billable() -> list[ColumnElement[bool]]:
 
 
 async def lessons_in_period(
-    session: AsyncSession, group: Group, period: date | None
-) -> int:
-    """By how many lessons the price is divided."""
-    if group.price_type is PriceType.LESSON:
-        return 1
+    session: AsyncSession, groups: Iterable[Group], month: date
+) -> dict[uuid.UUID, int]:
+    """By how many lessons the price of each group is divided."""
+    numbers: dict[uuid.UUID, int] = {}
+    by_course: dict[uuid.UUID, Group] = {}
+    by_month: list[uuid.UUID] = []
+    for group in groups:
+        if group.price_type is PriceType.LESSON:
+            numbers[group.id] = 1
+        elif group.price_type is PriceType.COURSE:
+            by_course[group.id] = group
+        else:
+            by_month.append(group.id)
 
-    if period is None:
-        statement = select(func.count(Lesson.id)).where(
-            Lesson.group_id == group.id,
-            Lesson.status == LessonStatus.HELD,
-            *_is_billable(),
+    if by_course:
+        statement = (
+            select(Lesson.group_id, func.count(Lesson.id))
+            .where(
+                Lesson.group_id.in_(by_course),
+                Lesson.status == LessonStatus.HELD,
+                *_is_billable(),
+            )
+            .group_by(Lesson.group_id)
         )
-        held = (await session.exec(statement)).one()
-        return max(group.lessons_total or 1, held)
+        held = dict((await session.exec(statement)).all())
+        for group_id, group in by_course.items():
+            numbers[group_id] = max(group.lessons_total or 1, held.get(group_id, 0))
+    if by_month:
+        numbers |= await _lessons_in_month(session, by_month, month)
+    return numbers
 
+
+async def _lessons_in_month(
+    session: AsyncSession, group_ids: list[uuid.UUID], month: date
+) -> dict[uuid.UUID, int]:
     lessons = await session.exec(
-        select(BILLED_AT, Lesson.status, Lesson.is_bonus).where(
-            Lesson.group_id == group.id,
+        select(Lesson.group_id, BILLED_AT, Lesson.status, Lesson.is_bonus).where(
+            Lesson.group_id.in_(group_ids),
             Lesson.deleted_at.is_(None),
-            *_in_period(period),
+            *in_period(month),
         )
     )
-    count, existing = 0, Counter()
-    for billed_at, status, is_bonus in lessons:
-        existing[clock.local_date(billed_at)] += 1
-        count += status is not LessonStatus.CANCELLED and not is_bonus
+    count: Counter = Counter()
+    existing: dict[uuid.UUID, Counter] = defaultdict(Counter)
+    for group_id, billed_at, status, is_bonus in lessons:
+        existing[group_id][clock.local_date(billed_at)] += 1
+        count[group_id] += status is not LessonStatus.CANCELLED and not is_bonus
 
     # Lessons that the schedule asks for but that are not in the table: not created
     # yet, or outside the dates of the group. The month is counted as a whole, so a
     # group that starts on the 16th costs half a month. Compared by day, because a
     # lesson may be held an hour later than planned.
-    times = await session.exec(
-        select(GroupTime).where(
-            GroupTime.group_id == group.id, GroupTime.deleted_at.is_(None)
+    statement = select(GroupTime).where(
+        GroupTime.group_id.in_(group_ids), GroupTime.deleted_at.is_(None)
+    )
+    times: dict[uuid.UUID, list[GroupTime]] = defaultdict(list)
+    for group_time in await session.exec(statement):
+        times[group_time.group_id].append(group_time)
+    last = clock.next_month(month) - clock.DAY
+    holidays = await get_holidays(session, month, last)
+    numbers = {}
+    for group_id in group_ids:
+        planned = Counter(
+            clock.local_date(slot.starts_at)
+            for slot in slots(times[group_id], month, last)
         )
-    )
-    last = clock.next_month(period) - clock.DAY
-    planned = Counter(
-        clock.local_date(slot.starts_at) for slot in slots(times, period, last)
-    )
-    for day in await get_holidays(session, period, last):
-        del planned[day]
-    return max(count + (planned - existing).total(), 1)
+        for day in holidays:
+            del planned[day]
+        missing = (planned - existing[group_id]).total()
+        numbers[group_id] = max(count[group_id] + missing, 1)
+    return numbers
 
 
 async def settle(
@@ -178,7 +206,7 @@ async def settle(
             Lesson.group_id == group.id,
             LessonAttendance.is_charged,
             *_is_billable(),
-            *_in_period(period),
+            *in_period(period),
         )
         .group_by(LessonAttendance.enrollment_id, LessonAttendance.student_id)
     )
@@ -197,7 +225,8 @@ async def settle(
         .group_by(LedgerEntry.enrollment_id, LedgerEntry.student_id, LedgerEntry.kind)
     )
 
-    number = await lessons_in_period(session, group, period)
+    month = clock.month_of(day)
+    number = (await lessons_in_period(session, [group], month))[group.id]
     difference: dict[tuple[Any, ...], Decimal] = defaultdict(Decimal)
     for enrollment_id, student_id, price, discount in attended:
         owner = (enrollment_id, student_id)

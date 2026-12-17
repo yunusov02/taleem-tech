@@ -16,6 +16,7 @@ from tests import routes
 LIST = 4
 LONGER = {
     "/payrolls": 5,  # lines
+    "/my-pay": 14,  # the rules, the lessons, who came, the prices, what is paid
     "/staff": 6,  # roles and branches
     "/leads/funnel": 5,  # stages, where the leads are, how far they have got
     "/timetable/free": 5,  # the branch, what is busy, rooms
@@ -26,6 +27,7 @@ PAGES = {
     "/groups/{group_id}/journal": 6,
     "/lessons/{lesson_id}": 6,
     "/students/{student_id}": 6,
+    "/payrolls/details/{staff_id}": 15,  # as /my-pay, and the person
 }
 ATTENDANCE = 23  # with the page that is shown afterwards
 

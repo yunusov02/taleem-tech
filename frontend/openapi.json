@@ -4130,6 +4130,7 @@
      "Staff"
     ],
     "summary": "Delete Salary Rule",
+    "description": "Only one that nobody was paid by: the others are ended.",
     "operationId": "delete_salary_rule_api_v1_salary_rules__salary_rule_id__delete",
     "security": [
      {
@@ -10457,6 +10458,380 @@
     }
    }
   },
+  "/payrolls/details/{staff_id}": {
+   "get": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Get Pay Details",
+    "description": "Lesson by lesson and student by student, as it is counted today.",
+    "operationId": "get_pay_details_api_v1_payrolls_details__staff_id__get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "staff_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Staff Id"
+      }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PayDetails"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/payrolls/count": {
+   "post": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Count Month",
+    "description": "Makes or refreshes the drafts. Approved ones stay as they are.",
+    "operationId": "count_month_api_v1_payrolls_count_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CountInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/payrolls/approve": {
+   "post": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Approve Month",
+    "operationId": "approve_month_api_v1_payrolls_approve_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MonthInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Done"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/payrolls/pay": {
+   "post": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Pay Month",
+    "description": "Everybody whose pay is approved.",
+    "operationId": "pay_month_api_v1_payrolls_pay_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PayMonthInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Done"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/payrolls/advances": {
+   "post": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Give Advance",
+    "operationId": "give_advance_api_v1_payrolls_advances_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AdvanceInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PayrollRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/payrolls/{payroll_id}/advances/{line_id}/cancel": {
+   "post": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Cancel Advance",
+    "description": "The money comes back to the cash book.",
+    "operationId": "cancel_advance_api_v1_payrolls__payroll_id__advances__line_id__cancel_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "line_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Line Id"
+      }
+     },
+     {
+      "name": "payroll_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Payroll Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReverseInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PayrollRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/payrolls/{payroll_id}": {
    "get": {
     "tags": [
@@ -10519,6 +10894,7 @@
      "Finance"
     ],
     "summary": "Replace Payroll Lines",
+    "description": "Only the lines written by hand: bonuses, penalties and the like.",
     "operationId": "replace_payroll_lines_api_v1_payrolls__payroll_id__put",
     "security": [
      {
@@ -10729,6 +11105,141 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/PayrollRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/payrolls/{payroll_id}/step-back": {
+   "post": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Step Back",
+    "description": "From paid to approved, from approved to a draft.",
+    "operationId": "step_back_api_v1_payrolls__payroll_id__step_back_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "payroll_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Payroll Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReverseInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PayrollRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/my-pay": {
+   "get": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Get My Pay",
+    "description": "Everybody sees their own pay. Without a period: this month.",
+    "operationId": "get_my_pay_api_v1_my_pay_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PayDetails"
         }
        }
       }
@@ -12891,6 +13402,62 @@
  },
  "components": {
   "schemas": {
+   "AdvanceInput": {
+    "properties": {
+     "branch_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Branch Id"
+     },
+     "method": {
+      "$ref": "#/components/schemas/PaymentMethod"
+     },
+     "staff_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Staff Id"
+     },
+     "period": {
+      "type": "string",
+      "format": "date",
+      "title": "Period"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Amount"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "branch_id",
+     "method",
+     "staff_id",
+     "period",
+     "amount"
+    ],
+    "title": "AdvanceInput"
+   },
    "ApplicationInput": {
     "properties": {
      "name": {
@@ -14140,6 +14707,36 @@
     "title": "CorrectionInput",
     "description": "Changes a balance by hand. Plus is in favour of the student."
    },
+   "CountInput": {
+    "properties": {
+     "period": {
+      "type": "string",
+      "format": "date",
+      "title": "Period"
+     },
+     "staff_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Staff Ids"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "period"
+    ],
+    "title": "CountInput"
+   },
    "CourseInput": {
     "properties": {
      "name": {
@@ -14892,6 +15489,69 @@
     ],
     "title": "DiscountUpdate"
    },
+   "Done": {
+    "properties": {
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "count"
+    ],
+    "title": "Done"
+   },
+   "EarningRead": {
+    "properties": {
+     "rule": {
+      "$ref": "#/components/schemas/RuleName"
+     },
+     "group": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "quantity": {
+      "type": "string",
+      "title": "Quantity"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     },
+     "lessons": {
+      "items": {
+       "$ref": "#/components/schemas/LessonPayRead"
+      },
+      "type": "array",
+      "title": "Lessons"
+     },
+     "students": {
+      "items": {
+       "$ref": "#/components/schemas/StudentPayRead"
+      },
+      "type": "array",
+      "title": "Students"
+     }
+    },
+    "type": "object",
+    "required": [
+     "rule",
+     "group",
+     "quantity",
+     "amount",
+     "lessons",
+     "students"
+    ],
+    "title": "EarningRead",
+    "description": "One rule in one group: where the money comes from."
+   },
    "EnrollmentInput": {
     "properties": {
      "student_id": {
@@ -15199,6 +15859,8 @@
      "shift_open",
      "shift_required",
      "shift_closed",
+     "advance_given",
+     "rule_used",
      "nothing_to_pay",
      "payroll_status",
      "lost_reason_required",
@@ -17721,6 +18383,41 @@
     ],
     "title": "LessonNumbers"
    },
+   "LessonPayRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "is_substitute": {
+      "type": "boolean",
+      "title": "Is Substitute"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "starts_at",
+     "is_substitute",
+     "students",
+     "amount"
+    ],
+    "title": "LessonPayRead"
+   },
    "LessonRead": {
     "properties": {
      "id": {
@@ -17934,6 +18631,62 @@
      "other"
     ],
     "title": "LostReason"
+   },
+   "ManualLineInput": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "base",
+       "bonus",
+       "penalty"
+      ],
+      "title": "Kind"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Amount"
+     },
+     "group_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Group Id"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "amount"
+    ],
+    "title": "ManualLineInput",
+    "description": "Advances are given with money (`/payrolls/advances`), the rest is counted."
    },
    "Mark": {
     "properties": {
@@ -18237,6 +18990,21 @@
      "debtors"
     ],
     "title": "MoneyNumbers"
+   },
+   "MonthInput": {
+    "properties": {
+     "period": {
+      "type": "string",
+      "format": "date",
+      "title": "Period"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "period"
+    ],
+    "title": "MonthInput"
    },
    "MoveInput": {
     "properties": {
@@ -18989,6 +19757,44 @@
     ],
     "title": "PasswordInput"
    },
+   "PayDetails": {
+    "properties": {
+     "period": {
+      "type": "string",
+      "format": "date",
+      "title": "Period"
+     },
+     "payroll": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PayrollRead"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "earnings": {
+      "items": {
+       "$ref": "#/components/schemas/EarningRead"
+      },
+      "type": "array",
+      "title": "Earnings"
+     },
+     "unmarked": {
+      "type": "integer",
+      "title": "Unmarked"
+     }
+    },
+    "type": "object",
+    "required": [
+     "period",
+     "payroll",
+     "earnings",
+     "unmarked"
+    ],
+    "title": "PayDetails"
+   },
    "PayInput": {
     "properties": {
      "branch_id": {
@@ -19031,6 +19837,31 @@
      "url"
     ],
     "title": "PayLink"
+   },
+   "PayMonthInput": {
+    "properties": {
+     "branch_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Branch Id"
+     },
+     "method": {
+      "$ref": "#/components/schemas/PaymentMethod"
+     },
+     "period": {
+      "type": "string",
+      "format": "date",
+      "title": "Period"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "branch_id",
+     "method",
+     "period"
+    ],
+    "title": "PayMonthInput"
    },
    "PaymentInput": {
     "properties": {
@@ -19239,7 +20070,7 @@
      },
      "lines": {
       "items": {
-       "$ref": "#/components/schemas/PayrollLineInput"
+       "$ref": "#/components/schemas/ManualLineInput"
       },
       "type": "array",
       "minItems": 1,
@@ -19255,61 +20086,14 @@
     ],
     "title": "PayrollInput"
    },
-   "PayrollLineInput": {
-    "properties": {
-     "kind": {
-      "$ref": "#/components/schemas/PayrollLineKind"
-     },
-     "amount": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "string"
-       }
-      ],
-      "title": "Amount"
-     },
-     "group_id": {
-      "anyOf": [
-       {
-        "type": "string",
-        "format": "uuid"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Group Id"
-     },
-     "description": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Description"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "kind",
-     "amount"
-    ],
-    "title": "PayrollLineInput"
-   },
    "PayrollLineKind": {
     "type": "string",
     "enum": [
      "base",
      "bonus",
      "penalty",
-     "advance"
+     "advance",
+     "correction"
     ],
     "title": "PayrollLineKind"
    },
@@ -19327,17 +20111,15 @@
       "type": "string",
       "title": "Amount"
      },
-     "group_id": {
+     "group": {
       "anyOf": [
        {
-        "type": "string",
-        "format": "uuid"
+        "$ref": "#/components/schemas/Reference"
        },
        {
         "type": "null"
        }
-      ],
-      "title": "Group Id"
+      ]
      },
      "description": {
       "anyOf": [
@@ -19349,6 +20131,43 @@
        }
       ],
       "title": "Description"
+     },
+     "is_counted": {
+      "type": "boolean",
+      "title": "Is Counted"
+     },
+     "earned_for": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Earned For"
+     },
+     "rule": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RuleName"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quantity"
      }
     },
     "type": "object",
@@ -19356,8 +20175,12 @@
      "id",
      "kind",
      "amount",
-     "group_id",
-     "description"
+     "group",
+     "description",
+     "is_counted",
+     "earned_for",
+     "rule",
+     "quantity"
     ],
     "title": "PayrollLineRead"
    },
@@ -19441,10 +20264,9 @@
     "properties": {
      "lines": {
       "items": {
-       "$ref": "#/components/schemas/PayrollLineInput"
+       "$ref": "#/components/schemas/ManualLineInput"
       },
       "type": "array",
-      "minItems": 1,
       "title": "Lines"
      }
     },
@@ -20202,6 +21024,23 @@
     ],
     "title": "RuleInput"
    },
+   "RuleName": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/SalaryKind"
+     },
+     "value": {
+      "type": "string",
+      "title": "Value"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "value"
+    ],
+    "title": "RuleName"
+   },
    "RuleRead": {
     "properties": {
      "kind": {
@@ -20307,9 +21146,11 @@
     "enum": [
      "fixed",
      "percent",
+     "percent_paid",
      "per_lesson",
+     "per_hour",
      "per_student",
-     "per_hour"
+     "per_visit"
     ],
     "title": "SalaryKind"
    },
@@ -20389,17 +21230,15 @@
       "type": "string",
       "title": "Value"
      },
-     "group_id": {
+     "group": {
       "anyOf": [
        {
-        "type": "string",
-        "format": "uuid"
+        "$ref": "#/components/schemas/Reference"
        },
        {
         "type": "null"
        }
-      ],
-      "title": "Group Id"
+      ]
      },
      "valid_from": {
       "type": "string",
@@ -20424,7 +21263,7 @@
      "id",
      "kind",
      "value",
-     "group_id",
+     "group",
      "valid_from",
      "valid_to"
     ],
@@ -21648,6 +22487,24 @@
      "left_this_month"
     ],
     "title": "StudentNumbers"
+   },
+   "StudentPayRead": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "amount"
+    ],
+    "title": "StudentPayRead"
    },
    "StudentRead": {
     "properties": {

@@ -17,6 +17,8 @@ from apps.db.basemodel import (
     reference,
     related,
 )
+from apps.group.models import Group
+from apps.hr.models import SalaryRule
 from apps.types import (
     CashCategory,
     ExpenseFrequency,
@@ -161,4 +163,14 @@ class PayrollLine(Table, CentreOwned, table=True):
     group_id: uuid.UUID | None = reference("groups.id", optional=True)
     description: str | None = Field(default=None)
 
+    # Counted by the system (finance/pay.py), not written by a person.
+    is_counted: bool = Field(default=False, nullable=False)
+    earned_for: date | None = Field(default=None, index=True)  # the first of the month
+    rule_id: uuid.UUID | None = reference("salary_rule.id", optional=True)
+    quantity: Decimal | None = Field(default=None, sa_type=MONEY)  # lessons, hours...
+    # An advance: the money that was given then.
+    cash_entry_id: uuid.UUID | None = reference("cash_entry.id", optional=True)
+
     payroll: Payroll = related(back_populates="lines")
+    group: Group | None = related()
+    rule: SalaryRule | None = related()

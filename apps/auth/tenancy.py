@@ -26,8 +26,9 @@ from apps.centre.models import Centre
 from apps.db.session import Scope, SessionDependency, enter_centre
 from apps.enrollment.models import Discount, Enrollment
 from apps.errors import ApiError, ErrorCode, not_found
-from apps.finance.models import CashEntry, CashShift, ExpenseTemplate
+from apps.finance.models import CashEntry, CashShift, ExpenseTemplate, Payroll
 from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
+from apps.hr.models import SalaryRule
 from apps.lessons.models import Lesson
 from apps.marketing.models import Campaign, Lead, LeadTask
 from apps.messaging.models import Message
@@ -128,6 +129,9 @@ class Tenant:
             elif model is OnlinePayment:
                 allowed = select(Student.id).where(*self.visible(Student))
                 rules.append(OnlinePayment.student_id.in_(allowed))
+            elif model in (Payroll, SalaryRule):
+                allowed = select(Membership.id).where(*self.visible(Membership))
+                rules.append(model.membership_id.in_(allowed))
             elif model is LeadTask:
                 allowed = select(Lead.id).where(*self.visible(Lead))
                 rules.append(LeadTask.lead_id.in_(allowed))

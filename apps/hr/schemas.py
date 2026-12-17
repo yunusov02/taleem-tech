@@ -91,7 +91,10 @@ class SalaryRuleInput(Input):
 
     @model_validator(mode="after")
     def _at_most_everything(self):
-        if self.kind is SalaryKind.PERCENT and self.value > 100:
+        if (
+            self.kind in (SalaryKind.PERCENT, SalaryKind.PERCENT_PAID)
+            and self.value > 100
+        ):
             raise ValueError("More than 100%")
         return self
 
@@ -104,7 +107,7 @@ class SalaryRuleRead(Output):
     id: uuid.UUID
     kind: SalaryKind
     value: Money
-    group_id: uuid.UUID | None
+    group: Reference | None  # empty: all groups without a rule of their own
     valid_from: date
     valid_to: date | None
 

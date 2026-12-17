@@ -1,8 +1,9 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Annotated, Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import AfterValidator, Field, field_validator, model_validator
 
 from apps import clock
 from apps.schemas import Input, Money, Output, PositiveMoney, Price, Reference, partial
@@ -12,6 +13,7 @@ from apps.types import (
     PaymentMethod,
     PayrollLineKind,
     PayrollStatus,
+    SalaryKind,
 )
 
 # Written only together with their documents.
@@ -111,33 +113,39 @@ class ExpenseTemplateRead(Output):
     is_active: bool
 
 
-class PayrollLineInput(Input):
-    kind: PayrollLineKind
-    amount: Money  # minus for a penalty or an advance
+class ManualLineInput(Input):
+    """Advances are given with money (`/payrolls/advances`), the rest is counted."""
+
+    kind: Literal[PayrollLineKind.BASE, PayrollLineKind.BONUS, PayrollLineKind.PENALTY]
+    amount: Money  # minus for a penalty
     group_id: uuid.UUID | None = None
-    description: str | None = None
+    description: str | None = Field(default=None, max_length=300)
 
     @model_validator(mode="after")
     def _sign_fits_the_kind(self):
-        negative = self.kind in (PayrollLineKind.PENALTY, PayrollLineKind.ADVANCE)
-        if self.amount == 0 or (self.amount < 0) != negative:
-            raise ValueError("A penalty or an advance is below zero, the rest is above")
+        if self.amount == 0 or (self.amount < 0) != (
+            self.kind is PayrollLineKind.PENALTY
+        ):
+            raise ValueError("A penalty is below zero, the rest is above")
         return self
+
+
+Month = Annotated[date, AfterValidator(clock.month_of)]  # any day of the month
 
 
 class PayrollInput(Input):
     staff_id: uuid.UUID
-    period: date  # any day of the month
-    lines: list[PayrollLineInput] = Field(min_length=1)
-
-    @field_validator("period")
-    @classmethod
-    def _first_day(cls, period: date) -> date:
-        return clock.month_of(period)
+    period: Month
+    lines: list[ManualLineInput] = Field(min_length=1)
 
 
 class PayrollUpdate(Input):
-    lines: list[PayrollLineInput] = Field(min_length=1)
+    lines: list[ManualLineInput]
+
+
+class CountInput(Input):
+    period: Month
+    staff_ids: list[uuid.UUID] | None = None  # everybody who has a rule
 
 
 class PayInput(Input):
@@ -145,12 +153,40 @@ class PayInput(Input):
     method: PaymentMethod
 
 
+class MonthInput(Input):
+    period: Month
+
+
+class PayMonthInput(PayInput):
+    period: Month
+
+
+class Done(Output):
+    count: int
+
+
+class AdvanceInput(PayInput):
+    staff_id: uuid.UUID
+    period: Month
+    amount: PositiveMoney
+    description: str | None = Field(default=None, max_length=300)
+
+
+class RuleName(Output):
+    kind: SalaryKind
+    value: Money
+
+
 class PayrollLineRead(Output):
     id: uuid.UUID
     kind: PayrollLineKind
     amount: Money
-    group_id: uuid.UUID | None
+    group: Reference | None
     description: str | None
+    is_counted: bool
+    earned_for: date | None
+    rule: RuleName | None
+    quantity: Money | None
 
 
 class PayrollRead(Output):
@@ -162,3 +198,34 @@ class PayrollRead(Output):
     paid_at: datetime | None
     total: Money
     lines: list[PayrollLineRead]
+
+
+class LessonPayRead(Output):
+    id: uuid.UUID
+    starts_at: datetime
+    is_substitute: bool
+    students: int  # who came
+    amount: Money
+
+
+class StudentPayRead(Output):
+    name: str
+    amount: Money
+
+
+class EarningRead(Output):
+    """One rule in one group: where the money comes from."""
+
+    rule: RuleName
+    group: Reference | None
+    quantity: Money
+    amount: Money
+    lessons: list[LessonPayRead]
+    students: list[StudentPayRead]
+
+
+class PayDetails(Output):
+    period: date
+    payroll: PayrollRead | None  # empty: nothing has been written yet
+    earnings: list[EarningRead]
+    unmarked: int  # lessons that are not counted until somebody marks them

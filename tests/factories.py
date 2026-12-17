@@ -288,6 +288,7 @@ async def build_centre(name: str, number: int) -> World:
         "template_id": str(template.id),
         "provider_id": str(provider.id),
         "payroll_id": str(payroll.id),
+        "line_id": str(payroll.lines[0].id),
         "lead_id": str(lead.id),
         "waitlist_entry_id": str(waiting.id),
         "task_id": str(task.id),

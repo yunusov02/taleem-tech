@@ -8,20 +8,26 @@ from sqlalchemy.orm import joinedload
 from apps import clock
 from apps.auth.models import Membership
 from apps.auth.permissions import Permission
-from apps.auth.tenancy import Tenant, TenantDependency, can, owned
+from apps.auth.tenancy import EVERYBODY, Tenant, TenantDependency, can, owned
 from apps.branch.models import Branch
 from apps.crud import PageParameters, apply, matches, paginate, save, soft_delete
-from apps.finance import service
+from apps.finance import details, payroll, service
 from apps.finance.models import CashEntry, CashShift, ExpenseTemplate, Payroll
 from apps.finance.schemas import (
+    AdvanceInput,
     CashEntryInput,
     CashEntryRead,
     CloseShiftInput,
+    CountInput,
+    Done,
     ExpenseTemplateInput,
     ExpenseTemplateRead,
     ExpenseTemplateUpdate,
+    MonthInput,
     OpenShiftInput,
+    PayDetails,
     PayInput,
+    PayMonthInput,
     PayrollInput,
     PayrollRead,
     PayrollUpdate,
@@ -30,12 +36,15 @@ from apps.finance.schemas import (
 )
 from apps.schemas import Page
 from apps.types import CashCategory, PaymentMethod, PayrollStatus
+from apps.users.models import User
 
 cash_shifts = APIRouter()
 cash_entries = APIRouter()
 expense_templates = APIRouter()
 payrolls = APIRouter()
+my_pay = APIRouter()
 
+NO_CONTENT = status.HTTP_204_NO_CONTENT
 CASHIER = can(Permission.PAYMENTS_CREATE)
 READ = can(Permission.FINANCE_READ)
 MANAGE = can(Permission.FINANCE_MANAGE)
@@ -46,7 +55,7 @@ WITH_CASHIER = joinedload(CashShift.cashier).joinedload(Membership.user)
 OwnedShift = Annotated[CashShift, owned(CashShift, "shift_id")]
 OwnedEntry = Annotated[CashEntry, owned(CashEntry, "entry_id")]
 OwnedTemplate = Annotated[ExpenseTemplate, owned(ExpenseTemplate, "template_id")]
-OwnedPayroll = Annotated[Payroll, owned(Payroll, "payroll_id", *service.WITH_LINES)]
+OwnedPayroll = Annotated[Payroll, owned(Payroll, "payroll_id", *payroll.WITH_LINES)]
 
 
 # --- cash shifts ----------------------------------------------------------
@@ -206,7 +215,7 @@ async def delete_expense_template(
 
 
 async def _payroll(tenant: Tenant, payroll_id: uuid.UUID) -> Payroll:
-    return await tenant.get(Payroll, payroll_id, *service.WITH_LINES, fresh=True)
+    return await tenant.get(Payroll, payroll_id, *payroll.WITH_LINES, fresh=True)
 
 
 @payrolls.get("", response_model=Page[PayrollRead], dependencies=[PAYROLL_READ])
@@ -217,7 +226,12 @@ async def list_payrolls(
     period: date | None = None,
     status: PayrollStatus | None = None,
 ):
-    statement = tenant.select(Payroll).options(*service.WITH_LINES)
+    statement = (
+        tenant.select(Payroll)
+        .join(Membership, Membership.id == Payroll.membership_id)
+        .join(User, User.id == Membership.user_id)
+        .options(*payroll.WITH_LINES)
+    )
     if staff_id is not None:
         statement = statement.where(Payroll.membership_id == staff_id)
     if period is not None:
@@ -225,13 +239,78 @@ async def list_payrolls(
     if status is not None:
         statement = statement.where(Payroll.status == status)
     return await paginate(
-        tenant.session, statement, page, Payroll.period.desc(), Payroll.id
+        tenant.session,
+        statement,
+        page,
+        Payroll.period.desc(),
+        User.first_name,
+        User.last_name,
+        Payroll.id,
     )
 
 
+@payrolls.get(
+    "/details/{staff_id}", response_model=PayDetails, dependencies=[PAYROLL_READ]
+)
+async def get_pay_details(
+    member: Annotated[Membership, owned(Membership, "staff_id")],
+    tenant: TenantDependency,
+    period: date | None = None,
+):
+    """Lesson by lesson and student by student, as it is counted today."""
+    month = clock.month_of(period or clock.today())
+    return await details.get_details(tenant, member.id, month)
+
+
+@payrolls.post("/count", status_code=NO_CONTENT, dependencies=[PAYROLL_MANAGE])
+async def count_month(data: CountInput, tenant: TenantDependency) -> None:
+    """Makes or refreshes the drafts. Approved ones stay as they are."""
+    staff = [(Membership, staff_id) for staff_id in data.staff_ids or []]
+    await tenant.check(*staff)
+    await payroll.count_month(tenant, data.period, data.staff_ids)
+
+
+@payrolls.post("/approve", response_model=Done, dependencies=[PAYROLL_MANAGE])
+async def approve_month(data: MonthInput, tenant: TenantDependency):
+    return {"count": await payroll.approve_month(tenant, data.period)}
+
+
+@payrolls.post("/pay", response_model=Done, dependencies=[PAYROLL_MANAGE])
+async def pay_month(data: PayMonthInput, tenant: TenantDependency):
+    """Everybody whose pay is approved."""
+    return {"count": await payroll.pay_month(tenant, data.period, data)}
+
+
+@payrolls.post(
+    "/advances",
+    response_model=PayrollRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[PAYROLL_MANAGE],
+)
+async def give_advance(data: AdvanceInput, tenant: TenantDependency):
+    written = await payroll.give_advance(tenant, data)
+    return await _payroll(tenant, written.id)
+
+
+@payrolls.post(
+    "/{payroll_id}/advances/{line_id}/cancel",
+    response_model=PayrollRead,
+    dependencies=[PAYROLL_MANAGE],
+)
+async def cancel_advance(
+    document: OwnedPayroll,
+    line_id: uuid.UUID,
+    data: ReverseInput,
+    tenant: TenantDependency,
+):
+    """The money comes back to the cash book."""
+    await payroll.cancel_advance(tenant, document.id, line_id, data.reason)
+    return await _payroll(tenant, document.id)
+
+
 @payrolls.get("/{payroll_id}", response_model=PayrollRead, dependencies=[PAYROLL_READ])
-async def get_payroll(payroll: OwnedPayroll):
-    return payroll
+async def get_payroll(document: OwnedPayroll):
+    return document
 
 
 @payrolls.post(
@@ -241,40 +320,57 @@ async def get_payroll(payroll: OwnedPayroll):
     dependencies=[PAYROLL_MANAGE],
 )
 async def create_payroll(data: PayrollInput, tenant: TenantDependency):
-    payroll = await service.create_payroll(tenant, data)
-    return await _payroll(tenant, payroll.id)
+    written = await payroll.create_payroll(tenant, data)
+    return await _payroll(tenant, written.id)
 
 
 @payrolls.put(
     "/{payroll_id}", response_model=PayrollRead, dependencies=[PAYROLL_MANAGE]
 )
 async def replace_payroll_lines(
-    payroll: OwnedPayroll, data: PayrollUpdate, tenant: TenantDependency
+    document: OwnedPayroll, data: PayrollUpdate, tenant: TenantDependency
 ):
-    await service.replace_lines(tenant, payroll.id, data.lines)
-    return await _payroll(tenant, payroll.id)
+    """Only the lines written by hand: bonuses, penalties and the like."""
+    await payroll.replace_lines(tenant, document.id, data.lines)
+    return await _payroll(tenant, document.id)
 
 
 @payrolls.post(
     "/{payroll_id}/approve", response_model=PayrollRead, dependencies=[PAYROLL_MANAGE]
 )
-async def approve_payroll(payroll: OwnedPayroll, tenant: TenantDependency):
-    await service.approve(tenant, payroll.id)
-    return await _payroll(tenant, payroll.id)
+async def approve_payroll(document: OwnedPayroll, tenant: TenantDependency):
+    await payroll.approve(tenant, document.id)
+    return await _payroll(tenant, document.id)
 
 
 @payrolls.post(
     "/{payroll_id}/pay", response_model=PayrollRead, dependencies=[PAYROLL_MANAGE]
 )
-async def pay_payroll(payroll: OwnedPayroll, data: PayInput, tenant: TenantDependency):
-    await service.pay(tenant, payroll.id, data)
-    return await _payroll(tenant, payroll.id)
+async def pay_payroll(document: OwnedPayroll, data: PayInput, tenant: TenantDependency):
+    await payroll.pay(tenant, document.id, data)
+    return await _payroll(tenant, document.id)
 
 
-@payrolls.delete(
-    "/{payroll_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
+@payrolls.post(
+    "/{payroll_id}/step-back",
+    response_model=PayrollRead,
     dependencies=[PAYROLL_MANAGE],
 )
-async def delete_payroll(payroll: OwnedPayroll, tenant: TenantDependency) -> None:
-    await service.delete_payroll(tenant, payroll.id)
+async def step_back(
+    document: OwnedPayroll, data: ReverseInput, tenant: TenantDependency
+):
+    """From paid to approved, from approved to a draft."""
+    await payroll.step_back(tenant, document.id, data.reason)
+    return await _payroll(tenant, document.id)
+
+
+@payrolls.delete("/{payroll_id}", status_code=NO_CONTENT, dependencies=[PAYROLL_MANAGE])
+async def delete_payroll(document: OwnedPayroll, tenant: TenantDependency) -> None:
+    await payroll.delete_payroll(tenant, document.id)
+
+
+@my_pay.get("", response_model=PayDetails, dependencies=[EVERYBODY])
+async def get_my_pay(tenant: TenantDependency, period: date | None = None):
+    """Everybody sees their own pay. Without a period: this month."""
+    month = clock.month_of(period or clock.today())
+    return await details.get_details(tenant, tenant.id, month)

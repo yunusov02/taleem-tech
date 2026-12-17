@@ -1,10 +1,8 @@
 import uuid
 
-from sqlalchemy.orm import joinedload, selectinload
 from sqlmodel import func, select
 
 from apps import clock
-from apps.auth.models import Membership
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import Tenant
 from apps.branch.models import Branch
@@ -15,20 +13,14 @@ from apps.finance.models import (
     CashEntry,
     CashShift,
     ExpenseTemplate,
-    Payroll,
-    PayrollLine,
 )
 from apps.finance.schemas import (
     EXPENSES,
     CashEntryInput,
     CloseShiftInput,
     OpenShiftInput,
-    PayInput,
-    PayrollInput,
-    PayrollLineInput,
 )
-from apps.group.models import Group
-from apps.types import CashCategory, PaymentMethod, PayrollStatus
+from apps.types import PaymentMethod
 
 # --- cash shifts ----------------------------------------------------------
 
@@ -152,79 +144,3 @@ async def reverse_by_hand(tenant: Tenant, entry: CashEntry, reason: str) -> Cash
     correction = await reverse_cash_entry(tenant, entry, reason)
     await save(tenant.session)
     return correction
-
-
-# --- payroll --------------------------------------------------------------
-
-WITH_LINES = (
-    joinedload(Payroll.membership).joinedload(Membership.user),
-    selectinload(Payroll.lines),
-)
-
-
-async def _make_lines(
-    tenant: Tenant, lines: list[PayrollLineInput]
-) -> list[PayrollLine]:
-    await tenant.check(*((Group, line.group_id) for line in lines))
-    if sum(line.amount for line in lines) <= 0:
-        raise ApiError(ErrorCode.NOTHING_TO_PAY)
-    return [PayrollLine(**line.model_dump()) for line in lines]
-
-
-async def create_payroll(tenant: Tenant, data: PayrollInput) -> Payroll:
-    await tenant.check((Membership, data.staff_id))
-    payroll = Payroll(membership_id=data.staff_id, period=data.period)
-    payroll.lines = await _make_lines(tenant, data.lines)
-    await save(tenant.session, payroll)
-    return payroll
-
-
-async def _lock(
-    tenant: Tenant, payroll_id: uuid.UUID, status: PayrollStatus
-) -> Payroll:
-    payroll = await tenant.get(
-        Payroll, payroll_id, selectinload(Payroll.lines), lock=True
-    )
-    if payroll.status is not status:
-        raise ApiError(ErrorCode.PAYROLL_STATUS, status=payroll.status.value)
-    return payroll
-
-
-async def replace_lines(
-    tenant: Tenant, payroll_id: uuid.UUID, lines: list[PayrollLineInput]
-) -> None:
-    payroll = await _lock(tenant, payroll_id, PayrollStatus.DRAFT)
-    payroll.lines = await _make_lines(tenant, lines)
-    await save(tenant.session, payroll)
-
-
-async def approve(tenant: Tenant, payroll_id: uuid.UUID) -> None:
-    payroll = await _lock(tenant, payroll_id, PayrollStatus.DRAFT)
-    payroll.status = PayrollStatus.APPROVED
-    payroll.approved_by_id = tenant.id
-    payroll.approved_at = clock.now()
-    await save(tenant.session, payroll)
-
-
-async def pay(tenant: Tenant, payroll_id: uuid.UUID, data: PayInput) -> None:
-    await tenant.check((Branch, data.branch_id))
-    payroll = await _lock(tenant, payroll_id, PayrollStatus.APPROVED)
-    shift = await get_shift(tenant, data.branch_id, data.method)
-    payroll.status = PayrollStatus.PAID
-    payroll.paid_at = clock.now()
-    entry = CashEntry(
-        branch_id=data.branch_id,
-        shift_id=shift.id if shift else None,
-        amount=-payroll.total,
-        method=data.method,
-        category=CashCategory.SALARY,
-        payroll_id=payroll.id,
-        created_by_id=tenant.id,
-    )
-    await save(tenant.session, payroll, entry)
-
-
-async def delete_payroll(tenant: Tenant, payroll_id: uuid.UUID) -> None:
-    payroll = await _lock(tenant, payroll_id, PayrollStatus.DRAFT)
-    payroll.deleted_at = clock.now()
-    await save(tenant.session, payroll)

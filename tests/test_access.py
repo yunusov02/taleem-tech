@@ -120,6 +120,7 @@ def bodies(own, other):
     entry = dict(category="rent", amount="1", method="cash")
     branch, teacher = other.ids["branch_id"], other.ids["staff_id"]
     line = dict(kind="base", amount="5")
+    advance = {"period": "2026-12-01", "amount": "5", "method": "cash"}
     group_path = f"/groups/{own.ids['group_id']}"
     staff_path = f"/staff/{own.ids['staff_id']}"
     return {
@@ -196,6 +197,21 @@ def bodies(own, other):
             "/payrolls",
             {"staff_id": teacher, "period": "2026-12-01", "lines": [line]},
         ),
+        "payroll.count": (
+            "POST",
+            "/payrolls/count",
+            {"staff_ids": [teacher], "period": "2026-12-01"},
+        ),
+        "payroll.advance": (
+            "POST",
+            "/payrolls/advances",
+            {**advance, "staff_id": teacher, "branch_id": own.ids["branch_id"]},
+        ),
+        "payroll.advance_branch": (
+            "POST",
+            "/payrolls/advances",
+            {**advance, "staff_id": own.ids["staff_id"], "branch_id": branch},
+        ),
         "payroll.group": (
             "POST",
             "/payrolls",
@@ -252,7 +268,7 @@ async def test_same_requests_work_inside_the_own_centre(ceo, own):
         if case == "enrollment.student":
             continue
         response = await ceo.request(method, path, json=body)
-        assert response.status_code in (200, 201), (case, response.text)
+        assert response.status_code in (200, 201, 204), (case, response.text)
 
 
 async def test_unknown_fields_are_rejected(ceo, own):

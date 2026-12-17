@@ -821,7 +821,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete Salary Rule */
+        /**
+         * Delete Salary Rule
+         * @description Only one that nobody was paid by: the others are ended.
+         */
         delete: operations["delete_salary_rule_api_v1_salary_rules__salary_rule_id__delete"];
         options?: never;
         head?: never;
@@ -1845,6 +1848,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payrolls/details/{staff_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pay Details
+         * @description Lesson by lesson and student by student, as it is counted today.
+         */
+        get: operations["get_pay_details_api_v1_payrolls_details__staff_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payrolls/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count Month
+         * @description Makes or refreshes the drafts. Approved ones stay as they are.
+         */
+        post: operations["count_month_api_v1_payrolls_count_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payrolls/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Month */
+        post: operations["approve_month_api_v1_payrolls_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payrolls/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay Month
+         * @description Everybody whose pay is approved.
+         */
+        post: operations["pay_month_api_v1_payrolls_pay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payrolls/advances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give Advance */
+        post: operations["give_advance_api_v1_payrolls_advances_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payrolls/{payroll_id}/advances/{line_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Advance
+         * @description The money comes back to the cash book.
+         */
+        post: operations["cancel_advance_api_v1_payrolls__payroll_id__advances__line_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payrolls/{payroll_id}": {
         parameters: {
             query?: never;
@@ -1854,7 +1971,10 @@ export interface paths {
         };
         /** Get Payroll */
         get: operations["get_payroll_api_v1_payrolls__payroll_id__get"];
-        /** Replace Payroll Lines */
+        /**
+         * Replace Payroll Lines
+         * @description Only the lines written by hand: bonuses, penalties and the like.
+         */
         put: operations["replace_payroll_lines_api_v1_payrolls__payroll_id__put"];
         post?: never;
         /** Delete Payroll */
@@ -1892,6 +2012,46 @@ export interface paths {
         put?: never;
         /** Pay Payroll */
         post: operations["pay_payroll_api_v1_payrolls__payroll_id__pay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payrolls/{payroll_id}/step-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Step Back
+         * @description From paid to approved, from approved to a draft.
+         */
+        post: operations["step_back_api_v1_payrolls__payroll_id__step_back_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Pay
+         * @description Everybody sees their own pay. Without a period: this month.
+         */
+        get: operations["get_my_pay_api_v1_my_pay_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2278,6 +2438,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdvanceInput */
+        AdvanceInput: {
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * Staff Id
+             * Format: uuid
+             */
+            staff_id: string;
+            /**
+             * Period
+             * Format: date
+             */
+            period: string;
+            /** Amount */
+            amount: number | string;
+            /** Description */
+            description?: string | null;
+        };
         /**
          * ApplicationInput
          * @description From the landing page.
@@ -2687,6 +2870,16 @@ export interface components {
             /** Description */
             description: string;
         };
+        /** CountInput */
+        CountInput: {
+            /**
+             * Period
+             * Format: date
+             */
+            period: string;
+            /** Staff Ids */
+            staff_ids?: string[] | null;
+        };
         /** CourseInput */
         CourseInput: {
             /** Name */
@@ -2912,6 +3105,27 @@ export interface components {
              */
             valid_to: string | null;
         };
+        /** Done */
+        Done: {
+            /** Count */
+            count: number;
+        };
+        /**
+         * EarningRead
+         * @description One rule in one group: where the money comes from.
+         */
+        EarningRead: {
+            rule: components["schemas"]["RuleName"];
+            group: components["schemas"]["Reference"] | null;
+            /** Quantity */
+            quantity: string;
+            /** Amount */
+            amount: string;
+            /** Lessons */
+            lessons: components["schemas"]["LessonPayRead"][];
+            /** Students */
+            students: components["schemas"]["StudentPayRead"][];
+        };
         /** EnrollmentInput */
         EnrollmentInput: {
             /**
@@ -2996,7 +3210,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /**
          * ExistingStaffInput
          * @description A job for somebody who already has an account, e.g. in another centre.
@@ -3838,6 +4052,25 @@ export interface components {
             /** Oldest Unmarked */
             oldest_unmarked: components["schemas"]["LessonRead"][];
         };
+        /** LessonPayRead */
+        LessonPayRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Is Substitute */
+            is_substitute: boolean;
+            /** Students */
+            students: number;
+            /** Amount */
+            amount: string;
+        };
         /** LessonRead */
         LessonRead: {
             /**
@@ -3899,6 +4132,23 @@ export interface components {
          * @enum {string}
          */
         LostReason: "price" | "schedule" | "location" | "no_answer" | "competitor" | "not_ready" | "invalid_contact" | "other";
+        /**
+         * ManualLineInput
+         * @description Advances are given with money (`/payrolls/advances`), the rest is counted.
+         */
+        ManualLineInput: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "base" | "bonus" | "penalty";
+            /** Amount */
+            amount: number | string;
+            /** Group Id */
+            group_id?: string | null;
+            /** Description */
+            description?: string | null;
+        };
         /** Mark */
         Mark: {
             /**
@@ -4008,6 +4258,14 @@ export interface components {
             debt: string;
             /** Debtors */
             debtors: number;
+        };
+        /** MonthInput */
+        MonthInput: {
+            /**
+             * Period
+             * Format: date
+             */
+            period: string;
         };
         /** MoveInput */
         MoveInput: {
@@ -4273,6 +4531,19 @@ export interface components {
             /** New */
             new: string;
         };
+        /** PayDetails */
+        PayDetails: {
+            /**
+             * Period
+             * Format: date
+             */
+            period: string;
+            payroll: components["schemas"]["PayrollRead"] | null;
+            /** Earnings */
+            earnings: components["schemas"]["EarningRead"][];
+            /** Unmarked */
+            unmarked: number;
+        };
         /** PayInput */
         PayInput: {
             /**
@@ -4287,6 +4558,20 @@ export interface components {
             provider: components["schemas"]["OnlineProvider"];
             /** Url */
             url: string | null;
+        };
+        /** PayMonthInput */
+        PayMonthInput: {
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * Period
+             * Format: date
+             */
+            period: string;
         };
         /**
          * PaymentInput
@@ -4367,23 +4652,13 @@ export interface components {
              */
             period: string;
             /** Lines */
-            lines: components["schemas"]["PayrollLineInput"][];
-        };
-        /** PayrollLineInput */
-        PayrollLineInput: {
-            kind: components["schemas"]["PayrollLineKind"];
-            /** Amount */
-            amount: number | string;
-            /** Group Id */
-            group_id?: string | null;
-            /** Description */
-            description?: string | null;
+            lines: components["schemas"]["ManualLineInput"][];
         };
         /**
          * PayrollLineKind
          * @enum {string}
          */
-        PayrollLineKind: "base" | "bonus" | "penalty" | "advance";
+        PayrollLineKind: "base" | "bonus" | "penalty" | "advance" | "correction";
         /** PayrollLineRead */
         PayrollLineRead: {
             /**
@@ -4394,10 +4669,16 @@ export interface components {
             kind: components["schemas"]["PayrollLineKind"];
             /** Amount */
             amount: string;
-            /** Group Id */
-            group_id: string | null;
+            group: components["schemas"]["Reference"] | null;
             /** Description */
             description: string | null;
+            /** Is Counted */
+            is_counted: boolean;
+            /** Earned For */
+            earned_for: string | null;
+            rule: components["schemas"]["RuleName"] | null;
+            /** Quantity */
+            quantity: string | null;
         };
         /** PayrollRead */
         PayrollRead: {
@@ -4430,7 +4711,7 @@ export interface components {
         /** PayrollUpdate */
         PayrollUpdate: {
             /** Lines */
-            lines: components["schemas"]["PayrollLineInput"][];
+            lines: components["schemas"]["ManualLineInput"][];
         };
         /**
          * Permission
@@ -4659,6 +4940,12 @@ export interface components {
             /** Text */
             text?: string | null;
         };
+        /** RuleName */
+        RuleName: {
+            kind: components["schemas"]["SalaryKind"];
+            /** Value */
+            value: string;
+        };
         /** RuleRead */
         RuleRead: {
             kind: components["schemas"]["MessageKind"];
@@ -4694,7 +4981,7 @@ export interface components {
          * SalaryKind
          * @enum {string}
          */
-        SalaryKind: "fixed" | "percent" | "per_lesson" | "per_student" | "per_hour";
+        SalaryKind: "fixed" | "percent" | "percent_paid" | "per_lesson" | "per_hour" | "per_student" | "per_visit";
         /** SalaryRuleInput */
         SalaryRuleInput: {
             kind: components["schemas"]["SalaryKind"];
@@ -4717,8 +5004,7 @@ export interface components {
             kind: components["schemas"]["SalaryKind"];
             /** Value */
             value: string;
-            /** Group Id */
-            group_id: string | null;
+            group: components["schemas"]["Reference"] | null;
             /**
              * Valid From
              * Format: date
@@ -5086,6 +5372,13 @@ export interface components {
             joined_this_month: number;
             /** Left This Month */
             left_this_month: number;
+        };
+        /** StudentPayRead */
+        StudentPayRead: {
+            /** Name */
+            name: string;
+            /** Amount */
+            amount: string;
         };
         /** StudentRead */
         StudentRead: {
@@ -11606,6 +11899,259 @@ export interface operations {
             };
         };
     };
+    get_pay_details_api_v1_payrolls_details__staff_id__get: {
+        parameters: {
+            query?: {
+                period?: string | null;
+            };
+            header?: never;
+            path: {
+                staff_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    count_month_api_v1_payrolls_count_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    approve_month_api_v1_payrolls_approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MonthInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    pay_month_api_v1_payrolls_pay_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayMonthInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    give_advance_api_v1_payrolls_advances_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdvanceInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancel_advance_api_v1_payrolls__payroll_id__advances__line_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReverseInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_payroll_api_v1_payrolls__payroll_id__get: {
         parameters: {
             query?: never;
@@ -11790,6 +12336,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayrollRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    step_back_api_v1_payrolls__payroll_id__step_back_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReverseInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_my_pay_api_v1_my_pay_get: {
+        parameters: {
+            query?: {
+                period?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayDetails"];
                 };
             };
             /** @description Unprocessable Entity */

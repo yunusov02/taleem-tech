@@ -1,4 +1,5 @@
 import {
+  Banknote,
   BookOpen,
   Building2,
   CalendarDays,
@@ -27,6 +28,8 @@ export type MenuItem = {
   icon: LucideIcon;
   /** Without it everybody sees the item. */
   needs?: Needs;
+  /** Not for those who have something better. */
+  without?: Needs;
 };
 
 export const MENU: MenuItem[] = [
@@ -48,6 +51,8 @@ export const MENU: MenuItem[] = [
   },
   { to: '/courses', text: 'menu.courses', icon: BookOpen },
   { to: '/staff', text: 'menu.staff', icon: IdCard, needs: 'staff.read' },
+  { to: '/pay', text: 'menu.pay', icon: Banknote, needs: 'payroll.read' },
+  { to: '/my-pay', text: 'menu.myPay', icon: Banknote, without: 'payroll.read' },
   { to: '/branches', text: 'menu.branches', icon: Building2 },
   { to: '/import', text: 'menu.import', icon: FileUp, needs: IMPORT_NEEDS },
   { to: '/settings', text: 'menu.settings', icon: Settings, needs: 'settings.manage' },

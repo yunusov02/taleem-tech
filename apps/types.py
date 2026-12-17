@@ -199,10 +199,12 @@ class ExpenseFrequency(str, Enum):
 
 class SalaryKind(str, Enum):
     FIXED = "fixed"
-    PERCENT = "percent"
+    PERCENT = "percent"  # of what the lessons cost the students
+    PERCENT_PAID = "percent_paid"  # of that, only what they have paid for
     PER_LESSON = "per_lesson"
-    PER_STUDENT = "per_student"
     PER_HOUR = "per_hour"
+    PER_STUDENT = "per_student"  # for a month of one student
+    PER_VISIT = "per_visit"  # for everybody who came, every time
 
 
 class PayrollStatus(str, Enum):
@@ -215,7 +217,8 @@ class PayrollLineKind(str, Enum):
     BASE = "base"
     BONUS = "bonus"
     PENALTY = "penalty"
-    ADVANCE = "advance"
+    ADVANCE = "advance"  # already given, so it is taken off
+    CORRECTION = "correction"  # an earlier month turned out otherwise
 
 
 # --- marketing ------------------------------------------------------------

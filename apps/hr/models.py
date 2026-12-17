@@ -14,7 +14,9 @@ from apps.db.basemodel import (
     Table,
     choice,
     reference,
+    related,
 )
+from apps.group.models import Group
 from apps.types import AttendanceStatus, SalaryKind, Weekday
 
 
@@ -24,7 +26,9 @@ class SalaryRule(Table, CentreOwned, SoftDelete, table=True):
     __tablename__ = "salary_rule"
     __table_args__ = (
         CheckConstraint("value > 0", name="value"),
-        CheckConstraint("kind <> 'percent' OR value <= 100", name="percent"),
+        CheckConstraint(
+            "kind NOT IN ('percent', 'percent_paid') OR value <= 100", name="percent"
+        ),
         CheckConstraint("valid_to >= valid_from", name="dates"),
     )
 
@@ -35,6 +39,8 @@ class SalaryRule(Table, CentreOwned, SoftDelete, table=True):
     value: Decimal = Field(sa_type=MONEY, nullable=False)  # money or percent
     valid_from: date = Field(default_factory=clock.today, nullable=False)
     valid_to: date | None = Field(default=None)  # the last day, inclusive
+
+    group: Group | None = related()
 
 
 class WorkHours(Table, CentreOwned, table=True):

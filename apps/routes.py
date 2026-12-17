@@ -13,7 +13,13 @@ from apps.dashboard.routes import router as dashboard
 from apps.enrollment.routes import discounts, enrollments
 from apps.family.access import get_family
 from apps.family.routes import router as family
-from apps.finance.routes import cash_entries, cash_shifts, expense_templates, payrolls
+from apps.finance.routes import (
+    cash_entries,
+    cash_shifts,
+    expense_templates,
+    my_pay,
+    payrolls,
+)
 from apps.group.routes import group_times, groups, timetable, waitlist_entries
 from apps.hr.routes import colleagues, salary_rules, staff, staff_attendance
 from apps.imports.routes import router as imports
@@ -78,6 +84,7 @@ for path, router, tag in (
     ("/cash-entries", cash_entries, "Finance"),
     ("/expense-templates", expense_templates, "Finance"),
     ("/payrolls", payrolls, "Finance"),
+    ("/my-pay", my_pay, "Finance"),
     ("/leads", leads, "Leads"),
     ("/lead-stages", lead_stages, "Leads"),
     ("/lead-tasks", lead_tasks, "Leads"),

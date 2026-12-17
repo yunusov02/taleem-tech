@@ -13,6 +13,7 @@ import { FormBody, useForm } from '@/ui/form';
 import { Menu, type MenuAction } from '@/ui/menu';
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Chip, Facts, Load, Page, Sheet } from '@/ui/page';
+import { SalaryRules } from '@/pages/pay/rules';
 import { ResetPasswordDialog, StaffDialog } from './staff-form';
 
 type Staff = Schema['StaffRead'];
@@ -89,6 +90,7 @@ function StaffCard({ staff }: { staff: Staff }) {
       <div className="columns">
         <div>
           {can('groups.read') && <Groups staffId={staff.id} />}
+          {can('payroll.read') && <SalaryRules staffId={staff.id} />}
           <WorkHours staffId={staff.id} canManage={can('staff.manage')} />
         </div>
         <Sheet title={t('staff.info')}>

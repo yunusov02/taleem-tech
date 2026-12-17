@@ -3,6 +3,7 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, status
+from sqlalchemy.orm import joinedload
 from sqlmodel import select
 
 from apps import clock
@@ -11,6 +12,7 @@ from apps.auth.permissions import Permission
 from apps.auth.tenancy import EVERYBODY, TenantDependency, can, owned
 from apps.crud import PageParameters, matches, paginate, save, soft_delete
 from apps.errors import ApiError, ErrorCode, not_found
+from apps.finance.payroll import check_unused
 from apps.group.models import Group
 from apps.hr import service
 from apps.hr.models import SalaryRule, StaffAttendance, WorkHours
@@ -48,7 +50,9 @@ OwnedStaff = Annotated[Membership, owned(Membership, "staff_id")]
 DetailedStaff = Annotated[
     Membership, owned(Membership, "staff_id", *service.WITH_DETAILS)
 ]
-OwnedRule = Annotated[SalaryRule, owned(SalaryRule, "salary_rule_id")]
+OwnedRule = Annotated[
+    SalaryRule, owned(SalaryRule, "salary_rule_id", joinedload(SalaryRule.group))
+]
 
 
 @colleagues.get("", response_model=list[ColleagueRead], dependencies=[EVERYBODY])
@@ -180,6 +184,7 @@ async def list_salary_rules(member: OwnedStaff, tenant: TenantDependency):
     statement = (
         select(SalaryRule)
         .where(SalaryRule.membership_id == member.id)
+        .options(joinedload(SalaryRule.group))
         .order_by(SalaryRule.valid_from.desc(), SalaryRule.created_at.desc())
     )
     return (await tenant.session.exec(statement)).all()
@@ -203,7 +208,9 @@ async def add_salary_rule(
     if rule.valid_to is not None and rule.valid_to < rule.valid_from:
         raise ApiError(ErrorCode.WRONG_DATES)
     await save(tenant.session, rule)
-    return rule
+    return await tenant.get(
+        SalaryRule, rule.id, joinedload(SalaryRule.group), fresh=True
+    )
 
 
 @salary_rules.patch(
@@ -226,6 +233,8 @@ async def end_salary_rule(
     dependencies=[PAYROLL_MANAGE],
 )
 async def delete_salary_rule(rule: OwnedRule, tenant: TenantDependency) -> None:
+    """Only one that nobody was paid by: the others are ended."""
+    await check_unused(tenant, rule)
     await soft_delete(tenant.session, rule)
 
 

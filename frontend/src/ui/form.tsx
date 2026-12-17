@@ -3,7 +3,7 @@ import { fieldProblems, problem } from '@/api/problem';
 import { t } from '@/i18n';
 import { Button } from './button';
 
-type Text<Values extends object> = {
+export type Text<Values extends object> = {
   [Name in keyof Values]: Values[Name] extends string ? Name : never;
 }[keyof Values] &
   string;
