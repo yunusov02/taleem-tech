@@ -16,7 +16,7 @@ class User(Table, SoftDelete, table=True):
     username: str | None = Field(default=None, max_length=50, unique=True)
     email: str | None = Field(default=None, max_length=254)
 
-    # Empty for people who only log in through qtest.
+    # Empty for people who only log in with a code from Telegram.
     password_hash: str | None = Field(default=None)
     # A new password ends every session that was opened with the old one.
     password_changed_at: datetime | None = Field(default=None, sa_type=TIMESTAMP)

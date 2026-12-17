@@ -19,16 +19,20 @@ async def revoke_token(jti: str, expires_at: int) -> None:
         await token_blocklist.set(_key(jti), "", ex=remaining)
 
 
-async def count_attempt(name: str, seconds: int) -> None:
-    """Remember something that may not happen too often."""
+async def count_attempt(name: str, seconds: int) -> int:
+    """Remember something that may not happen too often. How many there are now."""
     async with token_blocklist.pipeline() as pipe:
         pipe.incr(f"attempts:{name}")
         pipe.expire(f"attempts:{name}", seconds, nx=True)
-        await pipe.execute()
+        return (await pipe.execute())[0]
 
 
 async def attempts(name: str) -> int:
     return int(await token_blocklist.get(f"attempts:{name}") or 0)
+
+
+async def forget_attempts(name: str) -> None:
+    await token_blocklist.delete(f"attempts:{name}")
 
 
 async def keep(name: str, value: str, seconds: int) -> None:
@@ -40,8 +44,9 @@ async def kept(name: str) -> str | None:
     return value.decode() if value else None
 
 
-async def forget(name: str) -> None:
-    await token_blocklist.delete(f"kept:{name}")
+async def forget(name: str) -> bool:
+    """Whether there was something to forget."""
+    return bool(await token_blocklist.delete(f"kept:{name}"))
 
 
 async def ping() -> None:

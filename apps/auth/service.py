@@ -7,10 +7,12 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
+from apps.auth.codes import use_code
 from apps.auth.models import Membership
 from apps.auth.schemas import MembershipSummary, PasswordInput
 from apps.auth.security import (
     create_token,
+    decode_token,
     password_version,
     set_password,
     verify_password,
@@ -56,6 +58,26 @@ async def log_in(
     return user
 
 
+async def log_in_with_code(
+    session: AsyncSession, address: str, phone: str, code: str
+) -> User:
+    name = f"login:{address}"
+    try:
+        if await attempts(name) >= 100:
+            raise ApiError(ErrorCode.TOO_MANY_ATTEMPTS)
+        if not await use_code(phone, code):
+            await count_attempt(name, 15 * 60)
+            raise ApiError(ErrorCode.WRONG_CODE)
+    except RedisError as error:
+        raise ApiError(ErrorCode.SESSION_STORE_DOWN) from error
+    statement = select(User).where(User.phone_number == phone, User.is_active)
+    user = (await session.exec(statement)).first()
+    if user is None:  # dismissed since the code was sent
+        raise ApiError(ErrorCode.WRONG_CODE)
+    user.last_login_at = clock.now()
+    return user
+
+
 async def authenticate(session: AsyncSession, login: str, password: str) -> User | None:
     """Find a person by username or phone number. None: wrong credentials."""
     conditions = [User.username == login]
@@ -98,6 +120,8 @@ async def issue_token(
     membership_id: uuid.UUID | None = None,
     role_id: uuid.UUID | None = None,
     expires_in: timedelta | None = None,
+    *,
+    by_code: bool = False,
 ) -> str:
     """A token for one membership, the oldest one by default."""
     available = await memberships(user.id)
@@ -119,15 +143,29 @@ async def issue_token(
             "password": password_version(user),
             "membership": str(chosen.membership_id),
             "role": str(role_id) if role_id else None,
+            **({"code_at": int(clock.now().timestamp())} if by_code else {}),
         },
         expires_in,
     )
 
 
-async def change_password(tenant: Tenant, data: PasswordInput) -> None:
+def can_set_password(user: User, token: str) -> bool:
+    """Without the old one: there is none, or the bot has just said who this is.
+
+    A session lasts two weeks. Somebody who finds it open later must not be able to
+    take the account away.
+    """
+    code_at = (decode_token("api", token) or {}).get("code_at", 0)
+    is_fresh = clock.now().timestamp() - code_at < 15 * 60
+    return user.password_hash is None or is_fresh
+
+
+async def change_password(tenant: Tenant, token: str, data: PasswordInput) -> None:
     """Every other session of this person ends."""
     user = tenant.user
-    if not await verify_password(data.current, user.password_hash):
+    if not can_set_password(user, token) and not (
+        data.current and await verify_password(data.current, user.password_hash)
+    ):
         raise ApiError(ErrorCode.WRONG_CURRENT_PASSWORD)
     set_password(user, data.new)
     await save(tenant.session, user)

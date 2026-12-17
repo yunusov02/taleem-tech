@@ -30,7 +30,8 @@ class StaffInput(_Job):
     phone_number: PhoneNumber
     username: str | None = Field(default=None, min_length=2, max_length=50)
     email: EmailStr | None = None
-    password: NewPassword
+    # Not needed by those who log in with a code from Telegram.
+    password: NewPassword | None = None
 
 
 class ExistingStaffInput(_Job):

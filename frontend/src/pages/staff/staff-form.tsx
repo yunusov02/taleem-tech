@@ -56,7 +56,7 @@ export function StaffDialog({ staff, onClose }: { staff?: Staff; onClose: () => 
       const created = await send(
         hasAccount
           ? api.POST('/staff/existing', { body: { ...job, phone_number: person.phone_number } })
-          : api.POST('/staff', { body: { ...personal, ...job, password } }),
+          : api.POST('/staff', { body: { ...personal, ...job, password: orNull(password) } }),
       );
       toast(t('staff.added'));
       onClose();
@@ -123,6 +123,7 @@ export function StaffDialog({ staff, onClose }: { staff?: Staff; onClose: () => 
                   name="password"
                   label={t('staff.password')}
                   hint={t('staff.passwordHint')}
+                  isOptional
                   autoComplete="off"
                   minLength={8}
                 />

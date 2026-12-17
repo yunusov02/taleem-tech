@@ -267,6 +267,13 @@
   color: var(--ink);
 }
 
+.login__help {
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
 .login__sheet .button {
   width: 100%;
   min-height: 50px;

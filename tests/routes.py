@@ -11,6 +11,9 @@ from main import app
 PUBLIC = {
     ("POST", "/auth/token"),
     ("POST", "/auth/session"),
+    ("GET", "/auth/ways"),
+    ("POST", "/auth/code"),
+    ("POST", "/auth/session/code"),
     ("POST", "/applications"),
     ("GET", "/applications/{code}"),
     ("POST", "/applications/{code}"),

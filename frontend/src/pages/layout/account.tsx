@@ -110,7 +110,7 @@ function AccountDialog({ onClose }: { onClose: () => void }) {
         {family && <Link to="/family">{t('telegram.family')}</Link>}
         <div className="form-actions">
           <Button icon={KeyRound} onClick={() => setChangingPassword(true)}>
-            {t('account.password')}
+            {t(me.has_password ? 'account.password' : 'account.setPassword')}
           </Button>
           {!launch && (
             <Button icon={LogOut} isBusy={isBusy} onClick={logOut}>
@@ -144,29 +144,34 @@ export function LanguageField() {
 }
 
 function PasswordDialog({ onClose }: { onClose: () => void }) {
-  const form = useForm({ current: '', new: '' }, async (body) => {
+  const { has_password, can_set_password: isFree } = useMe();
+  const action = t(has_password ? 'account.password' : 'account.setPassword');
+  const form = useForm({ current: '', new: '' }, async (values) => {
+    const body = isFree ? { new: values.new } : values;
     await send(api.PUT('/auth/password', { body }));
     if (launch) await signIn(true);
     // The session is new, and so is its CSRF token.
     await startSession();
-    toast(t('account.passwordChanged'));
+    toast(t(has_password ? 'account.passwordChanged' : 'account.passwordSet'));
     onClose();
   });
   return (
-    <Dialog title={t('account.password')} onClose={onClose}>
-      <FormBody form={form} action={t('account.password')} onCancel={onClose}>
-        <TextField
-          form={form}
-          name="current"
-          label={t('account.currentPassword')}
-          type="password"
-          autoComplete="current-password"
-        />
+    <Dialog title={action} onClose={onClose}>
+      <FormBody form={form} action={action} onCancel={onClose}>
+        {!isFree && (
+          <TextField
+            form={form}
+            name="current"
+            label={t('account.currentPassword')}
+            type="password"
+            autoComplete="current-password"
+          />
+        )}
         <TextField
           form={form}
           name="new"
           label={t('account.newPassword')}
-          hint={t('account.passwordHint')}
+          hint={t(has_password ? 'account.passwordHint' : 'account.setPasswordHint')}
           type="password"
           autoComplete="new-password"
           minLength={8}

@@ -91,6 +91,9 @@ sudo nginx -t && sudo systemctl start nginx
 4. SMS kerak bo'lsa: `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_SENDER`. Xabar matnlarini Eskiz
    kabinetida oldindan tasdiqlatish kerak bo'lishi mumkin. Markaz SMS'ni o'zi yoqadi.
 
+Bot xodimlarga kirish kodini ham yuboradi. `TELEGRAM_BOT_TOKEN` va `TELEGRAM_BOT_NAME` bo'lmasa,
+kirish sahifasida faqat parol so'raladi.
+
 Bot ham, SMS ham sozlanmagan bo'lsa, xabar navbatga qo'yilmaydi, qolgan hamma narsa ishlaydi.
 
 ## 8. Onlayn to'lov

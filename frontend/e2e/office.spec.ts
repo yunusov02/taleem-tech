@@ -1,11 +1,20 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
-async function login(page: Page, name: string) {
+/** With a bot the page asks for a phone number first. */
+async function openPasswordForm(page: Page) {
   await page.goto('/login');
+  const withPassword = page.getByRole('button', { name: 'Parol bilan kirish' });
+  const field = page.getByLabel('Login yoki telefon raqami');
+  await expect(withPassword.or(field)).toBeVisible();
+  if (await withPassword.isVisible()) await withPassword.click();
+}
+
+async function login(page: Page, name: string) {
+  await openPasswordForm(page);
   await page.getByLabel('Login yoki telefon raqami').fill(name);
   await page.getByLabel('Parol').fill('password');
-  await page.getByRole('button', { name: 'Kirish' }).click();
+  await page.getByRole('button', { name: 'Kirish', exact: true }).click();
   await expect(page).toHaveURL(/\/today$/);
 }
 
@@ -166,4 +175,18 @@ test('a lead comes through the link of an advertisement', async ({ page, browser
   await dialog.getByRole('link', { name: "Lidlarni ko'rish" }).click();
   await page.getByRole('link', { name: `Nodira ${digits}` }).click();
   await expect(page.getByText(`Reklama ${digits}`)).toBeVisible();
+});
+
+test('a code from Telegram is asked for', async ({ page }) => {
+  test.skip(!process.env.TELEGRAM_BOT_NAME, 'Only with a bot');
+  await page.goto('/login');
+  // Nobody has this number, so nothing is sent anywhere. The page does not tell.
+  const number = `99 ${String(Math.random()).slice(2, 9)}`;
+  await page.getByLabel('Telefon raqamingiz').fill(number);
+  await page.getByRole('button', { name: 'Kod olish' }).click();
+  await expect(page.getByText("kod uning Telegram'iga boradi")).toBeVisible();
+  await expect(page.getByRole('link', { name: `@${process.env.TELEGRAM_BOT_NAME}` })).toBeVisible();
+  await page.getByLabel("Telegram'dan kelgan kod").fill('123 456');
+  await page.getByRole('button', { name: 'Kirish', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText("Kod noto'g'ri yoki eskirgan");
 });

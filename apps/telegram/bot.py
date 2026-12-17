@@ -12,6 +12,7 @@ from pydantic import TypeAdapter, ValidationError
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
+from apps.auth.codes import code_for_bot
 from apps.centre.models import Centre
 from apps.db.redis import forget, keep, kept
 from apps.db.session import AsyncSessionLocal, Scope, enter_centre
@@ -115,6 +116,15 @@ async def answer(session: AsyncSession, update: dict[str, Any]) -> Answer:
             "reply_markup": markup,
         }
 
+    def tell_code(text: str) -> dict[str, Any]:
+        return {
+            "method": "sendMessage",
+            "chat_id": person["id"],
+            "text": text,
+            "parse_mode": "HTML",
+            "reply_markup": open_button(language),
+        }
+
     # The link of a campaign: https://t.me/bot?start=<code>
     command, _, code = str(message.get("text", "")).partition(" ")
     found = None
@@ -146,6 +156,8 @@ async def answer(session: AsyncSession, update: dict[str, Any]) -> Answer:
             # Only now: if something fails, Telegram sends the number once more.
             await forget(_start(person))
             return say("lead", open_button(language), found[1].name)
+        if text := await code_for_bot(account):
+            return tell_code(text)
         return say("thanks", open_button(language))
 
     account = await find_account(session, person["id"])
@@ -158,6 +170,8 @@ async def answer(session: AsyncSession, update: dict[str, Any]) -> Answer:
     if found:
         await _add_lead(*found, account)
         return say("lead", open_button(language), found[1].name)
+    if text := await code_for_bot(account):
+        return tell_code(text)
     return say("known", open_button(language))
 
 

@@ -96,6 +96,7 @@ jobs:
       REDIS_PORT: "6379"
       SECRET_KEY: ci-secret-key-that-is-long-enough-for-hs256
       TELEGRAM_BOT_TOKEN: "1:pretend"  # the tests play the part of Telegram
+      TELEGRAM_BOT_NAME: pretend_bot
       ADMIN_USERNAME: ci
       ADMIN_PASSWORD: ci
     steps:

@@ -36,6 +36,8 @@ class ErrorCode(str, Enum):
     BAD_REQUEST = "bad_request", 400, "Bad request"
     UNAUTHORIZED = "unauthorized", 401, "Could not validate credentials"
     WRONG_PASSWORD = "wrong_password", 401, "Incorrect username or password"
+    WRONG_CODE = "wrong_code", 401, "The code is wrong or no longer works"
+    TELEGRAM_OFF = "telegram_off", 409, "Codes are not sent here, use a password"
     CSRF = "csrf", 403, "The CSRF token is missing or wrong"
     TOO_MANY_ATTEMPTS = "too_many_attempts", 429, "Too many attempts, try again later"
     WRONG_CURRENT_PASSWORD = (

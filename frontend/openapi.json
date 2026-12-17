@@ -135,6 +135,137 @@
     ]
    }
   },
+  "/auth/ways": {
+   "get": {
+    "tags": [
+     "Auth"
+    ],
+    "summary": "Get Ways",
+    "description": "How people can log in here.",
+    "operationId": "get_ways_api_v1_auth_ways_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoginWays"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/code": {
+   "post": {
+    "tags": [
+     "Auth"
+    ],
+    "summary": "Ask For Code",
+    "description": "The bot sends a code. The answer is the same for a number we do not know.\n\nSomebody whom the bot does not know yet gets it when they open the bot.",
+    "operationId": "ask_for_code_api_v1_auth_code_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/session/code": {
+   "post": {
+    "tags": [
+     "Auth"
+    ],
+    "summary": "Open Session With Code",
+    "operationId": "open_session_with_code_api_v1_auth_session_code_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeLoginInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/auth/token": {
    "post": {
     "tags": [
@@ -13704,6 +13835,40 @@
     ],
     "title": "CloseShiftInput"
    },
+   "CodeInput": {
+    "properties": {
+     "phone_number": {
+      "type": "string",
+      "title": "Phone Number"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "phone_number"
+    ],
+    "title": "CodeInput"
+   },
+   "CodeLoginInput": {
+    "properties": {
+     "phone_number": {
+      "type": "string",
+      "title": "Phone Number"
+     },
+     "code": {
+      "type": "string",
+      "pattern": "^\\d{6}$",
+      "title": "Code"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "phone_number",
+     "code"
+    ],
+    "title": "CodeLoginInput"
+   },
    "ColleagueRead": {
     "properties": {
      "id": {
@@ -14804,6 +14969,8 @@
      "bad_request",
      "unauthorized",
      "wrong_password",
+     "wrong_code",
+     "telegram_off",
      "csrf",
      "too_many_attempts",
      "wrong_current_password",
@@ -17575,6 +17742,26 @@
     ],
     "title": "LoginInput"
    },
+   "LoginWays": {
+    "properties": {
+     "telegram_bot": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Telegram Bot"
+     }
+    },
+    "type": "object",
+    "required": [
+     "telegram_bot"
+    ],
+    "title": "LoginWays"
+   },
    "LostReason": {
     "type": "string",
     "enum": [
@@ -17675,6 +17862,14 @@
      "csrf_token": {
       "type": "string",
       "title": "Csrf Token"
+     },
+     "can_set_password": {
+      "type": "boolean",
+      "title": "Can Set Password"
+     },
+     "has_password": {
+      "type": "boolean",
+      "title": "Has Password"
      }
     },
     "type": "object",
@@ -17687,7 +17882,9 @@
      "branch_ids",
      "own_groups_only",
      "memberships",
-     "csrf_token"
+     "csrf_token",
+     "can_set_password",
+     "has_password"
     ],
     "title": "Me"
    },
@@ -18608,8 +18805,15 @@
    "PasswordInput": {
     "properties": {
      "current": {
-      "type": "string",
-      "maxLength": 200,
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Current"
      },
      "new": {
@@ -18622,7 +18826,6 @@
     "additionalProperties": false,
     "type": "object",
     "required": [
-     "current",
      "new"
     ],
     "title": "PasswordInput"
@@ -20506,9 +20709,16 @@
       "title": "Email"
      },
      "password": {
-      "type": "string",
-      "maxLength": 72,
-      "minLength": 8,
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 72,
+        "minLength": 8
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Password"
      }
     },
@@ -20518,8 +20728,7 @@
      "role_ids",
      "first_name",
      "last_name",
-     "phone_number",
-     "password"
+     "phone_number"
     ],
     "title": "StaffInput",
     "description": "A new account together with the job."

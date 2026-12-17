@@ -3,6 +3,7 @@ import uuid
 from pydantic import BaseModel, Field
 
 from apps.schemas import Input, NewPassword, Output, Password, Reference
+from apps.types import PhoneNumber
 
 
 class Token(BaseModel):
@@ -15,8 +16,21 @@ class LoginInput(Input):
     password: Password
 
 
+class LoginWays(Output):
+    telegram_bot: str | None  # its name. Empty: there are only passwords
+
+
+class CodeInput(Input):
+    phone_number: PhoneNumber
+
+
+class CodeLoginInput(CodeInput):
+    code: str = Field(pattern=r"^\d{6}$")
+
+
 class PasswordInput(Input):
-    current: Password
+    # Not asked right after logging in with a code: that is how it is replaced.
+    current: Password | None = None
     new: NewPassword
 
 
@@ -53,3 +67,6 @@ class Me(BaseModel):
     memberships: list[MembershipSummary]
     # Goes into the X-CSRF-Token header of every request that changes something.
     csrf_token: str
+    # Right after logging in with a code, or when there is no password yet.
+    can_set_password: bool
+    has_password: bool

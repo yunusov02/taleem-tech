@@ -152,7 +152,8 @@ async def _hire(
 
 async def create_staff(tenant: Tenant, data: StaffInput) -> Membership:
     user = User(
-        **data.model_dump(include=PERSONAL), password_hash=hash_password(data.password)
+        **data.model_dump(include=PERSONAL),
+        password_hash=hash_password(data.password) if data.password else None,
     )
     await save(tenant.session, user, commit=False)
     return await _hire(tenant, user.id, data)
@@ -177,7 +178,7 @@ async def add_existing(tenant: Tenant, data: ExistingStaffInput) -> Membership:
 async def import_staff(
     tenant: Tenant, data: ImportedStaffInput, user_id: uuid.UUID | None
 ) -> Membership:
-    """A new person cannot log in until somebody gives them a password.
+    """A new person logs in with a code from Telegram, there is no password yet.
 
     The caller commits.
     """

@@ -408,7 +408,9 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - [ ] Kassa va smena yopish, haqiqiy va doimiy xarajatlar, byudjet, P&L, guruh rentabelligi.
 - [ ] Ish haqi: 7 ta formula, guruh bo'yicha qoida, o'rinbosar, avans, bonus va jarima, vedomost. O'qituvchi hisobini dars va o'quvchi kesimida ko'radi.
 - [ ] Chegirmalar (aka-uka, oldindan to'lov, promokod), refund, avtomatik muzlatish.
-- [ ] Brend (logo, rang), PDF shablonlar (shartnoma, chek, vedomost), referal, QR davomat.
+- [x] Telegram orqali kirish: login telefon raqami, bir martalik kodni bot yuboradi (5 daqiqa, bir marta, 5 ta xato urinish). Doimiy parol ixtiyoriy, kod bilan kirgan odam uni 15 daqiqa ichida eskisini bilmasdan almashtiradi. Haqiqiy bot bilan hali sinalmagan.
+- [ ] Markaz logosi: direktor yuklaydi, chap menyuda Tizm logosi o'rnida logo va yonida markaz nomi turadi. Logo bo'lmasa, nom yonida Tizm belgisi. Bosh sahifa, kirish sahifasi va ranglar o'zgarmaydi.
+- [ ] PDF shablonlar (shartnoma, chek, vedomost), referal, QR davomat.
 - [ ] Coin tizimi va mini do'kon. Coin ham ledger tamoyilida ishlaydi.
 - [ ] Direktor ekranlari (Mini App) va ota-ona onlayn to'lovi.
 
@@ -440,6 +442,6 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 | # | Savol | Tavsiya | Qachongacha |
 | --- | --- | --- | --- |
 | ~~Q1~~ | Hozirgi bazada haqiqiy markaz ma'lumoti bormi? | **Hal qilindi (2026-12-16):** yo'q, hammasi fake. Baza noldan quriladi | — |
-| Q2 | Kirish qtest akkaunti orqalimi yoki alohida? | qtest orqali. Buning uchun qtest kodi kerak, u bu kompyuterda topilmadi. Hozir login va parol ishlaydi, baza ikkalasiga tayyor | Bosqich 3 |
+| Q2 | Kirish qtest akkaunti orqalimi yoki alohida? | qtest orqali. Buning uchun qtest kodi kerak, u bu kompyuterda topilmadi. Hozir telefon raqami va Telegram kodi yoki parol ishlaydi (foydalanuvchi qarori, 2026-12-17), qtest keyin qo'shilishi mumkin | Bosqich 3 |
 | Q3 | Kelmagan dars uchun pul yechiladimi? | Markaz sozlamasi. Tavsiya qilingan standart qo'yildi: oylikda ha, darsbayda yo'q, sababli kelmagan uchun yo'q. Boshqacha kerak bo'lsa, ayting | Pilotgacha |
 | Q4 | Click, Payme va SMS shartnomalari kimning nomidan? | Arizani hoziroq boshlash: javob muddati bizga bog'liq emas | Bosqich 4–5 |

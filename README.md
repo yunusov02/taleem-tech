@@ -81,6 +81,12 @@ o'tkazib yuboriladi.
 - Yo'ldagi `id`: `owned(Model, "model_id")`. So'rov ichidagi `id` lar: `tenant.check(...)`. Ro'yxatlar: `tenant.select(Model)`. Uchalasi filial va "faqat o'z guruhlari" chegarasini ham qo'llaydi.
 - Huquqlar ro'yxati kodda (`apps/auth/permissions.py`), qaysi rolda qaysi huquq borligi bazada (`role.permissions`).
 
+**Kirish**
+
+- Login telefon raqami. Kodni `apps/auth/codes.py` yaratadi, bot yuboradi. Redis'da kodning o'zi emas, izi turadi. Javob raqam bazada bor-yo'qligini aytmaydi.
+- Bot odamni hali tanimasa, kod so'rovi 10 daqiqa eslab qolinadi va raqamini yuborishi bilan beriladi.
+- Parol ixtiyoriy (`password_hash` bo'sh bo'lishi mumkin). Kod bilan kirgandan keyin 15 daqiqa ichida eskisini so'ramasdan almashtirsa bo'ladi.
+
 **Pul**
 
 - Balans = `ledger_entry` yig'indisi, manfiy bo'lsa qarz. Alohida saqlanadigan balans yo'q.
