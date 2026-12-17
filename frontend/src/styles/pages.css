@@ -1367,3 +1367,23 @@
   margin: 0;
   accent-color: var(--blue);
 }
+
+/* --- campaigns --- */
+
+.link-line {
+  display: flex;
+  gap: 8px;
+}
+
+.link-line input {
+  min-width: 0;
+  flex: 1;
+}
+
+.link-line .button {
+  flex-shrink: 0;
+}
+
+.facts-in-two .facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

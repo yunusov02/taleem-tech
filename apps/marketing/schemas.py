@@ -1,10 +1,11 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Any, Literal
 
 from pydantic import AwareDatetime, Field, model_validator
 
-from apps.schemas import Input, Output, Reference, partial
+from apps.schemas import Input, Money, Output, Price, Reference, partial
 from apps.student.schemas import StudentInput, StudentRead
 from apps.types import (
     LeadSource,
@@ -40,6 +41,52 @@ class ApplicationInput(Input):
     centre_name: str = Field(min_length=2, max_length=100)
     comment: str | None = Field(default=None, max_length=1000)
     website: str = ""  # people do not see this field, robots fill it in
+    campaign: str | None = Field(default=None, max_length=100)  # utm_campaign
+
+
+class FormInput(Input):
+    """From the page of a campaign."""
+
+    name: str = Field(min_length=2, max_length=100)
+    phone_number: PhoneNumber
+    comment: str | None = Field(default=None, max_length=1000)
+    website: str = ""
+
+
+class FormRead(Output):
+    """What a stranger may know."""
+
+    centre: str
+    phone: str | None
+    course: str | None
+
+
+class CampaignInput(Input):
+    name: str = Field(min_length=2, max_length=100)
+    source: LeadSource
+    branch_id: uuid.UUID
+    course_id: uuid.UUID | None = None
+    budget: Price = Decimal(0)
+    starts_on: date | None = None
+    ends_on: date | None = None  # inclusive
+
+
+CampaignUpdate = partial("CampaignUpdate", CampaignInput)
+
+
+class CampaignRead(Output):
+    id: uuid.UUID
+    name: str
+    source: LeadSource
+    branch: Reference
+    course: Reference | None
+    budget: Money
+    starts_on: date | None
+    ends_on: date | None
+    leads: int
+    students: int  # those of them who have stayed
+    form_link: str
+    telegram_link: str | None  # empty: there is no bot
 
 
 class LeadInput(Input):
@@ -77,7 +124,7 @@ class LeadRead(Output):
     stage: StageRead
     course: Reference | None
     assigned_to: Reference | None
-    campaign_id: uuid.UUID | None
+    campaign: Reference | None
     student_id: uuid.UUID | None
     lost_reason: LostReason | None
     lost_comment: str | None

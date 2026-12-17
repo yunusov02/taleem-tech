@@ -116,6 +116,12 @@ o'tkazib yuboriladi.
 - O'quvchi va ota-onaning akkaunti yo'q. `apps/family/access.py`: kartochkada shu raqam yozilgan o'quvchilar shu odamniki, hamma markazda. Ularning tokeni boshqa turda (`family`) va faqat `/family/...` ni ochadi. Yangi yo'l faqat `family.enter(student_id)` orqali ma'lumot olsin.
 - Xodimning raqami boshqa odamga o'tsa, u Telegram orqali kira oladi. Ishdan ketgan xodim darhol o'chirilsin.
 
+**Reklama va havolalar**
+
+- Har bir `campaign` ning `code` i butun tizimda bitta: `/a/<code>` (ariza sahifasi) va `t.me/<bot>?start=<code>` qaysi markaz ekanini shundan biladi. Kod o'zgarmaydi, o'chirilgan reklamaning havolasi ishlamaydi.
+- Begona odam qoldirgan raqam faqat `marketing/campaigns.py: receive` orqali lid bo'ladi: ochiq lidi bor raqam ikkinchi marta yozilmaydi, izohi qo'shiladi.
+- O'z landingimiz uchun havola: `/?utm_campaign=<code>`, bunda `code` o'z markazimiz (`APPLICATIONS_CENTRE_ID`) reklamasiniki.
+
 **Model va so'rovlar**
 
 - So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.

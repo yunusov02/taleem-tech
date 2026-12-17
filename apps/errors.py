@@ -167,6 +167,7 @@ class ErrorCode(str, Enum):
         "The first stage must be open; a stage of success and of loss are needed",
     )
     APPLICATIONS_CLOSED = "applications_closed", 503, "Applications are not accepted"
+    LINK_CLOSED = "link_closed", 404, "This link does not work any more"
     LEAD_EXISTS = (
         "lead_exists",
         409,

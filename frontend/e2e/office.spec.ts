@@ -141,3 +141,29 @@ test('the director writes the text of a message', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Saqlash' }).click();
   await expect(page.getByText('Saqlandi')).toBeVisible();
 });
+
+test('a lead comes through the link of an advertisement', async ({ page, browser }) => {
+  const digits = String(Math.floor(Math.random() * 1e7)).padStart(7, '0');
+  const dialog = page.getByRole('dialog');
+  await login(page, 'demo-marketing');
+  await page.goto('/campaigns');
+  await page.getByRole('button', { name: 'Yangi reklama' }).click();
+  await dialog.getByLabel('Nomi').fill(`Reklama ${digits}`);
+  await dialog.getByLabel('Qayerda chiqadi').selectOption('Instagram');
+  await dialog.getByLabel('Filial').selectOption('Markaziy');
+  await dialog.getByRole('button', { name: "Qo'shish" }).click();
+  const link = await dialog.getByLabel('Ariza sahifasi').inputValue();
+
+  // Somebody else, on their own phone.
+  const visitor = await (await browser.newContext()).newPage();
+  await visitor.goto(new URL(link).pathname);
+  await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('Demo Akademiya');
+  await visitor.getByLabel('Ismingiz').fill(`Nodira ${digits}`);
+  await visitor.getByLabel('Telefon').fill(`93${digits}`);
+  await visitor.getByRole('button', { name: 'Yozilish' }).click();
+  await expect(visitor.getByText('Raqamingiz yuborildi')).toBeVisible();
+
+  await dialog.getByRole('link', { name: "Lidlarni ko'rish" }).click();
+  await page.getByRole('link', { name: `Nodira ${digits}` }).click();
+  await expect(page.getByText(`Reklama ${digits}`)).toBeVisible();
+});

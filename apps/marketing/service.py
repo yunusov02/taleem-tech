@@ -32,6 +32,7 @@ WITH_DETAILS = (
     joinedload(Lead.branch),
     joinedload(Lead.stage),
     joinedload(Lead.course),
+    joinedload(Lead.campaign),
     joinedload(Lead.assigned_to).joinedload(Membership.user),
 )
 

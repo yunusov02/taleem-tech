@@ -327,7 +327,7 @@ async def test_application_becomes_a_lead(anonymous, office, own, monkeypatch):
     for sent in (robot, body, body):
         assert (await anonymous.post("/applications", json=sent)).status_code == 204
     rows = (await office.call("GET", "/leads?source=website"))["items"]
-    assert [(r["name"], r["notes"]) for r in rows] == [("Nodira", "Bilim")] * 2
+    assert [(r["name"], r["notes"]) for r in rows] == [("Nodira", "Bilim")]
     for _ in range(2):
         await anonymous.post("/applications", json=body)
     assert (await anonymous.post("/applications", json=body)).status_code == 429

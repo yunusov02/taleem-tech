@@ -152,6 +152,21 @@ export function PhoneField<Values extends object>(props: Common<Values, Text<Val
   return <TextField {...props} type="tel" autoComplete="off" placeholder="90 123 45 67" />;
 }
 
+/** People do not see it, robots fill it in: the server then throws the form away. */
+export function TrapField<Values extends { website: string }>({ form }: { form: Form<Values> }) {
+  return (
+    <input
+      className="visually-hidden"
+      name="website"
+      tabIndex={-1}
+      autoComplete="off"
+      aria-hidden
+      value={form.values.website}
+      onChange={({ target }) => form.set({ website: target.value } as Partial<Values>)}
+    />
+  );
+}
+
 /** Digits are grouped while typing: 600 000. The value has no spaces. */
 export function MoneyField<Values extends object>({
   form,

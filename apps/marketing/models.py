@@ -25,24 +25,22 @@ from apps.types import LeadSource, LeadStageKind, LeadTaskKind, LostReason
 
 
 class Campaign(Table, CentreOwned, SoftDelete, table=True):
-    """An advertisement. `code` is the mark in its links (?start=, utm_campaign)."""
-
-    __table_args__ = (
-        Index(
-            "uq_campaign_code",
-            "centre_id",
-            "code",
-            unique=True,
-            postgresql_where=text("deleted_at IS NULL"),
-        ),
-    )
+    """An advertisement. Whoever comes through its links becomes a lead of it."""
 
     name: str = Field(max_length=100, nullable=False)
-    code: str = Field(max_length=50, nullable=False)
+    # The mark in the links: ?start=, /a/..., utm_campaign. The whole system has one
+    # bot and one site, so it also says which centre this is.
+    code: str = Field(max_length=20, nullable=False, unique=True)
+    # What the new lead gets.
+    branch_id: uuid.UUID = reference("branch.id")
+    course_id: uuid.UUID | None = reference("course.id", optional=True)
     source: LeadSource = Field(sa_type=choice(LeadSource), nullable=False)
     budget: Decimal = Field(default=Decimal(0), sa_type=MONEY, nullable=False)
     starts_on: date | None = Field(default=None)
     ends_on: date | None = Field(default=None)
+
+    branch: Branch = related()
+    course: Course | None = related()
 
 
 class LeadStage(Table, CentreOwned, SoftDelete, table=True):
@@ -89,6 +87,7 @@ class Lead(Table, CentreOwned, SoftDelete, table=True):
     branch: Branch = related()
     stage: LeadStage = related()
     course: Course | None = related()
+    campaign: Campaign | None = related()
     assigned_to: Membership | None = related(foreign_keys="Lead.assigned_to_id")
 
 

@@ -79,10 +79,36 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Apply
-         * @description Becomes a lead of our own centre. The answer is the same for a known number.
+         * Apply For Tizm
+         * @description A centre that wants to work in Tizm: becomes a lead of our own centre.
+         *
+         *     The answer is the same for a known number.
          */
-        post: operations["apply_api_v1_applications_post"];
+        post: operations["apply_for_tizm_api_v1_applications_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Form
+         * @description Whose form it is.
+         */
+        get: operations["get_form_api_v1_applications__code__get"];
+        put?: never;
+        /**
+         * Apply To Centre
+         * @description Somebody who has followed the link of a campaign wants to study.
+         */
+        post: operations["apply_to_centre_api_v1_applications__code__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1901,6 +1927,51 @@ export interface paths {
         patch: operations["update_task_api_v1_lead_tasks__task_id__patch"];
         trace?: never;
     };
+    "/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Campaigns
+         * @description Advertisements with their links, the newest first.
+         */
+        get: operations["list_campaigns_api_v1_campaigns_get"];
+        put?: never;
+        /** Create Campaign */
+        post: operations["create_campaign_api_v1_campaigns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns/{campaign_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Campaign
+         * @description Its links stop working. The leads stay.
+         */
+        delete: operations["delete_campaign_api_v1_campaigns__campaign_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Campaign
+         * @description The links stay the same, so leads keep coming.
+         */
+        patch: operations["update_campaign_api_v1_campaigns__campaign_id__patch"];
+        trace?: never;
+    };
     "/messages": {
         parameters: {
             query?: never;
@@ -2004,6 +2075,8 @@ export interface components {
              * @default
              */
             website?: string;
+            /** Campaign */
+            campaign?: string | null;
         };
         /** AttendanceInput */
         AttendanceInput: {
@@ -2125,6 +2198,71 @@ export interface components {
             location?: string | null;
             /** Manager Id */
             manager_id?: string | null;
+        };
+        /** CampaignInput */
+        CampaignInput: {
+            /** Name */
+            name: string;
+            source: components["schemas"]["LeadSource"];
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /** Course Id */
+            course_id?: string | null;
+            /**
+             * Budget
+             * @default 0
+             */
+            budget?: number | string;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Ends On */
+            ends_on?: string | null;
+        };
+        /** CampaignRead */
+        CampaignRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            source: components["schemas"]["LeadSource"];
+            branch: components["schemas"]["Reference"];
+            course: components["schemas"]["Reference"] | null;
+            /** Budget */
+            budget: string;
+            /** Starts On */
+            starts_on: string | null;
+            /** Ends On */
+            ends_on: string | null;
+            /** Leads */
+            leads: number;
+            /** Students */
+            students: number;
+            /** Form Link */
+            form_link: string;
+            /** Telegram Link */
+            telegram_link: string | null;
+        };
+        /** CampaignUpdate */
+        CampaignUpdate: {
+            /** Name */
+            name?: string | null;
+            source?: components["schemas"]["LeadSource"] | null;
+            /** Branch Id */
+            branch_id?: string | null;
+            /** Course Id */
+            course_id?: string | null;
+            /** Budget */
+            budget?: number | string | null;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Ends On */
+            ends_on?: string | null;
         };
         /** CancelInput */
         CancelInput: {
@@ -2581,7 +2719,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "payment_cancelled" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "payment_cancelled" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /**
          * ExistingStaffInput
          * @description A job for somebody who already has an account, e.g. in another centre.
@@ -2753,6 +2891,35 @@ export interface components {
             code: string;
             /** Message */
             message: string;
+        };
+        /**
+         * FormInput
+         * @description From the page of a campaign.
+         */
+        FormInput: {
+            /** Name */
+            name: string;
+            /** Phone Number */
+            phone_number: string;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Website
+             * @default
+             */
+            website?: string;
+        };
+        /**
+         * FormRead
+         * @description What a stranger may know.
+         */
+        FormRead: {
+            /** Centre */
+            centre: string;
+            /** Phone */
+            phone: string | null;
+            /** Course */
+            course: string | null;
         };
         /**
          * FreePlace
@@ -3197,8 +3364,7 @@ export interface components {
             stage: components["schemas"]["StageRead"];
             course: components["schemas"]["Reference"] | null;
             assigned_to: components["schemas"]["Reference"] | null;
-            /** Campaign Id */
-            campaign_id: string | null;
+            campaign: components["schemas"]["Reference"] | null;
             /** Student Id */
             student_id: string | null;
             lost_reason: components["schemas"]["LostReason"] | null;
@@ -3600,6 +3766,13 @@ export interface components {
         Page_BranchRead_: {
             /** Items */
             items: components["schemas"]["BranchRead"][];
+            /** Total */
+            total: number;
+        };
+        /** Page[CampaignRead] */
+        Page_CampaignRead_: {
+            /** Items */
+            items: components["schemas"]["CampaignRead"][];
             /** Total */
             total: number;
         };
@@ -5010,7 +5183,7 @@ export interface operations {
             };
         };
     };
-    apply_api_v1_applications_post: {
+    apply_for_tizm_api_v1_applications_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -5020,6 +5193,88 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ApplicationInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_form_api_v1_applications__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    apply_to_centre_api_v1_applications__code__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormInput"];
             };
         };
         responses: {
@@ -10576,6 +10831,7 @@ export interface operations {
                 branch_id?: string | null;
                 source?: components["schemas"]["LeadSource"] | null;
                 assigned_to_id?: string | null;
+                campaign_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -10662,6 +10918,7 @@ export interface operations {
                 branch_id?: string | null;
                 source?: components["schemas"]["LeadSource"] | null;
                 assigned_to_id?: string | null;
+                campaign_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -11305,6 +11562,174 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_campaigns_api_v1_campaigns_get: {
+        parameters: {
+            query?: {
+                branch_id?: string | null;
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CampaignRead_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_campaign_api_v1_campaigns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_campaign_api_v1_campaigns__campaign_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_campaign_api_v1_campaigns__campaign_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignRead"];
                 };
             };
             /** @description Unprocessable Entity */

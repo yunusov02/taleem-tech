@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import { useState, type DragEvent } from 'react';
 import { Link } from 'react-router';
 import { $api, type Schema } from '@/api/client';
-import { useBranch, useColleagues, useStages } from '@/api/lists';
+import { useBranch, useCampaigns, useColleagues, useStages } from '@/api/lists';
 import { useCan } from '@/api/me';
 import { t } from '@/i18n';
 import { formatMoment, formatPhone } from '@/i18n/format';
@@ -36,6 +36,8 @@ export function StageChip({ stage }: { stage: Schema['StageRead'] }) {
 export function LeadsPage() {
   const filters = useFilters();
   const colleagues = useColleagues();
+  const campaigns = useCampaigns();
+  const stages = useStages();
   const canManage = useCan()('leads.manage');
   const [isAdding, setAdding] = useState(false);
   const view = filters.get('view') === 'list' ? 'list' : 'board';
@@ -44,6 +46,7 @@ export function LeadsPage() {
     branch_id: useBranch(),
     source: filters.sent<Schema['LeadSource']>('source'),
     assigned_to_id: filters.sent('assigned'),
+    campaign_id: filters.sent('campaign'),
   };
   return (
     <Page
@@ -83,6 +86,22 @@ export function LeadsPage() {
           options={toOptions(colleagues)}
           onChange={(assigned) => filters.set({ assigned })}
         />
+        {view === 'list' && (
+          <FilterSelect
+            label={t('lead.stage')}
+            value={filters.get('stage')}
+            options={toOptions(stages)}
+            onChange={(stage) => filters.set({ stage })}
+          />
+        )}
+        {campaigns.length > 0 && (
+          <FilterSelect
+            label={t('menu.campaigns')}
+            value={filters.get('campaign')}
+            options={toOptions(campaigns)}
+            onChange={(campaign) => filters.set({ campaign })}
+          />
+        )}
       </div>
       {view === 'board' ? (
         <Board wanted={wanted} filters={filters} />
@@ -99,6 +118,7 @@ type Wanted = {
   branch_id?: string;
   source?: Schema['LeadSource'];
   assigned_to_id?: string;
+  campaign_id?: string;
 };
 
 // --- board ----------------------------------------------------------------
@@ -191,7 +211,7 @@ function LeadCard({ lead }: { lead: Lead }) {
 // --- list -----------------------------------------------------------------
 
 function List({ wanted, filters }: { wanted: Wanted; filters: Filters }) {
-  const stages = useStages();
+  const isFiltered = !!filters.get('stage') || Object.values(wanted).some(Boolean);
   const query = $api.useQuery(
     'get',
     '/leads',
@@ -199,57 +219,45 @@ function List({ wanted, filters }: { wanted: Wanted; filters: Filters }) {
     { placeholderData: keepPreviousData },
   );
   return (
-    <>
-      <div className="filters">
-        <FilterSelect
-          label={t('lead.stage')}
-          value={filters.get('stage')}
-          options={toOptions(stages)}
-          onChange={(stage) => filters.set({ stage })}
-        />
-      </div>
-      <Sheet isFlush>
-        <Load query={query}>
-          {({ items, total }) =>
-            items.length ? (
-              <>
-                <Table
-                  rows={items}
-                  rowKey={(lead) => lead.id}
-                  to={(lead) => `/leads/${lead.id}`}
-                  columns={[
-                    { title: t('lead.name'), cell: (lead) => lead.name ?? t('lead.noName') },
-                    {
-                      title: t('common.phone'),
-                      cell: (lead) => (
-                        <span className="number">{formatPhone(lead.phone_number)}</span>
-                      ),
-                    },
-                    { title: t('lead.stage'), cell: (lead) => <StageChip stage={lead.stage} /> },
-                    { title: t('lead.course'), cell: (lead) => lead.course?.name },
-                    {
-                      title: t('lead.source'),
-                      cell: (lead) => t(`leadSource.${lead.source}`),
-                      isWideOnly: true,
-                    },
-                    {
-                      title: t('lead.assigned'),
-                      cell: (lead) => lead.assigned_to?.name,
-                      isWideOnly: true,
-                    },
-                    { title: t('lead.created'), cell: (lead) => formatMoment(lead.created_at) },
-                  ]}
-                />
-                <Pager total={total} filters={filters} />
-              </>
-            ) : (
-              <Empty
-                text={filters.get('q') || filters.get('stage') ? t('common.nothingFound') : t('lead.empty')}
+    <Sheet isFlush>
+      <Load query={query}>
+        {({ items, total }) =>
+          items.length ? (
+            <>
+              <Table
+                rows={items}
+                rowKey={(lead) => lead.id}
+                to={(lead) => `/leads/${lead.id}`}
+                columns={[
+                  { title: t('lead.name'), cell: (lead) => lead.name ?? t('lead.noName') },
+                  {
+                    title: t('common.phone'),
+                    cell: (lead) => (
+                      <span className="number">{formatPhone(lead.phone_number)}</span>
+                    ),
+                  },
+                  { title: t('lead.stage'), cell: (lead) => <StageChip stage={lead.stage} /> },
+                  { title: t('lead.course'), cell: (lead) => lead.course?.name },
+                  {
+                    title: t('lead.source'),
+                    cell: (lead) => t(`leadSource.${lead.source}`),
+                    isWideOnly: true,
+                  },
+                  {
+                    title: t('lead.assigned'),
+                    cell: (lead) => lead.assigned_to?.name,
+                    isWideOnly: true,
+                  },
+                  { title: t('lead.created'), cell: (lead) => formatMoment(lead.created_at) },
+                ]}
               />
-            )
-          }
-        </Load>
-      </Sheet>
-    </>
+              <Pager total={total} filters={filters} />
+            </>
+          ) : (
+            <Empty text={isFiltered ? t('common.nothingFound') : t('lead.empty')} />
+          )
+        }
+      </Load>
+    </Sheet>
   );
 }

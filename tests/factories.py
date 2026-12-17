@@ -26,7 +26,13 @@ from apps.finance.models import (
 from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
 from apps.hr.models import SalaryRule, StaffAttendance
 from apps.lessons.models import Holiday, Lesson
-from apps.marketing.models import Lead, LeadStage, LeadStageChange, LeadTask
+from apps.marketing.models import (
+    Campaign,
+    Lead,
+    LeadStage,
+    LeadStageChange,
+    LeadTask,
+)
 from apps.payments.models import LedgerEntry, Payment
 from apps.room.models import Room
 from apps.student.models import Guardian, Student, StudentGuardian
@@ -212,6 +218,14 @@ async def build_centre(name: str, number: int) -> World:
             )
         )
         await add(LeadStageChange(lead_id=lead.id, to_stage_id=stages[0].id))
+        campaign = await add(
+            Campaign(
+                name="Instagram",
+                code=f"code-{name}",
+                branch_id=branch.id,
+                source="instagram",
+            )
+        )
         waiting = await add(WaitlistEntry(student_id=free.id, course_id=course.id))
         await add(Curriculum(course_id=course.id, position=1, name="Alphabet"))
         task = await add(
@@ -263,5 +277,6 @@ async def build_centre(name: str, number: int) -> World:
         "lead_id": str(lead.id),
         "waitlist_entry_id": str(waiting.id),
         "task_id": str(task.id),
+        "campaign_id": str(campaign.id),
     }
     return w

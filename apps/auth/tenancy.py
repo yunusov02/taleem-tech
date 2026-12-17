@@ -29,7 +29,7 @@ from apps.errors import ApiError, ErrorCode, not_found
 from apps.finance.models import CashEntry, CashShift, ExpenseTemplate
 from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
 from apps.lessons.models import Lesson
-from apps.marketing.models import Lead, LeadTask
+from apps.marketing.models import Campaign, Lead, LeadTask
 from apps.messaging.models import Message
 from apps.payments.models import LedgerEntry, Payment
 from apps.room.models import Room
@@ -50,6 +50,7 @@ BRANCH_COLUMN: dict[type[SQLModel], Any] = {
     CashEntry: CashEntry.branch_id,
     ExpenseTemplate: ExpenseTemplate.branch_id,
     Lead: Lead.branch_id,
+    Campaign: Campaign.branch_id,
     Message: Message.branch_id,
 }
 GROUP_COLUMN: dict[type[SQLModel], Any] = {

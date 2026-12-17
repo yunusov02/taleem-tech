@@ -12,12 +12,18 @@ from pydantic import TypeAdapter, ValidationError
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
+from apps.centre.models import Centre
+from apps.db.redis import forget, keep, kept
+from apps.db.session import AsyncSessionLocal, Scope, enter_centre
+from apps.marketing.campaigns import find_by_code, receive
+from apps.marketing.models import Campaign
 from apps.messaging.models import TelegramAccount
 from apps.settings import settings
 from apps.telegram.accounts import find_account, remember
 from apps.types import PhoneNumber
 
 Answer = dict[str, Any] | None
+A_DAY = 24 * 60 * 60
 
 TEXTS = {
     "uz": {
@@ -31,6 +37,14 @@ TEXTS = {
         "unknown": "Bu raqamni o'qib bo'lmadi. Markaz administratoriga murojaat qiling.",
         "thanks": "Rahmat! Endi markazdan xabarlar shu yerga keladi.",
         "known": "Jadval, davomat va to'lovlarni ko'rish uchun Tizmni oching.",
+        "ask_lead": (
+            "Assalomu alaykum! «{centre}» markaziga yozilish uchun pastdagi tugma "
+            "orqali telefon raqamingizni yuboring, sizga qo'ng'iroq qilishadi."
+        ),
+        "lead": (
+            "Rahmat! Raqamingiz «{centre}» markaziga yuborildi, "
+            "tez orada sizga qo'ng'iroq qilishadi."
+        ),
         "open": "Tizmni ochish",
     },
     "ru": {
@@ -44,6 +58,13 @@ TEXTS = {
         "unknown": "Не удалось прочитать номер. Обратитесь к администратору центра.",
         "thanks": "Спасибо! Теперь сообщения от центра будут приходить сюда.",
         "known": "Откройте Tizm, чтобы увидеть расписание, посещаемость и оплаты.",
+        "ask_lead": (
+            "Здравствуйте! Чтобы записаться в центр «{centre}», отправьте свой номер "
+            "телефона кнопкой внизу, и вам позвонят."
+        ),
+        "lead": (
+            "Спасибо! Ваш номер отправлен в центр «{centre}», " "вам скоро позвонят."
+        ),
         "open": "Открыть Tizm",
     },
 }
@@ -85,15 +106,20 @@ async def answer(session: AsyncSession, update: dict[str, Any]) -> Answer:
         return None
 
     language = language_of(person)
-    texts = TEXTS[language]
 
-    def say(text: str, markup: dict[str, Any]) -> dict[str, Any]:
+    def say(text: str, markup: dict[str, Any], centre: str = "") -> dict[str, Any]:
         return {
             "method": "sendMessage",
             "chat_id": person["id"],
-            "text": texts[text],
+            "text": TEXTS[language][text].replace("{centre}", centre),
             "reply_markup": markup,
         }
+
+    # The link of a campaign: https://t.me/bot?start=<code>
+    command, _, code = str(message.get("text", "")).partition(" ")
+    found = None
+    if command == "/start" and code:
+        found = await find_by_code(session, code.strip()[:20])
 
     if contact := message.get("contact"):
         # Anybody's card can be sent; only the person's own number is proven.
@@ -112,13 +138,45 @@ async def answer(session: AsyncSession, update: dict[str, Any]) -> Answer:
             language=language,
         )
         await remember(session, account)
+        await session.commit()
+        if code := await kept(_start(person)):
+            found = await find_by_code(session, code)
+        if found:
+            await _add_lead(*found, account)
+            # Only now: if something fails, Telegram sends the number once more.
+            await forget(_start(person))
+            return say("lead", open_button(language), found[1].name)
         return say("thanks", open_button(language))
 
     account = await find_account(session, person["id"])
     if account is None:
+        if found:
+            await keep(_start(person), found[0].code, A_DAY)
+            return say("ask_lead", _ask_number(language), found[1].name)
         return say("ask", _ask_number(language))
     account.blocked_at = None  # they write to us, so they can hear us
+    if found:
+        await _add_lead(*found, account)
+        return say("lead", open_button(language), found[1].name)
     return say("known", open_button(language))
+
+
+def _start(person: dict[str, Any]) -> str:
+    """The campaign, until the person has sent the number."""
+    return f"telegram-start:{person['id']}"
+
+
+async def _add_lead(
+    campaign: Campaign, centre: Centre, account: TelegramAccount
+) -> None:
+    async with AsyncSessionLocal() as session:
+        await enter_centre(session, Scope(centre.id))
+        await receive(
+            session,
+            name=account.name or None,
+            phone_number=account.phone_number,
+            campaign=campaign,
+        )
 
 
 async def _follow_block(session: AsyncSession, change: dict[str, Any]) -> None:

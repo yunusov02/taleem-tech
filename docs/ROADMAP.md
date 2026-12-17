@@ -347,7 +347,6 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 
 - ~~Lid bosqichlarini markaz o'zi sozlaydigan endpoint yo'q.~~ 3-bosqichda qo'shildi.
 - Lid sinov darsiga yozilganda bosqichi o'zi o'zgarmaydi, uni xodim suradi.
-- `campaign` jadvalining endpointi yo'q (4-bosqich, `?start=` va UTM bilan birga).
 - Joy bo'shaganda yoki dars ko'chganda xabar yuborilmaydi (4-bosqich).
 - Marketing roli darslarni ko'rmaydi, shuning uchun sinov darsini administrator yoki menejer belgilaydi. Kerak bo'lsa, rolga `groups.read` qo'shiladi.
 
@@ -389,7 +388,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - [x] Telegram bot va Mini App: o'qituvchi uchun bugungi darslar va davomat; o'quvchi va ota-ona uchun jadval, davomat, balans. Kirish parolsiz: bot raqamni biladi, Telegram imzosi tekshiriladi. Haqiqiy bot bilan hali sinalmagan (token kerak).
 - [x] Xabarlar navbati, shablonlar, SMS provayder. Triggerlar: qarz, kelmagan dars, ko'chirilgan va bekor qilingan dars, sinov darsi. Avval Telegram, keyin (markaz ruxsat bersa) SMS. SMS uchun Eskiz kodi yozilgan, haqiqiy akkaunt bilan hali sinalmagan (Q4).
 - [x] Excel import: o'quvchi, guruh, o'qituvchi, to'lov, lid. Yuklashdan oldin xatolar ko'rsatiladi. Shablon markazning o'z ro'yxatlari bilan beriladi, fayl yo to'liq yuklanadi, yo umuman yuklanmaydi.
-- [ ] Lid manbasi: `?start=` va UTM havolalar.
+- [x] Lid manbasi: har bir reklamaga alohida havola (ariza sahifasi `/a/<kod>`, botda `?start=<kod>`, landingda `utm_campaign`), nechta lid va o'quvchi kelgani, bitta lid narxi.
 - [ ] Direktorga kechki hisobot Telegram'da.
 - [ ] 5–10 markazda bepul pilot.
 

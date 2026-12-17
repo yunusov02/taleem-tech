@@ -4,7 +4,15 @@ import { api } from '@/api/client';
 import { send } from '@/api/query';
 import { LANGUAGES, language, setLanguage, t, type Key, type Language } from '@/i18n';
 import { formatPhone } from '@/i18n/format';
-import { FormBody, orNull, PhoneField, TextAreaField, TextField, useForm } from '@/ui/form';
+import {
+  FormBody,
+  orNull,
+  PhoneField,
+  TextAreaField,
+  TextField,
+  TrapField,
+  useForm,
+} from '@/ui/form';
 import { Logo } from '@/ui/logo';
 import { Balance } from '@/ui/money';
 import { Chip } from '@/ui/page';
@@ -169,7 +177,10 @@ function Application() {
   const form = useForm(
     { name: '', phone_number: '', centre_name: '', comment: '', website: '' },
     async ({ comment, ...values }) => {
-      await send(api.POST('/applications', { body: { ...values, comment: orNull(comment) } }));
+      // The mark of an advertisement: which one has brought this person.
+      const campaign = new URLSearchParams(location.search).get('utm_campaign')?.slice(0, 100);
+      const body = { ...values, comment: orNull(comment), campaign };
+      await send(api.POST('/applications', { body }));
       setPhone(values.phone_number);
     },
   );
@@ -206,16 +217,7 @@ function Application() {
         rows={2}
         isOptional
       />
-      {/* Only robots fill this in. */}
-      <input
-        className="visually-hidden"
-        name="website"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden
-        value={form.values.website}
-        onChange={({ target }) => form.set({ website: target.value })}
-      />
+      <TrapField form={form} />
     </FormBody>
   );
 }

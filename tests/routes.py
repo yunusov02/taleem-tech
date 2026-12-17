@@ -12,6 +12,8 @@ PUBLIC = {
     ("POST", "/auth/token"),
     ("POST", "/auth/session"),
     ("POST", "/applications"),
+    ("GET", "/applications/{code}"),
+    ("POST", "/applications/{code}"),
     ("GET", "/health"),
     ("POST", "/telegram/session"),
     ("POST", "/telegram/webhook"),

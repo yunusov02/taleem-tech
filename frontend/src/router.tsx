@@ -50,6 +50,11 @@ const pages: RouteObject[] = [
   page('/today', async () => (await import('@/pages/today/today')).TodayPage),
   page('/leads', async () => (await import('@/pages/leads/leads')).LeadsPage, 'leads.read'),
   page('/leads/:id', async () => (await import('@/pages/leads/lead')).LeadPage, 'leads.read'),
+  page(
+    '/campaigns',
+    async () => (await import('@/pages/campaigns/campaigns')).CampaignsPage,
+    'leads.read',
+  ),
   page('/tasks', async () => (await import('@/pages/leads/tasks')).TasksPage, 'leads.read'),
   page('/lessons', async () => (await import('@/pages/lessons/lessons')).LessonsPage, 'groups.read'),
   page('/lessons/:id', async () => (await import('@/pages/lessons/lesson')).LessonPage, 'groups.read'),
@@ -101,6 +106,7 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <Loading />,
   },
   { path: '/login', element: <LoginPage /> },
+  page('/a/:code', async () => (await import('@/pages/apply/apply')).ApplyPage),
   page('/tg', async () => (await import('@/pages/family/telegram')).TelegramPage),
   page('/family', async () => (await import('@/pages/family/family')).FamilyPage),
   {

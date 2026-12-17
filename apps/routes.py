@@ -20,7 +20,7 @@ from apps.imports.routes import router as imports
 from apps.lessons.routes import holidays
 from apps.lessons.routes import router as lessons
 from apps.marketing.applications import router as applications
-from apps.marketing.routes import lead_stages, lead_tasks, leads
+from apps.marketing.routes import campaigns, lead_stages, lead_tasks, leads
 from apps.messaging.routes import message_rules, messages
 from apps.monitoring import router as health
 from apps.payments.routes import ledger, payments
@@ -76,6 +76,7 @@ for path, router, tag in (
     ("/leads", leads, "Leads"),
     ("/lead-stages", lead_stages, "Leads"),
     ("/lead-tasks", lead_tasks, "Leads"),
+    ("/campaigns", campaigns, "Leads"),
     ("/messages", messages, "Messages"),
     ("/message-rules", message_rules, "Messages"),
     ("/imports", imports, "Imports"),

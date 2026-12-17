@@ -31,6 +31,19 @@ async def attempts(name: str) -> int:
     return int(await token_blocklist.get(f"attempts:{name}") or 0)
 
 
+async def keep(name: str, value: str, seconds: int) -> None:
+    await token_blocklist.set(f"kept:{name}", value, ex=seconds)
+
+
+async def kept(name: str) -> str | None:
+    value = await token_blocklist.get(f"kept:{name}")
+    return value.decode() if value else None
+
+
+async def forget(name: str) -> None:
+    await token_blocklist.delete(f"kept:{name}")
+
+
 async def ping() -> None:
     await token_blocklist.ping()
 

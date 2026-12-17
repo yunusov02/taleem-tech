@@ -43,8 +43,10 @@ from apps.lessons.models import Holiday, Lesson
 from apps.lessons.planner import plan_centre
 from apps.lessons.schemas import AttendanceInput
 from apps.lessons.service import get_roster, mark_attendance
+from apps.marketing.campaigns import create_campaign
 from apps.marketing.models import Lead
 from apps.marketing.schemas import (
+    CampaignInput,
     ConvertInput,
     LeadInput,
     MoveInput,
@@ -74,6 +76,10 @@ DAYS = 90
 STUDENTS_PER_GROUP = 8
 
 COURSES = [("Ingliz tili", 600_000), ("Matematika", 500_000), ("IT asoslari", 800_000)]
+CAMPAIGNS = [
+    ("Instagram: bepul sinov darsi", "instagram", 1_200_000),
+    ("Telegram kanaldagi e'lon", "telegram", 400_000),
+]
 STAFF = [
     ("menejer", RoleCode.MANAGER),
     ("admin", RoleCode.ADMIN),
@@ -120,6 +126,7 @@ class Demo:
         self.name, self.login = name, login
         self.staff = {}
         self.groups = []
+        self.campaigns = []
 
     @asynccontextmanager
     async def work(self) -> AsyncIterator[Tenant]:
@@ -173,6 +180,17 @@ class Demo:
                     role_ids=[roles[code]],
                 )
                 self.staff[login] = (await create_staff(tenant, data)).id
+
+            for name, source, budget in CAMPAIGNS:
+                data = CampaignInput(
+                    name=name,
+                    source=source,
+                    branch_id=self.branches[0].id,
+                    course_id=self.courses[0].id,
+                    budget=Decimal(budget),
+                    starts_on=clock.today(),
+                )
+                self.campaigns.append(await create_campaign(tenant, data))
 
     async def start_groups(self, number: int) -> None:
         """As many lessons at a time as there are teachers, so nothing clashes."""
@@ -313,11 +331,14 @@ class Demo:
                 await pay(tenant, payroll.id, money)
 
     async def receive_lead(self) -> None:
+        campaign = random.choice([None, *self.campaigns])
+        source = campaign.source if campaign else random.choice(list(LeadSource))
         async with self.work() as tenant:
             data = LeadInput(
                 name=fake.name(),
                 phone_number=next(phones),
-                source=random.choice(list(LeadSource)),
+                source=source,
+                campaign_id=campaign.id if campaign else None,
                 branch_id=random.choice(self.branches).id,
                 course_id=random.choice(self.courses).id,
                 assigned_to_id=self.staff[f"{self.login}-marketing"],

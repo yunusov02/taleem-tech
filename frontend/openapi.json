@@ -238,9 +238,9 @@
     "tags": [
      "Landing"
     ],
-    "summary": "Apply",
-    "description": "Becomes a lead of our own centre. The answer is the same for a known number.",
-    "operationId": "apply_api_v1_applications_post",
+    "summary": "Apply For Tizm",
+    "description": "A centre that wants to work in Tizm: becomes a lead of our own centre.\n\nThe answer is the same for a known number.",
+    "operationId": "apply_for_tizm_api_v1_applications_post",
     "requestBody": {
      "content": {
       "application/json": {
@@ -274,6 +274,115 @@
         }
        }
       }
+     }
+    }
+   }
+  },
+  "/applications/{code}": {
+   "get": {
+    "tags": [
+     "Landing"
+    ],
+    "summary": "Get Form",
+    "description": "Whose form it is.",
+    "operationId": "get_form_api_v1_applications__code__get",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 20,
+       "title": "Code"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FormRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Landing"
+    ],
+    "summary": "Apply To Centre",
+    "description": "Somebody who has followed the link of a campaign wants to study.",
+    "operationId": "apply_to_centre_api_v1_applications__code__post",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 20,
+       "title": "Code"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FormInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
      }
     }
    }
@@ -9883,6 +9992,23 @@
        ],
        "title": "Assigned To Id"
       }
+     },
+     {
+      "name": "campaign_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Campaign Id"
+      }
      }
     ],
     "responses": {
@@ -10064,6 +10190,23 @@
         }
        ],
        "title": "Assigned To Id"
+      }
+     },
+     {
+      "name": "campaign_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Campaign Id"
       }
      }
     ],
@@ -11161,6 +11304,287 @@
     }
    }
   },
+  "/campaigns": {
+   "get": {
+    "tags": [
+     "Leads"
+    ],
+    "summary": "List Campaigns",
+    "description": "Advertisements with their links, the newest first.",
+    "operationId": "list_campaigns_api_v1_campaigns_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_CampaignRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Leads"
+    ],
+    "summary": "Create Campaign",
+    "operationId": "create_campaign_api_v1_campaigns_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CampaignInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CampaignRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/campaigns/{campaign_id}": {
+   "patch": {
+    "tags": [
+     "Leads"
+    ],
+    "summary": "Update Campaign",
+    "description": "The links stay the same, so leads keep coming.",
+    "operationId": "update_campaign_api_v1_campaigns__campaign_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "campaign_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Campaign Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CampaignUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CampaignRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Leads"
+    ],
+    "summary": "Delete Campaign",
+    "description": "Its links stop working. The leads stay.",
+    "operationId": "delete_campaign_api_v1_campaigns__campaign_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "campaign_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Campaign Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/messages": {
    "get": {
     "tags": [
@@ -11616,6 +12040,18 @@
       "type": "string",
       "title": "Website",
       "default": ""
+     },
+     "campaign": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Campaign"
      }
     },
     "additionalProperties": false,
@@ -11954,6 +12390,270 @@
     "additionalProperties": false,
     "type": "object",
     "title": "BranchUpdate"
+   },
+   "CampaignInput": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 2,
+      "title": "Name"
+     },
+     "source": {
+      "$ref": "#/components/schemas/LeadSource"
+     },
+     "branch_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Branch Id"
+     },
+     "course_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Id"
+     },
+     "budget": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Budget",
+      "default": "0"
+     },
+     "starts_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starts On"
+     },
+     "ends_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends On"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "source",
+     "branch_id"
+    ],
+    "title": "CampaignInput"
+   },
+   "CampaignRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "source": {
+      "$ref": "#/components/schemas/LeadSource"
+     },
+     "branch": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "course": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "budget": {
+      "type": "string",
+      "title": "Budget"
+     },
+     "starts_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starts On"
+     },
+     "ends_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends On"
+     },
+     "leads": {
+      "type": "integer",
+      "title": "Leads"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "form_link": {
+      "type": "string",
+      "title": "Form Link"
+     },
+     "telegram_link": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Telegram Link"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "source",
+     "branch",
+     "course",
+     "budget",
+     "starts_on",
+     "ends_on",
+     "leads",
+     "students",
+     "form_link",
+     "telegram_link"
+    ],
+    "title": "CampaignRead"
+   },
+   "CampaignUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LeadSource"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "branch_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Branch Id"
+     },
+     "course_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course Id"
+     },
+     "budget": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Budget"
+     },
+     "starts_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starts On"
+     },
+     "ends_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends On"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "CampaignUpdate"
    },
    "CancelInput": {
     "properties": {
@@ -13472,6 +14172,7 @@
      "stage_in_use",
      "stages_incomplete",
      "applications_closed",
+     "link_closed",
      "lead_exists",
      "lead_is_student",
      "trial_follows_lesson",
@@ -13967,6 +14668,83 @@
      "message"
     ],
     "title": "FieldError"
+   },
+   "FormInput": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 2,
+      "title": "Name"
+     },
+     "phone_number": {
+      "type": "string",
+      "title": "Phone Number"
+     },
+     "comment": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     },
+     "website": {
+      "type": "string",
+      "title": "Website",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "phone_number"
+    ],
+    "title": "FormInput",
+    "description": "From the page of a campaign."
+   },
+   "FormRead": {
+    "properties": {
+     "centre": {
+      "type": "string",
+      "title": "Centre"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "course": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course"
+     }
+    },
+    "type": "object",
+    "required": [
+     "centre",
+     "phone",
+     "course"
+    ],
+    "title": "FormRead",
+    "description": "What a stranger may know."
    },
    "FreePlace": {
     "properties": {
@@ -15280,17 +16058,15 @@
        }
       ]
      },
-     "campaign_id": {
+     "campaign": {
       "anyOf": [
        {
-        "type": "string",
-        "format": "uuid"
+        "$ref": "#/components/schemas/Reference"
        },
        {
         "type": "null"
        }
-      ],
-      "title": "Campaign Id"
+      ]
      },
      "student_id": {
       "anyOf": [
@@ -15347,7 +16123,7 @@
      "stage",
      "course",
      "assigned_to",
-     "campaign_id",
+     "campaign",
      "student_id",
      "lost_reason",
      "lost_comment",
@@ -16532,6 +17308,27 @@
      "total"
     ],
     "title": "Page[BranchRead]"
+   },
+   "Page_CampaignRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CampaignRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[CampaignRead]"
    },
    "Page_CashEntryRead_": {
     "properties": {

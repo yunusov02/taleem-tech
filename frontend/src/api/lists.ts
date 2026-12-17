@@ -27,6 +27,10 @@ export function useStages() {
   return $api.useQuery('get', '/lead-stages', {}, OPTIONS).data ?? [];
 }
 
+export function useCampaigns() {
+  return $api.useQuery('get', '/campaigns', ALL, OPTIONS).data?.items ?? [];
+}
+
 // --- the branch that the person works with --------------------------------
 
 const STORED = 'tizm.branch';

@@ -187,3 +187,14 @@
 .family__rows li:last-child {
   padding-bottom: 0;
 }
+
+/* --- the page of an advertisement --- */
+
+.family__notice--wide {
+  gap: 18px;
+  justify-items: stretch;
+}
+
+.family__notice--wide h2 {
+  margin-bottom: 4px;
+}

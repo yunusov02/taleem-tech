@@ -8,10 +8,14 @@ from apps import clock
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import Tenant, TenantDependency, can, owned
 from apps.crud import PageParameters, matches, paginate, soft_delete
+from apps.marketing import campaigns as campaign_service
 from apps.marketing import service, tasks
-from apps.marketing.models import Lead, LeadTask
+from apps.marketing.models import Campaign, Lead, LeadTask
 from apps.marketing.schemas import (
     BoardColumn,
+    CampaignInput,
+    CampaignRead,
+    CampaignUpdate,
     ConvertInput,
     FunnelRow,
     LeadInput,
@@ -33,11 +37,13 @@ from apps.types import LeadSource, PhoneNumber
 leads = APIRouter()
 lead_stages = APIRouter()
 lead_tasks = APIRouter()
+campaigns = APIRouter()
 
 READ = can(Permission.LEADS_READ)
 MANAGE = can(Permission.LEADS_MANAGE)
 OwnedLead = Annotated[Lead, owned(Lead, "lead_id")]
 OwnedTask = Annotated[LeadTask, owned(LeadTask, "task_id")]
+OwnedCampaign = Annotated[Campaign, owned(Campaign, "campaign_id")]
 
 
 async def _detail(tenant: Tenant, lead_id: uuid.UUID) -> Lead:
@@ -54,12 +60,14 @@ def _lead_filters(
     branch_id: uuid.UUID | None = None,
     source: LeadSource | None = None,
     assigned_to_id: uuid.UUID | None = None,
+    campaign_id: uuid.UUID | None = None,
 ) -> list:
     """The same for the list and for the board."""
     wanted = {
         Lead.branch_id: branch_id,
         Lead.source: source,
         Lead.assigned_to_id: assigned_to_id,
+        Lead.campaign_id: campaign_id,
     }
     return [column == value for column, value in wanted.items() if value is not None]
 
@@ -238,3 +246,42 @@ async def update_task(task: OwnedTask, data: TaskUpdate, tenant: TenantDependenc
 )
 async def delete_task(task: OwnedTask, tenant: TenantDependency) -> None:
     await soft_delete(tenant.session, task)
+
+
+# --- campaigns ------------------------------------------------------------
+
+
+@campaigns.get("", response_model=Page[CampaignRead], dependencies=[READ])
+async def list_campaigns(
+    tenant: TenantDependency, page: PageParameters, branch_id: uuid.UUID | None = None
+):
+    """Advertisements with their links, the newest first."""
+    return await campaign_service.list_campaigns(tenant, page, branch_id)
+
+
+@campaigns.post(
+    "",
+    response_model=CampaignRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[MANAGE],
+)
+async def create_campaign(data: CampaignInput, tenant: TenantDependency):
+    campaign = await campaign_service.create_campaign(tenant, data)
+    return await campaign_service.describe(tenant, campaign.id)
+
+
+@campaigns.patch("/{campaign_id}", response_model=CampaignRead, dependencies=[MANAGE])
+async def update_campaign(
+    campaign: OwnedCampaign, data: CampaignUpdate, tenant: TenantDependency
+):
+    """The links stay the same, so leads keep coming."""
+    await campaign_service.update_campaign(tenant, campaign, data)
+    return await campaign_service.describe(tenant, campaign.id)
+
+
+@campaigns.delete(
+    "/{campaign_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[MANAGE]
+)
+async def delete_campaign(campaign: OwnedCampaign, tenant: TenantDependency) -> None:
+    """Its links stop working. The leads stay."""
+    await soft_delete(tenant.session, campaign)

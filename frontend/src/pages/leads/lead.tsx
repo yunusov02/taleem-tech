@@ -137,6 +137,7 @@ function LeadCard({ lead }: { lead: Lead }) {
               rows={[
                 [t('lead.course'), lead.course?.name],
                 [t('lead.source'), t(`leadSource.${lead.source}`)],
+                [t('menu.campaigns'), lead.campaign?.name],
                 [t('common.branch'), lead.branch.name],
                 [t('lead.assigned'), lead.assigned_to?.name ?? t('lead.nobody')],
                 [t('lead.created'), formatMoment(lead.created_at)],
