@@ -11,6 +11,7 @@ from apps.auth.tenancy import get_tenant
 from apps.branch.routes import router as branches
 from apps.calls.routes import calls, phone_hook, phone_line
 from apps.centre.routes import centre, custom_fields, logos
+from apps.chat.routes import chats
 from apps.coins.routes import coins, orders, pictures, prizes
 from apps.course.routes import router as courses
 from apps.dashboard.routes import router as dashboard
@@ -154,6 +155,7 @@ for path, router, tag in (
     ("/prizes", prizes, "Coins"),
     ("/prize-orders", orders, "Coins"),
     ("/assistant", assistant, "Assistant"),
+    ("/chats", chats, "Chat"),
     ("/api-keys", api_keys, "Programs"),
     ("/webhooks", centre_webhooks, "Programs"),
     ("/messages", messages, "Messages"),

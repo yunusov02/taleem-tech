@@ -26,6 +26,12 @@ from apps.centre.models import (  # noqa: F401
     CentreSettings,
     CustomField,
 )
+from apps.chat.models import (  # noqa: F401
+    Chat,
+    ChatMember,
+    ChatMessage,
+    ChatPicture,
+)
 from apps.coins.models import (  # noqa: F401
     CoinEntry,
     Prize,

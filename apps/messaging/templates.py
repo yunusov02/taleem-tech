@@ -65,6 +65,8 @@ DEFAULTS: dict[MessageKind, Template] = {
     MessageKind.LEAVE_ANSWERED: _template(
         "Ta'til so'rovingiz {answer}: {from} – {to}. {comment}", "centre", "staff"
     ),
+    # Not what was written: whoever sees the notification may be somebody else.
+    MessageKind.CHAT: _template("{from} chatda yozdi.", "centre"),
     # Written by report.py: there is nothing to choose in it.
     MessageKind.DAILY_REPORT: _template("{report}"),
 }
@@ -78,6 +80,7 @@ FOR_STAFF = {
     MessageKind.DOCUMENT_ENDS,
     MessageKind.LEAVE_ASKED,
     MessageKind.LEAVE_ANSWERED,
+    MessageKind.CHAT,
     MessageKind.DAILY_REPORT,
 }
 

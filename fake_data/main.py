@@ -104,6 +104,7 @@ from fake_data.study import (
     grade,
     study,
 )
+from fake_data.talks import write_to_each_other
 from fake_data.work import hire, look_after_staff, visit_lessons
 
 PASSWORD = "password"
@@ -610,6 +611,7 @@ async def main() -> None:
                     for extension, name in desks.items()
                 }
                 await connect_telephone(tenant, numbers)
+                write_to_each_other(tenant, centre.login, centre.staff)
             await check_risks(tenant.session, tenant.centre.id)
             await save(tenant.session)
     await make_up_the_others()

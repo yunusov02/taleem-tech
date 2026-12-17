@@ -4336,6 +4336,221 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Chats
+         * @description One's own, the last ones first.
+         */
+        get: operations["list_chats_api_v1_chats_get"];
+        put?: never;
+        /** Start Chat */
+        post: operations["start_chat_api_v1_chats_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chats/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count Unread
+         * @description In how many chats there is something new. Muted ones are not counted.
+         */
+        get: operations["count_unread_api_v1_chats_unread_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chats/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Colleagues */
+        get: operations["list_colleagues_api_v1_chats_people_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chats/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Chat
+         * @description With the last messages. It does not mark them as read.
+         */
+        get: operations["open_chat_api_v1_chats__conversation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename Chat */
+        patch: operations["rename_chat_api_v1_chats__conversation_id__patch"];
+        trace?: never;
+    };
+    "/chats/{conversation_id}/own": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Own
+         * @description How far this person has read, and whether they want to hear of new messages.
+         */
+        patch: operations["change_own_api_v1_chats__conversation_id__own_patch"];
+        trace?: never;
+    };
+    "/chats/{conversation_id}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add People */
+        post: operations["add_people_api_v1_chats__conversation_id__people_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chats/{conversation_id}/people/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Person
+         * @description Oneself: to leave the group. Somebody else: only who manages it.
+         */
+        delete: operations["remove_person_api_v1_chats__conversation_id__people__member_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chats/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Earlier */
+        get: operations["list_earlier_api_v1_chats__conversation_id__messages_get"];
+        put?: never;
+        /** Write Message */
+        post: operations["write_message_api_v1_chats__conversation_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chats/{conversation_id}/pictures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Picture
+         * @description PNG, JPEG or WebP. It is a message by itself.
+         */
+        post: operations["send_picture_api_v1_chats__conversation_id__pictures_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chats/{conversation_id}/pictures/{chat_picture_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Picture
+         * @description Not kept by the browser: the next person at this computer is somebody else.
+         */
+        get: operations["get_picture_api_v1_chats__conversation_id__pictures__chat_picture_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chats/{conversation_id}/messages/{chat_message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Erase Message */
+        delete: operations["erase_message_api_v1_chats__conversation_id__messages__chat_message_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit Message
+         * @description One's own, for an hour.
+         */
+        patch: operations["edit_message_api_v1_chats__conversation_id__messages__chat_message_id__patch"];
+        trace?: never;
+    };
     "/api-keys": {
         parameters: {
             query?: never;
@@ -4892,6 +5107,19 @@ export interface components {
              */
             client_secret?: string | null;
         };
+        /** Body_send_picture_api_v1_chats__conversation_id__pictures_post */
+        Body_send_picture_api_v1_chats__conversation_id__pictures_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /**
+             * Text
+             * @default
+             */
+            text?: string;
+        };
         /** BranchInput */
         BranchInput: {
             /** Name */
@@ -5441,6 +5669,95 @@ export interface components {
             /** Turns */
             turns: components["schemas"]["TurnRead"][];
         };
+        /**
+         * ChatInput
+         * @description One person and no name: the chat with them, a new one or the one that exists.
+         */
+        ChatInput: {
+            /** People */
+            people: string[];
+            /** Name */
+            name?: string | null;
+        };
+        /** ChatMemberRead */
+        ChatMemberRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Roles */
+            roles: string[];
+            /** Is Admin */
+            is_admin: boolean;
+            /** Is Here */
+            is_here: boolean;
+            /** Works Here */
+            works_here: boolean;
+            /** Read Number */
+            read_number: number;
+        };
+        /** ChatMessageRead */
+        ChatMessageRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /**
+             * Author Id
+             * Format: uuid
+             */
+            author_id: string;
+            /** Text */
+            text: string;
+            /** Picture Url */
+            picture_url: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Edited At */
+            edited_at: string | null;
+            /** Is Erased */
+            is_erased: boolean;
+        };
+        /** ChatOwnUpdate */
+        ChatOwnUpdate: {
+            /** Is Muted */
+            is_muted?: boolean | null;
+            /** Read Number */
+            read_number?: number | null;
+        };
+        /** ChatPage */
+        ChatPage: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Is Group */
+            is_group: boolean;
+            /** Is Admin */
+            is_admin: boolean;
+            /** Is Muted */
+            is_muted: boolean;
+            /** Can Write */
+            can_write: boolean;
+            /** People */
+            people: components["schemas"]["ChatMemberRead"][];
+            /** Messages */
+            messages: components["schemas"]["ChatMessageRead"][];
+            /** Has Earlier */
+            has_earlier: boolean;
+        };
         /** ChatRead */
         ChatRead: {
             /**
@@ -5455,6 +5772,38 @@ export interface components {
              * Format: date-time
              */
             asked_at: string;
+        };
+        /** ChatRename */
+        ChatRename: {
+            /** Name */
+            name: string;
+        };
+        /** ChatRow */
+        ChatRow: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Is Group */
+            is_group: boolean;
+            last: components["schemas"]["LastMessage"] | null;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /** Unread */
+            unread: number;
+            /** Is Muted */
+            is_muted: boolean;
+        };
+        /** ChatText */
+        ChatText: {
+            /** Text */
+            text: string;
         };
         /**
          * CloseInput
@@ -5532,6 +5881,18 @@ export interface components {
             entries: components["schemas"]["StaffCoinEntry"][];
             /** Orders */
             orders: components["schemas"]["OrderRead"][];
+        };
+        /** Colleague */
+        Colleague: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Roles */
+            roles: string[];
         };
         /**
          * ColleagueRead
@@ -6247,6 +6608,13 @@ export interface components {
             /** Seconds */
             seconds: number;
         };
+        /** EarlierMessages */
+        EarlierMessages: {
+            /** Messages */
+            messages: components["schemas"]["ChatMessageRead"][];
+            /** Has Earlier */
+            has_earlier: boolean;
+        };
         /**
          * EarningRead
          * @description One rule in one group: where the money comes from.
@@ -6351,7 +6719,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "parent_needed" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "site_address_taken" | "too_many_pictures" | "phone_line_off" | "phone_line_refused" | "phone_line_silent" | "no_extension" | "no_recording" | "assistant_off" | "chat_off" | "chat_busy" | "chat_failed" | "questions_over" | "program_unknown" | "key_unknown" | "key_not_allowed" | "too_many_programs" | "program_wrong" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "parent_needed" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "site_address_taken" | "too_many_pictures" | "phone_line_off" | "phone_line_refused" | "phone_line_silent" | "no_extension" | "no_recording" | "assistant_off" | "chat_off" | "chat_busy" | "chat_failed" | "questions_over" | "program_unknown" | "key_unknown" | "key_not_allowed" | "too_many_programs" | "chat_needs_people" | "chat_needs_name" | "chat_of_two" | "chat_is_full" | "chat_closed" | "message_too_old" | "program_wrong" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /** ExamDetail */
         ExamDetail: {
             /**
@@ -7424,6 +7792,19 @@ export interface components {
             /** People */
             people: components["schemas"]["PersonKpi"][];
         };
+        /** LastMessage */
+        LastMessage: {
+            /** Author */
+            author: string;
+            /** Is Own */
+            is_own: boolean;
+            /** Text */
+            text: string;
+            /** Has Picture */
+            has_picture: boolean;
+            /** Is Erased */
+            is_erased: boolean;
+        };
         /** LaunchInput */
         LaunchInput: {
             /** Init Data */
@@ -8111,6 +8492,11 @@ export interface components {
             /** Has Password */
             has_password: boolean;
         };
+        /** MembersInput */
+        MembersInput: {
+            /** People */
+            people: string[];
+        };
         /**
          * MembershipSummary
          * @description One of the centres the person can switch to.
@@ -8135,7 +8521,7 @@ export interface components {
          * @description Why a message is sent. Nobody writes them by hand.
          * @enum {string}
          */
-        MessageKind: "debt" | "frozen" | "arrived" | "absence" | "lesson_moved" | "lesson_cancelled" | "trial" | "unmarked" | "new_lead" | "missed_call" | "new_candidate" | "document_ends" | "leave_asked" | "leave_answered" | "daily_report";
+        MessageKind: "debt" | "frozen" | "arrived" | "absence" | "lesson_moved" | "lesson_cancelled" | "trial" | "unmarked" | "new_lead" | "missed_call" | "new_candidate" | "document_ends" | "leave_asked" | "leave_answered" | "chat" | "daily_report";
         /** MessageRead */
         MessageRead: {
             /**
@@ -10455,6 +10841,11 @@ export interface components {
             is_coming: boolean;
             /** Tools */
             tools: string[];
+        };
+        /** Unread */
+        Unread: {
+            /** Chats */
+            chats: number;
         };
         /**
          * Usual
@@ -24184,6 +24575,620 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_AssistantCallRead_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_chats_api_v1_chats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatRow"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    start_chat_api_v1_chats_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatPage"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    count_unread_api_v1_chats_unread_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unread"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_colleagues_api_v1_chats_people_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Colleague"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    open_chat_api_v1_chats__conversation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatPage"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    rename_chat_api_v1_chats__conversation_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatRename"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    change_own_api_v1_chats__conversation_id__own_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatOwnUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    add_people_api_v1_chats__conversation_id__people_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MembersInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    remove_person_api_v1_chats__conversation_id__people__member_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_earlier_api_v1_chats__conversation_id__messages_get: {
+        parameters: {
+            query: {
+                before: number;
+            };
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlierMessages"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    write_message_api_v1_chats__conversation_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatText"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    send_picture_api_v1_chats__conversation_id__pictures_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_send_picture_api_v1_chats__conversation_id__pictures_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_picture_api_v1_chats__conversation_id__pictures__chat_picture_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_picture_id: string;
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    erase_message_api_v1_chats__conversation_id__messages__chat_message_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_message_id: string;
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    edit_message_api_v1_chats__conversation_id__messages__chat_message_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_message_id: string;
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatText"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageRead"];
                 };
             };
             /** @description Unprocessable Entity */

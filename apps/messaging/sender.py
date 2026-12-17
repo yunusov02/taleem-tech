@@ -111,6 +111,8 @@ def _page(message: Message) -> str:
         return f"/leads/{message.lead_id}"
     if message.lesson_id:
         return f"/lessons/{message.lesson_id}"
+    if message.kind is MessageKind.CHAT:
+        return f"/chat?with={message.key.split(':')[1]}"
     return PAGES[message.kind]
 
 

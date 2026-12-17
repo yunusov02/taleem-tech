@@ -24,6 +24,7 @@ REPORT_AT = time(20, 30)  # most lessons are over, and it is not night yet
 REPORT_WITHIN = timedelta(hours=1)
 A_DAY = timedelta(days=1)
 NEWS = timedelta(hours=1)  # so long it is worth saying that a child has come
+UNREAD = timedelta(minutes=1)  # whoever has the chat open reads it by themselves
 FORGOTTEN = timedelta(minutes=30)  # after a lesson there is time to mark it
 FORGOTTEN_WITHIN = timedelta(hours=18)  # the last lessons are asked for in the morning
 

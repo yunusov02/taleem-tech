@@ -26,6 +26,7 @@ from apps.auth.session import TokenDependency
 from apps.branch.models import Branch
 from apps.calls.models import PhoneCall
 from apps.centre.models import Centre
+from apps.chat.models import Chat, ChatMember
 from apps.coins.models import PrizeOrder
 from apps.db.session import Scope, SessionDependency, enter_centre
 from apps.documents.models import Contract
@@ -149,6 +150,12 @@ class Tenant:
             model is AssistantConnection and not self.can(Permission.SETTINGS_MANAGE)
         ):
             rules.append(model.membership_id == self.id)
+        # Nor is what colleagues write to each other, not even the director's.
+        if model is Chat:
+            own = select(ChatMember.chat_id).where(
+                ChatMember.membership_id == self.id, ChatMember.left_at.is_(None)
+            )
+            rules.append(Chat.id.in_(own))
 
         if self.branch_ids is not None:
             if model in BRANCH_COLUMN:

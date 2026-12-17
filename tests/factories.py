@@ -22,6 +22,7 @@ from apps.calls.models import PhoneCall, PhoneLine
 from apps.centre.models import CustomField
 from apps.centre.schemas import CentreInput, Owner
 from apps.centre.service import create_centre
+from apps.chat.models import Chat, ChatMember, ChatMessage, ChatPicture
 from apps.coins.models import Prize, PrizeOrder
 from apps.course.models import Course, Curriculum
 from apps.db.session import AsyncSessionLocal, Scope, enter_centre
@@ -456,6 +457,28 @@ async def build_centre(name: str, number: int) -> World:
         delivery = await add(
             WebhookDelivery(webhook_id=hook.id, event="ping", state="delivered")
         )
+        conversation = await add(Chat(name="Ustozlar", last_number=1))
+        for code in (RoleCode.CEO, RoleCode.MANAGER):
+            await add(
+                ChatMember(
+                    chat_id=conversation.id,
+                    membership_id=staff[code].id,
+                    is_admin=code is RoleCode.CEO,
+                    read_number=1,
+                )
+            )
+        chat_picture = await add(
+            ChatPicture(chat_id=conversation.id, media_type="image/png", content=b"1")
+        )
+        chat_message = await add(
+            ChatMessage(
+                chat_id=conversation.id,
+                number=1,
+                author_id=staff[RoleCode.CEO].id,
+                text="Salom",
+                picture_id=chat_picture.id,
+            )
+        )
         custom_field = await add(
             CustomField(entity="student", key="school", label="Maktab", type="text")
         )
@@ -510,6 +533,10 @@ async def build_centre(name: str, number: int) -> World:
         "observation_id": str(observation.id),
         "connection_id": str(connection.id),
         "chat_id": str(chat.id),
+        "conversation_id": str(conversation.id),
+        "chat_message_id": str(chat_message.id),
+        "chat_picture_id": str(chat_picture.id),
+        "member_id": str(staff[RoleCode.MANAGER].id),
         "api_key_id": str(api_key.id),
         "hook_id": str(hook.id),
         "delivery_id": str(delivery.id),

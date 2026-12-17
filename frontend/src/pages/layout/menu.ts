@@ -19,6 +19,7 @@ import {
   MapPinned,
   Megaphone,
   MessageSquareText,
+  MessagesSquare,
   PhoneCall,
   Settings,
   TriangleAlert,
@@ -59,6 +60,7 @@ export const MENU: MenuItem[] = [
     needs: 'assistant.use',
     isFor: ({ centre }) => centre.uses_assistant,
   },
+  { to: '/chat', text: 'menu.chat', icon: MessagesSquare },
   { to: '/leads', text: 'menu.leads', icon: Filter, needs: 'leads.read' },
   { to: '/tasks', text: 'menu.tasks', icon: ListTodo, needs: 'leads.read' },
   {

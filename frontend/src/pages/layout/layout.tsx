@@ -1,6 +1,7 @@
 import { Menu as MenuIcon } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { $api } from '@/api/client';
 import { chooseBranch, useBranch, useBranches } from '@/api/lists';
 import { MeContext, useCan, useMe, useSession } from '@/api/me';
 import { t } from '@/i18n';
@@ -83,7 +84,25 @@ function MenuLink({ item, onClick }: { item: MenuItem; onClick?: () => void }) {
     <NavLink to={item.to} onClick={onClick}>
       <Icon aria-hidden />
       <span>{t(item.text)}</span>
+      {item.to === '/chat' && <UnreadChats />}
     </NavLink>
+  );
+}
+
+/** In how many chats somebody waits for an answer. */
+function UnreadChats() {
+  const { data } = $api.useQuery(
+    'get',
+    '/chats/unread',
+    {},
+    { refetchInterval: 20_000, staleTime: 5000, retry: false },
+  );
+  if (!data?.chats) return null;
+  return (
+    <span className="badge">
+      <span className="visually-hidden">{t('chat.unread')} </span>
+      {data.chats}
+    </span>
   );
 }
 
@@ -99,6 +118,7 @@ function PhoneMenu({ first, items }: { first: MenuItem[]; items: MenuItem[] }) {
         <button type="button" onClick={() => setOpen(true)}>
           <MenuIcon aria-hidden />
           <span>{t('menu.more')}</span>
+          <UnreadChats />
         </button>
       </nav>
       {isOpen && (

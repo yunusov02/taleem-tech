@@ -81,6 +81,7 @@ const pages: RouteObject[] = [
     'locations.read',
   ]),
   page('/calls', async () => (await import('@/pages/calls/calls')).CallsPage, 'calls.read'),
+  page('/chat', async () => (await import('@/pages/chat/chat')).ChatPage),
   page(
     '/assistant',
     async () => (await import('@/pages/assistant/assistant')).AssistantPage,

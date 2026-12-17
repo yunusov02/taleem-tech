@@ -23,6 +23,11 @@ LOGS = {
     "assistant_chat",
     "assistant_turn",
     "assistant_call",
+    # And what colleagues write to each other is between them.
+    "chat",
+    "chat_member",
+    "chat_message",
+    "chat_picture",
 }
 # Created in bulk, and the row already says who created it and when.
 BULK = {

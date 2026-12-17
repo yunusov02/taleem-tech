@@ -266,6 +266,14 @@ o'tkazib yuboriladi.
 - `worker.deliver_webhooks` har daqiqada yuboradi. Jurnal 30 kun saqlanadi.
 - Boshqa odam tanlagan manzilga so'rov faqat `apps/outside.py` orqali: u ichki tarmoqqa kirmaydi va yo'naltirishga ergashmaydi.
 
+**Xodimlar chati**
+
+- `apps/chat/`: ikki kishi suhbati (`pair` to'la) yoki guruh (`name` to'la). Suhbatni faqat a'zolari ko'radi: `tenant.visible(Chat)` direktorga ham istisno qilmaydi, o'zgarishlar jurnali va AI vositalari uni bilmaydi. Platforma egasi bazaga kirsa, matnni o'qiy oladi: xabarlar shifrlanmagan.
+- Xabarlar `Chat.last_number` bo'yicha, suhbat qatori qulflangan holda raqamlanadi. O'qilmaganlar soni shu raqamlarning ayirmasi, hech narsa sanalmaydi.
+- Guruhga keyin qo'shilgan odam `since_number` dan oldingi xabarlarni ko'rmaydi. Chiqib ketgan odam hech narsani ko'rmaydi.
+- Sahifa ochiq suhbatni 3 soniyada, ro'yxatni 8 soniyada, menyudagi sonni 20 soniyada bir so'raydi. Brauzer oynasi yopiq bo'lsa, so'ramaydi.
+- Bir daqiqa o'qilmagan xabar haqida bitta bildirishnoma boradi (`MessageKind.CHAT`), o'qimaguncha ikkinchisi bormaydi. Unda xabar matni yo'q, «Xabarlar» sahifasida ham ko'rinmaydi.
+
 **Model va so'rovlar**
 
 - So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.

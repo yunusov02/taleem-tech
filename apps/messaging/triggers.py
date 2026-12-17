@@ -91,6 +91,7 @@ class Collector(StaffNews):
             (MessageKind.NEW_CANDIDATE, self._new_candidates),
             (MessageKind.DOCUMENT_ENDS, self._documents),
             (MessageKind.LEAVE_ASKED, self._leaves),
+            (MessageKind.CHAT, self._chats),
             (MessageKind.DAILY_REPORT, self._reports),
         ):
             # Two kinds are looked for together: either of them may be on.

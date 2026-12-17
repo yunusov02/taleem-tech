@@ -22213,6 +22213,914 @@
     }
    }
   },
+  "/chats": {
+   "get": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "List Chats",
+    "description": "One's own, the last ones first.",
+    "operationId": "list_chats_api_v1_chats_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ChatRow"
+         },
+         "type": "array",
+         "title": "Response List Chats Api V1 Chats Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "Start Chat",
+    "operationId": "start_chat_api_v1_chats_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatPage"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/chats/unread": {
+   "get": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "Count Unread",
+    "description": "In how many chats there is something new. Muted ones are not counted.",
+    "operationId": "count_unread_api_v1_chats_unread_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Unread"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/chats/people": {
+   "get": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "List Colleagues",
+    "operationId": "list_colleagues_api_v1_chats_people_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Colleague"
+         },
+         "type": "array",
+         "title": "Response List Colleagues Api V1 Chats People Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/chats/{conversation_id}": {
+   "get": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "Open Chat",
+    "description": "With the last messages. It does not mark them as read.",
+    "operationId": "open_chat_api_v1_chats__conversation_id__get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "conversation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Conversation Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatPage"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "Rename Chat",
+    "operationId": "rename_chat_api_v1_chats__conversation_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "conversation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Conversation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatRename"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/chats/{conversation_id}/own": {
+   "patch": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "Change Own",
+    "description": "How far this person has read, and whether they want to hear of new messages.",
+    "operationId": "change_own_api_v1_chats__conversation_id__own_patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "conversation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Conversation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatOwnUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/chats/{conversation_id}/people": {
+   "post": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "Add People",
+    "operationId": "add_people_api_v1_chats__conversation_id__people_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "conversation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Conversation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MembersInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/chats/{conversation_id}/people/{member_id}": {
+   "delete": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "Remove Person",
+    "description": "Oneself: to leave the group. Somebody else: only who manages it.",
+    "operationId": "remove_person_api_v1_chats__conversation_id__people__member_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "member_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Member Id"
+      }
+     },
+     {
+      "name": "conversation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Conversation Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/chats/{conversation_id}/messages": {
+   "get": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "List Earlier",
+    "operationId": "list_earlier_api_v1_chats__conversation_id__messages_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "conversation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Conversation Id"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "title": "Before"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EarlierMessages"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "Write Message",
+    "operationId": "write_message_api_v1_chats__conversation_id__messages_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "conversation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Conversation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatText"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatMessageRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/chats/{conversation_id}/pictures": {
+   "post": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "Send Picture",
+    "description": "PNG, JPEG or WebP. It is a message by itself.",
+    "operationId": "send_picture_api_v1_chats__conversation_id__pictures_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "conversation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Conversation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_send_picture_api_v1_chats__conversation_id__pictures_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatMessageRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/chats/{conversation_id}/pictures/{chat_picture_id}": {
+   "get": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "Get Picture",
+    "description": "Not kept by the browser: the next person at this computer is somebody else.",
+    "operationId": "get_picture_api_v1_chats__conversation_id__pictures__chat_picture_id__get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "chat_picture_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Chat Picture Id"
+      }
+     },
+     {
+      "name": "conversation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Conversation Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/chats/{conversation_id}/messages/{chat_message_id}": {
+   "patch": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "Edit Message",
+    "description": "One's own, for an hour.",
+    "operationId": "edit_message_api_v1_chats__conversation_id__messages__chat_message_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "chat_message_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Chat Message Id"
+      }
+     },
+     {
+      "name": "conversation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Conversation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatText"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatMessageRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Chat"
+    ],
+    "summary": "Erase Message",
+    "operationId": "erase_message_api_v1_chats__conversation_id__messages__chat_message_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "chat_message_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Chat Message Id"
+      }
+     },
+     {
+      "name": "conversation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Conversation Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/api-keys": {
    "get": {
     "tags": [
@@ -24118,6 +25026,26 @@
     ],
     "title": "Body_log_in_api_v1_auth_token_post"
    },
+   "Body_send_picture_api_v1_chats__conversation_id__pictures_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "title": "File"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 4000,
+      "title": "Text",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_send_picture_api_v1_chats__conversation_id__pictures_post"
+   },
    "BranchInput": {
     "properties": {
      "name": {
@@ -25979,6 +26907,244 @@
     ],
     "title": "ChatDetail"
    },
+   "ChatInput": {
+    "properties": {
+     "people": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "minItems": 1,
+      "uniqueItems": true,
+      "title": "People"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "people"
+    ],
+    "title": "ChatInput",
+    "description": "One person and no name: the chat with them, a new one or the one that exists."
+   },
+   "ChatMemberRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "roles": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Roles"
+     },
+     "is_admin": {
+      "type": "boolean",
+      "title": "Is Admin"
+     },
+     "is_here": {
+      "type": "boolean",
+      "title": "Is Here"
+     },
+     "works_here": {
+      "type": "boolean",
+      "title": "Works Here"
+     },
+     "read_number": {
+      "type": "integer",
+      "title": "Read Number"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "roles",
+     "is_admin",
+     "is_here",
+     "works_here",
+     "read_number"
+    ],
+    "title": "ChatMemberRead"
+   },
+   "ChatMessageRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "number": {
+      "type": "integer",
+      "title": "Number"
+     },
+     "author_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Author Id"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "picture_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Picture Url"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "edited_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Edited At"
+     },
+     "is_erased": {
+      "type": "boolean",
+      "title": "Is Erased"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "number",
+     "author_id",
+     "text",
+     "picture_url",
+     "created_at",
+     "edited_at",
+     "is_erased"
+    ],
+    "title": "ChatMessageRead"
+   },
+   "ChatOwnUpdate": {
+    "properties": {
+     "is_muted": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Muted"
+     },
+     "read_number": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Read Number"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ChatOwnUpdate"
+   },
+   "ChatPage": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "is_group": {
+      "type": "boolean",
+      "title": "Is Group"
+     },
+     "is_admin": {
+      "type": "boolean",
+      "title": "Is Admin"
+     },
+     "is_muted": {
+      "type": "boolean",
+      "title": "Is Muted"
+     },
+     "can_write": {
+      "type": "boolean",
+      "title": "Can Write"
+     },
+     "people": {
+      "items": {
+       "$ref": "#/components/schemas/ChatMemberRead"
+      },
+      "type": "array",
+      "title": "People"
+     },
+     "messages": {
+      "items": {
+       "$ref": "#/components/schemas/ChatMessageRead"
+      },
+      "type": "array",
+      "title": "Messages"
+     },
+     "has_earlier": {
+      "type": "boolean",
+      "title": "Has Earlier"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "is_group",
+     "is_admin",
+     "is_muted",
+     "can_write",
+     "people",
+     "messages",
+     "has_earlier"
+    ],
+    "title": "ChatPage"
+   },
    "ChatRead": {
     "properties": {
      "id": {
@@ -26003,6 +27169,89 @@
      "asked_at"
     ],
     "title": "ChatRead"
+   },
+   "ChatRename": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "ChatRename"
+   },
+   "ChatRow": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "is_group": {
+      "type": "boolean",
+      "title": "Is Group"
+     },
+     "last": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LastMessage"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "last_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last At"
+     },
+     "unread": {
+      "type": "integer",
+      "title": "Unread"
+     },
+     "is_muted": {
+      "type": "boolean",
+      "title": "Is Muted"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "is_group",
+     "last",
+     "last_at",
+     "unread",
+     "is_muted"
+    ],
+    "title": "ChatRow"
+   },
+   "ChatText": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Text"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "ChatText"
    },
    "CloseInput": {
     "properties": {
@@ -26208,6 +27457,33 @@
      "orders"
     ],
     "title": "CoinsRead"
+   },
+   "Colleague": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "roles": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Roles"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "roles"
+    ],
+    "title": "Colleague"
    },
    "ColleagueRead": {
     "properties": {
@@ -28319,6 +29595,27 @@
     ],
     "title": "DoorRead"
    },
+   "EarlierMessages": {
+    "properties": {
+     "messages": {
+      "items": {
+       "$ref": "#/components/schemas/ChatMessageRead"
+      },
+      "type": "array",
+      "title": "Messages"
+     },
+     "has_earlier": {
+      "type": "boolean",
+      "title": "Has Earlier"
+     }
+    },
+    "type": "object",
+    "required": [
+     "messages",
+     "has_earlier"
+    ],
+    "title": "EarlierMessages"
+   },
    "EarningRead": {
     "properties": {
      "rule": {
@@ -28740,6 +30037,12 @@
      "key_unknown",
      "key_not_allowed",
      "too_many_programs",
+     "chat_needs_people",
+     "chat_needs_name",
+     "chat_of_two",
+     "chat_is_full",
+     "chat_closed",
+     "message_too_old",
      "program_wrong",
      "prize_is_over",
      "order_closed",
@@ -31899,6 +33202,39 @@
     ],
     "title": "KpiRead"
    },
+   "LastMessage": {
+    "properties": {
+     "author": {
+      "type": "string",
+      "title": "Author"
+     },
+     "is_own": {
+      "type": "boolean",
+      "title": "Is Own"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "has_picture": {
+      "type": "boolean",
+      "title": "Has Picture"
+     },
+     "is_erased": {
+      "type": "boolean",
+      "title": "Is Erased"
+     }
+    },
+    "type": "object",
+    "required": [
+     "author",
+     "is_own",
+     "text",
+     "has_picture",
+     "is_erased"
+    ],
+    "title": "LastMessage"
+   },
    "LaunchInput": {
     "properties": {
      "init_data": {
@@ -34058,6 +35394,27 @@
     ],
     "title": "Me"
    },
+   "MembersInput": {
+    "properties": {
+     "people": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "minItems": 1,
+      "uniqueItems": true,
+      "title": "People"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "people"
+    ],
+    "title": "MembersInput"
+   },
    "MembershipSummary": {
     "properties": {
      "membership_id": {
@@ -34111,6 +35468,7 @@
      "document_ends",
      "leave_asked",
      "leave_answered",
+     "chat",
      "daily_report"
     ],
     "title": "MessageKind",
@@ -38298,7 +39656,7 @@
        "$ref": "#/components/schemas/RuleInput"
       },
       "type": "array",
-      "maxItems": 15,
+      "maxItems": 16,
       "minItems": 1,
       "title": "Rules"
      }
@@ -41204,6 +42562,19 @@
      "tools"
     ],
     "title": "TurnRead"
+   },
+   "Unread": {
+    "properties": {
+     "chats": {
+      "type": "integer",
+      "title": "Chats"
+     }
+    },
+    "type": "object",
+    "required": [
+     "chats"
+    ],
+    "title": "Unread"
    },
    "Usual": {
     "properties": {

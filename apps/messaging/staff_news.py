@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from datetime import timedelta
 
 from sqlalchemy import any_, literal, or_
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import aliased, joinedload
 from sqlmodel import func, select
 
 from apps import clock
@@ -13,6 +13,7 @@ from apps.auth.models import Membership, MembershipBranch, MembershipRole, Role
 from apps.auth.permissions import Permission
 from apps.calls.models import PhoneCall
 from apps.calls.people import names_of
+from apps.chat.models import Chat, ChatMember, ChatMessage
 from apps.enrollment.models import Enrollment
 from apps.group.models import Group
 from apps.hiring.models import Candidate
@@ -28,6 +29,7 @@ from apps.messaging.basis import (
     IN_TIME,
     MORNING,
     NEWS,
+    UNREAD,
     Basis,
     when,
 )
@@ -273,6 +275,48 @@ class StaffNews(Basis):
                     },
                     expires_at=self.now + A_DAY,
                 )
+
+    async def _chats(self) -> None:
+        """Once for each chat until they have read it: a lively group is no alarm."""
+        if not MORNING <= clock.local_time(self.now) < EVENING:
+            return
+        writer, writer_job = aliased(User), aliased(Membership)
+        statement = (
+            select(ChatMember, Chat, User.phone_number, writer)
+            .join(Chat, Chat.id == ChatMember.chat_id)
+            .join(Membership, Membership.id == ChatMember.membership_id)
+            .join(User, User.id == Membership.user_id)
+            .join(
+                ChatMessage,
+                (ChatMessage.chat_id == Chat.id)
+                & (ChatMessage.number > ChatMember.read_number)
+                & (ChatMessage.author_id != ChatMember.membership_id)
+                & ChatMessage.erased_at.is_(None)
+                & (ChatMessage.created_at <= self.now - UNREAD),
+            )
+            .join(writer_job, writer_job.id == ChatMessage.author_id)
+            .join(writer, writer.id == writer_job.user_id)
+            .where(
+                ChatMember.left_at.is_(None),
+                ~ChatMember.is_muted,
+                ChatMember.told_number <= ChatMember.read_number,
+                Membership.is_active,
+                User.is_active,
+            )
+            .distinct(ChatMember.id)
+            .order_by(ChatMember.id, ChatMessage.number.desc())
+            # The writer may have left the centre a minute ago.
+            .execution_options(include_deleted=True)
+        )
+        for member, chat, phone, author in (await self.session.exec(statement)).all():
+            member.told_number = chat.last_number
+            self._add(
+                MessageKind.CHAT,
+                f"chat:{chat.id}:{chat.last_number}",
+                [phone],
+                {"from": f"{author} («{chat.name}»)" if chat.name else str(author)},
+                expires_at=self.now + A_DAY,
+            )
 
     async def _those_who_can(self, permission: Permission) -> Phones:
         """Their phones, and in which branches they work (none: in all of them).

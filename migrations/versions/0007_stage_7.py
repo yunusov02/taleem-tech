@@ -32,7 +32,24 @@ TABLES = (
     "api_key",
     "webhook",
     "webhook_delivery",
+    "chat",
+    "chat_member",
+    "chat_message",
+    "chat_picture",
 )
+MESSAGE_KINDS = (
+    "debt", "absence", "lesson_moved", "lesson_cancelled", "trial", "daily_report",
+    "frozen", "arrived", "unmarked", "new_lead", "new_candidate", "document_ends",
+    "leave_asked", "leave_answered", "missed_call",
+)
+
+
+def _allow_kinds(kinds: tuple[str, ...]) -> None:
+    """Alembic does not compare them."""
+    for table in ("message", "message_rule"):
+        name = op.f(f"ck_{table}_message_kind")
+        op.drop_constraint(name, table, type_="check")
+        op.create_check_constraint(name, table, f"kind IN {kinds}")
 
 
 def upgrade() -> None:
@@ -197,12 +214,81 @@ def upgrade() -> None:
     op.create_index('ix_webhook_delivery_entity_id', 'webhook_delivery', ['entity_id'], unique=False)
     op.create_index('ix_webhook_delivery_list', 'webhook_delivery', ['webhook_id', 'created_at'], unique=False)
     op.create_index('ix_webhook_delivery_waiting', 'webhook_delivery', ['next_try_at'], unique=False, postgresql_where=sa.text("state = 'waiting'"))
+    op.create_table('chat',
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=80), nullable=True),
+    sa.Column('pair', sqlmodel.sql.sqltypes.AutoString(length=80), nullable=True),
+    sa.Column('last_number', sa.Integer(), nullable=False),
+    sa.Column('last_at', sa.DateTime(timezone=True), nullable=False),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_chat_centre_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_chat'))
+    )
+    op.create_index(op.f('ix_chat_centre_id'), 'chat', ['centre_id'], unique=False)
+    op.create_index('uq_chat_pair', 'chat', ['centre_id', 'pair'], unique=True)
+    op.create_table('chat_member',
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('chat_id', sa.Uuid(), nullable=False),
+    sa.Column('membership_id', sa.Uuid(), nullable=False),
+    sa.Column('is_admin', sa.Boolean(), nullable=False),
+    sa.Column('left_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('is_muted', sa.Boolean(), nullable=False),
+    sa.Column('since_number', sa.Integer(), nullable=False),
+    sa.Column('read_number', sa.Integer(), nullable=False),
+    sa.Column('told_number', sa.Integer(), nullable=False),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_chat_member_centre_id')),
+    sa.ForeignKeyConstraint(['chat_id'], ['chat.id'], name=op.f('fk_chat_member_chat_id')),
+    sa.ForeignKeyConstraint(['membership_id'], ['membership.id'], name=op.f('fk_chat_member_membership_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_chat_member'))
+    )
+    op.create_index(op.f('ix_chat_member_centre_id'), 'chat_member', ['centre_id'], unique=False)
+    op.create_index(op.f('ix_chat_member_chat_id'), 'chat_member', ['chat_id'], unique=False)
+    op.create_index(op.f('ix_chat_member_membership_id'), 'chat_member', ['membership_id'], unique=False)
+    op.create_index('uq_chat_member', 'chat_member', ['chat_id', 'membership_id'], unique=True)
+    op.create_table('chat_message',
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('chat_id', sa.Uuid(), nullable=False),
+    sa.Column('number', sa.Integer(), nullable=False),
+    sa.Column('author_id', sa.Uuid(), nullable=False),
+    sa.Column('text', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
+    sa.Column('picture_id', sa.Uuid(), nullable=True),
+    sa.Column('edited_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('erased_at', sa.DateTime(timezone=True), nullable=True),
+    sa.ForeignKeyConstraint(['author_id'], ['membership.id'], name=op.f('fk_chat_message_author_id')),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_chat_message_centre_id')),
+    sa.ForeignKeyConstraint(['chat_id'], ['chat.id'], name=op.f('fk_chat_message_chat_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_chat_message'))
+    )
+    op.create_index(op.f('ix_chat_message_author_id'), 'chat_message', ['author_id'], unique=False)
+    op.create_index(op.f('ix_chat_message_centre_id'), 'chat_message', ['centre_id'], unique=False)
+    op.create_index(op.f('ix_chat_message_chat_id'), 'chat_message', ['chat_id'], unique=False)
+    op.create_index('uq_chat_message', 'chat_message', ['chat_id', 'number'], unique=True)
+    op.create_table('chat_picture',
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('chat_id', sa.Uuid(), nullable=False),
+    sa.Column('media_type', sqlmodel.sql.sqltypes.AutoString(length=20), nullable=False),
+    sa.Column('content', sa.LargeBinary(), nullable=False),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_chat_picture_centre_id')),
+    sa.ForeignKeyConstraint(['chat_id'], ['chat.id'], name=op.f('fk_chat_picture_chat_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_chat_picture'))
+    )
+    op.create_index(op.f('ix_chat_picture_centre_id'), 'chat_picture', ['centre_id'], unique=False)
+    op.create_index(op.f('ix_chat_picture_chat_id'), 'chat_picture', ['chat_id'], unique=False)
     # ### end Alembic commands ###
     for permission, roles in PERMISSIONS.items():
         op.execute(
             f"UPDATE role SET permissions = array_append(permissions, '{permission}') "
             f"WHERE code IN {roles}"
         )
+
+    _allow_kinds((*MESSAGE_KINDS, "chat"))
 
     # The same policy as for every other table, see 0001.
     for table in TABLES:
@@ -224,11 +310,30 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Downgrade schema."""
+    for table in ("message", "message_rule"):
+        op.execute(f"DELETE FROM {table} WHERE kind = 'chat'")
+    _allow_kinds(MESSAGE_KINDS)
     for permission in PERMISSIONS:
         op.execute(
             f"UPDATE role SET permissions = array_remove(permissions, '{permission}')"
         )
     # ### commands auto generated by Alembic - please adjust! ###
+    op.drop_index(op.f('ix_chat_picture_chat_id'), table_name='chat_picture')
+    op.drop_index(op.f('ix_chat_picture_centre_id'), table_name='chat_picture')
+    op.drop_table('chat_picture')
+    op.drop_index('uq_chat_message', table_name='chat_message')
+    op.drop_index(op.f('ix_chat_message_chat_id'), table_name='chat_message')
+    op.drop_index(op.f('ix_chat_message_centre_id'), table_name='chat_message')
+    op.drop_index(op.f('ix_chat_message_author_id'), table_name='chat_message')
+    op.drop_table('chat_message')
+    op.drop_index('uq_chat_member', table_name='chat_member')
+    op.drop_index(op.f('ix_chat_member_membership_id'), table_name='chat_member')
+    op.drop_index(op.f('ix_chat_member_chat_id'), table_name='chat_member')
+    op.drop_index(op.f('ix_chat_member_centre_id'), table_name='chat_member')
+    op.drop_table('chat_member')
+    op.drop_index('uq_chat_pair', table_name='chat')
+    op.drop_index(op.f('ix_chat_centre_id'), table_name='chat')
+    op.drop_table('chat')
     op.drop_index('ix_webhook_delivery_waiting', table_name='webhook_delivery')
     op.drop_index('ix_webhook_delivery_list', table_name='webhook_delivery')
     op.drop_index('ix_webhook_delivery_entity_id', table_name='webhook_delivery')

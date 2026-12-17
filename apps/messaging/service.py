@@ -32,7 +32,8 @@ _SECRETS = {
 
 def readable(tenant: Tenant) -> list[ColumnElement[bool]]:
     hidden = [kind for kind, needs in _SECRETS.items() if not tenant.can(needs)]
-    rules: list[ColumnElement[bool]] = []
+    # Who writes to whom in a chat is nobody else's business.
+    rules: list[ColumnElement[bool]] = [Message.kind != MessageKind.CHAT]
     if hidden:
         rules.append(Message.kind.not_in(hidden))
     if not tenant.can(Permission.LEADS_READ):

@@ -455,6 +455,7 @@ class MessageKind(str, Enum):
     DOCUMENT_ENDS = "document_ends"
     LEAVE_ASKED = "leave_asked"
     LEAVE_ANSWERED = "leave_answered"
+    CHAT = "chat"  # a colleague has written and it is not read yet
     DAILY_REPORT = "daily_report"
 
 
