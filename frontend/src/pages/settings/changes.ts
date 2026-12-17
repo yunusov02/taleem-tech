@@ -44,6 +44,12 @@ export const ENTITIES = [
   'exam',
   'material',
   'certificate',
+  'vacancy',
+  'candidate',
+  'staff_document',
+  'staff_leave',
+  'observation',
+  'kpi_goal',
 ] as const;
 
 const KINDS: Record<string, string> = {
@@ -56,6 +62,10 @@ const KINDS: Record<string, string> = {
   'lesson_attendance.status': 'attendance',
   'prize_order.status': 'orderStatus',
   'exam.kind': 'examKind',
+  'candidate.stage': 'candidateStage',
+  'staff_leave.kind': 'leaveKind',
+  'staff_leave.status': 'leaveStatus',
+  'kpi_goal.metric': 'kpi',
   'staff_attendance.status': 'attendance',
   'payment.kind': 'paymentKind',
   'discount.kind': 'discountKind',

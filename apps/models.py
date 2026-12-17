@@ -43,6 +43,7 @@ from apps.group.models import (  # noqa: F401
     GroupTime,
     WaitlistEntry,
 )
+from apps.hiring.models import Candidate, Vacancy  # noqa: F401
 from apps.hr.models import SalaryRule, StaffAttendance, WorkHours  # noqa: F401
 from apps.lessons.models import Holiday, Lesson, LessonAttendance  # noqa: F401
 from apps.marketing.models import (  # noqa: F401
@@ -70,3 +71,9 @@ from apps.study.models import (  # noqa: F401
     Material,
 )
 from apps.users.models import User  # noqa: F401
+from apps.work.models import (  # noqa: F401
+    KpiGoal,
+    Observation,
+    StaffDocument,
+    StaffLeave,
+)

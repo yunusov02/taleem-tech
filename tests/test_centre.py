@@ -522,12 +522,16 @@ async def test_money_and_time_have_exact_types(session):
             "IN ('numeric', 'timestamp without time zone', 'real')"
         )
     )
-    scores = {("exam", "max_score"), ("exam_result", "score")}
+    scores = {
+        ("exam", "max_score"): (6, 2),
+        ("exam_result", "score"): (6, 2),
+        ("kpi_goal", "value"): (6, 2),
+        ("observation", "average"): (3, 2),
+    }
     wrong = [
         r
         for r in rows
-        if r[2] != "numeric"
-        or (r[3], r[4]) != ((6, 2) if (r[0], r[1]) in scores else (14, 2))
+        if r[2] != "numeric" or (r[3], r[4]) != scores.get((r[0], r[1]), (14, 2))
     ]
     assert not wrong
 

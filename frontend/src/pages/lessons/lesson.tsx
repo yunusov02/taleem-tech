@@ -15,6 +15,7 @@ import { CheckField, FormBody, orNull, SelectField, TextField, toOptions, useFor
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Empty, Facts, Load, Page, Sheet } from '@/ui/page';
 import { HomeworkCheck, LessonPlan } from '@/pages/study/lesson-study';
+import { LessonObservations } from '@/pages/work/observations';
 import { LessonState, teacherOf } from './parts';
 
 type Lesson = Schema['LessonDetail'];
@@ -31,6 +32,7 @@ export function LessonPage() {
   const query = $api.useQuery('get', '/lessons/{lesson_id}', {
     params: { path: { lesson_id: id } },
   });
+  const canReadStaff = useCan()('staff.read');
   const waiting = useWaiting(useMe().membership_id).find(({ lesson }) => lesson === id);
   return (
     <Load query={query}>
@@ -78,6 +80,7 @@ export function LessonPage() {
                 />
               </Sheet>
               <LessonPlan lesson={lesson} />
+              {canReadStaff && <LessonObservations lesson={lesson} />}
               {!!lesson.guests?.length && (
                 <Sheet title={t('lesson.guests')}>
                   <ul className="plain-list">

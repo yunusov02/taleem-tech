@@ -16,6 +16,7 @@ from apps.course.models import Course, Curriculum
 from apps.enrollment.models import Discount, DiscountRule, Enrollment, Freeze
 from apps.finance.models import ExpenseTemplate, Payroll, PayrollLine
 from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
+from apps.hiring.models import Candidate, Vacancy
 from apps.hr.models import SalaryRule
 from apps.lessons.models import Holiday, Lesson, LessonAttendance
 from apps.marketing.models import Campaign, Lead, LeadStage, LeadTask
@@ -23,6 +24,7 @@ from apps.payments.models import Payment
 from apps.room.models import Room
 from apps.student.models import Guardian, Student
 from apps.users.models import User
+from apps.work.models import Observation, StaffDocument, StaffLeave
 
 
 def _names(ids: set[uuid.UUID]) -> Any:
@@ -39,11 +41,13 @@ def _names(ids: set[uuid.UUID]) -> Any:
         select(User.id, person),
         select(Guardian.id, Guardian.full_name),
         select(CustomField.id, CustomField.label),
+        select(Vacancy.id, Vacancy.title),
         *(
             select(model.id, model.name)
             for model in (
                 Branch,
                 Campaign,
+                Candidate,
                 Course,
                 Curriculum,
                 DiscountRule,
@@ -62,7 +66,13 @@ def _names(ids: set[uuid.UUID]) -> Any:
             select(model.id, person)
             .join(Membership, Membership.id == model.membership_id)
             .join(User, User.id == Membership.user_id)
-            for model in (Payroll, SalaryRule)
+            for model in (
+                Payroll,
+                SalaryRule,
+                StaffDocument,
+                StaffLeave,
+                Observation,
+            )
         ),
         select(PayrollLine.id, person)
         .join(Payroll, Payroll.id == PayrollLine.payroll_id)

@@ -21,13 +21,52 @@ import {
   useFilters,
 } from '@/ui/page';
 import { Table } from '@/ui/table';
+import { DocumentsTab } from '@/pages/work/documents';
+import { KpiTab } from '@/pages/work/kpi';
+import { LeavesTab } from '@/pages/work/leaves';
 import { StaffDialog, useRoles } from './staff-form';
+
+const TABS = ['people', 'kpi', 'leaves', 'documents'] as const;
 
 export function StaffListPage() {
   const filters = useFilters();
-  const roles = useRoles();
-  const canManage = useCan()('accounts.manage');
+  const can = useCan();
   const [isAdding, setAdding] = useState(false);
+  const tabs = TABS.filter((tab) => tab !== 'documents' || can('staff.manage'));
+  const shown = tabs.find((tab) => tab === filters.get('tab')) ?? 'people';
+  return (
+    <Page
+      title={t('menu.staff')}
+      actions={
+        can('accounts.manage') && (
+          <Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>
+            {t('staff.new')}
+          </Button>
+        )
+      }
+    >
+      <div className="filters">
+        <Segments
+          label={t('menu.staff')}
+          value={shown}
+          options={tabs.map((tab) => ({ value: tab, label: t(`staffTab.${tab}`) }))}
+          onChange={(tab) =>
+            filters.set({ tab: tab === 'people' ? null : tab, show: null, q: null, role: null })
+          }
+        />
+      </div>
+      {shown === 'people' && <People />}
+      {shown === 'kpi' && <KpiTab />}
+      {shown === 'leaves' && <LeavesTab />}
+      {shown === 'documents' && <DocumentsTab />}
+      {isAdding && <StaffDialog onClose={() => setAdding(false)} />}
+    </Page>
+  );
+}
+
+function People() {
+  const filters = useFilters();
+  const roles = useRoles();
   const shown = filters.get('show') === 'off' ? 'off' : 'active';
   const query = $api.useQuery(
     'get',
@@ -46,16 +85,7 @@ export function StaffListPage() {
     { placeholderData: keepPreviousData },
   );
   return (
-    <Page
-      title={t('menu.staff')}
-      actions={
-        canManage && (
-          <Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>
-            {t('staff.new')}
-          </Button>
-        )
-      }
-    >
+    <>
       <div className="filters">
         <SearchBox
           label={t('staff.search')}
@@ -123,7 +153,6 @@ export function StaffListPage() {
           }
         </Load>
       </Sheet>
-      {isAdding && <StaffDialog onClose={() => setAdding(false)} />}
-    </Page>
+    </>
   );
 }

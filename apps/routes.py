@@ -25,6 +25,8 @@ from apps.finance.routes import (
     payrolls,
 )
 from apps.group.routes import group_times, groups, timetable, waitlist_entries
+from apps.hiring.routes import candidates, vacancies
+from apps.hiring.routes import forms as vacancy_forms
 from apps.hr.routes import colleagues, salary_rules, staff, staff_attendance
 from apps.imports.routes import router as imports
 from apps.lessons.routes import holidays
@@ -47,6 +49,9 @@ from apps.study.routes import (
     progress,
 )
 from apps.telegram.routes import router as telegram
+from apps.work.routes import documents as staff_documents
+from apps.work.routes import kpi, my_work, observations
+from apps.work.routes import leaves as staff_leaves
 
 API_PREFIX = "/api/v1"
 
@@ -57,6 +62,9 @@ public_api_router.include_router(health, prefix="/health", tags=["Monitoring"])
 public_api_router.include_router(applications, prefix="/applications", tags=["Landing"])
 public_api_router.include_router(telegram, prefix="/telegram", tags=["Telegram"])
 public_api_router.include_router(webhooks, prefix="/online")
+public_api_router.include_router(
+    vacancy_forms, prefix="/vacancy-forms", tags=["Hiring"]
+)
 public_api_router.include_router(logos, prefix="/logos")
 public_api_router.include_router(pictures, prefix="/prize-pictures")
 public_api_router.include_router(
@@ -105,6 +113,13 @@ for path, router, tag in (
     ("/students", progress, "Study"),
     ("/certificates", certificates, "Study"),
     ("/groups", group_certificates, "Study"),
+    ("/vacancies", vacancies, "Hiring"),
+    ("/candidates", candidates, "Hiring"),
+    ("/staff-documents", staff_documents, "Work"),
+    ("/staff-leaves", staff_leaves, "Work"),
+    ("/observations", observations, "Work"),
+    ("/kpi", kpi, "Work"),
+    ("/my-work", my_work, "Work"),
     ("/payments", payments, "Payments"),
     ("/ledger", ledger, "Payments"),
     ("/payment-providers", payment_providers, "Payments"),

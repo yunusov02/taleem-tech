@@ -35,10 +35,14 @@ export const KINDS: Kind[] = [
   'trial',
   'unmarked',
   'new_lead',
+  'new_candidate',
+  'document_ends',
+  'leave_asked',
+  'leave_answered',
   'daily_report',
 ];
 /** They go to those who work in the centre, never by SMS. */
-export const FOR_STAFF: Kind[] = ['unmarked', 'new_lead', 'daily_report'];
+export const FOR_STAFF: Kind[] = KINDS.slice(KINDS.indexOf('unmarked'));
 const TONES: Record<Status, Tone> = {
   pending: 'info',
   sent: 'good',

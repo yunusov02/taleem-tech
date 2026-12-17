@@ -196,6 +196,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vacancy-forms/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Vacancy Form */
+        get: operations["get_vacancy_form_api_v1_vacancy_forms__code__get"];
+        put?: never;
+        /** Apply For Vacancy */
+        post: operations["apply_for_vacancy_api_v1_vacancy_forms__code__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/certificate-checks/{certificate_id}": {
         parameters: {
             query?: never;
@@ -2262,6 +2280,322 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vacancies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Vacancies */
+        get: operations["list_vacancies_api_v1_vacancies_get"];
+        put?: never;
+        /** Create Vacancy */
+        post: operations["create_vacancy_api_v1_vacancies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancies/{vacancy_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Vacancy
+         * @description Its link stops working. The candidates stay.
+         */
+        delete: operations["delete_vacancy_api_v1_vacancies__vacancy_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Vacancy */
+        patch: operations["update_vacancy_api_v1_vacancies__vacancy_id__patch"];
+        trace?: never;
+    };
+    "/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Candidates */
+        get: operations["list_candidates_api_v1_candidates_get"];
+        put?: never;
+        /** Create Candidate */
+        post: operations["create_candidate_api_v1_candidates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/candidates/{candidate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Candidate */
+        delete: operations["delete_candidate_api_v1_candidates__candidate_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Candidate */
+        patch: operations["update_candidate_api_v1_candidates__candidate_id__patch"];
+        trace?: never;
+    };
+    "/staff-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Documents
+         * @description Those that end first come first.
+         */
+        get: operations["list_documents_api_v1_staff_documents_get"];
+        put?: never;
+        /** Create Document */
+        post: operations["create_document_api_v1_staff_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff-documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Document */
+        delete: operations["delete_document_api_v1_staff_documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Document */
+        patch: operations["update_document_api_v1_staff_documents__document_id__patch"];
+        trace?: never;
+    };
+    "/staff-leaves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Leaves */
+        get: operations["list_leaves_api_v1_staff_leaves_get"];
+        put?: never;
+        /**
+         * Create Leave
+         * @description Written by the office, so it is agreed already.
+         */
+        post: operations["create_leave_api_v1_staff_leaves_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff-leaves/{leave_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Leave */
+        post: operations["answer_leave_api_v1_staff_leaves__leave_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff-leaves/{leave_id}/substitute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Substitute
+         * @description One colleague for all lessons of these days that have nobody yet.
+         */
+        post: operations["substitute_api_v1_staff_leaves__leave_id__substitute_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff-leaves/{leave_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Leave */
+        delete: operations["delete_leave_api_v1_staff_leaves__leave_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Observations */
+        get: operations["list_observations_api_v1_observations_get"];
+        put?: never;
+        /**
+         * Create Observation
+         * @description The teacher sees it on their own page.
+         */
+        post: operations["create_observation_api_v1_observations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/observations/{observation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Observation */
+        delete: operations["delete_observation_api_v1_observations__observation_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Observation */
+        patch: operations["update_observation_api_v1_observations__observation_id__patch"];
+        trace?: never;
+    };
+    "/kpi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Kpi */
+        get: operations["get_kpi_api_v1_kpi_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Goals */
+        put: operations["change_goals_api_v1_kpi_goals_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get My Work */
+        get: operations["get_my_work_api_v1_my_work_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-work/leaves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask For Leave */
+        post: operations["ask_for_leave_api_v1_my_work_leaves_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-work/leaves/{leave_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take Back Leave
+         * @description Only a question that nobody has answered yet.
+         */
+        delete: operations["take_back_leave_api_v1_my_work_leaves__leave_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payments": {
         parameters: {
             query?: never;
@@ -3835,6 +4169,73 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** CandidateInput */
+        CandidateInput: {
+            /** Name */
+            name: string;
+            /** Phone Number */
+            phone_number: string;
+            /** Vacancy Id */
+            vacancy_id?: string | null;
+            /** About */
+            about?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** @default new */
+            stage?: components["schemas"]["CandidateStage"];
+            /** Meeting At */
+            meeting_at?: string | null;
+        };
+        /** CandidateRead */
+        CandidateRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Phone Number */
+            phone_number: string;
+            /** About */
+            about: string | null;
+            /** Notes */
+            notes: string | null;
+            stage: components["schemas"]["CandidateStage"];
+            /** Meeting At */
+            meeting_at: string | null;
+            vacancy: components["schemas"]["VacancyTitle"] | null;
+            /** Staff Id */
+            staff_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * CandidateStage
+         * @enum {string}
+         */
+        CandidateStage: "new" | "interview" | "trial" | "hired" | "rejected";
+        /** CandidateUpdate */
+        CandidateUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Phone Number */
+            phone_number?: string | null;
+            /** Vacancy Id */
+            vacancy_id?: string | null;
+            /** About */
+            about?: string | null;
+            /** Notes */
+            notes?: string | null;
+            stage?: components["schemas"]["CandidateStage"] | null;
+            /** Meeting At */
+            meeting_at?: string | null;
+            /** Staff Id */
+            staff_id?: string | null;
+        };
         /** CardInput */
         CardInput: {
             /** Code */
@@ -4583,6 +4984,50 @@ export interface components {
              */
             valid_to: string | null;
         };
+        /** DocumentInput */
+        DocumentInput: {
+            /** Name */
+            name: string;
+            /** Number */
+            number?: string | null;
+            /** Expires On */
+            expires_on?: string | null;
+            /** Note */
+            note?: string | null;
+            /**
+             * Staff Id
+             * Format: uuid
+             */
+            staff_id: string;
+        };
+        /** DocumentRead */
+        DocumentRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            member: components["schemas"]["Reference"];
+            /** Name */
+            name: string;
+            /** Number */
+            number: string | null;
+            /** Expires On */
+            expires_on: string | null;
+            /** Note */
+            note: string | null;
+        };
+        /** DocumentUpdate */
+        DocumentUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Number */
+            number?: string | null;
+            /** Expires On */
+            expires_on?: string | null;
+            /** Note */
+            note?: string | null;
+        };
         /** Done */
         Done: {
             /** Count */
@@ -4710,7 +5155,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /** ExamDetail */
         ExamDetail: {
             /**
@@ -5180,6 +5625,16 @@ export interface components {
             amount: number;
             /** Reason */
             reason: string;
+        };
+        /**
+         * GoalsInput
+         * @description All goals: those that are left out are no goals any more.
+         */
+        GoalsInput: {
+            /** Goals */
+            goals: {
+                [key: string]: number | string;
+            };
         };
         /** GroupCertificatesInput */
         GroupCertificatesInput: {
@@ -5658,6 +6113,26 @@ export interface components {
             /** Grade */
             grade: number | null;
         };
+        /**
+         * KpiMetric
+         * @description What is counted for a month: apps/work/kpi.py. All but the first two in percent.
+         * @enum {string}
+         */
+        KpiMetric: "lessons" | "observation" | "prompt" | "attendance" | "kept" | "homework" | "exams" | "leads_won" | "tasks_done";
+        /** KpiRead */
+        KpiRead: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Goals */
+            goals: {
+                [key: string]: string;
+            };
+            /** People */
+            people: components["schemas"]["PersonKpi"][];
+        };
         /** LaunchInput */
         LaunchInput: {
             /** Init Data */
@@ -5795,20 +6270,71 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
-        /** LeaveInput */
-        LeaveInput: {
-            /** Left On */
-            left_on?: string | null;
-            /** @default unknown */
-            reason?: components["schemas"]["LeftReason"];
-            /** Comment */
-            comment?: string | null;
-            /**
-             * Completed
-             * @default false
-             */
-            completed?: boolean;
+        /** LeaveAnswer */
+        LeaveAnswer: {
+            /** Is Approved */
+            is_approved: boolean;
+            /** Answer */
+            answer?: string | null;
         };
+        /** LeaveFields */
+        LeaveFields: {
+            kind: components["schemas"]["LeaveKind"];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * LeaveKind
+         * @enum {string}
+         */
+        LeaveKind: "vacation" | "sick" | "unpaid" | "other";
+        /** LeaveRead */
+        LeaveRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            member: components["schemas"]["Reference"];
+            kind: components["schemas"]["LeaveKind"];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Reason */
+            reason: string | null;
+            status: components["schemas"]["LeaveStatus"];
+            /** Answer */
+            answer: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Lessons */
+            lessons: number;
+        };
+        /**
+         * LeaveStatus
+         * @enum {string}
+         */
+        LeaveStatus: "asked" | "approved" | "declined";
         /**
          * LedgerKind
          * @description Why a student's balance changed.
@@ -6157,7 +6683,7 @@ export interface components {
          * @description Why a message is sent. Nobody writes them by hand.
          * @enum {string}
          */
-        MessageKind: "debt" | "frozen" | "arrived" | "absence" | "lesson_moved" | "lesson_cancelled" | "trial" | "unmarked" | "new_lead" | "daily_report";
+        MessageKind: "debt" | "frozen" | "arrived" | "absence" | "lesson_moved" | "lesson_cancelled" | "trial" | "unmarked" | "new_lead" | "new_candidate" | "document_ends" | "leave_asked" | "leave_answered" | "daily_report";
         /** MessageRead */
         MessageRead: {
             /**
@@ -6244,6 +6770,95 @@ export interface components {
             ends_at?: string | null;
             /** Room Id */
             room_id?: string | null;
+        };
+        /** MyWork */
+        MyWork: {
+            kpi: components["schemas"]["KpiRead"];
+            /** Leaves */
+            leaves: components["schemas"]["LeaveRead"][];
+            /** Documents */
+            documents: components["schemas"]["DocumentRead"][];
+            /** Observations */
+            observations: components["schemas"]["ObservationRead"][];
+        };
+        /** ObservationInput */
+        ObservationInput: {
+            scores: components["schemas"]["ObservationScores"];
+            /** Good */
+            good?: string | null;
+            /** Advice */
+            advice?: string | null;
+            /**
+             * Lesson Id
+             * Format: uuid
+             */
+            lesson_id: string;
+        };
+        /** ObservationRead */
+        ObservationRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            lesson: components["schemas"]["ObservedLesson"];
+            member: components["schemas"]["Reference"];
+            observer: components["schemas"]["Reference"];
+            /** Scores */
+            scores: {
+                [key: string]: number;
+            };
+            /** Average */
+            average: string;
+            /** Good */
+            good: string | null;
+            /** Advice */
+            advice: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * ObservationScores
+         * @description What to look at. All of them, so that averages can be compared.
+         */
+        ObservationScores: {
+            /** Preparation */
+            preparation: number;
+            /** Explanation */
+            explanation: number;
+            /** Engagement */
+            engagement: number;
+            /** Atmosphere */
+            atmosphere: number;
+            /** Timing */
+            timing: number;
+            /** Result */
+            result: number;
+        };
+        /** ObservationUpdate */
+        ObservationUpdate: {
+            scores?: components["schemas"]["ObservationScores"] | null;
+            /** Good */
+            good?: string | null;
+            /** Advice */
+            advice?: string | null;
+        };
+        /** ObservedLesson */
+        ObservedLesson: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            group: components["schemas"]["Reference"];
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
         };
         /**
          * OnlineDay
@@ -6426,6 +7041,13 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[CandidateRead] */
+        Page_CandidateRead_: {
+            /** Items */
+            items: components["schemas"]["CandidateRead"][];
+            /** Total */
+            total: number;
+        };
         /** Page[CashEntryRead] */
         Page_CashEntryRead_: {
             /** Items */
@@ -6451,6 +7073,13 @@ export interface components {
         Page_DeskOrderRead_: {
             /** Items */
             items: components["schemas"]["DeskOrderRead"][];
+            /** Total */
+            total: number;
+        };
+        /** Page[DocumentRead] */
+        Page_DocumentRead_: {
+            /** Items */
+            items: components["schemas"]["DocumentRead"][];
             /** Total */
             total: number;
         };
@@ -6489,6 +7118,13 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[LeaveRead] */
+        Page_LeaveRead_: {
+            /** Items */
+            items: components["schemas"]["LeaveRead"][];
+            /** Total */
+            total: number;
+        };
         /** Page[LessonRead] */
         Page_LessonRead_: {
             /** Items */
@@ -6500,6 +7136,13 @@ export interface components {
         Page_MessageRead_: {
             /** Items */
             items: components["schemas"]["MessageRead"][];
+            /** Total */
+            total: number;
+        };
+        /** Page[ObservationRead] */
+        Page_ObservationRead_: {
+            /** Items */
+            items: components["schemas"]["ObservationRead"][];
             /** Total */
             total: number;
         };
@@ -6780,6 +7423,18 @@ export interface components {
          * @enum {string}
          */
         Permission: "settings.manage" | "roles.manage" | "audit.read" | "branches.manage" | "rooms.manage" | "courses.manage" | "staff.read" | "staff.manage" | "accounts.manage" | "students.read" | "students.manage" | "groups.read" | "groups.manage" | "attendance.mark" | "payments.read" | "payments.create" | "payments.cancel" | "prices.manage" | "finance.read" | "finance.manage" | "payroll.read" | "payroll.manage" | "leads.read" | "leads.manage";
+        /** PersonKpi */
+        PersonKpi: {
+            staff: components["schemas"]["Reference"];
+            /** Values */
+            values: {
+                [key: string]: string;
+            };
+            /** Met */
+            met: number;
+            /** Goals */
+            goals: number;
+        };
         /** PrepaymentOffer */
         PrepaymentOffer: {
             /**
@@ -7817,6 +8472,21 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** SubstituteInput */
+        SubstituteInput: {
+            /**
+             * Staff Id
+             * Format: uuid
+             */
+            staff_id: string;
+        };
+        /** SubstituteResult */
+        SubstituteResult: {
+            /** Taken */
+            taken: number;
+            /** Left */
+            left: number;
+        };
         /** SwitchInput */
         SwitchInput: {
             /**
@@ -7981,6 +8651,105 @@ export interface components {
             /** Assigned To Id */
             assigned_to_id?: string | null;
         };
+        /** VacancyApplication */
+        VacancyApplication: {
+            /** Name */
+            name: string;
+            /** Phone Number */
+            phone_number: string;
+            /** About */
+            about?: string | null;
+            /**
+             * Website
+             * @default
+             */
+            website?: string;
+        };
+        /**
+         * VacancyForm
+         * @description What a stranger may know.
+         */
+        VacancyForm: {
+            /** Centre */
+            centre: string;
+            /** Phone */
+            phone: string | null;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string | null;
+            /** Pay */
+            pay: string | null;
+            /** Branch */
+            branch: string | null;
+        };
+        /** VacancyInput */
+        VacancyInput: {
+            /** Title */
+            title: string;
+            /** Description */
+            description?: string | null;
+            /** Pay */
+            pay?: string | null;
+            /** Branch Id */
+            branch_id?: string | null;
+            /**
+             * Is Open
+             * @default true
+             */
+            is_open?: boolean;
+        };
+        /** VacancyRead */
+        VacancyRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string | null;
+            /** Pay */
+            pay: string | null;
+            branch: components["schemas"]["Reference"] | null;
+            /** Is Open */
+            is_open: boolean;
+            /** Candidates */
+            candidates: number;
+            /** New */
+            new: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Link */
+            readonly link: string;
+        };
+        /** VacancyTitle */
+        VacancyTitle: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /** VacancyUpdate */
+        VacancyUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Pay */
+            pay?: string | null;
+            /** Branch Id */
+            branch_id?: string | null;
+            /** Is Open */
+            is_open?: boolean | null;
+        };
         /** WaitingStudent */
         WaitingStudent: {
             /**
@@ -8112,6 +8881,20 @@ export interface components {
             /** Description */
             description?: string | null;
         };
+        /** LeaveInput */
+        apps__enrollment__schemas__LeaveInput: {
+            /** Left On */
+            left_on?: string | null;
+            /** @default unknown */
+            reason?: components["schemas"]["LeftReason"];
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Completed
+             * @default false
+             */
+            completed?: boolean;
+        };
         /** TransferInput */
         apps__enrollment__schemas__TransferInput: {
             /**
@@ -8140,6 +8923,27 @@ export interface components {
         apps__lessons__schemas__TopicInput: {
             /** Topic Id */
             topic_id: string | null;
+        };
+        /** LeaveInput */
+        apps__work__schemas__LeaveInput: {
+            kind: components["schemas"]["LeaveKind"];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Staff Id
+             * Format: uuid
+             */
+            staff_id: string;
         };
     };
     responses: never;
@@ -8609,6 +9413,88 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LaunchTokens"];
                 };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_vacancy_form_api_v1_vacancy_forms__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyForm"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    apply_for_vacancy_api_v1_vacancy_forms__code__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VacancyApplication"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unprocessable Entity */
             422: {
@@ -13025,7 +13911,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LeaveInput"];
+                "application/json": components["schemas"]["apps__enrollment__schemas__LeaveInput"];
             };
         };
         responses: {
@@ -15356,6 +16242,1090 @@ export interface operations {
                 "application/json": components["schemas"]["GroupCertificatesInput"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_vacancies_api_v1_vacancies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyRead"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_vacancy_api_v1_vacancies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VacancyInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_vacancy_api_v1_vacancies__vacancy_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vacancy_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_vacancy_api_v1_vacancies__vacancy_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vacancy_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VacancyUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_candidates_api_v1_candidates_get: {
+        parameters: {
+            query?: {
+                vacancy_id?: string | null;
+                stage?: components["schemas"]["CandidateStage"] | null;
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CandidateRead_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_candidate_api_v1_candidates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_candidate_api_v1_candidates__candidate_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_candidate_api_v1_candidates__candidate_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_documents_api_v1_staff_documents_get: {
+        parameters: {
+            query?: {
+                staff_id?: string | null;
+                ends_before?: string | null;
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_DocumentRead_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_document_api_v1_staff_documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_document_api_v1_staff_documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_document_api_v1_staff_documents__document_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_leaves_api_v1_staff_leaves_get: {
+        parameters: {
+            query?: {
+                staff_id?: string | null;
+                status?: components["schemas"]["LeaveStatus"] | null;
+                day_from?: string | null;
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_LeaveRead_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_leave_api_v1_staff_leaves_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["apps__work__schemas__LeaveInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    answer_leave_api_v1_staff_leaves__leave_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                leave_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveAnswer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    substitute_api_v1_staff_leaves__leave_id__substitute_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                leave_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubstituteInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubstituteResult"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_leave_api_v1_staff_leaves__leave_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                leave_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_observations_api_v1_observations_get: {
+        parameters: {
+            query?: {
+                staff_id?: string | null;
+                lesson_id?: string | null;
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ObservationRead_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_observation_api_v1_observations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObservationInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_observation_api_v1_observations__observation_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                observation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_observation_api_v1_observations__observation_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                observation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObservationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_kpi_api_v1_kpi_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+                staff_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    change_goals_api_v1_kpi_goals_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalsInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_my_work_api_v1_my_work_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyWork"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    ask_for_leave_api_v1_my_work_leaves_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveFields"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    take_back_leave_api_v1_my_work_leaves__leave_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                leave_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             204: {

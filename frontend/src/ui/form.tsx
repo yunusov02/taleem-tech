@@ -51,12 +51,15 @@ export function FormBody<Values extends object>({
   form,
   action,
   isDangerous,
+  other,
   onCancel,
   children,
 }: {
   form: Form<Values>;
   action: string;
   isDangerous?: boolean;
+  /** Another button next to the main one. */
+  other?: ReactNode;
   onCancel?: () => void;
   children: ReactNode;
 }) {
@@ -76,6 +79,7 @@ export function FormBody<Values extends object>({
         >
           {action}
         </Button>
+        {other}
         {onCancel && <Button onClick={onCancel}>{t('action.back')}</Button>}
       </div>
     </form>
@@ -312,7 +316,12 @@ export function ChoiceField<Values extends object>({
   name,
   label,
   options,
-}: Omit<Common<Values, Text<Values>>, 'isOptional' | 'hint'> & { options: Option[] }) {
+  isRequired,
+}: Omit<Common<Values, Text<Values>>, 'isOptional' | 'hint'> & {
+  options: Option[];
+  /** Nothing is chosen at the beginning, and something has to be. */
+  isRequired?: boolean;
+}) {
   const id = useId();
   return (
     <fieldset className="field choice">
@@ -323,6 +332,7 @@ export function ChoiceField<Values extends object>({
             <input
               type="radio"
               name={id}
+              required={isRequired}
               checked={form.values[name] === option.value}
               onChange={() => form.set({ [name]: option.value } as Partial<Values>)}
             />

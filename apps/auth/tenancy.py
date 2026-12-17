@@ -30,6 +30,7 @@ from apps.enrollment.models import Discount, Enrollment, Freeze
 from apps.errors import ApiError, ErrorCode, not_found
 from apps.finance.models import CashEntry, CashShift, ExpenseTemplate, Payroll
 from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
+from apps.hiring.models import Candidate, Vacancy
 from apps.hr.models import SalaryRule
 from apps.lessons.models import Lesson
 from apps.marketing.models import Campaign, Lead, LeadTask
@@ -40,6 +41,7 @@ from apps.room.models import Room
 from apps.student.models import Student
 from apps.study.models import Certificate, Exam, Material
 from apps.users.models import User
+from apps.work.models import Observation, StaffDocument, StaffLeave
 
 Model = TypeVar("Model", bound=SQLModel)
 
@@ -65,6 +67,9 @@ GROUP_COLUMN: dict[type[SQLModel], Any] = {
     Lesson: Lesson.group_id,
     Exam: Exam.group_id,
 }
+
+# Rows about somebody who works here: `membership_id` says about whom.
+OF_STAFF = (Payroll, SalaryRule, StaffDocument, StaffLeave, Observation)
 
 
 @dataclass(frozen=True)
@@ -138,9 +143,24 @@ class Tenant:
             elif model in (OnlinePayment, Contract, PrizeOrder, Certificate):
                 allowed = select(Student.id).where(*self.visible(Student))
                 rules.append(model.student_id.in_(allowed))
-            elif model in (Payroll, SalaryRule):
+            elif model in OF_STAFF:
                 allowed = select(Membership.id).where(*self.visible(Membership))
                 rules.append(model.membership_id.in_(allowed))
+            elif model is Vacancy:
+                rules.append(
+                    or_(
+                        Vacancy.branch_id.is_(None),
+                        Vacancy.branch_id.in_(self.branch_ids),
+                    )
+                )
+            elif model is Candidate:
+                allowed = select(Vacancy.id).where(*self.visible(Vacancy))
+                rules.append(
+                    or_(
+                        Candidate.vacancy_id.is_(None),
+                        Candidate.vacancy_id.in_(allowed),
+                    )
+                )
             elif model is LeadTask:
                 allowed = select(Lead.id).where(*self.visible(Lead))
                 rules.append(LeadTask.lead_id.in_(allowed))

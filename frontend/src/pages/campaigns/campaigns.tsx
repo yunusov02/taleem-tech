@@ -1,5 +1,5 @@
 import { keepPreviousData } from '@tanstack/react-query';
-import { Copy, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { $api, api, type Schema } from '@/api/client';
 import { useBranch } from '@/api/lists';
@@ -9,8 +9,8 @@ import { t } from '@/i18n';
 import { formatDate, formatMoney } from '@/i18n/format';
 import { Button, LinkButton } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
-import { Field } from '@/ui/form';
-import { ask, toast, useAction } from '@/ui/overlays';
+import { LinkLine } from '@/ui/link-line';
+import { ask, useAction } from '@/ui/overlays';
 import { Empty, Facts, Load, Page, Pager, SearchBox, Sheet, useFilters } from '@/ui/page';
 import { Table } from '@/ui/table';
 import { CampaignDialog } from './campaign-form';
@@ -186,28 +186,5 @@ function LinksDialog({
         </LinkButton>
       </div>
     </Dialog>
-  );
-}
-
-function LinkLine({ label, link }: { label: string; link: string }) {
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-      toast(t('campaign.copied'));
-    } catch {
-      toast(t('campaign.copyFailed'), true); // the browser has not allowed it
-    }
-  }
-  return (
-    <Field label={label}>
-      {(attributes) => (
-        <div className="link-line">
-          <input {...attributes} readOnly value={link} onFocus={({ target }) => target.select()} />
-          <Button icon={Copy} onClick={copy}>
-            {t('campaign.copy')}
-          </Button>
-        </div>
-      )}
-    </Field>
   );
 }

@@ -1,6 +1,7 @@
 import uuid
 
-from fastapi import APIRouter, status as http
+from fastapi import APIRouter
+from fastapi import status as http
 
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import EVERYBODY, TenantDependency, can

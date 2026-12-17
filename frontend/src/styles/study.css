@@ -508,3 +508,104 @@
     padding: 0 2px;
   }
 }
+
+/* --- what has come of the work of a month --- */
+
+.kpi {
+  display: grid;
+}
+
+.kpi li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+
+.kpi li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.kpi small {
+  display: block;
+  color: var(--ink-faint);
+  font-size: 0.86rem;
+  font-weight: 450;
+}
+
+.kpi strong {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.kpi__value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi__value svg {
+  width: 16px;
+  height: 16px;
+  color: var(--good-ink);
+  stroke-width: 3;
+}
+
+.kpi-goals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+/* --- a visit to a lesson: what is judged on the left, 1 to 5 on the right --- */
+
+.scores {
+  display: grid;
+  gap: 10px;
+}
+
+.scores .choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.scores legend {
+  float: left;
+  flex: 1 1 200px;
+  margin: 0;
+}
+
+.scores .choice__options {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.scores .choice span {
+  width: 42px;
+  padding: 0;
+}
+
+.long-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.vacancy {
+  display: grid;
+  gap: 16px;
+}

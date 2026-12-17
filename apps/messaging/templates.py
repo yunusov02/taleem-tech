@@ -48,6 +48,18 @@ DEFAULTS: dict[MessageKind, Template] = {
     MessageKind.NEW_LEAD: _template(
         "Yangi ariza: {name}, {phone}. Qayerdan: {source}.", "centre"
     ),
+    MessageKind.NEW_CANDIDATE: _template(
+        "Yangi nomzod: {name}, {phone}. Vakansiya: {vacancy}.", "centre"
+    ),
+    MessageKind.DOCUMENT_ENDS: _template(
+        "{staff}: {document} muddati {day} kuni tugaydi.", "centre"
+    ),
+    MessageKind.LEAVE_ASKED: _template(
+        "{staff} ta'til so'radi: {from} – {to}. {reason}", "centre"
+    ),
+    MessageKind.LEAVE_ANSWERED: _template(
+        "Ta'til so'rovingiz {answer}: {from} – {to}. {comment}", "centre", "staff"
+    ),
     # Written by report.py: there is nothing to choose in it.
     MessageKind.DAILY_REPORT: _template("{report}"),
 }
@@ -56,6 +68,10 @@ DEFAULTS: dict[MessageKind, Template] = {
 FOR_STAFF = {
     MessageKind.UNMARKED,
     MessageKind.NEW_LEAD,
+    MessageKind.NEW_CANDIDATE,
+    MessageKind.DOCUMENT_ENDS,
+    MessageKind.LEAVE_ASKED,
+    MessageKind.LEAVE_ANSWERED,
     MessageKind.DAILY_REPORT,
 }
 

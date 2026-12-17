@@ -23,6 +23,10 @@ MESSAGE_KINDS = (
     "debt", "absence", "lesson_moved", "lesson_cancelled", "trial", "daily_report",
     "frozen", "arrived",
 )
+NEW_KINDS = (
+    "unmarked", "new_lead", "new_candidate", "document_ends", "leave_asked",
+    "leave_answered",
+)
 # Alembic does not compare them: table, name, before (none: it is new), after.
 CHECKS = [
     ("lesson_attendance", "ck_lesson_attendance_grade", None, "grade BETWEEN 1 AND 5"),
@@ -37,7 +41,7 @@ CHECKS = [
             table,
             f"ck_{table}_message_kind",
             f"kind IN {MESSAGE_KINDS}",
-            f"kind IN {MESSAGE_KINDS + ('unmarked', 'new_lead')}",
+            f"kind IN {MESSAGE_KINDS + NEW_KINDS}",
         )
         for table in ("message", "message_rule")
     ),
@@ -49,6 +53,12 @@ TABLES = (
     "exam_result",
     "material",
     "certificate",
+    "vacancy",
+    "candidate",
+    "staff_document",
+    "staff_leave",
+    "observation",
+    "kpi_goal",
 )
 
 
@@ -202,6 +212,133 @@ def upgrade() -> None:
     sa.UniqueConstraint('endpoint', name=op.f('uq_push_device_endpoint'))
     )
     op.create_index(op.f('ix_push_device_user_id'), 'push_device', ['user_id'], unique=False)
+    op.create_table('kpi_goal',
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('metric', sa.Enum('lessons', 'observation', 'prompt', 'attendance', 'kept', 'homework', 'exams', 'leads_won', 'tasks_done', name='kpi_metric', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('value', sa.Numeric(precision=6, scale=2), nullable=False),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_kpi_goal_centre_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_kpi_goal'))
+    )
+    op.create_index(op.f('ix_kpi_goal_centre_id'), 'kpi_goal', ['centre_id'], unique=False)
+    op.create_index('uq_kpi_goal_metric', 'kpi_goal', ['centre_id', 'metric'], unique=True)
+    op.create_table('staff_document',
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('membership_id', sa.Uuid(), nullable=False),
+    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=100), nullable=False),
+    sa.Column('number', sqlmodel.sql.sqltypes.AutoString(length=50), nullable=True),
+    sa.Column('expires_on', sa.Date(), nullable=True),
+    sa.Column('note', sqlmodel.sql.sqltypes.AutoString(length=300), nullable=True),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_staff_document_centre_id')),
+    sa.ForeignKeyConstraint(['membership_id'], ['membership.id'], name=op.f('fk_staff_document_membership_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_staff_document'))
+    )
+    op.create_index(op.f('ix_staff_document_centre_id'), 'staff_document', ['centre_id'], unique=False)
+    op.create_index('ix_staff_document_ends', 'staff_document', ['centre_id', 'expires_on'], unique=False)
+    op.create_index(op.f('ix_staff_document_membership_id'), 'staff_document', ['membership_id'], unique=False)
+    op.create_table('staff_leave',
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('membership_id', sa.Uuid(), nullable=False),
+    sa.Column('kind', sa.Enum('vacation', 'sick', 'unpaid', 'other', name='leave_kind', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('starts_on', sa.Date(), nullable=False),
+    sa.Column('ends_on', sa.Date(), nullable=False),
+    sa.Column('reason', sqlmodel.sql.sqltypes.AutoString(length=300), nullable=True),
+    sa.Column('status', sa.Enum('asked', 'approved', 'declined', name='leave_status', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('answer', sqlmodel.sql.sqltypes.AutoString(length=300), nullable=True),
+    sa.Column('decided_by_id', sa.Uuid(), nullable=True),
+    sa.Column('decided_at', sa.DateTime(timezone=True), nullable=True),
+    sa.CheckConstraint('ends_on >= starts_on', name=op.f('ck_staff_leave_dates')),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_staff_leave_centre_id')),
+    sa.ForeignKeyConstraint(['decided_by_id'], ['membership.id'], name=op.f('fk_staff_leave_decided_by_id')),
+    sa.ForeignKeyConstraint(['membership_id'], ['membership.id'], name=op.f('fk_staff_leave_membership_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_staff_leave'))
+    )
+    op.create_index(op.f('ix_staff_leave_centre_id'), 'staff_leave', ['centre_id'], unique=False)
+    op.create_index('ix_staff_leave_days', 'staff_leave', ['centre_id', 'starts_on'], unique=False)
+    op.create_index(op.f('ix_staff_leave_decided_by_id'), 'staff_leave', ['decided_by_id'], unique=False)
+    op.create_index(op.f('ix_staff_leave_membership_id'), 'staff_leave', ['membership_id'], unique=False)
+    op.create_table('vacancy',
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('title', sqlmodel.sql.sqltypes.AutoString(length=150), nullable=False),
+    sa.Column('description', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('pay', sqlmodel.sql.sqltypes.AutoString(length=100), nullable=True),
+    sa.Column('branch_id', sa.Uuid(), nullable=True),
+    sa.Column('is_open', sa.Boolean(), nullable=False),
+    sa.Column('code', sqlmodel.sql.sqltypes.AutoString(length=20), nullable=False),
+    sa.Column('created_by_id', sa.Uuid(), nullable=True),
+    sa.ForeignKeyConstraint(['branch_id'], ['branch.id'], name=op.f('fk_vacancy_branch_id')),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_vacancy_centre_id')),
+    sa.ForeignKeyConstraint(['created_by_id'], ['membership.id'], name=op.f('fk_vacancy_created_by_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_vacancy')),
+    sa.UniqueConstraint('code', name=op.f('uq_vacancy_code'))
+    )
+    op.create_index(op.f('ix_vacancy_branch_id'), 'vacancy', ['branch_id'], unique=False)
+    op.create_index(op.f('ix_vacancy_centre_id'), 'vacancy', ['centre_id'], unique=False)
+    op.create_index(op.f('ix_vacancy_created_by_id'), 'vacancy', ['created_by_id'], unique=False)
+    op.create_table('candidate',
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('vacancy_id', sa.Uuid(), nullable=True),
+    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=150), nullable=False),
+    sa.Column('phone_number', sqlmodel.sql.sqltypes.AutoString(length=20), nullable=False),
+    sa.Column('about', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('notes', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('stage', sa.Enum('new', 'interview', 'trial', 'hired', 'rejected', name='candidate_stage', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('meeting_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('staff_id', sa.Uuid(), nullable=True),
+    sa.Column('created_by_id', sa.Uuid(), nullable=True),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_candidate_centre_id')),
+    sa.ForeignKeyConstraint(['created_by_id'], ['membership.id'], name=op.f('fk_candidate_created_by_id')),
+    sa.ForeignKeyConstraint(['staff_id'], ['membership.id'], name=op.f('fk_candidate_staff_id')),
+    sa.ForeignKeyConstraint(['vacancy_id'], ['vacancy.id'], name=op.f('fk_candidate_vacancy_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_candidate'))
+    )
+    op.create_index(op.f('ix_candidate_centre_id'), 'candidate', ['centre_id'], unique=False)
+    op.create_index(op.f('ix_candidate_created_by_id'), 'candidate', ['created_by_id'], unique=False)
+    op.create_index('ix_candidate_list', 'candidate', ['centre_id', 'created_at'], unique=False)
+    op.create_index(op.f('ix_candidate_staff_id'), 'candidate', ['staff_id'], unique=False)
+    op.create_index(op.f('ix_candidate_vacancy_id'), 'candidate', ['vacancy_id'], unique=False)
+    op.create_index('uq_candidate_phone', 'candidate', ['centre_id', 'phone_number', 'vacancy_id'], unique=True, postgresql_where=sa.text('deleted_at IS NULL'))
+    op.create_table('observation',
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('lesson_id', sa.Uuid(), nullable=False),
+    sa.Column('membership_id', sa.Uuid(), nullable=False),
+    sa.Column('observer_id', sa.Uuid(), nullable=False),
+    sa.Column('scores', postgresql.JSONB(astext_type=sa.Text()), nullable=False),
+    sa.Column('average', sa.Numeric(precision=3, scale=2), nullable=False),
+    sa.Column('good', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.Column('advice', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_observation_centre_id')),
+    sa.ForeignKeyConstraint(['lesson_id'], ['lesson.id'], name=op.f('fk_observation_lesson_id')),
+    sa.ForeignKeyConstraint(['membership_id'], ['membership.id'], name=op.f('fk_observation_membership_id')),
+    sa.ForeignKeyConstraint(['observer_id'], ['membership.id'], name=op.f('fk_observation_observer_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_observation'))
+    )
+    op.create_index(op.f('ix_observation_centre_id'), 'observation', ['centre_id'], unique=False)
+    op.create_index(op.f('ix_observation_lesson_id'), 'observation', ['lesson_id'], unique=False)
+    op.create_index(op.f('ix_observation_membership_id'), 'observation', ['membership_id'], unique=False)
+    op.create_index(op.f('ix_observation_observer_id'), 'observation', ['observer_id'], unique=False)
+    op.create_index('uq_observation_lesson', 'observation', ['lesson_id', 'observer_id'], unique=True, postgresql_where=sa.text('deleted_at IS NULL'))
     # ### end Alembic commands ###
     for table, name, before, after in CHECKS:
         if before:
@@ -224,14 +361,42 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Downgrade schema."""
-    op.execute("DELETE FROM message WHERE kind IN ('unmarked', 'new_lead')")
-    op.execute("DELETE FROM message WHERE channel = 'push'")
-    op.execute("DELETE FROM message_rule WHERE kind IN ('unmarked', 'new_lead')")
+    op.execute(f"DELETE FROM message WHERE kind IN {NEW_KINDS} OR channel = 'push'")
+    op.execute(f"DELETE FROM message_rule WHERE kind IN {NEW_KINDS}")
     for table, name, before, _ in CHECKS:
         op.drop_constraint(op.f(name), table, type_="check")
         if before:
             op.create_check_constraint(op.f(name), table, before)
     # ### commands auto generated by Alembic - please adjust! ###
+    op.drop_index('uq_observation_lesson', table_name='observation')
+    op.drop_index(op.f('ix_observation_observer_id'), table_name='observation')
+    op.drop_index(op.f('ix_observation_membership_id'), table_name='observation')
+    op.drop_index(op.f('ix_observation_lesson_id'), table_name='observation')
+    op.drop_index(op.f('ix_observation_centre_id'), table_name='observation')
+    op.drop_table('observation')
+    op.drop_index('uq_candidate_phone', table_name='candidate')
+    op.drop_index(op.f('ix_candidate_vacancy_id'), table_name='candidate')
+    op.drop_index(op.f('ix_candidate_staff_id'), table_name='candidate')
+    op.drop_index('ix_candidate_list', table_name='candidate')
+    op.drop_index(op.f('ix_candidate_created_by_id'), table_name='candidate')
+    op.drop_index(op.f('ix_candidate_centre_id'), table_name='candidate')
+    op.drop_table('candidate')
+    op.drop_index(op.f('ix_vacancy_created_by_id'), table_name='vacancy')
+    op.drop_index(op.f('ix_vacancy_centre_id'), table_name='vacancy')
+    op.drop_index(op.f('ix_vacancy_branch_id'), table_name='vacancy')
+    op.drop_table('vacancy')
+    op.drop_index(op.f('ix_staff_leave_membership_id'), table_name='staff_leave')
+    op.drop_index(op.f('ix_staff_leave_decided_by_id'), table_name='staff_leave')
+    op.drop_index('ix_staff_leave_days', table_name='staff_leave')
+    op.drop_index(op.f('ix_staff_leave_centre_id'), table_name='staff_leave')
+    op.drop_table('staff_leave')
+    op.drop_index(op.f('ix_staff_document_membership_id'), table_name='staff_document')
+    op.drop_index('ix_staff_document_ends', table_name='staff_document')
+    op.drop_index(op.f('ix_staff_document_centre_id'), table_name='staff_document')
+    op.drop_table('staff_document')
+    op.drop_index('uq_kpi_goal_metric', table_name='kpi_goal')
+    op.drop_index(op.f('ix_kpi_goal_centre_id'), table_name='kpi_goal')
+    op.drop_table('kpi_goal')
     op.drop_index(op.f('ix_push_device_user_id'), table_name='push_device')
     op.drop_table('push_device')
     op.drop_column('lesson_attendance', 'grade')

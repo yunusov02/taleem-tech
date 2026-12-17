@@ -21,6 +21,9 @@ LONGER = {
     "/expense-templates": 5,  # when each of them was paid
     "/finance/profit": 18,  # six months: lessons, the cash book, pay, the plan
     "/finance/groups": 18,  # the same for one month, and the lessons that were held
+    "/kpi": 11,  # seven counts, the goals, the people
+    "/my-work": 16,  # the same for one person, leave, papers, visits to lessons
+    "/staff-leaves": 5,  # and the lessons that need a substitute
     "/my-pay": 14,  # the rules, the lessons, who came, the prices, what is paid
     "/staff": 6,  # roles and branches
     "/leads/funnel": 5,  # stages, where the leads are, how far they have got

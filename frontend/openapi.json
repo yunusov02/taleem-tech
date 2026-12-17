@@ -570,6 +570,113 @@
     }
    }
   },
+  "/vacancy-forms/{code}": {
+   "get": {
+    "tags": [
+     "Hiring"
+    ],
+    "summary": "Get Vacancy Form",
+    "operationId": "get_vacancy_form_api_v1_vacancy_forms__code__get",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 20,
+       "title": "Code"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VacancyForm"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Hiring"
+    ],
+    "summary": "Apply For Vacancy",
+    "operationId": "apply_for_vacancy_api_v1_vacancy_forms__code__post",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 20,
+       "title": "Code"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VacancyApplication"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/certificate-checks/{certificate_id}": {
    "get": {
     "tags": [
@@ -7993,7 +8100,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/LeaveInput"
+        "$ref": "#/components/schemas/apps__enrollment__schemas__LeaveInput"
        }
       }
      }
@@ -11665,6 +11772,1801 @@
       "content": {
        "application/pdf": {}
       }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/vacancies": {
+   "get": {
+    "tags": [
+     "Hiring"
+    ],
+    "summary": "List Vacancies",
+    "operationId": "list_vacancies_api_v1_vacancies_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/VacancyRead"
+         },
+         "type": "array",
+         "title": "Response List Vacancies Api V1 Vacancies Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Hiring"
+    ],
+    "summary": "Create Vacancy",
+    "operationId": "create_vacancy_api_v1_vacancies_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VacancyInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VacancyRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/vacancies/{vacancy_id}": {
+   "patch": {
+    "tags": [
+     "Hiring"
+    ],
+    "summary": "Update Vacancy",
+    "operationId": "update_vacancy_api_v1_vacancies__vacancy_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "vacancy_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Vacancy Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VacancyUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VacancyRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Hiring"
+    ],
+    "summary": "Delete Vacancy",
+    "description": "Its link stops working. The candidates stay.",
+    "operationId": "delete_vacancy_api_v1_vacancies__vacancy_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "vacancy_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Vacancy Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/candidates": {
+   "get": {
+    "tags": [
+     "Hiring"
+    ],
+    "summary": "List Candidates",
+    "operationId": "list_candidates_api_v1_candidates_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "vacancy_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Vacancy Id"
+      }
+     },
+     {
+      "name": "stage",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/CandidateStage"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Stage"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_CandidateRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Hiring"
+    ],
+    "summary": "Create Candidate",
+    "operationId": "create_candidate_api_v1_candidates_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CandidateInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CandidateRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/candidates/{candidate_id}": {
+   "patch": {
+    "tags": [
+     "Hiring"
+    ],
+    "summary": "Update Candidate",
+    "operationId": "update_candidate_api_v1_candidates__candidate_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "candidate_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Candidate Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CandidateUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CandidateRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Hiring"
+    ],
+    "summary": "Delete Candidate",
+    "operationId": "delete_candidate_api_v1_candidates__candidate_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "candidate_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Candidate Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/staff-documents": {
+   "get": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "List Documents",
+    "description": "Those that end first come first.",
+    "operationId": "list_documents_api_v1_staff_documents_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "staff_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Staff Id"
+      }
+     },
+     {
+      "name": "ends_before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Ends Before"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_DocumentRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Create Document",
+    "operationId": "create_document_api_v1_staff_documents_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocumentInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/staff-documents/{document_id}": {
+   "patch": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Update Document",
+    "operationId": "update_document_api_v1_staff_documents__document_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocumentUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Delete Document",
+    "operationId": "delete_document_api_v1_staff_documents__document_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/staff-leaves": {
+   "get": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "List Leaves",
+    "operationId": "list_leaves_api_v1_staff_leaves_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "staff_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Staff Id"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/LeaveStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "day_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day From"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_LeaveRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Create Leave",
+    "description": "Written by the office, so it is agreed already.",
+    "operationId": "create_leave_api_v1_staff_leaves_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/apps__work__schemas__LeaveInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LeaveRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/staff-leaves/{leave_id}/answer": {
+   "post": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Answer Leave",
+    "operationId": "answer_leave_api_v1_staff_leaves__leave_id__answer_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "leave_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Leave Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LeaveAnswer"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LeaveRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/staff-leaves/{leave_id}/substitute": {
+   "post": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Substitute",
+    "description": "One colleague for all lessons of these days that have nobody yet.",
+    "operationId": "substitute_api_v1_staff_leaves__leave_id__substitute_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "leave_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Leave Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubstituteInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubstituteResult"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/staff-leaves/{leave_id}": {
+   "delete": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Delete Leave",
+    "operationId": "delete_leave_api_v1_staff_leaves__leave_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "leave_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Leave Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/observations": {
+   "get": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "List Observations",
+    "operationId": "list_observations_api_v1_observations_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "staff_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Staff Id"
+      }
+     },
+     {
+      "name": "lesson_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Lesson Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_ObservationRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Create Observation",
+    "description": "The teacher sees it on their own page.",
+    "operationId": "create_observation_api_v1_observations_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObservationInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ObservationRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/observations/{observation_id}": {
+   "patch": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Update Observation",
+    "operationId": "update_observation_api_v1_observations__observation_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "observation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Observation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObservationUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ObservationRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Delete Observation",
+    "operationId": "delete_observation_api_v1_observations__observation_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "observation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Observation Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/kpi": {
+   "get": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Get Kpi",
+    "operationId": "get_kpi_api_v1_kpi_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "month",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Month"
+      }
+     },
+     {
+      "name": "staff_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Staff Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KpiRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/kpi/goals": {
+   "put": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Change Goals",
+    "operationId": "change_goals_api_v1_kpi_goals_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GoalsInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/my-work": {
+   "get": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Get My Work",
+    "operationId": "get_my_work_api_v1_my_work_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "month",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Month"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MyWork"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/my-work/leaves": {
+   "post": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Ask For Leave",
+    "operationId": "ask_for_leave_api_v1_my_work_leaves_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LeaveFields"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LeaveRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/my-work/leaves/{leave_id}": {
+   "delete": {
+    "tags": [
+     "Work"
+    ],
+    "summary": "Take Back Leave",
+    "description": "Only a question that nobody has answered yet.",
+    "operationId": "take_back_leave_api_v1_my_work_leaves__leave_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "leave_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Leave Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
      },
      "4XX": {
       "content": {
@@ -19188,6 +21090,286 @@
     ],
     "title": "CancelPaymentInput"
    },
+   "CandidateInput": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 150,
+      "minLength": 2,
+      "title": "Name"
+     },
+     "phone_number": {
+      "type": "string",
+      "title": "Phone Number"
+     },
+     "vacancy_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vacancy Id"
+     },
+     "about": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 5000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "About"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 5000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "stage": {
+      "$ref": "#/components/schemas/CandidateStage",
+      "default": "new"
+     },
+     "meeting_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Meeting At"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "phone_number"
+    ],
+    "title": "CandidateInput"
+   },
+   "CandidateRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "phone_number": {
+      "type": "string",
+      "title": "Phone Number"
+     },
+     "about": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "About"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "stage": {
+      "$ref": "#/components/schemas/CandidateStage"
+     },
+     "meeting_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Meeting At"
+     },
+     "vacancy": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/VacancyTitle"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "staff_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Staff Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "phone_number",
+     "about",
+     "notes",
+     "stage",
+     "meeting_at",
+     "vacancy",
+     "staff_id",
+     "created_at"
+    ],
+    "title": "CandidateRead"
+   },
+   "CandidateStage": {
+    "type": "string",
+    "enum": [
+     "new",
+     "interview",
+     "trial",
+     "hired",
+     "rejected"
+    ],
+    "title": "CandidateStage"
+   },
+   "CandidateUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 150,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "phone_number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone Number"
+     },
+     "vacancy_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vacancy Id"
+     },
+     "about": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 5000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "About"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 5000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "stage": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CandidateStage"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "meeting_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Meeting At"
+     },
+     "staff_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Staff Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "CandidateUpdate"
+   },
    "CardInput": {
     "properties": {
      "code": {
@@ -21397,6 +23579,180 @@
     ],
     "title": "DiscountUpdate"
    },
+   "DocumentInput": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 2,
+      "title": "Name"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Number"
+     },
+     "expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires On"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "staff_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Staff Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "staff_id"
+    ],
+    "title": "DocumentInput"
+   },
+   "DocumentRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "member": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Number"
+     },
+     "expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires On"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "member",
+     "name",
+     "number",
+     "expires_on",
+     "note"
+    ],
+    "title": "DocumentRead"
+   },
+   "DocumentUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Number"
+     },
+     "expires_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires On"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "DocumentUpdate"
+   },
    "Done": {
     "properties": {
      "count": {
@@ -21802,6 +24158,13 @@
      "still_teaches",
      "role_built_in",
      "role_in_use",
+     "leave_taken",
+     "leave_answered",
+     "own_leave",
+     "own_substitute",
+     "nothing_to_observe",
+     "own_lesson",
+     "not_your_observation",
      "room_in_use",
      "branch_in_use",
      "course_in_use",
@@ -23209,6 +25572,36 @@
      "reason"
     ],
     "title": "GiveInput"
+   },
+   "GoalsInput": {
+    "properties": {
+     "goals": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number",
+         "maximum": 1000.0,
+         "exclusiveMinimum": 0.0
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "propertyNames": {
+       "$ref": "#/components/schemas/KpiMetric"
+      },
+      "type": "object",
+      "title": "Goals"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "goals"
+    ],
+    "title": "GoalsInput",
+    "description": "All goals: those that are left out are no goals any more."
    },
    "GroupCertificatesInput": {
     "properties": {
@@ -24665,6 +27058,55 @@
     ],
     "title": "JournalMark"
    },
+   "KpiMetric": {
+    "type": "string",
+    "enum": [
+     "lessons",
+     "observation",
+     "prompt",
+     "attendance",
+     "kept",
+     "homework",
+     "exams",
+     "leads_won",
+     "tasks_done"
+    ],
+    "title": "KpiMetric",
+    "description": "What is counted for a month: apps/work/kpi.py. All but the first two in percent."
+   },
+   "KpiRead": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "format": "date",
+      "title": "Month"
+     },
+     "goals": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "propertyNames": {
+       "$ref": "#/components/schemas/KpiMetric"
+      },
+      "type": "object",
+      "title": "Goals"
+     },
+     "people": {
+      "items": {
+       "$ref": "#/components/schemas/PersonKpi"
+      },
+      "type": "array",
+      "title": "People"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "goals",
+     "people"
+    ],
+    "title": "KpiRead"
+   },
    "LaunchInput": {
     "properties": {
      "init_data": {
@@ -25158,25 +27600,103 @@
     "type": "object",
     "title": "LeadUpdate"
    },
-   "LeaveInput": {
+   "LeaveAnswer": {
     "properties": {
-     "left_on": {
+     "is_approved": {
+      "type": "boolean",
+      "title": "Is Approved"
+     },
+     "answer": {
       "anyOf": [
        {
         "type": "string",
-        "format": "date"
+        "maxLength": 300
        },
        {
         "type": "null"
        }
       ],
-      "title": "Left On"
+      "title": "Answer"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "is_approved"
+    ],
+    "title": "LeaveAnswer"
+   },
+   "LeaveFields": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/LeaveKind"
+     },
+     "starts_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Starts On"
+     },
+     "ends_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Ends On"
      },
      "reason": {
-      "$ref": "#/components/schemas/LeftReason",
-      "default": "unknown"
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "starts_on",
+     "ends_on"
+    ],
+    "title": "LeaveFields"
+   },
+   "LeaveKind": {
+    "type": "string",
+    "enum": [
+     "vacation",
+     "sick",
+     "unpaid",
+     "other"
+    ],
+    "title": "LeaveKind"
+   },
+   "LeaveRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
      },
-     "comment": {
+     "member": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/LeaveKind"
+     },
+     "starts_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Starts On"
+     },
+     "ends_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Ends On"
+     },
+     "reason": {
       "anyOf": [
        {
         "type": "string"
@@ -25185,17 +27705,55 @@
         "type": "null"
        }
       ],
-      "title": "Comment"
+      "title": "Reason"
      },
-     "completed": {
-      "type": "boolean",
-      "title": "Completed",
-      "default": false
+     "status": {
+      "$ref": "#/components/schemas/LeaveStatus"
+     },
+     "answer": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answer"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "lessons": {
+      "type": "integer",
+      "title": "Lessons"
      }
     },
-    "additionalProperties": false,
     "type": "object",
-    "title": "LeaveInput"
+    "required": [
+     "id",
+     "member",
+     "kind",
+     "starts_on",
+     "ends_on",
+     "reason",
+     "status",
+     "answer",
+     "created_at",
+     "lessons"
+    ],
+    "title": "LeaveRead"
+   },
+   "LeaveStatus": {
+    "type": "string",
+    "enum": [
+     "asked",
+     "approved",
+     "declined"
+    ],
+    "title": "LeaveStatus"
    },
    "LedgerKind": {
     "type": "string",
@@ -26272,6 +28830,10 @@
      "trial",
      "unmarked",
      "new_lead",
+     "new_candidate",
+     "document_ends",
+     "leave_asked",
+     "leave_answered",
      "daily_report"
     ],
     "title": "MessageKind",
@@ -26526,6 +29088,271 @@
      "starts_at"
     ],
     "title": "MoveLessonInput"
+   },
+   "MyWork": {
+    "properties": {
+     "kpi": {
+      "$ref": "#/components/schemas/KpiRead"
+     },
+     "leaves": {
+      "items": {
+       "$ref": "#/components/schemas/LeaveRead"
+      },
+      "type": "array",
+      "title": "Leaves"
+     },
+     "documents": {
+      "items": {
+       "$ref": "#/components/schemas/DocumentRead"
+      },
+      "type": "array",
+      "title": "Documents"
+     },
+     "observations": {
+      "items": {
+       "$ref": "#/components/schemas/ObservationRead"
+      },
+      "type": "array",
+      "title": "Observations"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kpi",
+     "leaves",
+     "documents",
+     "observations"
+    ],
+    "title": "MyWork"
+   },
+   "ObservationInput": {
+    "properties": {
+     "scores": {
+      "$ref": "#/components/schemas/ObservationScores"
+     },
+     "good": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Good"
+     },
+     "advice": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Advice"
+     },
+     "lesson_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Lesson Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "scores",
+     "lesson_id"
+    ],
+    "title": "ObservationInput"
+   },
+   "ObservationRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "lesson": {
+      "$ref": "#/components/schemas/ObservedLesson"
+     },
+     "member": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "observer": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "scores": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Scores"
+     },
+     "average": {
+      "type": "string",
+      "title": "Average"
+     },
+     "good": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Good"
+     },
+     "advice": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Advice"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "lesson",
+     "member",
+     "observer",
+     "scores",
+     "average",
+     "good",
+     "advice",
+     "created_at"
+    ],
+    "title": "ObservationRead"
+   },
+   "ObservationScores": {
+    "properties": {
+     "preparation": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Preparation"
+     },
+     "explanation": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Explanation"
+     },
+     "engagement": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Engagement"
+     },
+     "atmosphere": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Atmosphere"
+     },
+     "timing": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Timing"
+     },
+     "result": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Result"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "preparation",
+     "explanation",
+     "engagement",
+     "atmosphere",
+     "timing",
+     "result"
+    ],
+    "title": "ObservationScores",
+    "description": "What to look at. All of them, so that averages can be compared."
+   },
+   "ObservationUpdate": {
+    "properties": {
+     "scores": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ObservationScores"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "good": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Good"
+     },
+     "advice": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Advice"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ObservationUpdate"
+   },
+   "ObservedLesson": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "group": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "group",
+     "starts_at"
+    ],
+    "title": "ObservedLesson"
    },
    "OnlineDay": {
     "properties": {
@@ -27001,6 +29828,27 @@
     ],
     "title": "Page[CampaignRead]"
    },
+   "Page_CandidateRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CandidateRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[CandidateRead]"
+   },
    "Page_CashEntryRead_": {
     "properties": {
      "items": {
@@ -27084,6 +29932,27 @@
      "total"
     ],
     "title": "Page[DeskOrderRead]"
+   },
+   "Page_DocumentRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/DocumentRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[DocumentRead]"
    },
    "Page_EnrollmentRead_": {
     "properties": {
@@ -27190,6 +30059,27 @@
     ],
     "title": "Page[LeadRead]"
    },
+   "Page_LeaveRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/LeaveRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[LeaveRead]"
+   },
    "Page_LessonRead_": {
     "properties": {
      "items": {
@@ -27231,6 +30121,27 @@
      "total"
     ],
     "title": "Page[MessageRead]"
+   },
+   "Page_ObservationRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ObservationRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[ObservationRead]"
    },
    "Page_OnlinePaymentRead_": {
     "properties": {
@@ -28072,6 +30983,39 @@
      "leads.manage"
     ],
     "title": "Permission"
+   },
+   "PersonKpi": {
+    "properties": {
+     "staff": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "values": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "propertyNames": {
+       "$ref": "#/components/schemas/KpiMetric"
+      },
+      "type": "object",
+      "title": "Values"
+     },
+     "met": {
+      "type": "integer",
+      "title": "Met"
+     },
+     "goals": {
+      "type": "integer",
+      "title": "Goals"
+     }
+    },
+    "type": "object",
+    "required": [
+     "staff",
+     "values",
+     "met",
+     "goals"
+    ],
+    "title": "PersonKpi"
    },
    "PrepaymentOffer": {
     "properties": {
@@ -29623,7 +32567,7 @@
        "$ref": "#/components/schemas/RuleInput"
       },
       "type": "array",
-      "maxItems": 10,
+      "maxItems": 14,
       "minItems": 1,
       "title": "Rules"
      }
@@ -31472,6 +34416,39 @@
     "type": "object",
     "title": "StudentUpdate"
    },
+   "SubstituteInput": {
+    "properties": {
+     "staff_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Staff Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "staff_id"
+    ],
+    "title": "SubstituteInput"
+   },
+   "SubstituteResult": {
+    "properties": {
+     "taken": {
+      "type": "integer",
+      "title": "Taken"
+     },
+     "left": {
+      "type": "integer",
+      "title": "Left"
+     }
+    },
+    "type": "object",
+    "required": [
+     "taken",
+     "left"
+    ],
+    "title": "SubstituteResult"
+   },
    "SwitchInput": {
     "properties": {
      "membership_id": {
@@ -31944,6 +34921,335 @@
     ],
     "title": "TrialInput"
    },
+   "VacancyApplication": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 150,
+      "minLength": 2,
+      "title": "Name"
+     },
+     "phone_number": {
+      "type": "string",
+      "title": "Phone Number"
+     },
+     "about": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "About"
+     },
+     "website": {
+      "type": "string",
+      "title": "Website",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "phone_number"
+    ],
+    "title": "VacancyApplication"
+   },
+   "VacancyForm": {
+    "properties": {
+     "centre": {
+      "type": "string",
+      "title": "Centre"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "pay": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pay"
+     },
+     "branch": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Branch"
+     }
+    },
+    "type": "object",
+    "required": [
+     "centre",
+     "phone",
+     "title",
+     "description",
+     "pay",
+     "branch"
+    ],
+    "title": "VacancyForm",
+    "description": "What a stranger may know."
+   },
+   "VacancyInput": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "maxLength": 150,
+      "minLength": 2,
+      "title": "Title"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 5000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "pay": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pay"
+     },
+     "branch_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Branch Id"
+     },
+     "is_open": {
+      "type": "boolean",
+      "title": "Is Open",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "title"
+    ],
+    "title": "VacancyInput"
+   },
+   "VacancyRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "pay": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pay"
+     },
+     "branch": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "is_open": {
+      "type": "boolean",
+      "title": "Is Open"
+     },
+     "candidates": {
+      "type": "integer",
+      "title": "Candidates"
+     },
+     "new": {
+      "type": "integer",
+      "title": "New"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "link": {
+      "type": "string",
+      "title": "Link",
+      "readOnly": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "description",
+     "pay",
+     "branch",
+     "is_open",
+     "candidates",
+     "new",
+     "created_at",
+     "link"
+    ],
+    "title": "VacancyRead"
+   },
+   "VacancyTitle": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title"
+    ],
+    "title": "VacancyTitle"
+   },
+   "VacancyUpdate": {
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 150,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 5000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "pay": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pay"
+     },
+     "branch_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Branch Id"
+     },
+     "is_open": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Open"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "VacancyUpdate"
+   },
    "WaitingStudent": {
     "properties": {
      "id": {
@@ -32311,6 +35617,45 @@
     ],
     "title": "TopicInput"
    },
+   "apps__enrollment__schemas__LeaveInput": {
+    "properties": {
+     "left_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Left On"
+     },
+     "reason": {
+      "$ref": "#/components/schemas/LeftReason",
+      "default": "unknown"
+     },
+     "comment": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     },
+     "completed": {
+      "type": "boolean",
+      "title": "Completed",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "LeaveInput"
+   },
    "apps__enrollment__schemas__TransferInput": {
     "properties": {
      "group_id": {
@@ -32413,6 +35758,49 @@
      "topic_id"
     ],
     "title": "TopicInput"
+   },
+   "apps__work__schemas__LeaveInput": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/LeaveKind"
+     },
+     "starts_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Starts On"
+     },
+     "ends_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Ends On"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "staff_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Staff Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "starts_on",
+     "ends_on",
+     "staff_id"
+    ],
+    "title": "LeaveInput"
    }
   },
   "securitySchemes": {

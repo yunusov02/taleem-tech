@@ -20,7 +20,7 @@ PER_HOUR_IN_CAMPAIGN = 30
 Code = Annotated[str, Path(max_length=30)]
 
 
-async def _slow_down(request: Request, form: str, limit: int) -> None:
+async def slow_down(request: Request, form: str, limit: int) -> None:
     name = f"application:{form}:{request.client.host if request.client else ''}"
     try:
         if await attempts(name) >= limit:
@@ -41,7 +41,7 @@ async def apply_for_tizm(
     centre_id = settings.APPLICATIONS_CENTRE_ID
     if centre_id is None:
         raise ApiError(ErrorCode.APPLICATIONS_CLOSED)
-    await _slow_down(request, "tizm", PER_HOUR)
+    await slow_down(request, "tizm", PER_HOUR)
     if data.website:
         return  # a robot: let it think that it has succeeded
     found = await find_by_code(session, data.campaign) if data.campaign else None
@@ -80,7 +80,7 @@ async def apply_to_centre(
 ) -> None:
     """Somebody who has followed the link of a campaign or of a friend."""
     found = await _open_form(session, code)
-    await _slow_down(request, code, PER_HOUR_IN_CAMPAIGN)
+    await slow_down(request, code, PER_HOUR_IN_CAMPAIGN)
     if data.website:
         return
     await enter_centre(session, Scope(found.centre.id))

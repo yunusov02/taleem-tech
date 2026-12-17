@@ -195,6 +195,13 @@ o'tkazib yuboriladi.
 - Begona odam qoldirgan raqam faqat `marketing/campaigns.py: receive` orqali lid bo'ladi: ochiq lidi bor raqam ikkinchi marta yozilmaydi, izohi qo'shiladi.
 - O'z landingimiz uchun havola: `/?utm_campaign=<code>`, bunda `code` o'z markazimiz (`APPLICATIONS_CENTRE_ID`) reklamasiniki.
 
+**Xodimlar: yollash, ta'til, natijalar**
+
+- `apps/hiring`: vakansiya va nomzod. Vakansiyaning `code` i ham butun tizimda bitta, `/v/<code>` begona odam uchun ochiq sahifa. Uning arizasi faqat `hiring/service.py: receive` orqali yoziladi.
+- `apps/work`: hujjat muddati, ta'til, dars kuzatuvi va oy natijalari. Bular xodim haqidagi qatorlar: kim ko'rishi `tenancy.py` dagi `OF_STAFF` orqali, xodimni ko'ra oladigan odamga ochiq. O'zi haqidagilarni har kim `/my-work` dan oladi.
+- Oy natijalari saqlanmaydi, `work/kpi.py` har safar ma'lumotdan hisoblaydi. Hisoblash uchun hech narsa bo'lmasa, ko'rsatkich nol emas, yo'q bo'ladi. Yangi ko'rsatkich: `KpiMetric`, `_Month` dagi hisob, `kpi.*` va `kpiHint.*` matnlari.
+- Xodimlarga yangi xabar `messaging/staff_news.py` ga, ota-onalarga `triggers.py` ga qo'shiladi.
+
 **Model va so'rovlar**
 
 - So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.

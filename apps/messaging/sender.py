@@ -7,8 +7,8 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
-from apps.db.session import AsyncSessionLocal
 from apps.centre.models import Centre
+from apps.db.session import AsyncSessionLocal
 from apps.messaging import channels
 from apps.messaging.channels import Blocked, SendError, TryLater
 from apps.messaging.models import Message, MessageRule, PushDevice, TelegramAccount
@@ -23,6 +23,14 @@ logger = logging.getLogger(__name__)
 AT_ONCE = 500  # the next run goes on with the rest
 MAX_ATTEMPTS = 5
 LONGEST_PUSH = 1000  # characters, the phone shows fewer
+# For messages that are not about one lesson or one lead.
+PAGES = {
+    MessageKind.NEW_CANDIDATE: "/hiring",
+    MessageKind.DOCUMENT_ENDS: "/staff?tab=documents",
+    MessageKind.LEAVE_ASKED: "/staff?tab=leaves",
+    MessageKind.LEAVE_ANSWERED: "/my-work",
+    MessageKind.DAILY_REPORT: "/overview",
+}
 
 
 async def send_due() -> int:
@@ -100,7 +108,9 @@ def _page(message: Message) -> str:
     """What opens when the notification is pressed."""
     if message.lead_id:
         return f"/leads/{message.lead_id}"
-    return f"/lessons/{message.lesson_id}" if message.lesson_id else "/overview"
+    if message.lesson_id:
+        return f"/lessons/{message.lesson_id}"
+    return PAGES[message.kind]
 
 
 async def _by_push(session: AsyncSession, message: Message) -> MessageChannel | None:

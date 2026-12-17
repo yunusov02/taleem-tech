@@ -182,7 +182,7 @@
     box-shadow 0.15s;
 }
 
-.field textarea {
+.field textarea:not([type]) {
   padding-block: 10px;
   resize: vertical;
 }
@@ -721,6 +721,21 @@ select {
 
 .table tr:hover td:first-child a {
   color: var(--blue-deep);
+}
+
+/* Many short columns: their titles take two lines. */
+.table-tight .table :is(th, td) {
+  padding-inline: 9px;
+}
+
+.table-tight .table :is(th, td):first-child {
+  padding-left: 14px;
+}
+
+.table-tight .table th {
+  line-height: 1.25;
+  vertical-align: bottom;
+  white-space: normal;
 }
 
 @media (width < 760px) {

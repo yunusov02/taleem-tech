@@ -105,7 +105,15 @@ DEFAULT_ROLES: dict[RoleCode, DefaultRole] = {
     ),
     RoleCode.HR: DefaultRole(
         "HR",
-        frozenset({P.STAFF_READ, P.STAFF_MANAGE, P.ACCOUNTS_MANAGE, P.PAYROLL_READ}),
+        frozenset(
+            {
+                P.STAFF_READ,
+                P.STAFF_MANAGE,
+                P.ACCOUNTS_MANAGE,
+                P.PAYROLL_READ,
+                P.GROUPS_READ,  # to sit in lessons
+            }
+        ),
     ),
     RoleCode.MARKETING: DefaultRole(
         "Marketing", frozenset({P.LEADS_READ, P.LEADS_MANAGE})

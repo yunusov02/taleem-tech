@@ -14,6 +14,10 @@ import { Menu, type MenuAction } from '@/ui/menu';
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Chip, Facts, Load, Page, Sheet } from '@/ui/page';
 import { SalaryRules } from '@/pages/pay/rules';
+import { StaffDocuments } from '@/pages/work/documents';
+import { StaffKpi } from '@/pages/work/kpi';
+import { StaffLeaves } from '@/pages/work/leaves';
+import { StaffObservations } from '@/pages/work/observations';
 import { StaffAttendance } from './attendance';
 import { ResetPasswordDialog, StaffDialog } from './staff-form';
 
@@ -22,7 +26,9 @@ type Hours = Schema['WorkHoursRead'];
 
 export function StaffPage() {
   const { id = '' } = useParams();
-  const query = $api.useQuery('get', '/staff/{staff_id}', { params: { path: { staff_id: id } } });
+  const query = $api.useQuery('get', '/staff/{staff_id}', {
+    params: { path: { staff_id: id } },
+  });
   return <Load query={query}>{(staff) => <StaffCard staff={staff} />}</Load>;
 }
 
@@ -91,29 +97,35 @@ function StaffCard({ staff }: { staff: Staff }) {
       <div className="columns">
         <div>
           {can('groups.read') && <Groups staffId={staff.id} />}
+          <StaffKpi staffId={staff.id} />
+          <StaffObservations staffId={staff.id} />
           {can('payroll.read') && <SalaryRules staffId={staff.id} />}
           <StaffAttendance staffId={staff.id} canManage={can('staff.manage')} />
           <WorkHours staffId={staff.id} canManage={can('staff.manage')} />
         </div>
-        <Sheet title={t('staff.info')}>
-          <Facts
-            rows={[
-              [t('staff.username'), staff.username],
-              [t('staff.email'), staff.email],
-              [
-                t('staff.branches'),
-                staff.branch_ids === null
-                  ? t('common.allBranches')
-                  : branches
-                      .filter(({ id }) => staff.branch_ids?.includes(id))
-                      .map((branch) => branch.name)
-                      .join(', '),
-              ],
-              [t('staff.hiredOn'), formatDate(staff.hired_on)],
-              [t('staff.leftOn'), staff.left_on && formatDate(staff.left_on)],
-            ]}
-          />
-        </Sheet>
+        <div>
+          <Sheet title={t('staff.info')}>
+            <Facts
+              rows={[
+                [t('staff.username'), staff.username],
+                [t('staff.email'), staff.email],
+                [
+                  t('staff.branches'),
+                  staff.branch_ids === null
+                    ? t('common.allBranches')
+                    : branches
+                        .filter(({ id }) => staff.branch_ids?.includes(id))
+                        .map((branch) => branch.name)
+                        .join(', '),
+                ],
+                [t('staff.hiredOn'), formatDate(staff.hired_on)],
+                [t('staff.leftOn'), staff.left_on && formatDate(staff.left_on)],
+              ]}
+            />
+          </Sheet>
+          <StaffLeaves staffId={staff.id} />
+          {can('staff.manage') && <StaffDocuments staffId={staff.id} />}
+        </div>
       </div>
       {opened === 'edit' && <StaffDialog staff={staff} onClose={close} />}
       {opened === 'password' && <ResetPasswordDialog staff={staff} onClose={close} />}
@@ -261,7 +273,9 @@ function HoursDialog({
                       required
                       aria-label={`${name}: ${t('group.start')}`}
                       value={day.start_time}
-                      onChange={({ target }) => change(day.weekday, { start_time: target.value })}
+                      onChange={({ target }) =>
+                        change(day.weekday, { start_time: target.value })
+                      }
                     />
                     <input
                       type="time"

@@ -81,6 +81,22 @@ class ErrorCode(str, Enum):
     ROLE_BUILT_IN = "role_built_in", 409, "A built-in role cannot be deleted"
     ROLE_IN_USE = "role_in_use", 409, "Somebody still has this role"
 
+    LEAVE_TAKEN = "leave_taken", 409, "There is another leave on these days"
+    LEAVE_ANSWERED = "leave_answered", 409, "It has been answered already"
+    OWN_LEAVE = "own_leave", 403, "Somebody else has to answer this"
+    OWN_SUBSTITUTE = "own_substitute", 400, "Choose another person"
+    NOTHING_TO_OBSERVE = (
+        "nothing_to_observe",
+        409,
+        "The lesson has not begun or has no teacher",
+    )
+    OWN_LESSON = "own_lesson", 403, "You cannot judge your own lesson"
+    NOT_YOUR_OBSERVATION = (
+        "not_your_observation",
+        403,
+        "Only its author can change it",
+    )
+
     # --- centre ---
     ROOM_IN_USE = "room_in_use", 409, "The room is still in the schedule of a group"
     BRANCH_IN_USE = "branch_in_use", 409, "The branch still has students or groups"

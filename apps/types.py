@@ -110,6 +110,47 @@ class HomeworkStatus(str, Enum):
     MISSED = "missed"
 
 
+# --- people who work here -------------------------------------------------
+
+
+class CandidateStage(str, Enum):
+    NEW = "new"
+    INTERVIEW = "interview"
+    TRIAL = "trial"  # they give a lesson while somebody watches
+    HIRED = "hired"
+    REJECTED = "rejected"
+
+
+class LeaveKind(str, Enum):
+    VACATION = "vacation"
+    SICK = "sick"
+    UNPAID = "unpaid"
+    OTHER = "other"
+
+
+class LeaveStatus(str, Enum):
+    ASKED = "asked"
+    APPROVED = "approved"
+    DECLINED = "declined"
+
+
+class KpiMetric(str, Enum):
+    """What is counted for a month: apps/work/kpi.py. All but the first two in percent."""
+
+    LESSONS = "lessons"
+    OBSERVATION = "observation"  # 1–5
+    PROMPT = "prompt"  # lessons that were marked on the same day
+    ATTENDANCE = "attendance"
+    KEPT = "kept"  # students who have not left
+    HOMEWORK = "homework"  # lessons that gave some
+    EXAMS = "exams"
+    LEADS_WON = "leads_won"
+    TASKS_DONE = "tasks_done"  # not later than they were planned
+
+
+# --- exams ----------------------------------------------------------------
+
+
 class ExamKind(str, Enum):
     """How an exam is counted: apps/study/scores.py."""
 
@@ -321,6 +362,10 @@ class MessageKind(str, Enum):
     # To those who work in the centre:
     UNMARKED = "unmarked"
     NEW_LEAD = "new_lead"
+    NEW_CANDIDATE = "new_candidate"
+    DOCUMENT_ENDS = "document_ends"
+    LEAVE_ASKED = "leave_asked"
+    LEAVE_ANSWERED = "leave_answered"
     DAILY_REPORT = "daily_report"
 
 

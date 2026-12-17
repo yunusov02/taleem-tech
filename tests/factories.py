@@ -26,6 +26,7 @@ from apps.finance.models import (
     PayrollLine,
 )
 from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
+from apps.hiring.models import Candidate, Vacancy
 from apps.hr.models import SalaryRule, StaffAttendance
 from apps.lessons.models import Holiday, Lesson
 from apps.marketing.models import (
@@ -42,6 +43,7 @@ from apps.student.models import Guardian, Student, StudentGuardian
 from apps.study.models import Certificate, Exam, ExamResult, Homework, Material
 from apps.types import RoleCode
 from apps.users.models import User
+from apps.work.models import KpiGoal, Observation, StaffDocument, StaffLeave
 
 # bcrypt is slow on purpose, so one hash is shared by all test users.
 PASSWORD_HASH = hash_password("password")
@@ -318,6 +320,53 @@ async def build_centre(name: str, number: int) -> World:
                 student_id=student.id, prize_id=prize.id, name="Ruchka", price=20
             )
         )
+        vacancy = await add(
+            Vacancy(title="Teacher", code=f"job-{name}", branch_id=branch.id)
+        )
+        candidate = await add(
+            Candidate(
+                name="Nodira",
+                phone_number="+998905556677",
+                vacancy_id=vacancy.id,
+                created_by_id=staff[RoleCode.HR].id,
+            )
+        )
+        document = await add(
+            StaffDocument(
+                membership_id=teacher.id,
+                name="Medical book",
+                expires_on=date(2027, 6, 1),
+            )
+        )
+        leave = await add(
+            StaffLeave(
+                membership_id=teacher.id,
+                kind="vacation",
+                starts_on=date(2026, 11, 2),
+                ends_on=date(2026, 11, 6),
+                status="approved",
+            )
+        )
+        observation = await add(
+            Observation(
+                lesson_id=lesson.id,
+                membership_id=teacher.id,
+                observer_id=staff[RoleCode.HR].id,
+                scores=dict.fromkeys(
+                    (
+                        "preparation",
+                        "explanation",
+                        "engagement",
+                        "atmosphere",
+                        "timing",
+                        "result",
+                    ),
+                    4,
+                ),
+                average=Decimal(4),
+            )
+        )
+        await add(KpiGoal(metric="attendance", value=Decimal(85)))
         custom_field = await add(
             CustomField(entity="student", key="school", label="Maktab", type="text")
         )
@@ -364,5 +413,10 @@ async def build_centre(name: str, number: int) -> World:
         "exam_id": str(exam.id),
         "material_id": str(material.id),
         "certificate_id": str(certificate.id),
+        "vacancy_id": str(vacancy.id),
+        "candidate_id": str(candidate.id),
+        "document_id": str(document.id),
+        "leave_id": str(leave.id),
+        "observation_id": str(observation.id),
     }
     return w

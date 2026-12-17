@@ -97,6 +97,7 @@ from fake_data.study import (
     grade,
     study,
 )
+from fake_data.work import hire, look_after_staff, visit_lessons
 
 PASSWORD = "password"
 DAYS = 90
@@ -561,6 +562,10 @@ async def main() -> None:
         await centre.plan()  # today's attendance is left for you to try
         async with centre.work() as tenant:
             await give_certificates(tenant, centre.groups[0])
+            teachers = [id for login, id in centre.staff.items() if "ustoz" in login]
+            await look_after_staff(tenant, teachers)
+            await visit_lessons(tenant, teachers)
+            await hire(tenant)
     await engine.dispose()
 
     print(f"\n\nThe password of every account is '{PASSWORD}':")

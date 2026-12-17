@@ -17,7 +17,20 @@ export function useRoles() {
   return $api.useQuery('get', '/roles').data ?? [];
 }
 
-export function StaffDialog({ staff, onClose }: { staff?: Staff; onClose: () => void }) {
+type Person = Pick<Staff, 'first_name' | 'last_name' | 'phone_number'>;
+
+export function StaffDialog({
+  staff,
+  person,
+  onAdded,
+  onClose,
+}: {
+  staff?: Staff;
+  /** Somebody who is known already, but does not work here yet. */
+  person?: Person;
+  onAdded?: (id: string) => Promise<unknown>;
+  onClose: () => void;
+}) {
   const navigate = useNavigate();
   const { membership_id, branch_ids: ownBranches } = useMe();
   const roles = useRoles().filter(({ code }) => code !== 'ceo');
@@ -27,9 +40,9 @@ export function StaffDialog({ staff, onClose }: { staff?: Staff; onClose: () => 
   const isDirector = staff?.roles.some(({ id }) => !roles.some((role) => role.id === id));
   const form = useForm(
     {
-      first_name: staff?.first_name ?? '',
-      last_name: staff?.last_name ?? '',
-      phone_number: staff?.phone_number ?? '',
+      first_name: (staff ?? person)?.first_name ?? '',
+      last_name: (staff ?? person)?.last_name ?? '',
+      phone_number: (staff ?? person)?.phone_number ?? '',
       username: staff?.username ?? '',
       email: staff?.email ?? '',
       password: '',
@@ -58,6 +71,7 @@ export function StaffDialog({ staff, onClose }: { staff?: Staff; onClose: () => 
           ? api.POST('/staff/existing', { body: { ...job, phone_number: person.phone_number } })
           : api.POST('/staff', { body: { ...personal, ...job, password: orNull(password) } }),
       );
+      await onAdded?.(created.id);
       toast(t('staff.added'));
       onClose();
       navigate(`/staff/${created.id}`);
