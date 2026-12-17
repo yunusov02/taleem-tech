@@ -7,30 +7,10 @@ import { t } from '@/i18n';
 import { Brand } from '@/pages/layout/brand';
 import { Button } from '@/ui/button';
 import { toast, useAction } from '@/ui/overlays';
+import { asFile, makeSmall } from '@/ui/picture';
 
 /** Twice as high as it is shown, for sharp screens. */
-const HEIGHT = 128;
-const WIDTH = HEIGHT * 3;
-
-/** A photo of ten megabytes becomes a small picture before it is sent. */
-async function makeSmall(file: File): Promise<Blob> {
-  const url = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    const scale = Math.min(HEIGHT / image.naturalHeight, WIDTH / image.naturalWidth, 1);
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
-    if (!blob) throw new Error('The browser could not draw the picture');
-    return blob;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
+const LIMITS = { width: 384, height: 128 };
 
 export function LogoForm() {
   const { centre } = useMe();
@@ -41,22 +21,13 @@ export function LogoForm() {
   async function upload(file: File) {
     let picture: Blob;
     try {
-      picture = await makeSmall(file);
+      picture = await makeSmall(file, LIMITS);
     } catch {
       toast(t('error.not_a_picture'), true);
       return;
     }
     await run(async () => {
-      await send(
-        api.PUT('/centre/logo', {
-          body: { file: '' },
-          bodySerializer: () => {
-            const form = new FormData();
-            form.append('file', picture, 'logo.png');
-            return form;
-          },
-        }),
-      );
+      await send(api.PUT('/centre/logo', asFile(picture)));
       await refresh();
     }, t('logo.saved'));
   }

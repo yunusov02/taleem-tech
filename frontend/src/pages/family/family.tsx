@@ -1,4 +1,4 @@
-import { Copy, Phone, Send } from 'lucide-react';
+import { Coins, Copy, Phone, Send } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, Navigate } from 'react-router';
 import { $api, type Schema } from '@/api/client';
@@ -11,12 +11,13 @@ import {
   formatMoment,
   formatMoney,
   formatMonth,
+  formatNumber,
   formatTime,
   localDay,
   today,
 } from '@/i18n/format';
 import { launch, shareInTelegram } from '@/telegram';
-import { Button } from '@/ui/button';
+import { Button, LinkButton } from '@/ui/button';
 import { groupBy } from '@/ui/group-by';
 import { Balance } from '@/ui/money';
 import { toast } from '@/ui/overlays';
@@ -39,7 +40,7 @@ export function FamilyPage() {
             <Load query={students}>{(rows) => <Students rows={rows} />}</Load>
             {staff && (
               <p className="family__other">
-                <Link to="/today">{t('telegram.work')}</Link>
+                <Link to="/home">{t('telegram.work')}</Link>
               </p>
             )}
           </>
@@ -91,6 +92,7 @@ function StudentPage({ student }: { student: Student }) {
               <Pay studentId={student.id} page={page} />
             </Sheet>
           )}
+          {page.coins !== null && <Wallet studentId={student.id} coins={page.coins} />}
           <Lessons lessons={page.lessons} />
           <Attendance marks={page.marks} />
           <Account entries={page.entries} />
@@ -124,6 +126,18 @@ function Money({ balance, centre }: { balance: string; centre: Student['centre']
           </a>
         )}
       </p>
+    </section>
+  );
+}
+
+function Wallet({ studentId, coins }: { studentId: string; coins: number }) {
+  return (
+    <section className="sheet family__coins">
+      <Coins aria-hidden />
+      <p>
+        <strong className="big-number">{t('coins.count', { count: formatNumber(coins) })}</strong>
+      </p>
+      <LinkButton to={`/family/shop?student=${studentId}`}>{t('menu.shop')}</LinkButton>
     </section>
   );
 }

@@ -273,6 +273,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/family/students/{student_id}/coins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Coins
+         * @description The coins and what they can be spent on.
+         */
+        get: operations["get_coins_api_v1_family_students__student_id__coins_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/family/students/{student_id}/prize-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Order Prize
+         * @description The prize is handed over at the desk.
+         */
+        post: operations["order_prize_api_v1_family_students__student_id__prize_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/family/students/{student_id}/prize-orders/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Order */
+        post: operations["cancel_order_api_v1_family_students__student_id__prize_orders__order_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/family/students/{student_id}/pay-links": {
         parameters: {
             query?: never;
@@ -382,6 +439,26 @@ export interface paths {
          * @description Everybody sees the parts that their role allows; a teacher sees own groups.
          */
         get: operations["dashboard_api_v1_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description The month for a director: the money, the branches and what needs somebody.
+         */
+        get: operations["overview_api_v1_dashboard_overview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2843,6 +2920,178 @@ export interface paths {
         patch: operations["update_campaign_api_v1_campaigns__campaign_id__patch"];
         trace?: never;
     };
+    "/coins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give Coins
+         * @description The same number to each of them. Minus takes them back (students.manage).
+         */
+        post: operations["give_coins_api_v1_coins_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{student_id}/coins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Coins */
+        get: operations["get_coins_api_v1_students__student_id__coins_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/coins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rating */
+        get: operations["get_rating_api_v1_groups__group_id__coins_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prizes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Prizes */
+        get: operations["list_prizes_api_v1_prizes_get"];
+        put?: never;
+        /** Create Prize */
+        post: operations["create_prize_api_v1_prizes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prizes/{prize_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Prize */
+        delete: operations["delete_prize_api_v1_prizes__prize_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Prize
+         * @description Orders that have been made keep their price.
+         */
+        patch: operations["update_prize_api_v1_prizes__prize_id__patch"];
+        trace?: never;
+    };
+    "/prizes/{prize_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Picture
+         * @description PNG, JPEG or WebP. It replaces the one before.
+         */
+        put: operations["change_picture_api_v1_prizes__prize_id__picture_put"];
+        post?: never;
+        /** Remove Picture */
+        delete: operations["remove_picture_api_v1_prizes__prize_id__picture_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prize-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Orders */
+        get: operations["list_orders_api_v1_prize_orders_get"];
+        put?: never;
+        /**
+         * Create Order
+         * @description For a student who has come to the desk.
+         */
+        post: operations["create_order_api_v1_prize_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prize-orders/{order_id}/give": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give Prize */
+        post: operations["give_prize_api_v1_prize_orders__order_id__give_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/prize-orders/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Order
+         * @description The coins go back to the student.
+         */
+        post: operations["cancel_order_api_v1_prize_orders__order_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/messages": {
         parameters: {
             query?: never;
@@ -3045,6 +3294,14 @@ export interface components {
              */
             file: string;
         };
+        /** Body_change_picture_api_v1_prizes__prize_id__picture_put */
+        Body_change_picture_api_v1_prizes__prize_id__picture_put: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_compare_with_file_api_v1_online_payments_compare_post */
         Body_compare_with_file_api_v1_online_payments_compare_post: {
             /**
@@ -3093,6 +3350,19 @@ export interface components {
             location?: string | null;
             /** Manager Id */
             manager_id?: string | null;
+        };
+        /** BranchOverview */
+        BranchOverview: {
+            branch: components["schemas"]["Reference"];
+            /** Received */
+            received: string;
+            /** Received Before */
+            received_before: string;
+            attendance: components["schemas"]["Share"];
+            /** Students */
+            students: number;
+            /** Debt */
+            debt: string;
         };
         /** BranchRead */
         BranchRead: {
@@ -3372,6 +3642,39 @@ export interface components {
             /** Code */
             code: string;
         };
+        /** CoinEntryRead */
+        CoinEntryRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["CoinKind"];
+            /** Amount */
+            amount: number;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * CoinKind
+         * @description Why a student has more or fewer coins.
+         * @enum {string}
+         */
+        CoinKind: "lesson" | "gift" | "prize";
+        /** CoinsRead */
+        CoinsRead: {
+            /** Balance */
+            balance: number;
+            /** Entries */
+            entries: components["schemas"]["StaffCoinEntry"][];
+            /** Orders */
+            orders: components["schemas"]["OrderRead"][];
+        };
         /**
          * ColleagueRead
          * @description A name to choose from. Everything else about a person needs `staff.read`.
@@ -3562,6 +3865,8 @@ export interface components {
             name: string;
             /** Logo Url */
             logo_url: string | null;
+            /** Uses Coins */
+            uses_coins: boolean;
         };
         /** CurrentUser */
         CurrentUser: {
@@ -3658,6 +3963,45 @@ export interface components {
             lessons?: components["schemas"]["LessonNumbers"] | null;
             money?: components["schemas"]["MoneyNumbers"] | null;
             leads?: components["schemas"]["LeadNumbers"] | null;
+        };
+        /** DeskOrderInput */
+        DeskOrderInput: {
+            /**
+             * Prize Id
+             * Format: uuid
+             */
+            prize_id: string;
+            /**
+             * Student Id
+             * Format: uuid
+             */
+            student_id: string;
+        };
+        /** DeskOrderRead */
+        DeskOrderRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prize Id
+             * Format: uuid
+             */
+            prize_id: string;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number;
+            status: components["schemas"]["OrderStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Closed At */
+            closed_at: string | null;
+            student: components["schemas"]["Reference"];
         };
         /** DiscountInput */
         DiscountInput: {
@@ -3944,7 +4288,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /**
          * ExistingStaffInput
          * @description A job for somebody who already has an account, e.g. in another centre.
@@ -4036,6 +4380,17 @@ export interface components {
             /** Phone */
             phone: string | null;
         };
+        /** FamilyCoins */
+        FamilyCoins: {
+            /** Balance */
+            balance: number;
+            /** Prizes */
+            prizes: components["schemas"]["PrizeRead"][];
+            /** Orders */
+            orders: components["schemas"]["OrderRead"][];
+            /** Entries */
+            entries: components["schemas"]["CoinEntryRead"][];
+        };
         /**
          * FamilyEntry
          * @description One line of the account. Lessons of one month are one line.
@@ -4111,6 +4466,8 @@ export interface components {
             invitation: components["schemas"]["FamilyInvitation"] | null;
             /** Balance */
             balance: string;
+            /** Coins */
+            coins: number | null;
             /** Lessons */
             lessons: components["schemas"]["FamilyLesson"][];
             /** Marks */
@@ -4224,6 +4581,15 @@ export interface components {
          * @enum {string}
          */
         Gender: "female" | "male";
+        /** GiveInput */
+        GiveInput: {
+            /** Student Ids */
+            student_ids: string[];
+            /** Amount */
+            amount: number;
+            /** Reason */
+            reason: string;
+        };
         /** GroupDetail */
         GroupDetail: {
             /**
@@ -5068,6 +5434,14 @@ export interface components {
          * @enum {string}
          */
         MessageStatus: "pending" | "sent" | "unreachable" | "expired" | "failed";
+        /**
+         * MissingStudent
+         * @description Has missed the last three lessons.
+         */
+        MissingStudent: {
+            student: components["schemas"]["Reference"];
+            group: components["schemas"]["Reference"];
+        };
         /** MoneyNumbers */
         MoneyNumbers: {
             /** Received Today */
@@ -5190,6 +5564,86 @@ export interface components {
              */
             opening_cash?: number | string;
         };
+        /** OrderInput */
+        OrderInput: {
+            /**
+             * Prize Id
+             * Format: uuid
+             */
+            prize_id: string;
+        };
+        /** OrderRead */
+        OrderRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prize Id
+             * Format: uuid
+             */
+            prize_id: string;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number;
+            status: components["schemas"]["OrderStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Closed At */
+            closed_at: string | null;
+        };
+        /**
+         * OrderStatus
+         * @enum {string}
+         */
+        OrderStatus: "new" | "given" | "cancelled";
+        /** Overview */
+        Overview: {
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /** Received */
+            received: string[];
+            /** Received Before */
+            received_before: string[];
+            attendance: components["schemas"]["Share"];
+            attendance_before: components["schemas"]["Share"];
+            /** Branches */
+            branches: components["schemas"]["BranchOverview"][];
+            students?: components["schemas"]["StudentNumbers"] | null;
+            lessons?: components["schemas"]["OverviewLessons"] | null;
+            money?: components["schemas"]["MoneyNumbers"] | null;
+            leads?: components["schemas"]["OverviewLeads"] | null;
+            /** Missing */
+            missing: components["schemas"]["MissingStudent"][];
+            /** Weak Groups */
+            weak_groups: components["schemas"]["WeakGroup"][];
+        };
+        /** OverviewLeads */
+        OverviewLeads: {
+            /** New This Month */
+            new_this_month: number;
+            /** Tasks Due */
+            tasks_due: number;
+            /** Forgotten */
+            forgotten: number;
+        };
+        /** OverviewLessons */
+        OverviewLessons: {
+            /** Today */
+            today: number;
+            /** Held Today */
+            held_today: number;
+            /** Unmarked */
+            unmarked: number;
+        };
         /** Page[AuditRead] */
         Page_AuditRead_: {
             /** Items */
@@ -5222,6 +5676,13 @@ export interface components {
         Page_CourseRead_: {
             /** Items */
             items: components["schemas"]["CourseRead"][];
+            /** Total */
+            total: number;
+        };
+        /** Page[DeskOrderRead] */
+        Page_DeskOrderRead_: {
+            /** Items */
+            items: components["schemas"]["DeskOrderRead"][];
             /** Total */
             total: number;
         };
@@ -5285,6 +5746,13 @@ export interface components {
         Page_PayrollRead_: {
             /** Items */
             items: components["schemas"]["PayrollRead"][];
+            /** Total */
+            total: number;
+        };
+        /** Page[PrizeRead] */
+        Page_PrizeRead_: {
+            /** Items */
+            items: components["schemas"]["PrizeRead"][];
             /** Total */
             total: number;
         };
@@ -5568,6 +6036,49 @@ export interface components {
          * @enum {string}
          */
         PriceType: "free" | "monthly" | "course" | "lesson";
+        /** PrizeInput */
+        PrizeInput: {
+            /** Name */
+            name: string;
+            /** Price */
+            price: number;
+            /** Stock */
+            stock?: number | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active?: boolean;
+        };
+        /** PrizeRead */
+        PrizeRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number;
+            /** Stock */
+            stock: number | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Picture Url */
+            picture_url: string | null;
+        };
+        /** PrizeUpdate */
+        PrizeUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Price */
+            price?: number | null;
+            /** Stock */
+            stock?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+        };
         /** ProfitMonth */
         ProfitMonth: {
             /**
@@ -5703,6 +6214,14 @@ export interface components {
             package_code?: string | null;
             /** Vat Percent */
             vat_percent?: number | null;
+        };
+        /** RatingRow */
+        RatingRow: {
+            student: components["schemas"]["Reference"];
+            /** Earned */
+            earned: number;
+            /** Balance */
+            balance: number;
         };
         /**
          * Reference
@@ -5971,6 +6490,8 @@ export interface components {
             referral_bonus: string;
             /** Referral Welcome */
             referral_welcome: string;
+            /** Coins Per Lesson */
+            coins_per_lesson: number | null;
             /** Require Cash Shift */
             require_cash_shift: boolean;
         };
@@ -5991,8 +6512,17 @@ export interface components {
             referral_bonus?: number | string | null;
             /** Referral Welcome */
             referral_welcome?: number | string | null;
+            /** Coins Per Lesson */
+            coins_per_lesson?: number | null;
             /** Require Cash Shift */
             require_cash_shift?: boolean | null;
+        };
+        /** Share */
+        Share: {
+            /** Came */
+            came: number;
+            /** Marked */
+            marked: number;
         };
         /** ShiftRead */
         ShiftRead: {
@@ -6057,6 +6587,25 @@ export interface components {
             check_out: string | null;
             /** Note */
             note: string | null;
+        };
+        /** StaffCoinEntry */
+        StaffCoinEntry: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["CoinKind"];
+            /** Amount */
+            amount: number;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            created_by: components["schemas"]["Reference"] | null;
         };
         /**
          * StaffInput
@@ -6617,6 +7166,14 @@ export interface components {
             status?: ("waiting" | "cancelled") | null;
             /** Note */
             note?: string | null;
+        };
+        /** WeakGroup */
+        WeakGroup: {
+            group: components["schemas"]["Reference"];
+            /** Students */
+            students: number;
+            /** Places */
+            places: number;
         };
         /**
          * Weekday
@@ -7347,6 +7904,131 @@ export interface operations {
             };
         };
     };
+    get_coins_api_v1_family_students__student_id__coins_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyCoins"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    order_prize_api_v1_family_students__student_id__prize_orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyCoins"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancel_order_api_v1_family_students__student_id__prize_orders__order_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyCoins"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_pay_links_api_v1_family_students__student_id__pay_links_get: {
         parameters: {
             query: {
@@ -7564,6 +8246,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    overview_api_v1_dashboard_overview_get: {
+        parameters: {
+            query?: {
+                branch_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
                 };
             };
             /** @description Unprocessable Entity */
@@ -15547,6 +16269,545 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    give_coins_api_v1_coins_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_coins_api_v1_students__student_id__coins_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoinsRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_rating_api_v1_groups__group_id__coins_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingRow"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_prizes_api_v1_prizes_get: {
+        parameters: {
+            query?: {
+                is_active?: boolean | null;
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PrizeRead_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_prize_api_v1_prizes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrizeInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrizeRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_prize_api_v1_prizes__prize_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prize_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_prize_api_v1_prizes__prize_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prize_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrizeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrizeRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    change_picture_api_v1_prizes__prize_id__picture_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prize_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_change_picture_api_v1_prizes__prize_id__picture_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrizeRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    remove_picture_api_v1_prizes__prize_id__picture_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prize_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrizeRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_orders_api_v1_prize_orders_get: {
+        parameters: {
+            query?: {
+                branch_id?: string | null;
+                status?: components["schemas"]["OrderStatus"] | null;
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_DeskOrderRead_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_order_api_v1_prize_orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeskOrderInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskOrderRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    give_prize_api_v1_prize_orders__order_id__give_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskOrderRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancel_order_api_v1_prize_orders__order_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskOrderRead"];
                 };
             };
             /** @description Unprocessable Entity */

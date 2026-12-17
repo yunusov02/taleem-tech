@@ -21,6 +21,7 @@ from apps.centre.service import get_settings
 from apps.crud import apply, save, soft_delete
 from apps.db.session import SessionDependency
 from apps.errors import ApiError, ErrorCode, not_found
+from apps.pictures import MAX_BYTES, show
 from apps.types import CustomFieldEntity, CustomFieldType
 
 # New centres are created by the platform owner in /admin, not through the API.
@@ -47,7 +48,7 @@ async def update_centre(data: CentreUpdate, tenant: TenantDependency):
 @centre.put("/logo", response_model=CentreRead, dependencies=[MANAGE])
 async def change_logo(tenant: TenantDependency, file: Annotated[UploadFile, File()]):
     """PNG, JPEG or WebP. It replaces the one before."""
-    await logo.set_logo(tenant, await file.read(logo.MAX_BYTES + 1))
+    await logo.set_logo(tenant, await file.read(MAX_BYTES + 1))
     return tenant.centre
 
 
@@ -63,15 +64,7 @@ async def get_logo(logo_id: uuid.UUID, session: SessionDependency) -> Response:
     found = await logo.find_logo(session, logo_id)
     if found is None:
         raise not_found("Logo")
-    return Response(
-        found.content,
-        media_type=found.media_type,
-        headers={
-            "Cache-Control": "public, max-age=31536000, immutable",
-            "Content-Security-Policy": "default-src 'none'",
-            "X-Content-Type-Options": "nosniff",
-        },
-    )
+    return show(found)
 
 
 @centre.get("/settings", response_model=SettingsRead, dependencies=[EVERYBODY])

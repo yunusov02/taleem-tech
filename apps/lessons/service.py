@@ -10,6 +10,7 @@ from apps import clock
 from apps.auth.models import Membership
 from apps.auth.tenancy import Tenant
 from apps.centre.service import get_settings
+from apps.coins.service import settle_lesson
 from apps.course.models import Curriculum
 from apps.crud import apply, save
 from apps.door.service import get_arrivals, suggest
@@ -186,6 +187,9 @@ async def _settle(
             created_by_id=tenant.id,
             lesson_id=lesson.id,
         )
+    rules = await get_settings(tenant.session)
+    if rules.coins_per_lesson is not None:
+        await settle_lesson(tenant.session, lesson, rules.coins_per_lesson)
     await save(tenant.session)
 
 

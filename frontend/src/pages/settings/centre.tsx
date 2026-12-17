@@ -89,8 +89,18 @@ function RulesForm({ rules }: { rules: Schema['SettingsRead'] }) {
       freeze_debt_days: rules.freeze_debt_days ? String(rules.freeze_debt_days) : '',
       referral_bonus: plainNumber(rules.referral_bonus),
       referral_welcome: plainNumber(rules.referral_welcome),
+      uses_coins: rules.coins_per_lesson !== null,
+      coins_per_lesson: String(rules.coins_per_lesson ?? 10),
     },
-    async ({ payment_due_day, freeze_debt_days, referral_bonus, referral_welcome, ...body }) => {
+    async ({
+      payment_due_day,
+      freeze_debt_days,
+      referral_bonus,
+      referral_welcome,
+      uses_coins,
+      coins_per_lesson,
+      ...body
+    }) => {
       await send(
         api.PATCH('/centre/settings', {
           body: {
@@ -99,9 +109,11 @@ function RulesForm({ rules }: { rules: Schema['SettingsRead'] }) {
             freeze_debt_days: freeze_debt_days ? Number(freeze_debt_days) : null,
             referral_bonus: referral_bonus || '0',
             referral_welcome: referral_welcome || '0',
+            coins_per_lesson: uses_coins ? Number(coins_per_lesson) : null,
           },
         }),
       );
+      await queryClient.invalidateQueries({ queryKey: ME }); // the shop in the menu
       toast(t('common.saved'));
     },
   );
@@ -141,6 +153,21 @@ function RulesForm({ rules }: { rules: Schema['SettingsRead'] }) {
           isOptional
         />
       </div>
+      <CheckField
+        form={form}
+        name="uses_coins"
+        label={t('settings.usesCoins')}
+        hint={t('settings.usesCoinsHint')}
+      />
+      {form.values.uses_coins && (
+        <TextField
+          form={form}
+          name="coins_per_lesson"
+          label={t('settings.coinsPerLesson')}
+          hint={t('settings.coinsPerLessonHint')}
+          inputMode="numeric"
+        />
+      )}
       <CheckField form={form} name="charge_absent_monthly" label={t('settings.absentMonthly')} />
       <CheckField
         form={form}

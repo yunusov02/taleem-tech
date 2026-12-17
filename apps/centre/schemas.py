@@ -37,6 +37,7 @@ class SettingsInput(Input):
     freeze_debt_days: int | None = Field(ge=1, le=25)
     referral_bonus: Money = Field(ge=0)
     referral_welcome: Money = Field(ge=0)
+    coins_per_lesson: int | None = Field(ge=0, le=1000)
     require_cash_shift: bool
 
 
@@ -52,6 +53,7 @@ class SettingsRead(Output):
     freeze_debt_days: int | None
     referral_bonus: Money
     referral_welcome: Money
+    coins_per_lesson: int | None
     require_cash_shift: bool
 
 

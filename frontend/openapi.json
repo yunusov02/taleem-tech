@@ -797,6 +797,202 @@
     }
    }
   },
+  "/family/students/{student_id}/coins": {
+   "get": {
+    "tags": [
+     "Family"
+    ],
+    "summary": "Get Coins",
+    "description": "The coins and what they can be spent on.",
+    "operationId": "get_coins_api_v1_family_students__student_id__coins_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FamilyCoins"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/family/students/{student_id}/prize-orders": {
+   "post": {
+    "tags": [
+     "Family"
+    ],
+    "summary": "Order Prize",
+    "description": "The prize is handed over at the desk.",
+    "operationId": "order_prize_api_v1_family_students__student_id__prize_orders_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FamilyCoins"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/family/students/{student_id}/prize-orders/{order_id}/cancel": {
+   "post": {
+    "tags": [
+     "Family"
+    ],
+    "summary": "Cancel Order",
+    "operationId": "cancel_order_api_v1_family_students__student_id__prize_orders__order_id__cancel_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     },
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Order Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FamilyCoins"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/family/students/{student_id}/pay-links": {
    "get": {
     "tags": [
@@ -1124,6 +1320,72 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Dashboard"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/dashboard/overview": {
+   "get": {
+    "tags": [
+     "Dashboard"
+    ],
+    "summary": "Overview",
+    "description": "The month for a director: the money, the branches and what needs somebody.",
+    "operationId": "overview_api_v1_dashboard_overview_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Overview"
         }
        }
       }
@@ -14870,6 +15132,874 @@
     }
    }
   },
+  "/coins": {
+   "post": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "Give Coins",
+    "description": "The same number to each of them. Minus takes them back (students.manage).",
+    "operationId": "give_coins_api_v1_coins_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GiveInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/students/{student_id}/coins": {
+   "get": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "Get Coins",
+    "operationId": "get_coins_api_v1_students__student_id__coins_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CoinsRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/groups/{group_id}/coins": {
+   "get": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "Get Rating",
+    "operationId": "get_rating_api_v1_groups__group_id__coins_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Group Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/RatingRow"
+         },
+         "title": "Response Get Rating Api V1 Groups  Group Id  Coins Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/prizes": {
+   "get": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "List Prizes",
+    "operationId": "list_prizes_api_v1_prizes_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "is_active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Is Active"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_PrizeRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "Create Prize",
+    "operationId": "create_prize_api_v1_prizes_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrizeInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PrizeRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/prizes/{prize_id}": {
+   "patch": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "Update Prize",
+    "description": "Orders that have been made keep their price.",
+    "operationId": "update_prize_api_v1_prizes__prize_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "prize_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Prize Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrizeUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PrizeRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "Delete Prize",
+    "operationId": "delete_prize_api_v1_prizes__prize_id__delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "prize_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Prize Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/prizes/{prize_id}/picture": {
+   "put": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "Change Picture",
+    "description": "PNG, JPEG or WebP. It replaces the one before.",
+    "operationId": "change_picture_api_v1_prizes__prize_id__picture_put",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "prize_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Prize Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_change_picture_api_v1_prizes__prize_id__picture_put"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PrizeRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "Remove Picture",
+    "operationId": "remove_picture_api_v1_prizes__prize_id__picture_delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "prize_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Prize Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PrizeRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/prize-orders": {
+   "get": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "List Orders",
+    "operationId": "list_orders_api_v1_prize_orders_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/OrderStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_DeskOrderRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "Create Order",
+    "description": "For a student who has come to the desk.",
+    "operationId": "create_order_api_v1_prize_orders_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeskOrderInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeskOrderRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/prize-orders/{order_id}/give": {
+   "post": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "Give Prize",
+    "operationId": "give_prize_api_v1_prize_orders__order_id__give_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Order Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeskOrderRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/prize-orders/{order_id}/cancel": {
+   "post": {
+    "tags": [
+     "Coins"
+    ],
+    "summary": "Cancel Order",
+    "description": "The coins go back to the student.",
+    "operationId": "cancel_order_api_v1_prize_orders__order_id__cancel_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Order Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeskOrderRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/messages": {
    "get": {
     "tags": [
@@ -15579,6 +16709,20 @@
     ],
     "title": "Body_change_logo_api_v1_centre_logo_put"
    },
+   "Body_change_picture_api_v1_prizes__prize_id__picture_put": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_change_picture_api_v1_prizes__prize_id__picture_put"
+   },
    "Body_compare_with_file_api_v1_online_payments_compare_post": {
     "properties": {
      "file": {
@@ -15704,6 +16848,42 @@
      "name"
     ],
     "title": "BranchInput"
+   },
+   "BranchOverview": {
+    "properties": {
+     "branch": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "received": {
+      "type": "string",
+      "title": "Received"
+     },
+     "received_before": {
+      "type": "string",
+      "title": "Received Before"
+     },
+     "attendance": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "debt": {
+      "type": "string",
+      "title": "Debt"
+     }
+    },
+    "type": "object",
+    "required": [
+     "branch",
+     "received",
+     "received_before",
+     "attendance",
+     "students",
+     "debt"
+    ],
+    "title": "BranchOverview"
    },
    "BranchRead": {
     "properties": {
@@ -16679,6 +17859,86 @@
     ],
     "title": "CodeLoginInput"
    },
+   "CoinEntryRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/CoinKind"
+     },
+     "amount": {
+      "type": "integer",
+      "title": "Amount"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "amount",
+     "reason",
+     "created_at"
+    ],
+    "title": "CoinEntryRead"
+   },
+   "CoinKind": {
+    "type": "string",
+    "enum": [
+     "lesson",
+     "gift",
+     "prize"
+    ],
+    "title": "CoinKind",
+    "description": "Why a student has more or fewer coins."
+   },
+   "CoinsRead": {
+    "properties": {
+     "balance": {
+      "type": "integer",
+      "title": "Balance"
+     },
+     "entries": {
+      "items": {
+       "$ref": "#/components/schemas/StaffCoinEntry"
+      },
+      "type": "array",
+      "title": "Entries"
+     },
+     "orders": {
+      "items": {
+       "$ref": "#/components/schemas/OrderRead"
+      },
+      "type": "array",
+      "title": "Orders"
+     }
+    },
+    "type": "object",
+    "required": [
+     "balance",
+     "entries",
+     "orders"
+    ],
+    "title": "CoinsRead"
+   },
    "ColleagueRead": {
     "properties": {
      "id": {
@@ -17259,13 +18519,18 @@
        }
       ],
       "title": "Logo Url"
+     },
+     "uses_coins": {
+      "type": "boolean",
+      "title": "Uses Coins"
      }
     },
     "type": "object",
     "required": [
      "id",
      "name",
-     "logo_url"
+     "logo_url",
+     "uses_coins"
     ],
     "title": "CurrentCentre"
    },
@@ -17537,6 +18802,84 @@
     ],
     "title": "Dashboard",
     "description": "A part is empty for those who may not see it."
+   },
+   "DeskOrderInput": {
+    "properties": {
+     "prize_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Prize Id"
+     },
+     "student_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Student Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "prize_id",
+     "student_id"
+    ],
+    "title": "DeskOrderInput"
+   },
+   "DeskOrderRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "prize_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Prize Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "price": {
+      "type": "integer",
+      "title": "Price"
+     },
+     "status": {
+      "$ref": "#/components/schemas/OrderStatus"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "closed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closed At"
+     },
+     "student": {
+      "$ref": "#/components/schemas/Reference"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "prize_id",
+     "name",
+     "price",
+     "status",
+     "created_at",
+     "closed_at",
+     "student"
+    ],
+    "title": "DeskOrderRead"
    },
    "DiscountInput": {
     "properties": {
@@ -18492,6 +19835,10 @@
      "trial_follows_lesson",
      "telegram_launch",
      "card_unknown",
+     "coins_off",
+     "coins_not_enough",
+     "prize_is_over",
+     "order_closed",
      "referral_self",
      "referral_paid",
      "message_unknown_words",
@@ -18796,6 +20143,43 @@
     ],
     "title": "FamilyCentre"
    },
+   "FamilyCoins": {
+    "properties": {
+     "balance": {
+      "type": "integer",
+      "title": "Balance"
+     },
+     "prizes": {
+      "items": {
+       "$ref": "#/components/schemas/PrizeRead"
+      },
+      "type": "array",
+      "title": "Prizes"
+     },
+     "orders": {
+      "items": {
+       "$ref": "#/components/schemas/OrderRead"
+      },
+      "type": "array",
+      "title": "Orders"
+     },
+     "entries": {
+      "items": {
+       "$ref": "#/components/schemas/CoinEntryRead"
+      },
+      "type": "array",
+      "title": "Entries"
+     }
+    },
+    "type": "object",
+    "required": [
+     "balance",
+     "prizes",
+     "orders",
+     "entries"
+    ],
+    "title": "FamilyCoins"
+   },
    "FamilyEntry": {
     "properties": {
      "kind": {
@@ -18968,6 +20352,17 @@
       "type": "string",
       "title": "Balance"
      },
+     "coins": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Coins"
+     },
      "lessons": {
       "items": {
        "$ref": "#/components/schemas/FamilyLesson"
@@ -18996,6 +20391,7 @@
      "can_pay",
      "invitation",
      "balance",
+     "coins",
      "lessons",
      "marks",
      "entries"
@@ -19273,6 +20669,40 @@
      "male"
     ],
     "title": "Gender"
+   },
+   "GiveInput": {
+    "properties": {
+     "student_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Student Ids"
+     },
+     "amount": {
+      "type": "integer",
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Amount"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 2,
+      "title": "Reason"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "student_ids",
+     "amount",
+     "reason"
+    ],
+    "title": "GiveInput"
    },
    "GroupDetail": {
     "properties": {
@@ -21866,6 +23296,23 @@
     ],
     "title": "MessageStatus"
    },
+   "MissingStudent": {
+    "properties": {
+     "student": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "group": {
+      "$ref": "#/components/schemas/Reference"
+     }
+    },
+    "type": "object",
+    "required": [
+     "student",
+     "group"
+    ],
+    "title": "MissingStudent",
+    "description": "Has missed the last three lessons."
+   },
    "MoneyNumbers": {
     "properties": {
      "received_today": {
@@ -22170,6 +23617,231 @@
     ],
     "title": "OpenShiftInput"
    },
+   "OrderInput": {
+    "properties": {
+     "prize_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Prize Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "prize_id"
+    ],
+    "title": "OrderInput"
+   },
+   "OrderRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "prize_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Prize Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "price": {
+      "type": "integer",
+      "title": "Price"
+     },
+     "status": {
+      "$ref": "#/components/schemas/OrderStatus"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "closed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closed At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "prize_id",
+     "name",
+     "price",
+     "status",
+     "created_at",
+     "closed_at"
+    ],
+    "title": "OrderRead"
+   },
+   "OrderStatus": {
+    "type": "string",
+    "enum": [
+     "new",
+     "given",
+     "cancelled"
+    ],
+    "title": "OrderStatus"
+   },
+   "Overview": {
+    "properties": {
+     "today": {
+      "type": "string",
+      "format": "date",
+      "title": "Today"
+     },
+     "received": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Received"
+     },
+     "received_before": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Received Before"
+     },
+     "attendance": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "attendance_before": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "branches": {
+      "items": {
+       "$ref": "#/components/schemas/BranchOverview"
+      },
+      "type": "array",
+      "title": "Branches"
+     },
+     "students": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StudentNumbers"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "lessons": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/OverviewLessons"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "money": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MoneyNumbers"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "leads": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/OverviewLeads"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "missing": {
+      "items": {
+       "$ref": "#/components/schemas/MissingStudent"
+      },
+      "type": "array",
+      "title": "Missing"
+     },
+     "weak_groups": {
+      "items": {
+       "$ref": "#/components/schemas/WeakGroup"
+      },
+      "type": "array",
+      "title": "Weak Groups"
+     }
+    },
+    "type": "object",
+    "required": [
+     "today",
+     "received",
+     "received_before",
+     "attendance",
+     "attendance_before",
+     "branches",
+     "missing",
+     "weak_groups"
+    ],
+    "title": "Overview"
+   },
+   "OverviewLeads": {
+    "properties": {
+     "new_this_month": {
+      "type": "integer",
+      "title": "New This Month"
+     },
+     "tasks_due": {
+      "type": "integer",
+      "title": "Tasks Due"
+     },
+     "forgotten": {
+      "type": "integer",
+      "title": "Forgotten"
+     }
+    },
+    "type": "object",
+    "required": [
+     "new_this_month",
+     "tasks_due",
+     "forgotten"
+    ],
+    "title": "OverviewLeads"
+   },
+   "OverviewLessons": {
+    "properties": {
+     "today": {
+      "type": "integer",
+      "title": "Today"
+     },
+     "held_today": {
+      "type": "integer",
+      "title": "Held Today"
+     },
+     "unmarked": {
+      "type": "integer",
+      "title": "Unmarked"
+     }
+    },
+    "type": "object",
+    "required": [
+     "today",
+     "held_today",
+     "unmarked"
+    ],
+    "title": "OverviewLessons"
+   },
    "Page_AuditRead_": {
     "properties": {
      "items": {
@@ -22274,6 +23946,27 @@
      "total"
     ],
     "title": "Page[CourseRead]"
+   },
+   "Page_DeskOrderRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/DeskOrderRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[DeskOrderRead]"
    },
    "Page_EnrollmentRead_": {
     "properties": {
@@ -22463,6 +24156,27 @@
      "total"
     ],
     "title": "Page[PayrollRead]"
+   },
+   "Page_PrizeRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PrizeRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[PrizeRead]"
    },
    "Page_RoomRead_": {
     "properties": {
@@ -23277,6 +24991,157 @@
     ],
     "title": "PriceType"
    },
+   "PrizeInput": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 2,
+      "title": "Name"
+     },
+     "price": {
+      "type": "integer",
+      "maximum": 1000000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Price"
+     },
+     "stock": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 1000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stock"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "price"
+    ],
+    "title": "PrizeInput"
+   },
+   "PrizeRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "price": {
+      "type": "integer",
+      "title": "Price"
+     },
+     "stock": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stock"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     },
+     "picture_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Picture Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "price",
+     "stock",
+     "is_active",
+     "picture_url"
+    ],
+    "title": "PrizeRead"
+   },
+   "PrizeUpdate": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 1000000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price"
+     },
+     "stock": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 1000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stock"
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "PrizeUpdate"
+   },
    "ProfitMonth": {
     "properties": {
      "month": {
@@ -23725,6 +25590,28 @@
     "additionalProperties": false,
     "type": "object",
     "title": "ProviderUpdate"
+   },
+   "RatingRow": {
+    "properties": {
+     "student": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "earned": {
+      "type": "integer",
+      "title": "Earned"
+     },
+     "balance": {
+      "type": "integer",
+      "title": "Balance"
+     }
+    },
+    "type": "object",
+    "required": [
+     "student",
+     "earned",
+     "balance"
+    ],
+    "title": "RatingRow"
    },
    "Reference": {
     "properties": {
@@ -24558,6 +26445,17 @@
       "type": "string",
       "title": "Referral Welcome"
      },
+     "coins_per_lesson": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Coins Per Lesson"
+     },
      "require_cash_shift": {
       "type": "boolean",
       "title": "Require Cash Shift"
@@ -24573,6 +26471,7 @@
      "freeze_debt_days",
      "referral_bonus",
      "referral_welcome",
+     "coins_per_lesson",
      "require_cash_shift"
     ],
     "title": "SettingsRead"
@@ -24678,6 +26577,19 @@
       ],
       "title": "Referral Welcome"
      },
+     "coins_per_lesson": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 1000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Coins Per Lesson"
+     },
      "require_cash_shift": {
       "anyOf": [
        {
@@ -24693,6 +26605,24 @@
     "additionalProperties": false,
     "type": "object",
     "title": "SettingsUpdate"
+   },
+   "Share": {
+    "properties": {
+     "came": {
+      "type": "integer",
+      "title": "Came"
+     },
+     "marked": {
+      "type": "integer",
+      "title": "Marked"
+     }
+    },
+    "type": "object",
+    "required": [
+     "came",
+     "marked"
+    ],
+    "title": "Share"
    },
    "ShiftRead": {
     "properties": {
@@ -24893,6 +26823,58 @@
      "note"
     ],
     "title": "StaffAttendanceRead"
+   },
+   "StaffCoinEntry": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/CoinKind"
+     },
+     "amount": {
+      "type": "integer",
+      "title": "Amount"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "created_by": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "amount",
+     "reason",
+     "created_at",
+     "created_by"
+    ],
+    "title": "StaffCoinEntry"
    },
    "StaffInput": {
     "properties": {
@@ -26735,6 +28717,28 @@
     "additionalProperties": false,
     "type": "object",
     "title": "WaitlistUpdate"
+   },
+   "WeakGroup": {
+    "properties": {
+     "group": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "places": {
+      "type": "integer",
+      "title": "Places"
+     }
+    },
+    "type": "object",
+    "required": [
+     "group",
+     "students",
+     "places"
+    ],
+    "title": "WeakGroup"
    },
    "Weekday": {
     "type": "string",

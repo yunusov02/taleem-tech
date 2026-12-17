@@ -25,6 +25,10 @@ from apps.branch.models import Branch
 from apps.centre.models import Centre
 from apps.centre.schemas import CentreInput, Owner
 from apps.centre.service import create_centre, get_settings
+from apps.coins.models import Prize
+from apps.coins.schemas import GiveInput
+from apps.coins.service import close, get_shelf, give, order
+from apps.coins.service import get_balance as get_coins
 from apps.course.models import Course, Curriculum
 from apps.crud import save
 from apps.db.session import AsyncSessionLocal, engine
@@ -81,6 +85,7 @@ from apps.types import (
     LeadStageKind,
     LessonStatus,
     LostReason,
+    OrderStatus,
     PaymentKind,
     RoleCode,
 )
@@ -90,6 +95,14 @@ DAYS = 90
 STUDENTS_PER_GROUP = 8
 
 COURSES = [("Ingliz tili", 600_000), ("Matematika", 500_000), ("IT asoslari", 800_000)]
+PAY_DAYS = (1, 3, 4, 5, 7, 10, 14, 20)
+PRIZES = [
+    ("Qalam va daftar", 50, 200),
+    ("Stiker to'plami", 80, None),
+    ("Termokrujka", 250, 15),
+    ("Futbolka", 400, 20),
+    ("Ryukzak", 900, 3),
+]
 CAMPAIGNS = [
     ("Instagram: bepul sinov darsi", "instagram", 1_200_000),
     ("Telegram kanaldagi e'lon", "telegram", 400_000),
@@ -248,7 +261,12 @@ class Demo:
             rules = await get_settings(tenant.session)
             rules.referral_bonus = Decimal(50_000)
             rules.referral_welcome = Decimal(30_000)
+            rules.coins_per_lesson = 10
             await save(tenant.session, rules)
+
+            for name, price, stock in PRIZES:
+                tenant.session.add(Prize(name=name, price=price, stock=stock))
+            await save(tenant.session)
 
             for name, source, budget in CAMPAIGNS:
                 data = CampaignInput(
@@ -375,12 +393,38 @@ class Demo:
             )
             for student, price in (await tenant.session.exec(statement)).all():
                 debt = -await get_balance(tenant.session, student.id)
+                # Not all on the same day, and nobody pays for a month twice.
+                if debt <= -price / 2 or random.random() > 0.4:
+                    continue
                 habit = pick({"in advance": 75, "debt": 15, "nothing": 10})
                 amount = debt + price if habit == "in advance" else debt
                 # Nobody pays tiyins: the rest stays on the balance.
                 amount = (amount / 1000).to_integral_value(ROUND_CEILING) * 1000
                 if amount > 0 and habit != "nothing":
                     await self.take_money(tenant, student, amount)
+
+    async def give_coins(self) -> None:
+        """Now and then: for good work, and some of them are spent."""
+        async with self.work() as tenant:
+            students = (await tenant.session.exec(select(Student))).all()
+            lucky = random.sample(students, min(5, len(students)))
+            gift = GiveInput(
+                student_ids=[student.id for student in lucky],
+                amount=random.choice([10, 20, 50]),
+                reason=random.choice(["Testda eng yaxshi natija", "Faol qatnashdi"]),
+            )
+            await give(tenant, gift)
+            shelf = await get_shelf(tenant.session)
+            for student in random.sample(students, min(4, len(students))):
+                coins = await get_coins(tenant.session, student.id)
+                prizes = [prize for prize in shelf if prize.price <= coins]
+                if not prizes:
+                    continue
+                prize = random.choice(prizes)
+                row = await order(tenant.session, student, prize.id)
+                if random.random() < 0.7:
+                    await close(tenant.session, row.id, OrderStatus.GIVEN, tenant.id)
+                await save(tenant.session)
 
     async def pay_bills(self) -> None:
         async with self.work() as tenant:
@@ -483,13 +527,16 @@ async def main() -> None:
             travel(day, time(0, 10))
             await centre.plan()
             travel(day, time(10))
-            if day.day == 5:
+            if day.day in PAY_DAYS:
                 await centre.collect_payments()
+            if day.day == 5:
                 await centre.pay_bills()
             if centre is big or day.day % 4 == 0:
                 await centre.receive_lead()
             travel(day, time(19))
             await centre.teach()
+            if centre is big and day.day % 3 == 0:
+                await centre.give_coins()
 
     clock._system_time = real_time
     for centre in (big, small):

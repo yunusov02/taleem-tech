@@ -2,7 +2,7 @@ import { Pencil, Phone, Plus, Trash2, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { $api, api, type Schema } from '@/api/client';
-import { useCan } from '@/api/me';
+import { useCan, useMe } from '@/api/me';
 import { send } from '@/api/query';
 import { t } from '@/i18n';
 import { formatDate, formatMoment, formatMonth, formatPhone } from '@/i18n/format';
@@ -16,6 +16,7 @@ import { ask, toast, useAction } from '@/ui/overlays';
 import { Chip, Empty, Facts, Load, Page, Pager, Segments, Sheet, useFilters } from '@/ui/page';
 import { openPaper, paperUrl } from '@/ui/paper';
 import { Table } from '@/ui/table';
+import { StudentCoins } from '@/pages/coins/coins';
 import { EnrollDialog, EnrollmentList } from '@/pages/enrollments/enrollments';
 import { MessageList } from '@/pages/messages/messages';
 import { PaymentDialog } from '@/pages/payments/payment-dialog';
@@ -328,13 +329,15 @@ function Contracts({ studentId }: { studentId: string }) {
 const HISTORY = [
   { value: 'account', text: 'student.account', needs: 'payments.read', View: Account },
   { value: 'attendance', text: 'student.attendance', needs: 'students.read', View: Attendance },
+  { value: 'coins', text: 'coins.title', needs: 'students.read', View: Coins },
   { value: 'messages', text: 'menu.messages', needs: 'students.manage', View: Messages },
 ] as const;
 
 function History({ student }: { student: Student }) {
   const filters = useFilters();
   const can = useCan();
-  const tabs = HISTORY.filter(({ needs }) => can(needs));
+  const { uses_coins } = useMe().centre;
+  const tabs = HISTORY.filter(({ value, needs }) => can(needs) && (value !== 'coins' || uses_coins));
   const shown = tabs.find(({ value }) => value === filters.get('tab')) ?? tabs[0];
   if (!shown) return null;
   return (
@@ -353,9 +356,13 @@ function History({ student }: { student: Student }) {
         )
       }
     >
-      <shown.View id={student.id} />
+      <shown.View id={student.id} student={student} />
     </Sheet>
   );
+}
+
+function Coins({ student: { id, first_name, last_name } }: { student: Student }) {
+  return <StudentCoins id={id} name={`${first_name} ${last_name}`} />;
 }
 
 function Messages({ id }: { id: string }) {

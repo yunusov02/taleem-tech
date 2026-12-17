@@ -58,6 +58,7 @@ class MembershipSummary(BaseModel):
 
 class CurrentCentre(Reference):
     logo_url: str | None  # empty: ours stands in the menu
+    uses_coins: bool
 
 
 class Me(BaseModel):

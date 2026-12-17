@@ -303,6 +303,83 @@ def upgrade() -> None:
     op.create_index(op.f('ix_arrival_centre_id'), 'arrival', ['centre_id'], unique=False)
     op.create_index(op.f('ix_arrival_student_id'), 'arrival', ['student_id'], unique=False)
     op.create_index('uq_arrival_lesson', 'arrival', ['lesson_id', 'student_id'], unique=True)
+    op.create_table('prize',
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=100), nullable=False),
+    sa.Column('price', sa.Integer(), nullable=False),
+    sa.Column('stock', sa.Integer(), nullable=True),
+    sa.Column('is_active', sa.Boolean(), nullable=False),
+    sa.Column('picture_id', sa.Uuid(), nullable=True),
+    sa.CheckConstraint('price > 0', name=op.f('ck_prize_price')),
+    sa.CheckConstraint('stock >= 0', name=op.f('ck_prize_stock')),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_prize_centre_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_prize'))
+    )
+    op.create_index(op.f('ix_prize_centre_id'), 'prize', ['centre_id'], unique=False)
+    op.create_table('prize_picture',
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('prize_id', sa.Uuid(), nullable=False),
+    sa.Column('media_type', sqlmodel.sql.sqltypes.AutoString(length=20), nullable=False),
+    sa.Column('content', sa.LargeBinary(), nullable=False),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_prize_picture_centre_id')),
+    sa.ForeignKeyConstraint(['prize_id'], ['prize.id'], name=op.f('fk_prize_picture_prize_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_prize_picture'))
+    )
+    op.create_index(op.f('ix_prize_picture_centre_id'), 'prize_picture', ['centre_id'], unique=False)
+    op.create_index('uq_prize_picture_prize', 'prize_picture', ['prize_id'], unique=True)
+    op.create_table('prize_order',
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('student_id', sa.Uuid(), nullable=False),
+    sa.Column('prize_id', sa.Uuid(), nullable=False),
+    sa.Column('name', sqlmodel.sql.sqltypes.AutoString(length=100), nullable=False),
+    sa.Column('price', sa.Integer(), nullable=False),
+    sa.Column('status', sa.Enum('new', 'given', 'cancelled', name='order_status', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('closed_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('closed_by_id', sa.Uuid(), nullable=True),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_prize_order_centre_id')),
+    sa.ForeignKeyConstraint(['closed_by_id'], ['membership.id'], name=op.f('fk_prize_order_closed_by_id')),
+    sa.ForeignKeyConstraint(['prize_id'], ['prize.id'], name=op.f('fk_prize_order_prize_id')),
+    sa.ForeignKeyConstraint(['student_id'], ['student.id'], name=op.f('fk_prize_order_student_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_prize_order'))
+    )
+    op.create_index(op.f('ix_prize_order_centre_id'), 'prize_order', ['centre_id'], unique=False)
+    op.create_index(op.f('ix_prize_order_closed_by_id'), 'prize_order', ['closed_by_id'], unique=False)
+    op.create_index('ix_prize_order_list', 'prize_order', ['centre_id', 'status', 'created_at'], unique=False)
+    op.create_index(op.f('ix_prize_order_prize_id'), 'prize_order', ['prize_id'], unique=False)
+    op.create_index(op.f('ix_prize_order_student_id'), 'prize_order', ['student_id'], unique=False)
+    op.create_table('coin_entry',
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('student_id', sa.Uuid(), nullable=False),
+    sa.Column('kind', sa.Enum('lesson', 'gift', 'prize', name='coin_kind', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('amount', sa.Integer(), nullable=False),
+    sa.Column('reason', sqlmodel.sql.sqltypes.AutoString(length=200), nullable=True),
+    sa.Column('lesson_id', sa.Uuid(), nullable=True),
+    sa.Column('order_id', sa.Uuid(), nullable=True),
+    sa.Column('created_by_id', sa.Uuid(), nullable=True),
+    sa.CheckConstraint('amount <> 0', name=op.f('ck_coin_entry_amount')),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_coin_entry_centre_id')),
+    sa.ForeignKeyConstraint(['created_by_id'], ['membership.id'], name=op.f('fk_coin_entry_created_by_id')),
+    sa.ForeignKeyConstraint(['lesson_id'], ['lesson.id'], name=op.f('fk_coin_entry_lesson_id')),
+    sa.ForeignKeyConstraint(['order_id'], ['prize_order.id'], name=op.f('fk_coin_entry_order_id')),
+    sa.ForeignKeyConstraint(['student_id'], ['student.id'], name=op.f('fk_coin_entry_student_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_coin_entry'))
+    )
+    op.create_index('ix_coin_entry_balance', 'coin_entry', ['student_id'], unique=False, postgresql_include=['amount'])
+    op.create_index(op.f('ix_coin_entry_centre_id'), 'coin_entry', ['centre_id'], unique=False)
+    op.create_index(op.f('ix_coin_entry_created_by_id'), 'coin_entry', ['created_by_id'], unique=False)
+    op.create_index(op.f('ix_coin_entry_lesson_id'), 'coin_entry', ['lesson_id'], unique=False)
+    op.create_index(op.f('ix_coin_entry_order_id'), 'coin_entry', ['order_id'], unique=False)
+    op.add_column('centre_settings', sa.Column('coins_per_lesson', sa.Integer(), nullable=True))
     # ### end Alembic commands ###
     op.create_check_constraint(
         op.f("ck_centre_settings_freeze_debt_days"),
@@ -313,6 +390,11 @@ def upgrade() -> None:
         op.f("ck_centre_settings_referral"),
         "centre_settings",
         "referral_bonus >= 0 AND referral_welcome >= 0",
+    )
+    op.create_check_constraint(
+        op.f("ck_centre_settings_coins_per_lesson"),
+        "centre_settings",
+        "coins_per_lesson BETWEEN 0 AND 1000",
     )
     for column in ("referral_bonus", "referral_welcome"):
         op.alter_column("centre_settings", column, server_default=None)
@@ -339,12 +421,21 @@ def upgrade() -> None:
         "contract",
         "door",
         "arrival",
+        "coin_entry",
+        "prize",
+        "prize_picture",
+        "prize_order",
     ):
         op.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
         op.execute(
             f"CREATE POLICY own_centre ON {table} USING "
             "(centre_id = NULLIF(current_setting('app.centre_id', true), '')::uuid)"
         )
+    # Coins are kept as money is. The function is from 0001.
+    op.execute(
+        "CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON coin_entry "
+        "FOR EACH ROW EXECUTE FUNCTION reject_change()"
+    )
 
 
 def downgrade() -> None:
@@ -364,6 +455,24 @@ def downgrade() -> None:
         op.drop_constraint(op.f(name), table, type_="check")
         op.create_check_constraint(op.f(name), table, old)
     # ### commands auto generated by Alembic - please adjust! ###
+    op.drop_column('centre_settings', 'coins_per_lesson')
+    op.drop_index(op.f('ix_coin_entry_order_id'), table_name='coin_entry')
+    op.drop_index(op.f('ix_coin_entry_lesson_id'), table_name='coin_entry')
+    op.drop_index(op.f('ix_coin_entry_created_by_id'), table_name='coin_entry')
+    op.drop_index(op.f('ix_coin_entry_centre_id'), table_name='coin_entry')
+    op.drop_index('ix_coin_entry_balance', table_name='coin_entry', postgresql_include=['amount'])
+    op.drop_table('coin_entry')
+    op.drop_index(op.f('ix_prize_order_student_id'), table_name='prize_order')
+    op.drop_index(op.f('ix_prize_order_prize_id'), table_name='prize_order')
+    op.drop_index('ix_prize_order_list', table_name='prize_order')
+    op.drop_index(op.f('ix_prize_order_closed_by_id'), table_name='prize_order')
+    op.drop_index(op.f('ix_prize_order_centre_id'), table_name='prize_order')
+    op.drop_table('prize_order')
+    op.drop_index('uq_prize_picture_prize', table_name='prize_picture')
+    op.drop_index(op.f('ix_prize_picture_centre_id'), table_name='prize_picture')
+    op.drop_table('prize_picture')
+    op.drop_index(op.f('ix_prize_centre_id'), table_name='prize')
+    op.drop_table('prize')
     op.drop_index('uq_arrival_lesson', table_name='arrival')
     op.drop_index(op.f('ix_arrival_student_id'), table_name='arrival')
     op.drop_index(op.f('ix_arrival_centre_id'), table_name='arrival')

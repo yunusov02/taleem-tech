@@ -37,6 +37,9 @@ export const ENTITIES = [
   'curriculum',
   'holiday',
   'centre',
+  'centre_settings',
+  'prize',
+  'prize_order',
 ] as const;
 
 const KINDS: Record<string, string> = {
@@ -47,9 +50,11 @@ const KINDS: Record<string, string> = {
   'payment.status': 'paymentStatus',
   'payroll.status': 'payrollStatus',
   'lesson_attendance.status': 'attendance',
+  'prize_order.status': 'orderStatus',
   'staff_attendance.status': 'attendance',
   'payment.kind': 'paymentKind',
   'discount.kind': 'discountKind',
+  default_discount_kind: 'discountKind',
   'discount_rule.kind': 'discountKind',
   'salary_rule.kind': 'salaryKind',
   'payroll_line.kind': 'payrollLine',
@@ -76,9 +81,12 @@ const MONEY = new Set([
   'opening_cash',
   'expected_cash',
   'counted_cash',
+  'referral_bonus',
+  'referral_welcome',
 ]);
+const IN_COINS = new Set(['prize', 'prize_order']);
 // For the program, not for people.
-const HIDDEN = new Set(['created_by_id', 'deleted_at', 'media_type', 'logo_id', 'is_counted']);
+const HIDDEN = new Set(['created_by_id', 'deleted_at', 'media_type', 'logo_id', 'picture_id', 'prize_id', 'is_counted']);
 
 const isKey = (key: string): key is Key => key in uz;
 
@@ -104,7 +112,7 @@ export function say(change: Change, field: string, value: unknown): string {
   if (change.names[text]) return change.names[text];
   const kind = KINDS[`${change.entity}.${field}`] ?? KINDS[field];
   if (kind && isKey(`${kind}.${text}`)) return t(`${kind}.${text}` as Key);
-  if (MONEY.has(field)) return formatMoney(text);
+  if (MONEY.has(field) && !IN_COINS.has(change.entity)) return formatMoney(text);
   if (/^\d{4}-\d\d-\d\d$/.test(text)) return formatDate(text);
   if (/^\d{4}-\d\d-\d\dT/.test(text)) return formatMoment(text);
   if (/^\d\d:\d\d:\d\d$/.test(text)) return text.slice(0, 5);

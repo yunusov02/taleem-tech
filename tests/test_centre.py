@@ -341,6 +341,13 @@ async def test_audit_log(ceo, own):
     await ok(ceo.delete(f"/leads/{own.ids['lead_id']}"))
     assert (await log("lead"))[0]["action"] == "delete"
 
+    await ok(ceo.patch("/centre/settings", json={"payment_due_day": 10}))
+    change = (await log("centre_settings"))[0]
+    assert (change["old"], change["new"]) == (
+        {"payment_due_day": 5},
+        {"payment_due_day": 10},
+    )
+
     teacher = f"/staff/{own.ids['staff_id']}"
     await ok(ceo.patch(teacher, json={"role_ids": [own.roles[RoleCode.ADMIN]]}))
     change = (await log("membership"))[0]

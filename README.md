@@ -117,6 +117,16 @@ o'tkazib yuboriladi.
 - `Arrival` faqat taklif: davomat formasi undan to'ldiriladi, hisob-kitobga ta'siri yo'q. Xodimniki darrov `staff_attendance` ga yoziladi.
 - QR chizishda `segno.make_qr`: `segno.make` qisqa matndan micro QR yasaydi, uni ko'p kamera o'qimaydi.
 
+**Direktor sahifasi**
+
+- `apps/dashboard/overview.py`: o'tgan oy bilan faqat o'tgan kunlar soni bo'yicha solishtiriladi, aks holda oy boshida hammasi yomon ko'rinadi.
+
+**Coinlar va do'kon**
+
+- `apps/coins`: balans `coin_entry` qatorlarining yig'indisi, qator o'zgarmaydi va o'chmaydi (`ledger_entry` kabi trigger).
+- Dars coini `settle_lesson` da yoziladi, uni `_settle` (darslar) chaqiradi. Berilgan son keyin sozlama o'zgarsa ham o'sha darsda qoladi.
+- Rasm yuklash umumiy: serverda `apps/pictures.py`, brauzerda `ui/picture.ts`. SVG qabul qilinmaydi.
+
 **PDF hujjatlar**
 
 - Hammasi `apps/documents` da, PDF qanday chizilishini faqat `paper.py` biladi (fpdf2, shrift `fonts/` ichida). Yangi hujjat `Paper` ga yozadi va `answer(paper, nom)` qaytaradi.

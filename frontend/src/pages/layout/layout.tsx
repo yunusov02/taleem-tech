@@ -38,9 +38,11 @@ export function Layout() {
 
 function Frame() {
   const can = useCan();
-  const { centre } = useMe();
+  const me = useMe();
+  const { centre } = me;
   const items = MENU.filter(
-    ({ needs, without }) => (!needs || can(needs)) && !(without && can(without)),
+    ({ needs, without, isFor }) =>
+      (!needs || can(needs)) && !(without && can(without)) && (!isFor || isFor(me)),
   );
   const onPhone = PHONE_FIRST.flatMap((to) => items.filter((item) => item.to === to)).slice(0, 4);
 

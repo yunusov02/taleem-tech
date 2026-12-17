@@ -364,10 +364,15 @@ async def test_pooled_connection_forgets_the_centre(own, foreign):
     assert centres == {own.centre_id, foreign.centre_id}
 
 
-@pytest.mark.parametrize("table", ["ledger_entry", "cash_entry", "audit_log"])
+@pytest.mark.parametrize(
+    "table", ["ledger_entry", "cash_entry", "audit_log", "coin_entry"]
+)
 @pytest.mark.parametrize("change", ["UPDATE {} SET centre_id = NULL", "DELETE FROM {}"])
 async def test_logs_are_append_only(ceo, own, session, table, change):
     await ceo.patch(f"/rooms/{own.ids['room_id']}", json={"name": "Audited"})
+    await ceo.patch("/centre/settings", json={"coins_per_lesson": 5})
+    gift = {"student_ids": [own.ids["student_id"]], "amount": 5, "reason": "Test"}
+    assert (await ceo.post("/coins", json=gift)).status_code == 204
     with pytest.raises(DBAPIError, match="append-only"):
         await session.execute(text(change.format(table)))
 

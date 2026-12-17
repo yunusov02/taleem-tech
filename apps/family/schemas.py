@@ -53,6 +53,7 @@ class FamilyPage(Output):
     can_pay: bool  # online
     invitation: FamilyInvitation | None  # if the centre thanks for bringing friends
     balance: Money  # below zero: has to be paid
+    coins: int | None  # empty: the centre does not use them
     lessons: list[FamilyLesson]  # the next two weeks
     marks: list[FamilyMark]  # the newest first
     entries: list[FamilyEntry]  # the newest first

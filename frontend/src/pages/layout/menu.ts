@@ -8,6 +8,8 @@ import {
   ClipboardCheck,
   FileUp,
   Filter,
+  Gauge,
+  Gift,
   House,
   ListTodo,
   Megaphone,
@@ -19,7 +21,7 @@ import {
   IdCard,
   type LucideIcon,
 } from 'lucide-react';
-import type { Needs } from '@/api/me';
+import type { Me, Needs } from '@/api/me';
 import type { Key } from '@/i18n';
 import { IMPORT_NEEDS } from '@/pages/import/kinds';
 
@@ -31,10 +33,12 @@ export type MenuItem = {
   needs?: Needs;
   /** Not for those who have something better. */
   without?: Needs;
+  isFor?: (me: Me) => boolean;
 };
 
 export const MENU: MenuItem[] = [
   { to: '/today', text: 'menu.dashboard', icon: House },
+  { to: '/overview', text: 'menu.overview', icon: Gauge, needs: 'finance.read' },
   { to: '/leads', text: 'menu.leads', icon: Filter, needs: 'leads.read' },
   { to: '/tasks', text: 'menu.tasks', icon: ListTodo, needs: 'leads.read' },
   { to: '/campaigns', text: 'menu.campaigns', icon: Megaphone, needs: 'leads.read' },
@@ -45,6 +49,13 @@ export const MENU: MenuItem[] = [
   { to: '/payments', text: 'menu.payments', icon: Wallet, needs: 'payments.read' },
   { to: '/debtors', text: 'menu.debtors', icon: TriangleAlert, needs: 'payments.read' },
   { to: '/finance', text: 'menu.finance', icon: ChartColumn, needs: 'finance.read' },
+  {
+    to: '/shop',
+    text: 'menu.shop',
+    icon: Gift,
+    needs: ['students.manage', 'settings.manage'],
+    isFor: ({ centre }) => centre.uses_coins,
+  },
   {
     to: '/messages',
     text: 'menu.messages',
@@ -61,4 +72,12 @@ export const MENU: MenuItem[] = [
 ];
 
 /** On a phone: what is done standing, between lessons. The rest is behind "Menu". */
-export const PHONE_FIRST = ['/today', '/lessons', '/payments', '/students', '/leads', '/staff'];
+export const PHONE_FIRST = [
+  '/today',
+  '/overview',
+  '/lessons',
+  '/payments',
+  '/students',
+  '/leads',
+  '/staff',
+];

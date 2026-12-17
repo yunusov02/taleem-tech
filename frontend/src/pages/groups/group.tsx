@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { $api, api, type Schema } from '@/api/client';
 import { useRooms } from '@/api/lists';
-import { useCan } from '@/api/me';
+import { useCan, useMe } from '@/api/me';
 import { send } from '@/api/query';
 import { t } from '@/i18n';
 import {
@@ -34,6 +34,7 @@ import { Menu } from '@/ui/menu';
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Empty, Facts, Load, Page, Segments, Sheet, useFilters } from '@/ui/page';
 import { openPaper } from '@/ui/paper';
+import { GroupCoins } from '@/pages/coins/coins';
 import { EnrollDialog, EnrollmentList } from '@/pages/enrollments/enrollments';
 import { GroupDialog, useTeacherOptions } from './group-form';
 import { GroupStatusChip, priceOf } from './groups';
@@ -56,7 +57,13 @@ function GroupCard({ group }: { group: Group }) {
   const [opened, setOpened] = useState<'edit' | 'teacher' | 'close' | 'lesson' | null>(null);
   const close = () => setOpened(null);
   const isRunning = group.status === 'active' || group.status === 'forming';
-  const shown = filters.get('tab') === 'journal' ? 'journal' : 'students';
+  const { uses_coins } = useMe().centre;
+  const tabs = [
+    { value: 'students', label: t('group.students') },
+    { value: 'journal', label: t('group.journal') },
+    ...(uses_coins ? [{ value: 'coins', label: t('coins.title') }] : []),
+  ];
+  const shown = tabs.find(({ value }) => value === filters.get('tab'))?.value ?? 'students';
   const params = { path: { group_id: group.id } };
 
   async function remove() {
@@ -114,18 +121,13 @@ function GroupCard({ group }: { group: Group }) {
             <Segments
               label={t('menu.groups')}
               value={shown}
-              options={[
-                { value: 'students', label: t('group.students') },
-                { value: 'journal', label: t('group.journal') },
-              ]}
+              options={tabs}
               onChange={(tab) => filters.set({ tab })}
             />
           </div>
-          {shown === 'students' ? (
-            <Students group={group} canAdd={canManage && isRunning} />
-          ) : (
-            <Journal groupId={group.id} />
-          )}
+          {shown === 'students' && <Students group={group} canAdd={canManage && isRunning} />}
+          {shown === 'journal' && <Journal groupId={group.id} />}
+          {shown === 'coins' && <GroupCoins groupId={group.id} />}
         </div>
         <div>
           <Times group={group} canChange={canManage && isRunning} />

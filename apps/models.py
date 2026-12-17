@@ -14,6 +14,12 @@ from apps.centre.models import (  # noqa: F401
     CentreSettings,
     CustomField,
 )
+from apps.coins.models import (  # noqa: F401
+    CoinEntry,
+    Prize,
+    PrizeOrder,
+    PrizePicture,
+)
 from apps.course.models import Course, Curriculum  # noqa: F401
 from apps.documents.models import Contract, ContractTemplate  # noqa: F401
 from apps.door.models import Arrival, Door  # noqa: F401

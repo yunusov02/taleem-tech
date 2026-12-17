@@ -26,6 +26,7 @@ from apps.auth.session import (
     set_cookie,
 )
 from apps.auth.tenancy import EVERYBODY, TenantDependency
+from apps.centre.service import get_settings
 from apps.db.session import SessionDependency
 from apps.errors import ApiError, ErrorCode
 from apps.messaging.channels import has_telegram
@@ -158,10 +159,17 @@ async def log_out(token: TokenDependency) -> None:
 
 @router.get("/me")
 async def me(token: TokenDependency, tenant: TenantDependency) -> Me:
+    rules = await get_settings(tenant.session)
+    centre = tenant.centre
     return Me(
         user=CurrentUser.model_validate(tenant.user),
         membership_id=tenant.id,
-        centre=CurrentCentre.model_validate(tenant.centre),
+        centre=CurrentCentre(
+            id=centre.id,
+            name=centre.name,
+            logo_url=centre.logo_url,
+            uses_coins=rules.coins_per_lesson is not None,
+        ),
         roles=[Reference(id=role.id, name=role.name) for role in tenant.roles],
         permissions=sorted(tenant.permissions),
         branch_ids=None if tenant.branch_ids is None else sorted(tenant.branch_ids),

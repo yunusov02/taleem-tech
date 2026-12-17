@@ -7,6 +7,8 @@ from sqlmodel import func, select
 
 from apps import clock
 from apps.auth.models import Membership
+from apps.centre.service import get_settings
+from apps.coins import service as coins
 from apps.enrollment.freezing import in_group_on
 from apps.enrollment.models import Enrollment
 from apps.family.access import Family
@@ -29,9 +31,27 @@ async def get_page(family: Family, student_id: uuid.UUID) -> dict[str, Any]:
         "invitation": await describe(family.session, student),
         "can_pay": (await family.session.exec(connected)).first() is not None,
         "balance": await get_balance(family.session, student.id),
+        "coins": await _coins(family, student.id),
         "lessons": await _lessons(family, student.id),
         "marks": await _marks(family, student.id),
         "entries": await _entries(family, student.id),
+    }
+
+
+async def _coins(family: Family, student_id: uuid.UUID) -> int | None:
+    if (await get_settings(family.session)).coins_per_lesson is None:
+        return None
+    return await coins.get_balance(family.session, student_id)
+
+
+async def get_shop(family: Family, student_id: uuid.UUID) -> dict[str, Any]:
+    student = await family.enter(student_id)
+    await coins.check_used(family.session)
+    return {
+        "balance": await coins.get_balance(family.session, student.id),
+        "prizes": await coins.get_shelf(family.session),
+        "orders": await coins.get_orders(family.session, student.id),
+        "entries": await coins.get_entries(family.session, student.id),
     }
 
 

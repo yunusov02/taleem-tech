@@ -177,6 +177,20 @@ class LedgerKind(str, Enum):
     ADJUSTMENT = "adjustment"
 
 
+class CoinKind(str, Enum):
+    """Why a student has more or fewer coins."""
+
+    LESSON = "lesson"
+    GIFT = "gift"  # by hand, also when coins are taken back
+    PRIZE = "prize"
+
+
+class OrderStatus(str, Enum):
+    NEW = "new"
+    GIVEN = "given"
+    CANCELLED = "cancelled"
+
+
 class CashCategory(str, Enum):
     """Why the centre's own money changed.
 

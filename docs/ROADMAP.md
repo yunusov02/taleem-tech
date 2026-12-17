@@ -401,7 +401,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - Excel shabloni Telegram ichida yuklab olinmaydi, brauzerda kirish kerak.
 - Bot, Mini App va ariza sahifasi ikki tilda, xabar matnlari va kechki hisobot esa o'zbekcha.
 
-### Bosqich 5 — Pul va avtomatlashtirish
+### Bosqich 5 — Pul va avtomatlashtirish (kod tayyor)
 
 - [x] Click, Payme, Uzum. Bir to'lov ikki marta yozilmaydi. Kunlik jami va kabinetdan olingan Excel ro'yxati bilan solishtirish bor. Payme fiskal cheki: IKPU yuboriladi, chek havolasi saqlanadi. Rasmiy hujjatlar bo'yicha yozilgan va testdan o'tgan, haqiqiy shartnoma bilan hali sinalmagan (Q4).
 - [x] Moliya sahifasi: foyda va zarar (pul qaysi oyga tegishli bo'lsa, o'sha oyda), oy rejasi (markaz yoki filial bo'yicha), guruhlar rentabelligi (umumiy xarajat dars soatlariga qarab bo'linadi), kassa kitobi, kassadan bankka ko'chirish, egasining puli, doimiy xarajatlar va ularni to'lash vaqti. Kassa smenasini yopish avvaldan bor edi.
@@ -413,8 +413,8 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - [x] PDF hujjatlar: shartnoma (markaz matnini o'zi yozadi, tizim raqam beradi va ma'lumotni qo'yadi, tuzilgan shartnoma matni keyin o'zgarmaydi), to'lov cheki (80 mm printer uchun, Payme fiskal chekining QR kodi bilan), ish haqi vedomosti. Odatiy shartnoma matnini huquqshunos ko'rib chiqishi kerak. O'zimizdagi chek fiskal chek emas.
 - [x] Referal: do'stini olib kelgan o'quvchiga va yangi kelganga bonus (summalar sozlamada). Yangi o'quvchi birinchi to'laganda hisobga tushadi, puli to'liq qaytsa bonus ham qaytadi. Har bir o'quvchining o'z havolasi bor: ota-ona uni Mini App'dan do'stiga yuboradi, bot yoki ariza sahifasi orqali kelgan odam lid bo'ladi va kim olib kelgani yozilib turadi.
 - [x] QR davomat. Har filialning kirish ekrani bor: planshetda login qilmasdan maxfiy havola bilan ochiladi, QR kod 20 soniyada almashadi, shuning uchun uning surati ish bermaydi. Kelgan odam kodni telefonda skanerlaydi va bot orqali belgilanadi: o'quvchi yoki ota-ona darsga, xodim ishga keldi (yarim soatdan keyin skanerlasa, ketdi). Telefoni yo'qlar uchun QR kodli kartalar chop etiladi, ekran ularni kamera, skaner yoki qo'lda yozilgan kod orqali o'qiydi. O'quvchining kelgani o'qituvchiga tayyor belgi bo'lib chiqadi, pul esa faqat o'qituvchi saqlagach yechiladi. Ota-onaga «darsga keldi» xabari boradi. Haqiqiy bot va planshetda hali sinalmagan.
-- [ ] Coin tizimi va mini do'kon. Coin ham ledger tamoyilida ishlaydi.
-- [ ] Direktor ekranlari (Mini App) va ota-ona onlayn to'lovi.
+- [x] Coin tizimi va mini do'kon. Sozlamada yoqiladi. Coin darsga o'z vaqtida kelgani uchun o'zi yoziladi (davomat tuzatilsa, coin ham tuzatiladi), yaxshi natija uchun qo'lda beriladi: o'qituvchi faqat o'z guruhiga beradi, ayirishni faqat o'quvchilarni boshqaradigan xodim qiladi. Balans pul kabi qatorlar yig'indisi, bazada qator o'zgarmaydi. Do'konda sovg'a, rasmi, narxi va soni bor; buyurtmani ofis yoki Mini App'dan ota-ona beradi, coin shu zahoti yechiladi, bekor bo'lsa qaytadi. Guruhda shu oyning reytingi: coin sarflagan orqaga tushmaydi. Pulga aloqasi yo'q.
+- [x] Direktor ekranlari (Mini App) va ota-ona onlayn to'lovi. «Umumiy» sahifasi telefonda bir ekranda: oy tushumi o'tgan oyning shu kuni bilan (grafik), bugungi tushum, qarz, davomat, o'quvchilar, filiallar solishtiruvi va e'tibor kerak bo'lgan ishlar: belgilanmagan darslar, kechikkan vazifalar, hech kim qo'ng'iroq rejalashtirmagan lidlar, ketma-ket 3 darsga kelmagan o'quvchilar, yarmi ham to'lmagan guruhlar. `finance.read` huquqi borlar uchun, Mini App ularda shu sahifadan boshlanadi.
 
 ### Bosqich 6 — O'quv jarayoni, HR, tahlil
 

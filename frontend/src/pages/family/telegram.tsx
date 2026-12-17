@@ -27,7 +27,7 @@ export function TelegramPage() {
           if (!phone)
             return <Notice title={t('telegram.noNumber')} text={t('telegram.noNumberText')} />;
           if (staff && family) return <Choice />;
-          if (staff) return <Navigate to="/today" replace />;
+          if (staff) return <Navigate to="/home" replace />;
           if (family) return <Navigate to="/family" replace />;
           return (
             <Notice
@@ -69,7 +69,7 @@ function Choice() {
     <>
       <h1>{t('telegram.where')}</h1>
       <nav className="family__choice">
-        <Link to="/today">
+        <Link to="/home">
           <span>
             <strong>{t('telegram.work')}</strong>
             <small>{t('telegram.workText')}</small>

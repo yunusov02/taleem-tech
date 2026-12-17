@@ -46,6 +46,7 @@ class CentreSettings(SoftDelete, table=True):
         CheckConstraint(
             "referral_bonus >= 0 AND referral_welcome >= 0", name="referral"
         ),
+        CheckConstraint("coins_per_lesson BETWEEN 0 AND 1000", name="coins_per_lesson"),
     )
 
     centre_id: uuid.UUID = Field(foreign_key="centre.id", primary_key=True)
@@ -64,8 +65,15 @@ class CentreSettings(SoftDelete, table=True):
     # For a student who brings a friend, and for the friend. Zero: nothing is given.
     referral_bonus: Decimal = Field(default=Decimal(0), sa_type=MONEY, nullable=False)
     referral_welcome: Decimal = Field(default=Decimal(0), sa_type=MONEY, nullable=False)
+    # For coming to a lesson in time. Empty: the centre does not use coins at all.
+    coins_per_lesson: int | None = Field(default=None)
     # Cash can be taken only while a cash shift is open.
     require_cash_shift: bool = Field(default=False, nullable=False)
+
+    @property
+    def id(self) -> uuid.UUID:
+        """The log of changes leaves out rows without it."""
+        return self.centre_id
 
 
 class CustomField(Table, CentreOwned, SoftDelete, table=True):

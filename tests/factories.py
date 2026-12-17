@@ -13,6 +13,7 @@ from apps.branch.models import Branch
 from apps.centre.models import CustomField
 from apps.centre.schemas import CentreInput, Owner
 from apps.centre.service import create_centre
+from apps.coins.models import Prize, PrizeOrder
 from apps.course.models import Course, Curriculum
 from apps.db.session import AsyncSessionLocal, Scope, enter_centre
 from apps.documents.models import Contract
@@ -273,6 +274,12 @@ async def build_centre(name: str, number: int) -> World:
                 name="Yangi yil", starts_on=date(2027, 1, 1), ends_on=date(2027, 1, 2)
             )
         )
+        prize = await add(Prize(name="Ruchka", price=20, stock=5))
+        order = await add(
+            PrizeOrder(
+                student_id=student.id, prize_id=prize.id, name="Ruchka", price=20
+            )
+        )
         custom_field = await add(
             CustomField(entity="student", key="school", label="Maktab", type="text")
         )
@@ -314,5 +321,7 @@ async def build_centre(name: str, number: int) -> World:
         "waitlist_entry_id": str(waiting.id),
         "task_id": str(task.id),
         "campaign_id": str(campaign.id),
+        "prize_id": str(prize.id),
+        "order_id": str(order.id),
     }
     return w

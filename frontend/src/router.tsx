@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { createBrowserRouter, Link, type RouteObject } from 'react-router';
+import { createBrowserRouter, Link, Navigate, type RouteObject } from 'react-router';
 import { useCan, type Needs } from '@/api/me';
 import { t } from '@/i18n';
 import { Button } from '@/ui/button';
@@ -47,7 +47,18 @@ function Broken() {
   );
 }
 
+/** Where the Mini App begins: a director looks at the month, the others at today. */
+function Home() {
+  return <Navigate to={useCan()('finance.read') ? '/overview' : '/today'} replace />;
+}
+
 const pages: RouteObject[] = [
+  { path: '/home', element: <Home /> },
+  page(
+    '/overview',
+    async () => (await import('@/pages/overview/overview')).OverviewPage,
+    'finance.read',
+  ),
   page('/today', async () => (await import('@/pages/today/today')).TodayPage),
   page('/leads', async () => (await import('@/pages/leads/leads')).LeadsPage, 'leads.read'),
   page('/leads/:id', async () => (await import('@/pages/leads/lead')).LeadPage, 'leads.read'),
@@ -77,6 +88,11 @@ const pages: RouteObject[] = [
     '/debtors',
     async () => (await import('@/pages/payments/debtors')).DebtorsPage,
     'payments.read',
+  ),
+  page(
+    '/shop',
+    async () => (await import('@/pages/coins/shop')).ShopPage,
+    ['students.manage', 'settings.manage'],
   ),
   page(
     '/messages',
@@ -114,6 +130,7 @@ export const router = createBrowserRouter([
   page('/a/:code', async () => (await import('@/pages/apply/apply')).ApplyPage),
   page('/door/:key', async () => (await import('@/pages/door/door')).DoorPage),
   page('/tg', async () => (await import('@/pages/family/telegram')).TelegramPage),
+  page('/family/shop', async () => (await import('@/pages/family/shop')).FamilyShopPage),
   page('/family', async () => (await import('@/pages/family/family')).FamilyPage),
   {
     element: <Layout />,

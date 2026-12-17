@@ -17,6 +17,7 @@ LIST = 4
 LONGER = {
     "/audit-log": 5,  # and the names of everything it mentions
     "/payrolls": 5,  # lines
+    "/dashboard/overview": 8,  # money, attendance, branches, numbers, who is missing
     "/expense-templates": 5,  # when each of them was paid
     "/finance/profit": 18,  # six months: lessons, the cash book, pay, the plan
     "/finance/groups": 18,  # the same for one month, and the lessons that were held
@@ -33,7 +34,7 @@ PAGES = {
     "/students/{student_id}": 7,  # parents, and who has brought whom
     "/payrolls/details/{staff_id}": 15,  # as /my-pay, and the person
 }
-ATTENDANCE = 24  # with the page that is shown afterwards
+ATTENDANCE = 25  # with the page that is shown afterwards
 
 
 @contextmanager

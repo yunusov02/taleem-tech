@@ -4,6 +4,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
+from apps.coins import service as coins
+from apps.coins.schemas import FamilyCoins, OrderInput
+from apps.crud import save
 from apps.family import service
 from apps.family.access import FamilyDependency
 from apps.family.schemas import FamilyPage, FamilyStudent
@@ -27,6 +30,35 @@ async def list_students(family: FamilyDependency):
 @router.get("/students/{student_id}", response_model=FamilyPage)
 async def get_student(student_id: uuid.UUID, family: FamilyDependency):
     return await service.get_page(family, student_id)
+
+
+@router.get("/students/{student_id}/coins", response_model=FamilyCoins)
+async def get_coins(student_id: uuid.UUID, family: FamilyDependency):
+    """The coins and what they can be spent on."""
+    return await service.get_shop(family, student_id)
+
+
+@router.post("/students/{student_id}/prize-orders", response_model=FamilyCoins)
+async def order_prize(
+    student_id: uuid.UUID, data: OrderInput, family: FamilyDependency
+):
+    """The prize is handed over at the desk."""
+    student = await family.enter(student_id)
+    await coins.order(family.session, student, data.prize_id)
+    await save(family.session)
+    return await service.get_shop(family, student_id)
+
+
+@router.post(
+    "/students/{student_id}/prize-orders/{order_id}/cancel", response_model=FamilyCoins
+)
+async def cancel_order(
+    student_id: uuid.UUID, order_id: uuid.UUID, family: FamilyDependency
+):
+    student = await family.enter(student_id)
+    await coins.cancel_own(family.session, student, order_id)
+    await save(family.session)
+    return await service.get_shop(family, student_id)
 
 
 @router.get("/students/{student_id}/pay-links", response_model=list[PayLink])

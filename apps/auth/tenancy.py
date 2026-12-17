@@ -23,6 +23,7 @@ from apps.auth.security import password_version, read_token
 from apps.auth.session import TokenDependency
 from apps.branch.models import Branch
 from apps.centre.models import Centre
+from apps.coins.models import PrizeOrder
 from apps.db.session import Scope, SessionDependency, enter_centre
 from apps.documents.models import Contract
 from apps.enrollment.models import Discount, Enrollment, Freeze
@@ -127,7 +128,7 @@ class Tenant:
             elif model is WaitlistEntry:
                 allowed = select(Student.id).where(*self.visible(Student))
                 rules.append(WaitlistEntry.student_id.in_(allowed))
-            elif model in (OnlinePayment, Contract):
+            elif model in (OnlinePayment, Contract, PrizeOrder):
                 allowed = select(Student.id).where(*self.visible(Student))
                 rules.append(model.student_id.in_(allowed))
             elif model in (Payroll, SalaryRule):

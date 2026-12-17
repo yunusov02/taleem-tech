@@ -8,6 +8,7 @@ from apps.auth.routes import router as auth
 from apps.auth.tenancy import get_tenant
 from apps.branch.routes import router as branches
 from apps.centre.routes import centre, custom_fields, logos
+from apps.coins.routes import coins, orders, pictures, prizes
 from apps.course.routes import router as courses
 from apps.dashboard.routes import router as dashboard
 from apps.documents.routes import contract_template, contracts
@@ -48,6 +49,7 @@ public_api_router.include_router(applications, prefix="/applications", tags=["La
 public_api_router.include_router(telegram, prefix="/telegram", tags=["Telegram"])
 public_api_router.include_router(webhooks, prefix="/online")
 public_api_router.include_router(logos, prefix="/logos")
+public_api_router.include_router(pictures, prefix="/prize-pictures")
 public_api_router.include_router(screen, prefix="/doors", tags=["Door"])
 
 # For students and parents, who have no account: another kind of token.
@@ -99,6 +101,9 @@ for path, router, tag in (
     ("/lead-stages", lead_stages, "Leads"),
     ("/lead-tasks", lead_tasks, "Leads"),
     ("/campaigns", campaigns, "Leads"),
+    ("", coins, "Coins"),
+    ("/prizes", prizes, "Coins"),
+    ("/prize-orders", orders, "Coins"),
     ("/messages", messages, "Messages"),
     ("/message-rules", message_rules, "Messages"),
     ("/imports", imports, "Imports"),
