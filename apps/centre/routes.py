@@ -1,10 +1,12 @@
+import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, File, Response, UploadFile, status
 from sqlmodel import select
 
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import EVERYBODY, TenantDependency, can, owned
+from apps.centre import logo
 from apps.centre.models import CentreSettings, CustomField
 from apps.centre.schemas import (
     CentreRead,
@@ -17,11 +19,13 @@ from apps.centre.schemas import (
 )
 from apps.centre.service import get_settings
 from apps.crud import apply, save, soft_delete
-from apps.errors import ApiError, ErrorCode
+from apps.db.session import SessionDependency
+from apps.errors import ApiError, ErrorCode, not_found
 from apps.types import CustomFieldEntity, CustomFieldType
 
 # New centres are created by the platform owner in /admin, not through the API.
 centre = APIRouter()
+logos = APIRouter()
 custom_fields = APIRouter()
 
 MANAGE = can(Permission.SETTINGS_MANAGE)
@@ -38,6 +42,36 @@ async def update_centre(data: CentreUpdate, tenant: TenantDependency):
     apply(tenant.centre, data)
     await save(tenant.session, tenant.centre)
     return tenant.centre
+
+
+@centre.put("/logo", response_model=CentreRead, dependencies=[MANAGE])
+async def change_logo(tenant: TenantDependency, file: Annotated[UploadFile, File()]):
+    """PNG, JPEG or WebP. It replaces the one before."""
+    await logo.set_logo(tenant, await file.read(logo.MAX_BYTES + 1))
+    return tenant.centre
+
+
+@centre.delete("/logo", response_model=CentreRead, dependencies=[MANAGE])
+async def remove_logo(tenant: TenantDependency):
+    await logo.remove_logo(tenant)
+    return tenant.centre
+
+
+# Without a token: a picture cannot send one, and a logo is not a secret.
+@logos.get("/{logo_id}", response_class=Response, include_in_schema=False)
+async def get_logo(logo_id: uuid.UUID, session: SessionDependency) -> Response:
+    found = await logo.find_logo(session, logo_id)
+    if found is None:
+        raise not_found("Logo")
+    return Response(
+        found.content,
+        media_type=found.media_type,
+        headers={
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "Content-Security-Policy": "default-src 'none'",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @centre.get("/settings", response_model=SettingsRead, dependencies=[EVERYBODY])

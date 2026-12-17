@@ -208,6 +208,7 @@ class ErrorCode(str, Enum):
     # --- Excel files ---
     FILE_UNREADABLE = "file_unreadable", 400, "Not an Excel file (.xlsx)"
     FILE_TOO_LARGE = "file_too_large", 400, "The file is too large"
+    NOT_A_PICTURE = "not_a_picture", 400, "Not a PNG, JPEG or WebP picture"
     FILE_EMPTY = "file_empty", 400, "The file has no rows"
     TOO_MANY_ROWS = "too_many_rows", 400, "More than {limit} rows"
     COLUMNS_MISSING = "columns_missing", 400, "Columns are missing: {columns}"

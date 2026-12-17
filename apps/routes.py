@@ -7,7 +7,7 @@ from apps.auth.routes import public_router as public_auth
 from apps.auth.routes import router as auth
 from apps.auth.tenancy import get_tenant
 from apps.branch.routes import router as branches
-from apps.centre.routes import centre, custom_fields
+from apps.centre.routes import centre, custom_fields, logos
 from apps.course.routes import router as courses
 from apps.dashboard.routes import router as dashboard
 from apps.enrollment.routes import discounts, enrollments
@@ -38,6 +38,7 @@ public_api_router.include_router(health, prefix="/health", tags=["Monitoring"])
 public_api_router.include_router(applications, prefix="/applications", tags=["Landing"])
 public_api_router.include_router(telegram, prefix="/telegram", tags=["Telegram"])
 public_api_router.include_router(webhooks, prefix="/online")
+public_api_router.include_router(logos, prefix="/logos")
 
 # For students and parents, who have no account: another kind of token.
 family_api_router = APIRouter(prefix=API_PREFIX, dependencies=[Depends(get_family)])

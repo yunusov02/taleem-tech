@@ -368,6 +368,27 @@ export interface paths {
         patch: operations["update_centre_api_v1_centre_patch"];
         trace?: never;
     };
+    "/centre/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Logo
+         * @description PNG, JPEG or WebP. It replaces the one before.
+         */
+        put: operations["change_logo_api_v1_centre_logo_put"];
+        post?: never;
+        /** Remove Logo */
+        delete: operations["remove_logo_api_v1_centre_logo_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/centre/settings": {
         parameters: {
             query?: never;
@@ -2335,6 +2356,14 @@ export interface components {
             /** Leads */
             leads: components["schemas"]["LeadRead"][];
         };
+        /** Body_change_logo_api_v1_centre_logo_put */
+        Body_change_logo_api_v1_centre_logo_put: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_compare_with_file_api_v1_online_payments_compare_post */
         Body_compare_with_file_api_v1_online_payments_compare_post: {
             /**
@@ -2556,6 +2585,8 @@ export interface components {
             phone: string | null;
             /** Description */
             description: string | null;
+            /** Logo Url */
+            logo_url: string | null;
         };
         /** CentreUpdate */
         CentreUpdate: {
@@ -2727,6 +2758,18 @@ export interface components {
             lessons_count?: number | null;
             /** Is Active */
             is_active?: boolean | null;
+        };
+        /** CurrentCentre */
+        CurrentCentre: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Logo Url */
+            logo_url: string | null;
         };
         /** CurrentUser */
         CurrentUser: {
@@ -2953,7 +2996,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "not_on_the_roster" | "refund_too_large" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /**
          * ExistingStaffInput
          * @description A job for somebody who already has an account, e.g. in another centre.
@@ -3875,7 +3918,7 @@ export interface components {
              * Format: uuid
              */
             membership_id: string;
-            centre: components["schemas"]["Reference"];
+            centre: components["schemas"]["CurrentCentre"];
             /** Roles */
             roles: components["schemas"]["Reference"][];
             /** Permissions */
@@ -6244,6 +6287,86 @@ export interface operations {
                 "application/json": components["schemas"]["CentreUpdate"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CentreRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    change_logo_api_v1_centre_logo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_change_logo_api_v1_centre_logo_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CentreRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    remove_logo_api_v1_centre_logo_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

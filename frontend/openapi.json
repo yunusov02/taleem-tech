@@ -1133,6 +1133,107 @@
     ]
    }
   },
+  "/centre/logo": {
+   "put": {
+    "tags": [
+     "Centre"
+    ],
+    "summary": "Change Logo",
+    "description": "PNG, JPEG or WebP. It replaces the one before.",
+    "operationId": "change_logo_api_v1_centre_logo_put",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_change_logo_api_v1_centre_logo_put"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CentreRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Centre"
+    ],
+    "summary": "Remove Logo",
+    "operationId": "remove_logo_api_v1_centre_logo_delete",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CentreRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
   "/centre/settings": {
    "get": {
     "tags": [
@@ -12976,6 +13077,20 @@
     ],
     "title": "BoardColumn"
    },
+   "Body_change_logo_api_v1_centre_logo_put": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_change_logo_api_v1_centre_logo_put"
+   },
    "Body_compare_with_file_api_v1_online_payments_compare_post": {
     "properties": {
      "file": {
@@ -13718,6 +13833,17 @@
        }
       ],
       "title": "Description"
+     },
+     "logo_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Logo Url"
      }
     },
     "type": "object",
@@ -13725,7 +13851,8 @@
      "id",
      "name",
      "phone",
-     "description"
+     "description",
+     "logo_url"
     ],
     "title": "CentreRead"
    },
@@ -14318,6 +14445,37 @@
     "additionalProperties": false,
     "type": "object",
     "title": "CourseUpdate"
+   },
+   "CurrentCentre": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "logo_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Logo Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "logo_url"
+    ],
+    "title": "CurrentCentre"
    },
    "CurrentUser": {
     "properties": {
@@ -15055,6 +15213,7 @@
      "message_unknown_words",
      "file_unreadable",
      "file_too_large",
+     "not_a_picture",
      "file_empty",
      "too_many_rows",
      "columns_missing",
@@ -17817,7 +17976,7 @@
       "title": "Membership Id"
      },
      "centre": {
-      "$ref": "#/components/schemas/Reference"
+      "$ref": "#/components/schemas/CurrentCentre"
      },
      "roles": {
       "items": {

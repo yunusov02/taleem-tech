@@ -13,7 +13,8 @@ from apps.types import AuditAction
 LOGS = {"audit_log", "ledger_entry", "cash_entry", "lead_stage_change"}
 # Created in bulk, and the row already says who created it and when.
 BULK = {"lesson", "lesson_attendance", "message", "online_payment"}
-HIDDEN = {"password_hash", "secret"}
+# Secrets, and the bytes of a picture.
+HIDDEN = {"password_hash", "secret", "content"}
 NOISE = {"id", "centre_id", "created_at", "updated_at"}
 
 

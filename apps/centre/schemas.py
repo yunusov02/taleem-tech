@@ -25,6 +25,7 @@ class CentreRead(Output):
     name: str
     phone: str | None
     description: str | None
+    logo_url: str | None
 
 
 class SettingsInput(Input):

@@ -7,9 +7,9 @@ import { t } from '@/i18n';
 import { launch } from '@/telegram';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
-import { Logo } from '@/ui/logo';
 import { Empty, Failure, Loading } from '@/ui/page';
 import { Account } from './account';
+import { Brand } from './brand';
 import { MENU, PHONE_FIRST, type MenuItem } from './menu';
 
 /** Everything behind the login. */
@@ -38,6 +38,7 @@ export function Layout() {
 
 function Frame() {
   const can = useCan();
+  const { centre } = useMe();
   const items = MENU.filter(({ needs }) => !needs || can(needs));
   const onPhone = PHONE_FIRST.flatMap((to) => items.filter((item) => item.to === to)).slice(0, 4);
 
@@ -45,7 +46,7 @@ function Frame() {
     <div className="frame">
       <aside className="sidebar">
         <NavLink to="/today" className="sidebar__logo">
-          <Logo />
+          <Brand centre={centre} />
         </NavLink>
         <BranchChoice />
         <nav aria-label={t('menu.label')}>
@@ -91,7 +92,7 @@ function PhoneMenu({ first, items }: { first: MenuItem[]; items: MenuItem[] }) {
         </button>
       </nav>
       {isOpen && (
-        <Dialog title={centre.name} onClose={() => setOpen(false)}>
+        <Dialog title={<Brand centre={centre} />} onClose={() => setOpen(false)}>
           <BranchChoice />
           <nav className="phone-menu" aria-label={t('menu.label')}>
             {items.map((item) => (

@@ -1034,4 +1034,13 @@ export const uz = {
   'account.passwordSet': "Parol qo'yildi",
   'error.wrong_code': "Kod noto'g'ri yoki eskirgan. Yangisini oling.",
   'error.telegram_off': 'Hozir kod yuborilmaydi. Parol bilan kiring.',
+
+  // --- logo of the centre ---
+  'logo.upload': 'Logo yuklash',
+  'logo.replace': 'Logoni almashtirish',
+  'logo.remove': "Logoni o'chirish",
+  'logo.saved': 'Logo saqlandi',
+  'logo.removed': "Logo o'chirildi",
+  'logo.hint': "Chap menyuda shunday ko'rinadi. Rasm PNG yoki JPEG, foni oq yoki shaffof bo'lsa yaxshi.",
+  'error.not_a_picture': 'Bu rasm emas. PNG, JPEG yoki WebP fayl tanlang.',
 };

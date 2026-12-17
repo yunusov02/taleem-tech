@@ -1035,4 +1035,13 @@ export const ru: Messages = {
   'account.passwordSet': 'Пароль установлен',
   'error.wrong_code': 'Код неверный или устарел. Получите новый.',
   'error.telegram_off': 'Сейчас коды не отправляются. Войдите с паролем.',
+
+  // --- logo of the centre ---
+  'logo.upload': 'Загрузить логотип',
+  'logo.replace': 'Заменить логотип',
+  'logo.remove': 'Удалить логотип',
+  'logo.saved': 'Логотип сохранён',
+  'logo.removed': 'Логотип удалён',
+  'logo.hint': 'Так это выглядит в меню. Подойдёт PNG или JPEG, лучше на белом или прозрачном фоне.',
+  'error.not_a_picture': 'Это не картинка. Выберите файл PNG, JPEG или WebP.',
 };

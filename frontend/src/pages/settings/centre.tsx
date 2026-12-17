@@ -13,6 +13,7 @@ import {
 } from '@/ui/form';
 import { toast } from '@/ui/overlays';
 import { Load, Sheet } from '@/ui/page';
+import { LogoForm } from './logo';
 
 // The last days are not in every month.
 const DAYS = Array.from({ length: 28 }, (_, index) => String(index + 1));
@@ -23,6 +24,7 @@ export function CentreSettings() {
   return (
     <>
       <Sheet title={t('settings.centre')}>
+        <LogoForm />
         <Load query={centre}>{(data) => <CentreForm centre={data} />}</Load>
       </Sheet>
       <Sheet title={t('settings.rules')}>

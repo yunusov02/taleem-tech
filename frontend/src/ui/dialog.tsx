@@ -10,7 +10,7 @@ export function Dialog({
   isWide,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   onClose: () => void;
   isWide?: boolean;
   children: ReactNode;

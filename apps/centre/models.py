@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import CheckConstraint, Index, text
+from sqlalchemy import CheckConstraint, Index, LargeBinary, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field
 
@@ -13,9 +13,25 @@ class Centre(Table, SoftDelete, table=True):
     phone: str | None = Field(default=None, max_length=20)
     description: str | None = Field(default=None)
     is_active: bool = Field(default=True, nullable=False)
+    logo_id: uuid.UUID | None = Field(default=None)  # a row of centre_logo
 
     def __str__(self) -> str:
         return self.name
+
+    @property
+    def logo_url(self) -> str | None:
+        """Another logo has another address, so browsers may keep it forever."""
+        return f"/api/v1/logos/{self.logo_id}" if self.logo_id else None
+
+
+class CentreLogo(Table, CentreOwned, table=True):
+    """Apart from the centre: the centre is read with every request."""
+
+    __tablename__ = "centre_logo"
+    __table_args__ = (Index("uq_centre_logo_centre", "centre_id", unique=True),)
+
+    media_type: str = Field(max_length=20, nullable=False)
+    content: bytes = Field(sa_type=LargeBinary, nullable=False)
 
 
 class CentreSettings(SoftDelete, table=True):

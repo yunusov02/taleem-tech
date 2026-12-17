@@ -56,10 +56,14 @@ class MembershipSummary(BaseModel):
     roles: list[Reference]
 
 
+class CurrentCentre(Reference):
+    logo_url: str | None  # empty: ours stands in the menu
+
+
 class Me(BaseModel):
     user: CurrentUser
     membership_id: uuid.UUID
-    centre: Reference
+    centre: CurrentCentre
     roles: list[Reference]
     permissions: list[str]
     branch_ids: list[uuid.UUID] | None  # empty value: every branch

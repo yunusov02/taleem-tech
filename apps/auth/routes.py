@@ -7,6 +7,7 @@ from apps.auth import codes, service
 from apps.auth.schemas import (
     CodeInput,
     CodeLoginInput,
+    CurrentCentre,
     CurrentUser,
     LoginInput,
     LoginWays,
@@ -160,7 +161,7 @@ async def me(token: TokenDependency, tenant: TenantDependency) -> Me:
     return Me(
         user=CurrentUser.model_validate(tenant.user),
         membership_id=tenant.id,
-        centre=Reference.model_validate(tenant.centre),
+        centre=CurrentCentre.model_validate(tenant.centre),
         roles=[Reference(id=role.id, name=role.name) for role in tenant.roles],
         permissions=sorted(tenant.permissions),
         branch_ids=None if tenant.branch_ids is None else sorted(tenant.branch_ids),

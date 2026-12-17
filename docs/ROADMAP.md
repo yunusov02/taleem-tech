@@ -409,7 +409,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - [ ] Ish haqi: 7 ta formula, guruh bo'yicha qoida, o'rinbosar, avans, bonus va jarima, vedomost. O'qituvchi hisobini dars va o'quvchi kesimida ko'radi.
 - [ ] Chegirmalar (aka-uka, oldindan to'lov, promokod), refund, avtomatik muzlatish.
 - [x] Telegram orqali kirish: login telefon raqami, bir martalik kodni bot yuboradi (5 daqiqa, bir marta, 5 ta xato urinish). Doimiy parol ixtiyoriy, kod bilan kirgan odam uni 15 daqiqa ichida eskisini bilmasdan almashtiradi. Haqiqiy bot bilan hali sinalmagan.
-- [ ] Markaz logosi: direktor yuklaydi, chap menyuda Tizm logosi o'rnida logo va yonida markaz nomi turadi. Logo bo'lmasa, nom yonida Tizm belgisi. Bosh sahifa, kirish sahifasi va ranglar o'zgarmaydi.
+- [x] Markaz logosi: direktor yuklaydi, chap menyuda Tizm logosi o'rnida logo va yonida markaz nomi turadi. Logo bo'lmasa, nom yonida Tizm belgisi. Bosh sahifa, kirish sahifasi va ranglar o'zgarmaydi.
 - [ ] PDF shablonlar (shartnoma, chek, vedomost), referal, QR davomat.
 - [ ] Coin tizimi va mini do'kon. Coin ham ledger tamoyilida ishlaydi.
 - [ ] Direktor ekranlari (Mini App) va ota-ona onlayn to'lovi.

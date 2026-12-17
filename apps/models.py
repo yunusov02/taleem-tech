@@ -8,7 +8,12 @@ from apps.auth.models import (  # noqa: F401
     Role,
 )
 from apps.branch.models import Branch  # noqa: F401
-from apps.centre.models import Centre, CentreSettings, CustomField  # noqa: F401
+from apps.centre.models import (  # noqa: F401
+    Centre,
+    CentreLogo,
+    CentreSettings,
+    CustomField,
+)
 from apps.course.models import Course, Curriculum  # noqa: F401
 from apps.enrollment.models import Discount, Enrollment  # noqa: F401
 from apps.finance.models import (  # noqa: F401
