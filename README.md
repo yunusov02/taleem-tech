@@ -310,6 +310,7 @@ o'tkazib yuboriladi.
 
 **Interfeys**
 
+- Yangi sahifa `frontend/src/pages/layout/menu.ts` dagi guruhlardan biriga qo'shiladi. Guruh sarlavhalari 10 tadan ko'p band ko'radigan odamga chiqadi, bitta bandli guruh sarlavhasiz tepada turadi.
 - API o'zgarsa, `make client`: TypeScript mijoz OpenAPI'dan qayta yaratiladi, mos kelmagan joy `npm run check` da chiqadi. `schema.d.ts` qo'lda tahrirlanmaydi.
 - Yozish so'rovlari `send(api.POST(...))` orqali: xatoni tashlaydi va ochiq ro'yxatlarni yangilaydi. Xato matni `code` bo'yicha `error.<code>` dan olinadi.
 - Matnlar faqat `src/i18n/uz.ts` da, ruschasi `ru.ts` da. Kalit bittasida bo'lmasa, kompilyatsiya o'tmaydi. Kirillcha lotinchadan o'zi yasaladi.

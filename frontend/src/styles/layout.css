@@ -68,8 +68,45 @@
 
 .sidebar nav {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   margin-bottom: auto;
+}
+
+.menu-group {
+  display: grid;
+  gap: 2px;
+}
+
+.menu-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 14px;
+  color: #fff;
+  font-weight: 700;
+  text-align: left;
+}
+
+.menu-group__head:hover {
+  background: #ffffff1f;
+}
+
+/* The page on the screen is in here, but the group is closed. */
+.menu-group__head.active {
+  background: #ffffff2e;
+}
+
+.menu-group__head svg {
+  width: 18px;
+  height: 18px;
+  opacity: 0.8;
+  transition: transform 0.15s;
+}
+
+.menu-group__head[aria-expanded='true'] svg {
+  transform: rotate(180deg);
 }
 
 .sidebar nav a {
@@ -231,6 +268,12 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.phone-menu h3 {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  font-size: 1rem;
 }
 
 .phone-menu a {

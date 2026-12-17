@@ -1,5 +1,5 @@
-import { Menu as MenuIcon } from 'lucide-react';
-import { Suspense, useEffect, useState } from 'react';
+import { ChevronDown, Menu as MenuIcon } from 'lucide-react';
+import { Fragment, Suspense, useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { paint } from '@/api/brand';
 import { $api } from '@/api/client';
@@ -13,9 +13,10 @@ import { launch } from '@/telegram';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Empty, Failure, Loading } from '@/ui/page';
+import { stored } from '@/ui/storage';
 import { Account } from './account';
 import { Brand } from './brand';
-import { MENU, PHONE_FIRST, type MenuItem } from './menu';
+import { groupsFor, isAt, PHONE_FIRST, type MenuGroup, type MenuItem } from './menu';
 
 /** Everything behind the login. */
 export function Layout() {
@@ -50,11 +51,15 @@ function Frame() {
     paint(centre.colour);
     return () => paint();
   }, [centre.colour]);
-  const items = MENU.filter(
+  const groups = groupsFor(
     ({ needs, without, isFor }) =>
       (!needs || can(needs)) && !(without && can(without)) && (!isFor || isFor(me)),
   );
-  const onPhone = PHONE_FIRST.flatMap((to) => items.filter((item) => item.to === to)).slice(0, 4);
+  const items = groups.flatMap((group) => group.items);
+  const onPhone = PHONE_FIRST.flatMap((to) => items.filter((item) => item.to === to)).slice(
+    0,
+    4,
+  );
 
   return (
     <div className="frame">
@@ -64,9 +69,7 @@ function Frame() {
         </NavLink>
         <BranchChoice />
         <nav aria-label={t('menu.label')}>
-          {items.map((item) => (
-            <MenuLink key={item.to} item={item} />
-          ))}
+          <Groups groups={groups} />
         </nav>
         <Account />
       </aside>
@@ -77,10 +80,57 @@ function Frame() {
         </Suspense>
       </main>
       <LiveCalls />
-      <PhoneMenu first={onPhone} items={items} />
+      <PhoneMenu first={onPhone} groups={groups} />
       <ScrollRestoration />
     </div>
   );
+}
+
+/** What somebody has opened or closed stays so. Else only the group of this page is open. */
+function Groups({ groups }: { groups: MenuGroup[] }) {
+  const [chosen, setChosen] = useState(readChosen);
+  const here = isAt(useLocation().pathname);
+  return groups.map(({ id, text, items }) => {
+    const links = items.map((item) => <MenuLink key={item.to} item={item} />);
+    if (!text)
+      return (
+        <div key={id} className="menu-group">
+          {links}
+        </div>
+      );
+    const isHere = items.some(here);
+    const isOpen = chosen[id] ?? isHere;
+    const toggle = () => {
+      const next = { ...chosen, [id]: !isOpen };
+      setChosen(next);
+      stored.set(CHOSEN, JSON.stringify(next));
+    };
+    return (
+      <div key={id} className="menu-group">
+        <button
+          type="button"
+          className={isHere && !isOpen ? 'menu-group__head active' : 'menu-group__head'}
+          aria-expanded={isOpen}
+          onClick={toggle}
+        >
+          {t(text)}
+          <ChevronDown aria-hidden />
+        </button>
+        {isOpen && links}
+      </div>
+    );
+  });
+}
+
+const CHOSEN = 'tizm.menu';
+
+function readChosen(): Record<string, boolean> {
+  try {
+    const found: unknown = JSON.parse(stored.get(CHOSEN) ?? '');
+    return typeof found === 'object' && found !== null ? { ...found } : {};
+  } catch {
+    return {};
+  }
 }
 
 function MenuLink({ item, onClick }: { item: MenuItem; onClick?: () => void }) {
@@ -111,7 +161,7 @@ function UnreadChats() {
   );
 }
 
-function PhoneMenu({ first, items }: { first: MenuItem[]; items: MenuItem[] }) {
+function PhoneMenu({ first, groups }: { first: MenuItem[]; groups: MenuGroup[] }) {
   const [isOpen, setOpen] = useState(false);
   const { centre } = useMe();
   return (
@@ -130,8 +180,13 @@ function PhoneMenu({ first, items }: { first: MenuItem[]; items: MenuItem[] }) {
         <Dialog title={<Brand centre={centre} />} onClose={() => setOpen(false)}>
           <BranchChoice />
           <nav className="phone-menu" aria-label={t('menu.label')}>
-            {items.map((item) => (
-              <MenuLink key={item.to} item={item} onClick={() => setOpen(false)} />
+            {groups.map(({ id, text, items }) => (
+              <Fragment key={id}>
+                {text && <h3>{t(text)}</h3>}
+                {items.map((item) => (
+                  <MenuLink key={item.to} item={item} onClick={() => setOpen(false)} />
+                ))}
+              </Fragment>
             ))}
           </nav>
           <Account />

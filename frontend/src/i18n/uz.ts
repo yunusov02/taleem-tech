@@ -293,6 +293,12 @@ export const uz = {
 
   // --- menu and login ---
   'menu.label': 'Asosiy menyu',
+  'menu.crm': 'CRM',
+  'menu.study': "O'quv jarayoni",
+  'menu.money': 'Moliya',
+  'menu.hr': 'HR',
+  'menu.insight': 'Analitika',
+  'menu.centre': 'Markaz',
   'menu.dashboard': 'Bugun',
   'menu.leads': 'Lidlar',
   'menu.tasks': 'Vazifalar',
@@ -1177,7 +1183,7 @@ export const uz = {
   'salaryHint.per_visit': 'Har bir darsga kelganlar soniga qarab.',
 
   // --- finance ---
-  'menu.finance': 'Moliya',
+  'menu.finance': 'Foyda va xarajatlar',
   'common.actions': 'Amallar',
   'finance.profit': 'Foyda va zarar',
   'finance.groups': 'Guruhlar',

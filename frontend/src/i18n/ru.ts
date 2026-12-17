@@ -294,6 +294,12 @@ export const ru: Messages = {
 
   // --- menu and login ---
   'menu.label': 'Главное меню',
+  'menu.crm': 'CRM',
+  'menu.study': 'Обучение',
+  'menu.money': 'Финансы',
+  'menu.hr': 'Кадры',
+  'menu.insight': 'Аналитика',
+  'menu.centre': 'Центр',
   'menu.dashboard': 'Сегодня',
   'menu.leads': 'Лиды',
   'menu.tasks': 'Задачи',
@@ -1178,7 +1184,7 @@ export const ru: Messages = {
   'salaryHint.per_visit': 'По числу пришедших на каждый урок.',
 
   // --- finance ---
-  'menu.finance': 'Финансы',
+  'menu.finance': 'Доходы и расходы',
   'common.actions': 'Действия',
   'finance.profit': 'Прибыль и убытки',
   'finance.groups': 'Группы',
@@ -2038,7 +2044,7 @@ export const ru: Messages = {
   'observation.averageBy': 'В среднем {value}. Наблюдал(а): {name}',
 
   // --- analysis ---
-  'menu.analytics': 'Аналитика',
+  'menu.analytics': 'Анализ',
   'analytics.risks': 'Могут уйти',
   'analytics.students': 'Ученики',
   'analytics.marketing': 'Реклама',
