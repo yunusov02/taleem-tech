@@ -34,6 +34,7 @@ PUBLIC = {
         for action in ("check", "create", "confirm", "reverse", "status")
     ),
     ("POST", "/phone-hook/{hook_key}"),
+    ("GET", "/phone-hook/{hook_key}/who"),
     ("POST", "/telegram/session"),
     ("POST", "/telegram/webhook"),
 }
