@@ -4,13 +4,13 @@ import { $api, api, type Schema } from '@/api/client';
 import { useColleagues } from '@/api/lists';
 import { ME, queryClient, send } from '@/api/query';
 import { t } from '@/i18n';
-import { formatMoment } from '@/i18n/format';
+import { formatMoment, formatPhone } from '@/i18n/format';
 import { Button, IconButton } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
-import { CheckField, FormBody, TextField, useForm } from '@/ui/form';
+import { CheckField, FormBody, PhoneField, SelectField, TextField, useForm } from '@/ui/form';
 import { LinkLine } from '@/ui/link-line';
 import { ask, toast, useAction } from '@/ui/overlays';
-import { Load, Sheet } from '@/ui/page';
+import { Facts, Load, Sheet } from '@/ui/page';
 
 type Line = Schema['LineRead'];
 
@@ -61,16 +61,31 @@ function Connected({ line }: { line: Line }) {
     if (isDone) await refreshMe();
   }
 
+  const isOwn = line.service === 'own';
+  const state = line.is_working === null ? 'unknown' : line.is_working ? 'working' : 'failed';
   return (
     <div className="phone-line">
+      {isOwn && (
+        <Facts
+          rows={[
+            [t('phone.number'), line.phone_number && formatPhone(line.phone_number)],
+            [t('phone.operator'), line.domain],
+            [t('phone.state'), t(`phone.state.${state}`)],
+          ]}
+        />
+      )}
       <p>
         {line.last_call_at
           ? t('phone.lastCall', { moment: formatMoment(line.last_call_at) })
-          : t('phone.noCalls')}
+          : t(isOwn ? 'phone.noCallsOwn' : 'phone.noCalls')}
       </p>
-      <LinkLine label={t('phone.hook')} link={line.hook_url} />
-      <p className="muted">{t('phone.hookHint')}</p>
-      <p className="muted">{t('phone.recordHint')}</p>
+      {line.hook_url && (
+        <>
+          <LinkLine label={t('phone.hook')} link={line.hook_url} />
+          <p className="muted">{t('phone.hookHint')}</p>
+          <p className="muted">{t('phone.recordHint')}</p>
+        </>
+      )}
       <Button size="small" icon={Unplug} isBusy={isBusy} onClick={() => void disconnect()}>
         {t('phone.disconnect')}
       </Button>
@@ -80,16 +95,31 @@ function Connected({ line }: { line: Line }) {
 
 function LineDialog({ line, onClose }: { line?: Line; onClose: () => void }) {
   const form = useForm(
-    { domain: line?.domain ?? '', secret: '', makes_leads: line?.makes_leads ?? true },
-    async ({ secret, ...values }) => {
-      await send(api.PUT('/phone-line', { body: { ...values, ...(secret && { secret }) } }));
+    {
+      service: line?.service ?? 'onlinepbx',
+      domain: line?.domain ?? '',
+      login: line?.login ?? '',
+      phone_number: line?.phone_number ?? '',
+      secret: '',
+      makes_leads: line?.makes_leads ?? true,
+    },
+    async ({ secret, login, phone_number, ...values }) => {
+      const own = values.service === 'own' ? { login, phone_number } : {};
+      const body = { ...values, ...own, ...(secret && { secret }) };
+      await send(api.PUT('/phone-line', { body }));
       await refreshMe();
       toast(t(line ? 'common.saved' : 'phone.connected'));
       onClose();
     },
   );
   // The old key does not open another address.
-  const isSame = line?.domain === form.values.domain;
+  const { service, domain, login } = form.values;
+  const isOwn = service === 'own';
+  const isSame =
+    line?.service === service &&
+    line.domain === domain &&
+    (!isOwn || line.login === login);
+  const services = $api.useQuery('get', '/phone-line/services').data ?? [];
   return (
     <Dialog title={t('settings.telephone')} onClose={onClose}>
       <FormBody
@@ -97,21 +127,39 @@ function LineDialog({ line, onClose }: { line?: Line; onClose: () => void }) {
         action={t(line ? 'action.save' : 'phone.connect')}
         onCancel={onClose}
       >
-        <p className="muted">{t('phone.whereHint')}</p>
+        {services.length > 1 && (
+          <SelectField
+            form={form}
+            name="service"
+            label={t('phone.service')}
+            options={services.map((value) => ({ value, label: t(`phone.service.${value}`) }))}
+          />
+        )}
+        <p className="muted">{t(isOwn ? 'phone.ownHint' : 'phone.whereHint')}</p>
+        {isOwn && <PhoneField form={form} name="phone_number" label={t('phone.number')} />}
         <TextField
           form={form}
           name="domain"
-          label={t('phone.domain')}
-          placeholder="pbx12345.onpbx.ru"
+          label={t(isOwn ? 'phone.operator' : 'phone.domain')}
+          placeholder={isOwn ? 'sip.operator.uz' : 'pbx12345.onpbx.ru'}
           maxLength={100}
           autoComplete="off"
           autoFocus
         />
+        {isOwn && (
+          <TextField
+            form={form}
+            name="login"
+            label={t('phone.login')}
+            maxLength={100}
+            autoComplete="off"
+          />
+        )}
         <TextField
           form={form}
           name="secret"
           type="password"
-          label={t('phone.secret')}
+          label={t(isOwn ? 'phone.password' : 'phone.secret')}
           hint={isSame ? t('online.secretKept') : undefined}
           isOptional={isSame}
           minLength={4}

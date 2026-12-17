@@ -14,7 +14,7 @@ from apps.db.basemodel import (
     reference,
     related,
 )
-from apps.types import CallDirection, CallState
+from apps.types import CallDirection, CallState, PhoneService
 
 
 class PhoneLine(Table, CentreOwned, table=True):
@@ -26,7 +26,17 @@ class PhoneLine(Table, CentreOwned, table=True):
         Index("uq_phone_line_hook_key", "hook_key", unique=True),
     )
 
-    domain: str = Field(max_length=100, nullable=False)  # pbx123.onpbx.ru
+    service: PhoneService = Field(
+        default=PhoneService.ONLINEPBX,
+        sa_type=choice(PhoneService),
+        nullable=False,
+        sa_column_kwargs={"server_default": PhoneService.ONLINEPBX.value},
+    )
+    # pbx123.onpbx.ru, or the address of the operator: sip.operator.uz:5060
+    domain: str = Field(max_length=100, nullable=False)
+    # Only with our own exchange: how the operator knows the centre, and its number.
+    login: str | None = Field(default=None, max_length=100)
+    phone_number: str | None = Field(default=None, max_length=20)
     # Whoever has it can call at the expense of the centre: never shown.
     secret: str = Field(max_length=200, nullable=False)
     # A part of the address that the service calls: it proves itself in no other way.

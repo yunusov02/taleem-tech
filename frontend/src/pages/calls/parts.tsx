@@ -11,21 +11,35 @@ import { Dialog } from '@/ui/dialog';
 import { FormBody, orNull, TextAreaField, useForm } from '@/ui/form';
 import { toast, useAction } from '@/ui/overlays';
 import { Empty, Facts, Load, Sheet } from '@/ui/page';
+import { call, softphone } from './softphone';
 
 export type Call = Schema['CallRead'];
 
 // --- calling --------------------------------------------------------------
+
+/** How this person is connected to our own exchange. Empty: there is none, or no number. */
+export function useSeat() {
+  const { extension } = useMe();
+  const isAsked = useCan()('calls.read') && Boolean(extension);
+  const options = { enabled: isAsked, staleTime: 5 * 60_000 };
+  return $api.useQuery('get', '/calls/seat', {}, options);
+}
 
 /** Whoever has a telephone in the centre calls with it, the others with their own. */
 export function useDial() {
   const { extension } = useMe();
   const can = useCan();
   const { run, isBusy } = useAction();
+  const seat = useSeat();
+  const { talk } = softphone.use();
   if (!extension || !can('calls.read')) return null;
+  const isOwn = Boolean(seat.data);
   return {
-    isBusy,
-    dial: (phone_number: string) =>
-      run(() => send(api.POST('/calls', { body: { phone_number } })), t('call.dialled')),
+    isBusy: isBusy || seat.isPending || (isOwn && talk !== null),
+    dial: (phone_number: string) => {
+      if (isOwn) return run(() => call(phone_number));
+      return run(() => send(api.POST('/calls', { body: { phone_number } })), t('call.dialled'));
+    },
   };
 }
 

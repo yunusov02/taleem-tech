@@ -13,6 +13,8 @@ import apps.models  # noqa: F401  (relationships refer to each other by name)
 from apps.analytics.backtest import check_risks
 from apps.analytics.compare import compare_centres
 from apps.brand.service import check_all as check_domains_all
+from apps.calls import exchange
+from apps.calls.service import retell as retell_exchange
 from apps.centre.models import Centre
 from apps.db.session import AsyncSessionLocal, Scope, engine, enter_centre
 from apps.enrollment import freezing
@@ -58,6 +60,11 @@ worker.conf.update(
             "task": "apps.worker.check_domains",
             "schedule": crontab(minute="*/10"),
             "options": {"expires": 500},
+        },
+        "tell-exchange": {
+            "task": "apps.worker.tell_exchange",
+            "schedule": crontab(minute="*/5"),
+            "options": {"expires": 250},
         },
         "forget-deliveries": {
             "task": "apps.worker.forget_deliveries",
@@ -139,6 +146,15 @@ async def forget_all() -> None:
     await for_each_centre(_forget)
 
 
+async def _retell(session: AsyncSession, centre: Centre) -> None:
+    await retell_exchange(session)
+
+
+async def retell_all() -> None:
+    if exchange.is_on():
+        await for_each_centre(_retell)
+
+
 async def _collect(session: AsyncSession, centre: Centre) -> None:
     await Collector(session, centre).collect()
     await session.commit()
@@ -186,6 +202,11 @@ def check_domains() -> None:
 @worker.task
 def deliver_webhooks() -> None:
     asyncio.run(_run(deliver_due))
+
+
+@worker.task
+def tell_exchange() -> None:
+    asyncio.run(_run(retell_all))
 
 
 @worker.task

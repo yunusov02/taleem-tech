@@ -26,6 +26,8 @@ const PROXY = {
   '/api': API,
   // Public pages of centres are drawn by the server as well: backend/apps/site.
   '^/c/': API,
+  // Calls in the browser: infra/asterisk.
+  '/phone-ws': { target: process.env.PHONE_URL ?? 'http://localhost:8088', ws: true, rewrite: () => '/ws' },
   // For other AI programs: backend/apps/assistant.
   '^/(mcp$|oauth/|\\.well-known/oauth-)': API,
 };

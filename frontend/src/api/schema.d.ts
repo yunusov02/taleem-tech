@@ -4011,6 +4011,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/calls/seat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Seat
+         * @description Nothing: the calls do not go through our own exchange, or not to this person.
+         */
+        get: operations["get_seat_api_v1_calls_seat_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/calls/{call_id}": {
         parameters: {
             query?: never;
@@ -4071,6 +4091,26 @@ export interface paths {
         post?: never;
         /** Disconnect Line */
         delete: operations["disconnect_line_api_v1_phone_line_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-line/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Services
+         * @description What can be connected on this server: our own exchange is not everywhere.
+         */
+        get: operations["get_services_api_v1_phone_line_services_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6868,7 +6908,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "not_of_this_centre" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "parent_needed" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "instalments_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "site_address_taken" | "too_many_pictures" | "phone_line_off" | "phone_line_refused" | "phone_line_silent" | "no_extension" | "no_recording" | "assistant_off" | "chat_off" | "chat_busy" | "chat_failed" | "questions_over" | "program_unknown" | "key_unknown" | "key_not_allowed" | "too_many_programs" | "chat_needs_people" | "chat_needs_name" | "chat_of_two" | "chat_is_full" | "chat_closed" | "message_too_old" | "program_wrong" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "not_of_this_centre" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "parent_needed" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "instalments_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "site_address_taken" | "too_many_pictures" | "phone_line_off" | "phone_line_refused" | "phone_line_silent" | "no_extension" | "calls_from_browser" | "no_recording" | "assistant_off" | "chat_off" | "chat_busy" | "chat_failed" | "questions_over" | "program_unknown" | "key_unknown" | "key_not_allowed" | "too_many_programs" | "chat_needs_people" | "chat_needs_name" | "chat_of_two" | "chat_is_full" | "chat_closed" | "message_too_old" | "program_wrong" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /** ExamDetail */
         ExamDetail: {
             /**
@@ -8403,11 +8443,17 @@ export interface components {
         };
         /**
          * LineInput
-         * @description What stands in the cabinet of OnlinePBX.
+         * @description What stands in the cabinet of OnlinePBX, or what the operator has given.
          */
         LineInput: {
+            /** @default onlinepbx */
+            service?: components["schemas"]["PhoneService"];
             /** Domain */
             domain: string;
+            /** Login */
+            login?: string | null;
+            /** Phone Number */
+            phone_number?: string | null;
             /** Secret */
             secret?: string | null;
             /**
@@ -8418,12 +8464,19 @@ export interface components {
         };
         /** LineRead */
         LineRead: {
+            service: components["schemas"]["PhoneService"];
             /** Domain */
             domain: string;
+            /** Login */
+            login: string | null;
+            /** Phone Number */
+            phone_number: string | null;
+            /** Is Working */
+            is_working: boolean | null;
             /** Makes Leads */
             makes_leads: boolean;
             /** Hook Url */
-            hook_url: string;
+            hook_url: string | null;
             /** Last Call At */
             last_call_at: string | null;
             /** Extensions */
@@ -9525,6 +9578,11 @@ export interface components {
             /** Goals */
             goals: number;
         };
+        /**
+         * PhoneService
+         * @enum {string}
+         */
+        PhoneService: "onlinepbx" | "own";
         /** PictureRead */
         PictureRead: {
             /**
@@ -10244,6 +10302,23 @@ export interface components {
             leads: components["schemas"]["LeadRead"][];
             /** Students */
             students: components["schemas"]["StudentRead"][];
+        };
+        /**
+         * Seat
+         * @description How this person is connected to our own exchange.
+         */
+        Seat: {
+            web: components["schemas"]["SeatPlace"];
+            desk: components["schemas"]["SeatPlace"] | null;
+            /** Address */
+            address: string | null;
+        };
+        /** SeatPlace */
+        SeatPlace: {
+            /** Login */
+            login: string;
+            /** Password */
+            password: string;
         };
         /** SettingsRead */
         SettingsRead: {
@@ -23966,6 +24041,44 @@ export interface operations {
             };
         };
     };
+    get_seat_api_v1_calls_seat_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Seat"] | null;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     update_call_api_v1_calls__call_id__patch: {
         parameters: {
             query?: never;
@@ -24145,6 +24258,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_services_api_v1_phone_line_services_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneService"][];
+                };
             };
             /** @description Unprocessable Entity */
             422: {

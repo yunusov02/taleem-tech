@@ -18,7 +18,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from apps import clock
 from apps.auth.models import Membership
 from apps.auth.tenancy import Tenant
-from apps.calls import onlinepbx
+from apps.calls import exchange, onlinepbx
 from apps.calls.models import PhoneCall, PhoneLine
 from apps.calls.onlinepbx import Event, Refused, Silent, Step
 from apps.calls.people import is_known
@@ -28,7 +28,7 @@ from apps.db.session import Scope, enter_centre
 from apps.errors import ApiError, ErrorCode
 from apps.marketing.campaigns import receive
 from apps.settings import settings
-from apps.types import CallDirection, CallState, LeadSource
+from apps.types import CallDirection, CallState, LeadSource, PhoneService
 
 log = logging.getLogger(__name__)
 
@@ -138,6 +138,60 @@ async def _make_lead(session: AsyncSession, call: PhoneCall) -> None:
         call.branch_id = lead.branch_id
 
 
+# --- our own exchange -----------------------------------------------------
+
+
+async def _seated(session: AsyncSession) -> list[Membership]:
+    """Who has an inner number and works here."""
+    statement = (
+        select(Membership)
+        .where(Membership.extension.is_not(None), Membership.is_active)
+        .order_by(Membership.extension)
+    )
+    return list((await session.exec(statement)).all())
+
+
+async def who_rings(session: AsyncSession, line: PhoneLine) -> str:
+    await enter_centre(session, Scope(line.centre_id))
+    if line.service is not PhoneService.OWN:
+        return ""
+    return exchange.who_rings(line, await _seated(session))
+
+
+async def get_seat(tenant: Tenant) -> dict | None:
+    line = await get_line(tenant.session)
+    member = tenant.membership
+    if line is None or line.service is not PhoneService.OWN or not exchange.is_on():
+        return None
+    if member.extension is None:
+        return None
+
+    def place(place: exchange.Place) -> dict[str, str]:
+        return {
+            "login": exchange.login_of(line, member, place),
+            "password": exchange.password_of(line, member, place),
+        }
+
+    address = settings.PHONE_ADDRESS
+    return {
+        "web": place(exchange.Place.WEB),
+        "desk": place(exchange.Place.DESK) if address else None,
+        "address": address,
+    }
+
+
+async def retell(session: AsyncSession) -> None:
+    """From time to time: somebody has left, or the exchange has lost its memory."""
+    line = await get_line(session)
+    if line is None or line.service is not PhoneService.OWN:
+        return
+    members = await _seated(session)
+    try:
+        await exchange.tell(line, members)
+    except (Refused, Silent) as error:
+        log.warning("The exchange does not listen: %s", error)
+
+
 # --- the contract ---------------------------------------------------------
 
 
@@ -157,9 +211,11 @@ async def describe_line(tenant: Tenant) -> dict | None:
         .order_by(Membership.extension)
     )
     last = await tenant.session.scalar(select(func.max(PhoneCall.created_at)))
+    is_own, hook = line.service is PhoneService.OWN, f"phone-hook/{line.hook_key}"
     return {
         **line.model_dump(),
-        "hook_url": f"{settings.PUBLIC_URL}/api/v1/phone-hook/{line.hook_key}",
+        "hook_url": None if is_own else f"{settings.PUBLIC_URL}/api/v1/{hook}",
+        "is_working": await _is_working(line) if is_own else None,
         "last_call_at": last,
         "extensions": [
             {"member": member, "extension": member.extension}
@@ -168,10 +224,21 @@ async def describe_line(tenant: Tenant) -> dict | None:
     }
 
 
+async def _is_working(line: PhoneLine) -> bool | None:
+    try:
+        return await exchange.state_of(line) == "Registered"
+    except Silent:
+        return None
+
+
 async def connect(tenant: Tenant, data: LineInput) -> None:
     """The key is tried at once: later nobody would know why nothing works."""
+    if data.service is PhoneService.OWN:
+        await _connect_own(tenant, data)
+        return
     line = await get_line(tenant.session)
-    is_same = line is not None and line.domain == data.domain
+    was_own = line is not None and line.service is PhoneService.OWN
+    is_same = line is not None and line.domain == data.domain and not was_own
     if data.secret is None and not is_same:
         raise ApiError(ErrorCode.PHONE_LINE_REFUSED)
     if data.secret is not None:
@@ -180,10 +247,52 @@ async def connect(tenant: Tenant, data: LineInput) -> None:
         line = PhoneLine(
             domain=data.domain, secret=data.secret, hook_key=token_urlsafe(32)
         )
+    if was_own:
+        await _ask(tenant, exchange.forget(line))
+    line.service, line.login, line.phone_number = data.service, None, None
     line.domain, line.makes_leads = data.domain, data.makes_leads
     line.secret = data.secret or line.secret
     await save(tenant.session, line)
     await onlinepbx.forget_key(line)
+
+
+async def _connect_own(tenant: Tenant, data: LineInput) -> None:
+    if not exchange.is_on():
+        raise ApiError(ErrorCode.PHONE_LINE_OFF)
+    line = await get_line(tenant.session)
+    was_own = line is not None and line.service is PhoneService.OWN
+    is_same = was_own and (line.domain, line.login) == (data.domain, data.login)
+    if data.secret is None and not is_same:
+        raise ApiError(ErrorCode.PHONE_LINE_REFUSED)
+    members = await _seated(tenant.session)
+    # A line of its own to try with: what works now is not touched if this does not.
+    tried = PhoneLine(
+        centre_id=tenant.membership.centre_id,
+        service=PhoneService.OWN,
+        domain=data.domain,
+        login=data.login,
+        phone_number=data.phone_number,
+        secret=data.secret or line.secret,
+        hook_key=line.hook_key if was_own else token_urlsafe(32),
+        makes_leads=data.makes_leads,
+    )
+    if data.secret is not None:
+        await _ask(tenant, _try(tried))
+    if line is None:
+        line = tried
+    for name in (*LineInput.model_fields, "hook_key"):
+        setattr(line, name, getattr(tried, name))
+    await save(tenant.session, line)
+    await _ask(tenant, exchange.tell(line, members))
+
+
+async def _try(line: PhoneLine) -> None:
+    await exchange.must_be_outside(line.domain)
+    await exchange.tell(line, [])
+    try:
+        await exchange.check(line)
+    finally:
+        await exchange.forget(line)
 
 
 async def disconnect(tenant: Tenant) -> None:
@@ -191,6 +300,8 @@ async def disconnect(tenant: Tenant) -> None:
     line = await get_line(tenant.session)
     if line is None:
         return
+    if line.service is PhoneService.OWN:
+        await _ask(tenant, exchange.forget(line))
     await onlinepbx.forget_key(line)
     await _take_extensions(tenant)
     await tenant.session.delete(line)
@@ -208,7 +319,8 @@ async def _take_extensions(tenant: Tenant) -> dict[uuid.UUID, Membership]:
 
 
 async def set_extensions(tenant: Tenant, data: list[Extension]) -> None:
-    if await get_line(tenant.session) is None:
+    line = await get_line(tenant.session)
+    if line is None:
         raise ApiError(ErrorCode.PHONE_LINE_OFF)
     known = await _take_extensions(tenant)
     members = []
@@ -219,6 +331,8 @@ async def set_extensions(tenant: Tenant, data: list[Extension]) -> None:
         member.extension = row.extension
         members.append(member)
     await save(tenant.session, *members)
+    if line.service is PhoneService.OWN:
+        await _ask(tenant, exchange.tell(line, await _seated(tenant.session)))
 
 
 # --- what we ask the telephone service ------------------------------------
@@ -245,6 +359,8 @@ async def dial(tenant: Tenant, phone_number: str) -> None:
     extension = tenant.membership.extension
     if extension is None:
         raise ApiError(ErrorCode.NO_EXTENSION)
+    if line.service is PhoneService.OWN:
+        raise ApiError(ErrorCode.CALLS_FROM_BROWSER)
     await _ask(tenant, onlinepbx.call(line, extension, phone_number))
 
 

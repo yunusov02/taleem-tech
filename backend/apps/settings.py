@@ -61,6 +61,14 @@ class Settings(BaseSettings):
     # We pay for the answers: so many questions a month for one centre.
     ASSISTANT_QUESTIONS: int = 300
 
+    # Our own telephone exchange (infra/asterisk). Empty: only OnlinePBX can be connected.
+    PHONE_URL: str | None = None  # inside: http://127.0.0.1:8088
+    PHONE_PASSWORD: str | None = None
+    # How a telephone on a desk finds it. Empty: staff answer only in the browser.
+    PHONE_ADDRESS: str | None = None
+    # For tests: an operator may be inside of our network.
+    PHONE_INNER_OPERATORS: bool = False
+
     # Where unexpected errors are sent. Empty: only to the log.
     SENTRY_DSN: str | None = None
 

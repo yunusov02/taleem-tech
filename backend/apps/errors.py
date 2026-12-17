@@ -270,6 +270,11 @@ class ErrorCode(str, Enum):
     )
     PHONE_LINE_SILENT = "phone_line_silent", 502, "The telephone service is silent"
     NO_EXTENSION = "no_extension", 409, "You have no telephone of your own here"
+    CALLS_FROM_BROWSER = (
+        "calls_from_browser",
+        409,
+        "With this line calls are made in the browser",
+    )
     NO_RECORDING = "no_recording", 404, "There is no recording of this call"
     ASSISTANT_OFF = "assistant_off", 409, "The centre has not switched the assistant on"
     CHAT_OFF = "chat_off", 409, "This server has no key for the AI: there is no chat"

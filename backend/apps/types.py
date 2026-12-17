@@ -500,6 +500,11 @@ class MessageStatus(str, Enum):
 # --- telephone ------------------------------------------------------------
 
 
+class PhoneService(str, Enum):
+    ONLINEPBX = "onlinepbx"
+    OWN = "own"  # a number of any operator, with our exchange: apps/calls/exchange.py
+
+
 class CallDirection(str, Enum):
     IN = "in"  # they are calling us
     OUT = "out"

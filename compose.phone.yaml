@@ -1,0 +1,61 @@
+# The own telephone exchange, and a pretended operator to try it with: docs/telephony.md.
+#   PHONE_ADDRESS=192.168.1.17 docker compose -f compose.yaml -f compose.phone.yaml up
+# PHONE_ADDRESS is this computer in your Wi-Fi: telephones find it there.
+# It runs next to the usual one, with a database of its own: http://localhost:5174.
+name: tizm-phone
+
+x-phone: &phone
+  PHONE_URL: http://exchange:8088
+  PHONE_PASSWORD: ${PHONE_PASSWORD:-only-for-development}
+  PHONE_ADDRESS: ${PHONE_ADDRESS:-127.0.0.1}
+  PHONE_INNER_OPERATORS: "true" # ours is in the next container
+
+services:
+  migrate:
+    image: tizm-phone-backend
+  api:
+    image: tizm-phone-backend
+    environment: *phone
+    ports: !override
+      - "127.0.0.1:8001:8000"
+  worker:
+    image: tizm-phone-backend
+    environment: *phone
+  web:
+    image: tizm-phone-web
+    ports: !override
+      - "127.0.0.1:5174:5173"
+    environment:
+      PHONE_URL: http://exchange:8088
+
+  exchange:
+    build: ./infra/asterisk
+    image: tizm-exchange
+    init: true
+    environment:
+      TIZM_URL: http://api:8000
+      PHONE_PASSWORD: ${PHONE_PASSWORD:-only-for-development}
+      PHONE_ADDRESS: ${PHONE_ADDRESS:-127.0.0.1}
+    # 8088 is not here: only Tizm speaks to it.
+    ports:
+      - "${PHONE_ADDRESS:-127.0.0.1}:5060:5060/udp"
+      - "${PHONE_ADDRESS:-127.0.0.1}:10000-10099:10000-10099/udp"
+    volumes:
+      - exchange:/var/lib/asterisk
+
+  operator:
+    image: tizm-exchange
+    init: true
+    command: sh /operator/start.sh
+    environment:
+      PHONE_ADDRESS: ${PHONE_ADDRESS:-127.0.0.1}
+    ports:
+      - "${PHONE_ADDRESS:-127.0.0.1}:5070:5070/udp"
+      - "${PHONE_ADDRESS:-127.0.0.1}:11000-11099:11000-11099/udp"
+    volumes:
+      - ./infra/asterisk/operator/etc:/config:ro
+      - ./infra/asterisk/operator/start.sh:/operator/start.sh:ro
+    depends_on: [exchange]
+
+volumes:
+  exchange:

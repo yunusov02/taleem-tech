@@ -1,16 +1,20 @@
 import uuid
 from datetime import datetime
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from apps.schemas import Input, Money, Output, Reference, partial
-from apps.types import CallDirection, CallerKind, CallState, PhoneNumber
+from apps.types import CallDirection, CallerKind, CallState, PhoneNumber, PhoneService
 
 
 class LineInput(Input):
-    """What stands in the cabinet of OnlinePBX."""
+    """What stands in the cabinet of OnlinePBX, or what the operator has given."""
 
-    domain: str = Field(pattern=r"^[a-z0-9][a-z0-9.-]{2,99}$", max_length=100)
+    service: PhoneService = PhoneService.ONLINEPBX
+    domain: str = Field(pattern=r"^[a-z0-9][a-z0-9.-]{2,92}(:\d{2,5})?$", max_length=100)
+    # These two only with our own exchange. No spaces and no signs of a SIP address.
+    login: str | None = Field(default=None, pattern=r"^[\w.+-]{1,100}$")
+    phone_number: PhoneNumber | None = None
     # Not needed again to change the rest. It is never shown.
     secret: str | None = Field(default=None, min_length=4, max_length=200)
     makes_leads: bool = True
@@ -21,7 +25,19 @@ class LineInput(Input):
         """People copy it from the address bar."""
         if not isinstance(value, str):
             return value
-        return value.strip().lower().removeprefix("https://").rstrip("/")
+        value = value.strip().lower()
+        return value.removeprefix("https://").removeprefix("sip:").rstrip("/")
+
+    @model_validator(mode="after")
+    def complete(self) -> "LineInput":
+        is_own = self.service is PhoneService.OWN
+        if is_own and not (self.login and self.phone_number):
+            raise ValueError("The login and the number are needed")
+        if not is_own:
+            self.login = self.phone_number = None
+            if ":" in self.domain:
+                raise ValueError("An address without a port")
+        return self
 
 
 class Extension(Input):
@@ -35,11 +51,28 @@ class ExtensionRead(Output):
 
 
 class LineRead(Output):
+    service: PhoneService
     domain: str
+    login: str | None
+    phone_number: str | None
+    is_working: bool | None  # has the operator let us in? Empty: it is not known
     makes_leads: bool
-    hook_url: str  # has to be entered in the cabinet of the service
+    hook_url: str | None  # has to be entered in the cabinet of OnlinePBX
     last_call_at: datetime | None  # empty: nothing has come from there yet
     extensions: list[ExtensionRead]
+
+
+class SeatPlace(Output):
+    login: str
+    password: str
+
+
+class Seat(Output):
+    """How this person is connected to our own exchange."""
+
+    web: SeatPlace
+    desk: SeatPlace | None  # empty: telephones cannot find the exchange
+    address: str | None  # for a SIP program on a telephone
 
 
 class DialInput(Input):

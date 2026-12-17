@@ -11,7 +11,7 @@ O'quv markazlarini boshqarish tizimi. Backend: FastAPI, SQLModel, PostgreSQL, Re
 
 Quyida `apps/...`, `tests/...` kabi yo'llar `backend/` ichida. `make` buyruqlari ildizdan ishlaydi, `.env` ham ildizda turadi.
 
-Reja va bosqichlar: [docs/ROADMAP.md](docs/ROADMAP.md). Serverga o'rnatish: [docs/deploy.md](docs/deploy.md)
+Reja va bosqichlar: [docs/ROADMAP.md](docs/ROADMAP.md). O'z telefoniyamiz (tugallanmagan): [docs/telephony.md](docs/telephony.md). Serverga o'rnatish: [docs/deploy.md](docs/deploy.md)
 
 ## Ishga tushirish
 

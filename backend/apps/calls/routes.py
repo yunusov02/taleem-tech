@@ -9,6 +9,7 @@ from apps import clock
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import TenantDependency, can, owned
 from apps.calls import onlinepbx, people, service
+from apps.calls.exchange import is_on
 from apps.calls.models import PhoneCall
 from apps.calls.schemas import (
     CallRead,
@@ -18,13 +19,14 @@ from apps.calls.schemas import (
     LineInput,
     LineRead,
     LiveCall,
+    Seat,
 )
 from apps.crud import PageParameters, apply, paginate, save
 from apps.db.session import SessionDependency
 from apps.errors import not_found
 from apps.marketing.models import Lead
 from apps.schemas import Page
-from apps.types import CallDirection, CallState
+from apps.types import CallDirection, CallState, PhoneService
 
 # What the telephone service calls. The key in the address is its proof.
 phone_hook = APIRouter(include_in_schema=False)
@@ -45,6 +47,16 @@ async def hear(hook_key: str, request: Request, session: SessionDependency) -> R
     if event is not None:
         await service.hear(session, line, event)
     return Response("ok", media_type="text/plain")
+
+
+@phone_hook.get("/{hook_key}/who")
+async def who(hook_key: str, session: SessionDependency) -> Response:
+    """Our own exchange asks whom it has to ring."""
+    line = await service.find_line(session, hook_key)
+    if line is None:
+        raise not_found("PhoneLine")
+    names = await service.who_rings(session, line)
+    return Response(names, media_type="text/plain")
 
 
 # --- calls ----------------------------------------------------------------
@@ -110,6 +122,13 @@ async def list_live_calls(tenant: TenantDependency):
     return await people.describe_live(tenant, await service.get_live(tenant))
 
 
+@calls.get("/seat", response_model=Seat | None)
+async def get_seat(tenant: TenantDependency, response: Response):
+    """Nothing: the calls do not go through our own exchange, or not to this person."""
+    response.headers["Cache-Control"] = "no-store"
+    return await service.get_seat(tenant)
+
+
 @calls.post("", status_code=status.HTTP_204_NO_CONTENT)
 async def dial(data: DialInput, tenant: TenantDependency) -> None:
     """Their own telephone rings first. Then it calls the number."""
@@ -146,6 +165,12 @@ phone_line = APIRouter(dependencies=[can(Permission.SETTINGS_MANAGE)])
 async def get_line(tenant: TenantDependency):
     """Nothing: the centre has not connected its telephone."""
     return await service.describe_line(tenant)
+
+
+@phone_line.get("/services", response_model=list[PhoneService])
+async def get_services():
+    """What can be connected on this server: our own exchange is not everywhere."""
+    return [item for item in PhoneService if item is not PhoneService.OWN or is_on()]
 
 
 @phone_line.put("", response_model=LineRead)

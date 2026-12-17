@@ -1,12 +1,17 @@
 import { keepPreviousData } from '@tanstack/react-query';
+import { Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { $api } from '@/api/client';
 import { useBranch } from '@/api/lists';
 import { useMe } from '@/api/me';
 import { t } from '@/i18n';
 import { formatMoment, formatPhone } from '@/i18n/format';
+import { Button } from '@/ui/button';
+import { Dialog } from '@/ui/dialog';
 import {
+  Chip,
   Empty,
+  Facts,
   FilterSelect,
   Load,
   Page,
@@ -25,10 +30,44 @@ import {
   resultOf,
   roleOf,
   type Call,
+  useSeat,
 } from './parts';
+import { softphone } from './softphone';
 
 const SHOWN = ['all', 'missed'] as const;
 const DIRECTIONS = ['in', 'out'] as const;
+
+/** Is the telephone of this browser connected, and how to have it on a telephone too. */
+function MySeat() {
+  const seat = useSeat().data;
+  const { isReady } = softphone.use();
+  const [isOpen, setOpen] = useState(false);
+  if (!seat) return null;
+  return (
+    <>
+      <Chip tone={isReady ? 'good' : 'warn'}>
+        {t(isReady ? 'softphone.ready' : 'softphone.connecting')}
+      </Chip>
+      {seat.desk && (
+        <Button size="small" icon={Smartphone} onClick={() => setOpen(true)}>
+          {t('softphone.desk')}
+        </Button>
+      )}
+      {isOpen && seat.desk && (
+        <Dialog title={t('softphone.desk')} onClose={() => setOpen(false)}>
+          <p className="muted">{t('softphone.deskHint')}</p>
+          <Facts
+            rows={[
+              [t('softphone.address'), seat.address],
+              [t('softphone.login'), seat.desk.login],
+              [t('softphone.password'), seat.desk.password],
+            ]}
+          />
+        </Dialog>
+      )}
+    </>
+  );
+}
 
 export function CallsPage() {
   const { centre } = useMe();
@@ -54,7 +93,7 @@ export function CallsPage() {
   );
   const isFiltered = Boolean(filters.get('q') || direction);
   return (
-    <Page title={t('menu.calls')}>
+    <Page title={t('menu.calls')} actions={<MySeat />}>
       <div className="filters">
         <Segments
           label={t('menu.calls')}
