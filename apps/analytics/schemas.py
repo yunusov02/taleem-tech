@@ -5,7 +5,7 @@ from decimal import Decimal
 from pydantic import Field
 
 from apps.schemas import Input, Output, Reference
-from apps.types import LeadSource, RiskReason
+from apps.types import ComparedBy, LeadSource, RiskReason
 
 # --- advertising ----------------------------------------------------------
 
@@ -141,10 +141,21 @@ class RiskyStudent(Output):
     phone: str | None
     groups: list[str]
     points: int
+    chance: int | None  # percent, if the centre has enough history to learn from
     is_high: bool
     is_quiet: bool
     reasons: list[Reason]
     contact: ContactRead | None
+
+
+class RiskCheckRead(Output):
+    """The same list some months ago, and who has left since."""
+
+    first_day: date
+    last_day: date
+    left: int
+    listed: int
+    caught: int
 
 
 class Risks(Output):
@@ -152,4 +163,27 @@ class Risks(Output):
     high: int
     medium: int
     quiet: int
+    check: RiskCheckRead | None
     students: list[RiskyStudent]
+
+
+# --- next to other centres ------------------------------------------------
+
+
+class ComparedFigure(Output):
+    """Percent, or so'm for `per_student`. Empty: too few centres, or too little data."""
+
+    name: ComparedBy
+    own: Decimal | None
+    low: int | None  # half of the centres are between low and high
+    middle: int | None
+    high: int | None
+
+
+class CentresCompared(Output):
+    takes_part: bool
+    fewest: int
+    centres: int
+    first_month: date
+    last_month: date
+    rows: list[ComparedFigure]

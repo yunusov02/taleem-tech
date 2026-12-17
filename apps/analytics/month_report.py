@@ -8,8 +8,8 @@ from sqlalchemy import case
 from sqlmodel import func, select
 
 from apps import clock
+from apps.analytics.facts import CAME
 from apps.analytics.marketing import count_sources
-from apps.analytics.risk import CAME
 from apps.analytics.students import count_students, last_day
 from apps.auth.tenancy import Tenant
 from apps.branch.models import Branch

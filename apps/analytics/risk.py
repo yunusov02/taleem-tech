@@ -1,49 +1,39 @@
 """Students who may leave soon, and why we think so.
 
-Simple rules that a person can check, each with its points. The list is for those who
-call: what they have talked about is written down, and then the student is left in
-peace for a while.
+Simple rules that a person can check, each with its points. If enough students have left
+to learn from, and what was learnt finds more of them than the rules do (backtest.py),
+the order comes from there; the reasons are told by the rules all the same.
+
+The list is for those who call: what they have talked about is written down, and then
+the student is left in peace for a while.
 """
 
 import uuid
-from collections import defaultdict
 from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import and_
 from sqlalchemy.orm import joinedload
-from sqlmodel import func, select
+from sqlmodel import select
 
 from apps import clock
-from apps.analytics.models import StudentContact
+from apps.analytics.facts import Facts, read_facts
+from apps.analytics.learning import Model
+from apps.analytics.models import RiskCheck, StudentContact
 from apps.auth.models import Membership
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import Tenant
 from apps.crud import save
-from apps.enrollment.models import Enrollment, Freeze
+from apps.enrollment.models import Enrollment
 from apps.finance.report import in_branch
 from apps.group.models import Group
 from apps.group.service import TAKES_PLACE
-from apps.lessons.models import Lesson, LessonAttendance
-from apps.payments.billing import ZERO
-from apps.payments.models import LedgerEntry, Payment
 from apps.student.models import Student
-from apps.study.models import Homework, HomeworkMark
-from apps.types import (
-    AttendanceStatus,
-    EnrollmentStatus,
-    HomeworkStatus,
-    PaymentKind,
-    PaymentStatus,
-    RiskReason,
-)
+from apps.types import RiskReason
 
-CAME = (AttendanceStatus.PRESENT, AttendanceStatus.LATE)
-MONTH = timedelta(days=30)
-ENOUGH = 4  # marks: from fewer nothing follows
 HIGH, MEDIUM = 50, 25
 ROWS = 200
+QUARTER = timedelta(days=90)
 
 POINTS = {
     RiskReason.MISSED_ROW: 40,  # three lessons in a row or more
@@ -55,9 +45,35 @@ POINTS = {
     RiskReason.NO_HOMEWORK: 10,  # three or more not done in a month
     RiskReason.FROZEN_LONG: 25,  # for more than a month
 }
-LOW_ATTENDANCE, FELL_BY, LOW_GRADE, NOT_DONE = 60, 25, 3, 3
+LOW_ATTENDANCE, FELL_BY, LOW_GRADE, NOT_DONE, LONG_BREAK = 60, 25, 3, 3, 30
 
-Reasons = dict[uuid.UUID, dict[RiskReason, Decimal]]
+
+def find_reasons(one: Facts) -> dict[RiskReason, Decimal]:
+    """The rules. The number is what the reason is about: lessons, percent, money."""
+    found = {}
+    if one.missed >= 3:
+        found[RiskReason.MISSED_ROW] = Decimal(one.missed)
+    elif one.missed == 2:
+        found[RiskReason.MISSED_TWO] = Decimal(one.missed)
+    if one.share is not None:
+        fell = 0 if one.share_before is None else one.share_before - one.share
+        if one.share < LOW_ATTENDANCE:
+            found[RiskReason.LOW_ATTENDANCE] = Decimal(one.share)
+        elif fell >= FELL_BY:
+            found[RiskReason.ATTENDANCE_FELL] = Decimal(fell)
+    if one.debt:
+        found[RiskReason.DEBT] = one.debt
+    if one.grade is not None and one.grade < LOW_GRADE:
+        found[RiskReason.LOW_GRADES] = round(one.grade, 1)
+    if one.homework_missed >= NOT_DONE:
+        found[RiskReason.NO_HOMEWORK] = Decimal(one.homework_missed)
+    if one.frozen_days > LONG_BREAK:
+        found[RiskReason.FROZEN_LONG] = Decimal(one.frozen_days)
+    return found
+
+
+def points_of(one: Facts) -> int:
+    return sum(POINTS[reason] for reason in find_reasons(one))
 
 
 async def _studying(tenant: Tenant) -> dict[uuid.UUID, tuple[Student, list[str]]]:
@@ -78,135 +94,24 @@ async def _studying(tenant: Tenant) -> dict[uuid.UUID, tuple[Student, list[str]]
     return people
 
 
-async def _attendance(tenant: Tenant, reasons: Reasons) -> None:
-    """How often they came in the last 30 days and in the 30 days before."""
-    now = clock.now()
-    recent = Lesson.starts_at >= now - MONTH
-    came = LessonAttendance.status.in_(CAME)
-    place = func.row_number().over(
-        partition_by=LessonAttendance.student_id, order_by=Lesson.starts_at.desc()
-    )
-    marks = (
-        select(
-            LessonAttendance.student_id,
-            recent.label("recent"),
-            came.label("came"),
-            LessonAttendance.grade,
-            place.label("place"),
-        )
-        .join(Lesson, Lesson.id == LessonAttendance.lesson_id)
-        .join(Enrollment, Enrollment.id == LessonAttendance.enrollment_id)
-        .where(
-            Enrollment.status == EnrollmentStatus.ACTIVE,
-            Enrollment.deleted_at.is_(None),
-            Lesson.deleted_at.is_(None),
-            Lesson.starts_at >= now - 2 * MONTH,
-            *tenant.visible(Lesson),
-        )
-        .subquery("marks")
-    )
-    of = marks.c
-    statement = select(
-        of.student_id,
-        func.count().filter(of.recent),
-        func.count().filter(and_(of.recent, of.came)),
-        func.count().filter(~of.recent),
-        func.count().filter(and_(~of.recent, of.came)),
-        func.coalesce(func.min(of.place).filter(of.came), func.count() + 1) - 1,
-        func.avg(of.grade).filter(of.recent),
-        func.count(of.grade).filter(of.recent),
-    ).group_by(of.student_id)
-    for row in await tenant.session.exec(statement):
-        student_id, marked, here, marked_before, here_before, missed, grade, grades = (
-            row
-        )
-        found = reasons[student_id]
-        if missed >= 3:
-            found[RiskReason.MISSED_ROW] = Decimal(missed)
-        elif missed == 2:
-            found[RiskReason.MISSED_TWO] = Decimal(missed)
-        if marked >= ENOUGH:
-            share = round(Decimal(here * 100) / marked)
-            if share < LOW_ATTENDANCE:
-                found[RiskReason.LOW_ATTENDANCE] = Decimal(share)
-            elif marked_before >= ENOUGH:
-                fell = round(Decimal(here_before * 100) / marked_before) - share
-                if fell >= FELL_BY:
-                    found[RiskReason.ATTENDANCE_FELL] = Decimal(fell)
-        if grades >= ENOUGH and grade < LOW_GRADE:
-            found[RiskReason.LOW_GRADES] = round(grade, 1)
-
-
-async def _debts(tenant: Tenant, reasons: Reasons) -> None:
-    paid_lately = select(Payment.student_id).where(
-        Payment.kind == PaymentKind.PAYMENT,
-        Payment.status == PaymentStatus.APPROVED,
-        Payment.paid_at >= clock.now() - MONTH,
-    )
-    balance = func.sum(LedgerEntry.amount)
-    statement = (
-        select(LedgerEntry.student_id, -balance)
-        .where(LedgerEntry.student_id.not_in(paid_lately))
-        .group_by(LedgerEntry.student_id)
-        .having(balance < ZERO, func.min(LedgerEntry.occurred_on) < _month_ago())
-    )
-    for student_id, debt in await tenant.session.exec(statement):
-        reasons[student_id][RiskReason.DEBT] = debt
-
-
-def _month_ago() -> date:
-    return clock.today() - MONTH
-
-
-async def _homework(tenant: Tenant, reasons: Reasons) -> None:
-    number = func.count()
-    statement = (
-        select(HomeworkMark.student_id, number)
-        .join(Homework, Homework.id == HomeworkMark.homework_id)
-        .join(Lesson, Lesson.id == Homework.lesson_id)
-        .where(
-            HomeworkMark.status == HomeworkStatus.MISSED,
-            Homework.deleted_at.is_(None),
-            Lesson.deleted_at.is_(None),
-            Lesson.starts_at >= clock.now() - MONTH,
-            *tenant.visible(Lesson),
-        )
-        .group_by(HomeworkMark.student_id)
-        .having(number >= NOT_DONE)
-    )
-    for student_id, missed in await tenant.session.exec(statement):
-        reasons[student_id][RiskReason.NO_HOMEWORK] = Decimal(missed)
-
-
-async def _frozen(tenant: Tenant, reasons: Reasons) -> None:
-    statement = (
-        select(Enrollment.student_id, func.min(Freeze.starts_on))
-        .join(Freeze, Freeze.enrollment_id == Enrollment.id)
-        .where(
-            Enrollment.status == EnrollmentStatus.FROZEN,
-            Enrollment.deleted_at.is_(None),
-            Freeze.deleted_at.is_(None),
-            Freeze.starts_on < _month_ago(),
-            (Freeze.ends_on.is_(None)) | (Freeze.ends_on >= clock.today()),
-            *tenant.visible(Enrollment),
-        )
-        .group_by(Enrollment.student_id)
-    )
-    for student_id, since in await tenant.session.exec(statement):
-        days = (clock.today() - since).days
-        reasons[student_id][RiskReason.FROZEN_LONG] = Decimal(days)
-
-
 async def _contacts(tenant: Tenant) -> dict[uuid.UUID, StudentContact]:
     """The last talk with each of them."""
     statement = (
         select(StudentContact)
         .distinct(StudentContact.student_id)
-        .where(StudentContact.created_at >= clock.now() - 3 * MONTH)
+        .where(StudentContact.created_at >= clock.now() - QUARTER)
         .options(joinedload(StudentContact.created_by).joinedload(Membership.user))
         .order_by(StudentContact.student_id, StudentContact.created_at.desc())
     )
     return {row.student_id: row for row in await tenant.session.exec(statement)}
+
+
+async def _learnt(tenant: Tenant) -> tuple[RiskCheck | None, Model | None]:
+    check = (await tenant.session.exec(select(RiskCheck))).first()
+    # It knows of debts: whoever may not see them must not guess them from the order.
+    if check is None or check.model is None or not tenant.can(Permission.PAYMENTS_READ):
+        return check, None
+    return check, Model(**check.model)
 
 
 async def get_risks(
@@ -214,19 +119,24 @@ async def get_risks(
 ) -> dict[str, Any]:
     tenant = await in_branch(tenant, branch_id)
     people = await _studying(tenant)
-    reasons: Reasons = defaultdict(dict)
-    await _attendance(tenant, reasons)
-    if tenant.can(Permission.PAYMENTS_READ):
-        await _debts(tenant, reasons)
-    await _homework(tenant, reasons)
-    await _frozen(tenant, reasons)
+    sees_money = tenant.can(Permission.PAYMENTS_READ)
+    facts = await read_facts(tenant, with_money=sees_money)
     contacts = await _contacts(tenant)
+    check, model = await _learnt(tenant)
 
     rows = []
     for student_id, (student, groups) in people.items():
-        found = reasons.get(student_id, {})
+        one = facts.get(student_id, Facts())
+        found = find_reasons(one)
         points = sum(POINTS[reason] for reason in found)
-        if points < MEDIUM:
+        chance = None
+        is_listed, is_high = points >= MEDIUM, points >= HIGH
+        if model is not None:
+            chance = model.chance(one)
+            # What is plain to everybody is shown, whatever has been learnt.
+            is_listed = chance >= check.listed_from or is_high
+            is_high = chance >= check.high_from
+        if not is_listed:
             continue
         contact = contacts.get(student_id)
         is_quiet = contact is not None and contact.quiet_until > clock.today()
@@ -236,7 +146,8 @@ async def get_risks(
                 "phone": student.phone_number,
                 "groups": groups,
                 "points": points,
-                "is_high": points >= HIGH,
+                "chance": None if chance is None else round(chance * 100),
+                "is_high": is_high,
                 "is_quiet": is_quiet,
                 "reasons": [
                     {"reason": reason, "value": value}
@@ -247,13 +158,17 @@ async def get_risks(
                 "contact": contact,
             }
         )
-    rows.sort(key=lambda row: (-row["points"], row["student"].name))
+    rows.sort(
+        key=lambda row: (-(row["chance"] or 0), -row["points"], row["student"].name)
+    )
     shown = [row for row in rows if with_quiet or not row["is_quiet"]]
     return {
         "studying": len(people),
         "high": sum(row["is_high"] for row in rows),
         "medium": sum(not row["is_high"] for row in rows),
         "quiet": sum(row["is_quiet"] for row in rows),
+        # How good the list was: of the whole centre, so not for one teacher.
+        "check": check if tenant.can(Permission.FINANCE_READ) else None,
         "students": shown[:ROWS],
     }
 

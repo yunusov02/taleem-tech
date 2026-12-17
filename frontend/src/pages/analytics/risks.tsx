@@ -51,7 +51,9 @@ export function RisksTab() {
             <Figure name={t('risk.medium')} value={formatNumber(risks.medium)} />
             <Figure name={t('risk.quiet')} value={formatNumber(risks.quiet)} />
           </div>
-          <p className="hint-box pay-hint">{t('risk.how')}</p>
+          <p className="hint-box pay-hint">
+            {t('risk.how')} {risks.check && <Checked check={risks.check} />}
+          </p>
           {risks.quiet > 0 && (
             <div className="filters">
               <Segments
@@ -85,7 +87,9 @@ export function RisksTab() {
                     title: t('risk.level'),
                     cell: (row) => (
                       <Chip tone={row.is_high ? 'bad' : 'warn'}>
-                        {t(row.is_high ? 'risk.isHigh' : 'risk.isMedium')}
+                        {row.chance === null
+                          ? t(row.is_high ? 'risk.isHigh' : 'risk.isMedium')
+                          : t('risk.chance', { percent: row.chance })}
                       </Chip>
                     ),
                     isNumber: true,
@@ -97,6 +101,7 @@ export function RisksTab() {
                         {row.reasons.map((reason) => (
                           <li key={reason.reason}>{explain(reason)}</li>
                         ))}
+                        {row.reasons.length === 0 && <li>{t('risk.similar')}</li>}
                       </ul>
                     ),
                   },
@@ -135,6 +140,20 @@ export function RisksTab() {
         </>
       )}
     </Load>
+  );
+}
+
+/** The same list some months ago: whether it can be trusted. */
+function Checked({ check }: { check: Schema['RiskCheckRead'] }) {
+  return (
+    <span>
+      {t('risk.checked', {
+        from: formatDate(check.first_day),
+        listed: check.listed,
+        left: check.left,
+        caught: check.caught,
+      })}
+    </span>
   );
 }
 

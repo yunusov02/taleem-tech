@@ -14304,6 +14304,53 @@
     }
    }
   },
+  "/analytics/comparison": {
+   "get": {
+    "tags": [
+     "Analytics"
+    ],
+    "summary": "Comparison",
+    "description": "Next to other centres. Only for those who let their own numbers be counted.",
+    "operationId": "comparison_api_v1_analytics_comparison_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CentresCompared"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
   "/analytics/risks": {
    "get": {
     "tags": [
@@ -24952,6 +24999,49 @@
     "type": "object",
     "title": "CentreUpdate"
    },
+   "CentresCompared": {
+    "properties": {
+     "takes_part": {
+      "type": "boolean",
+      "title": "Takes Part"
+     },
+     "fewest": {
+      "type": "integer",
+      "title": "Fewest"
+     },
+     "centres": {
+      "type": "integer",
+      "title": "Centres"
+     },
+     "first_month": {
+      "type": "string",
+      "format": "date",
+      "title": "First Month"
+     },
+     "last_month": {
+      "type": "string",
+      "format": "date",
+      "title": "Last Month"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/ComparedFigure"
+      },
+      "type": "array",
+      "title": "Rows"
+     }
+    },
+    "type": "object",
+    "required": [
+     "takes_part",
+     "fewest",
+     "centres",
+     "first_month",
+     "last_month",
+     "rows"
+    ],
+    "title": "CentresCompared"
+   },
    "CertificateCheck": {
     "properties": {
      "number": {
@@ -25413,6 +25503,80 @@
     ],
     "title": "ColleagueRead",
     "description": "A name to choose from. Everything else about a person needs `staff.read`."
+   },
+   "ComparedBy": {
+    "type": "string",
+    "enum": [
+     "attendance",
+     "collected",
+     "left",
+     "filled",
+     "leads",
+     "per_student"
+    ],
+    "title": "ComparedBy",
+    "description": "What centres are compared by: apps/analytics/compare.py."
+   },
+   "ComparedFigure": {
+    "properties": {
+     "name": {
+      "$ref": "#/components/schemas/ComparedBy"
+     },
+     "own": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Own"
+     },
+     "low": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Low"
+     },
+     "middle": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Middle"
+     },
+     "high": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "High"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "own",
+     "low",
+     "middle",
+     "high"
+    ],
+    "title": "ComparedFigure",
+    "description": "Percent, or so'm for `per_student`. Empty: too few centres, or too little data."
    },
    "Comparison": {
     "properties": {
@@ -36639,6 +36803,42 @@
     ],
     "title": "ReverseInput"
    },
+   "RiskCheckRead": {
+    "properties": {
+     "first_day": {
+      "type": "string",
+      "format": "date",
+      "title": "First Day"
+     },
+     "last_day": {
+      "type": "string",
+      "format": "date",
+      "title": "Last Day"
+     },
+     "left": {
+      "type": "integer",
+      "title": "Left"
+     },
+     "listed": {
+      "type": "integer",
+      "title": "Listed"
+     },
+     "caught": {
+      "type": "integer",
+      "title": "Caught"
+     }
+    },
+    "type": "object",
+    "required": [
+     "first_day",
+     "last_day",
+     "left",
+     "listed",
+     "caught"
+    ],
+    "title": "RiskCheckRead",
+    "description": "The same list some months ago, and who has left since."
+   },
    "RiskReason": {
     "type": "string",
     "enum": [
@@ -36672,6 +36872,16 @@
       "type": "integer",
       "title": "Quiet"
      },
+     "check": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RiskCheckRead"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "students": {
       "items": {
        "$ref": "#/components/schemas/RiskyStudent"
@@ -36686,6 +36896,7 @@
      "high",
      "medium",
      "quiet",
+     "check",
      "students"
     ],
     "title": "Risks"
@@ -36716,6 +36927,17 @@
      "points": {
       "type": "integer",
       "title": "Points"
+     },
+     "chance": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chance"
      },
      "is_high": {
       "type": "boolean",
@@ -36749,6 +36971,7 @@
      "phone",
      "groups",
      "points",
+     "chance",
      "is_high",
      "is_quiet",
      "reasons",
@@ -37497,6 +37720,10 @@
       "type": "boolean",
       "title": "Uses Assistant"
      },
+     "shares_figures": {
+      "type": "boolean",
+      "title": "Shares Figures"
+     },
      "require_cash_shift": {
       "type": "boolean",
       "title": "Require Cash Shift"
@@ -37515,6 +37742,7 @@
      "coins_per_lesson",
      "asks_home",
      "uses_assistant",
+     "shares_figures",
      "require_cash_shift"
     ],
     "title": "SettingsRead"
@@ -37654,6 +37882,17 @@
        }
       ],
       "title": "Uses Assistant"
+     },
+     "shares_figures": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shares Figures"
      },
      "require_cash_shift": {
       "anyOf": [

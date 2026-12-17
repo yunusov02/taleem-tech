@@ -17,6 +17,7 @@ LOGS = {
     "coin_entry",
     "lead_stage_change",
     "phone_call",
+    "risk_check",
     # What somebody asks the AI is between the two of them.
     "assistant_chat",
     "assistant_turn",

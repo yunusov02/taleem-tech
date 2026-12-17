@@ -204,12 +204,19 @@ o'tkazib yuboriladi.
 
 **Tahlil va hisobotlar**
 
-- `apps/analytics` hech narsa saqlamaydi (faqat o'quvchi bilan suhbat yozuvi saqlanadi), hammasi har safar ma'lumotdan hisoblanadi. Pul moliya sahifasi bilan bir joydan olinadi: `finance/report.py`.
+- `apps/analytics` deyarli hech narsa saqlamaydi (faqat o'quvchi bilan suhbat yozuvi, ro'yxat tekshiruvi va markazlarning umumiy o'rtachasi), hammasi har safar ma'lumotdan hisoblanadi. Pul moliya sahifasi bilan bir joydan olinadi: `finance/report.py`.
 - `students.py`: "o'qiyapti" degani shu kuni biror guruhda joyi bor degani, muzlatilgan bo'lsa ham. Guruh almashtirish ketish emas.
 - `forecast.py`: markaz boshlangan (yoki Excel'dan ko'chirilgan) oy odatiy oy hisoblanmaydi, qolganlarining medianasi olinadi.
 - `risk.py`: qoida, uning balli (`POINTS`) va matni (`risk.*`). 25 balldan boshlab ro'yxatga tushadi, 50 dan yuqori ehtimol. Qarz faqat `payments.read` huquqi borga ko'rinadi.
 - Yangi Excel ro'yxati: `ListKind`, `lists.py` dagi ustunlar, so'rov va huquq, `list_*` so'zi, `files.*` matnlari.
 - PDF shriftida yo'q belgi jimgina tushib qoladi (masalan `−`). Yangi so'zlar `documents/words.py` ga yoziladi, test har bir belgini shriftdan qidiradi.
+
+**Ro'yxatni tekshirish va taqqoslash**
+
+- O'quvchi haqidagi faktlar `apps/analytics/facts.py` da hisoblanadi: hozirgi kun uchun ham, o'tgan istalgan kun uchun ham bir xil so'rovlar bilan. Yangi belgi qo'shilsa, u o'tgan kunga ham to'g'ri ishlashi kerak, aks holda tekshiruv kelajakni ko'rib qo'yadi.
+- `backtest.py` har dushanba ishlaydi (`worker.check_the_risks`). Qoidalar o'tgan oylarga qo'yiladi va kim ketgani bilan solishtiriladi. Model faqat sinovdan oldingi oylarda o'rganadi, ro'yxati qoidalarniki bilan bir xil uzunlikda bo'ladi.
+- Model qarzdorlikni ham biladi, shuning uchun uning natijasi faqat `payments.read` bor odamga ko'rinadi. Sabablar har doim qoidalardan yoziladi.
+- `benchmark` jadvali hech bir markazga tegishli emas: unda `centre_id` yo'q, uni faqat qatnashayotgan markaz o'qiy oladi (RLS qoidasi), yozadigan esa faqat fon vazifasi. Bitta markazning raqami hech qayerda saqlanmaydi, 5 tadan kam markaz bo'lsa natija chiqmaydi (`compare.py`).
 
 **Joylashuv xaritasi**
 

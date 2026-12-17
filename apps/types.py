@@ -192,6 +192,17 @@ class RiskReason(str, Enum):
     FROZEN_LONG = "frozen_long"
 
 
+class ComparedBy(str, Enum):
+    """What centres are compared by: apps/analytics/compare.py."""
+
+    ATTENDANCE = "attendance"
+    COLLECTED = "collected"
+    LEFT = "left"
+    FILLED = "filled"
+    LEADS = "leads"
+    PER_STUDENT = "per_student"
+
+
 class ListKind(str, Enum):
     """A list that can be taken away as an Excel file: apps/analytics/lists.py."""
 

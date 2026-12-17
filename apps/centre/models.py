@@ -71,6 +71,8 @@ class CentreSettings(SoftDelete, table=True):
     asks_home: bool = Field(default=False, nullable=False)
     # Names and numbers of the centre may be shown to an AI: apps/assistant.
     uses_assistant: bool = Field(default=False, nullable=False)
+    # They are counted into what is usual, and the centre sees it: analytics/compare.py.
+    shares_figures: bool = Field(default=False, nullable=False)
     # Cash can be taken only while a cash shift is open.
     require_cash_shift: bool = Field(default=False, nullable=False)
 

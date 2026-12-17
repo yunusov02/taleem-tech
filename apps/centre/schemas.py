@@ -40,6 +40,7 @@ class SettingsInput(Input):
     coins_per_lesson: int | None = Field(ge=0, le=1000)
     asks_home: bool
     uses_assistant: bool
+    shares_figures: bool
     require_cash_shift: bool
 
 
@@ -58,6 +59,7 @@ class SettingsRead(Output):
     coins_per_lesson: int | None
     asks_home: bool
     uses_assistant: bool
+    shares_figures: bool
     require_cash_shift: bool
 
 

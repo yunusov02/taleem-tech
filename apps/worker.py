@@ -10,6 +10,8 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 import apps.models  # noqa: F401  (relationships refer to each other by name)
+from apps.analytics.backtest import check_risks
+from apps.analytics.compare import compare_centres
 from apps.centre.models import Centre
 from apps.db.session import AsyncSessionLocal, Scope, engine, enter_centre
 from apps.enrollment import freezing
@@ -41,6 +43,10 @@ worker.conf.update(
         "refresh-places": {
             "task": "apps.worker.refresh_places",
             "schedule": crontab(hour=0, minute=30),
+        },
+        "check-risks": {
+            "task": "apps.worker.check_the_risks",
+            "schedule": crontab(day_of_week="mon", hour=4, minute=40),
         },
         "close-abandoned-payments": {
             "task": "apps.worker.close_abandoned_payments",
@@ -88,6 +94,19 @@ async def refresh_all() -> None:
     await for_each_centre(_refresh)
 
 
+async def _check(session: AsyncSession, centre: Centre) -> None:
+    await check_risks(session, centre.id)
+
+
+async def check_all() -> None:
+    await for_each_centre(_check)
+
+
+async def check_and_compare() -> None:
+    await check_all()
+    await compare_centres()
+
+
 async def _close(session: AsyncSession, centre: Centre) -> None:
     await close_abandoned(session)
 
@@ -123,6 +142,11 @@ def plan_lessons() -> None:
 @worker.task
 def refresh_places() -> None:
     asyncio.run(_run(refresh_all))
+
+
+@worker.task
+def check_the_risks() -> None:
+    asyncio.run(_run(check_and_compare))
 
 
 @worker.task

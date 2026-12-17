@@ -7,12 +7,14 @@ from sqlalchemy.orm import joinedload
 
 from apps import clock
 from apps.analytics import risk
+from apps.analytics.compare import get_comparison
 from apps.analytics.forecast import get_forecast
 from apps.analytics.lists import Period, make_list
 from apps.analytics.marketing import get_marketing
 from apps.analytics.models import StudentContact
 from apps.analytics.month_report import draw_month
 from apps.analytics.schemas import (
+    CentresCompared,
     ContactInput,
     ContactRead,
     Forecast,
@@ -69,6 +71,12 @@ async def students(tenant: TenantDependency, branch_id: Branch = None):
 @analytics.get("/forecast", response_model=Forecast, dependencies=[FINANCE])
 async def forecast(tenant: TenantDependency, branch_id: Branch = None):
     return await get_forecast(tenant, branch_id)
+
+
+@analytics.get("/comparison", response_model=CentresCompared, dependencies=[FINANCE])
+async def comparison(tenant: TenantDependency):
+    """Next to other centres. Only for those who let their own numbers be counted."""
+    return await get_comparison(tenant)
 
 
 @analytics.get("/risks", response_model=Risks, dependencies=[STUDENTS])

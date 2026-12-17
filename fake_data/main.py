@@ -19,6 +19,7 @@ from sqlmodel import select
 
 import apps.models  # noqa: F401  (relationships refer to each other by name)
 from apps import clock
+from apps.analytics.backtest import check_risks
 from apps.auth.models import Role
 from apps.auth.tenancy import Tenant, load_tenant
 from apps.branch.models import Branch
@@ -93,6 +94,7 @@ from apps.types import (
 from fake_data.calls import connect_telephone
 from fake_data.coming import get_tired, invite, join, talk
 from fake_data.homes import put_on_the_map, send_homes
+from fake_data.others import make_up_the_others
 from fake_data.site import publish_site
 from fake_data.study import (
     TOPICS,
@@ -281,6 +283,7 @@ class Demo:
             rules.referral_welcome = Decimal(30_000)
             rules.coins_per_lesson = 10
             rules.uses_assistant = True
+            rules.shares_figures = self.login == "demo"
             rules.asks_home = True
             await save(tenant.session, rules)
 
@@ -607,6 +610,9 @@ async def main() -> None:
                     for extension, name in desks.items()
                 }
                 await connect_telephone(tenant, numbers)
+            await check_risks(tenant.session, tenant.centre.id)
+            await save(tenant.session)
+    await make_up_the_others()
     await engine.dispose()
 
     print(f"\n\nThe password of every account is '{PASSWORD}':")

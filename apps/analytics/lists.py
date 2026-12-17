@@ -12,7 +12,7 @@ from sqlalchemy.orm import joinedload
 from sqlmodel import func, select
 
 from apps import clock
-from apps.analytics.risk import CAME
+from apps.analytics.facts import CAME
 from apps.analytics.table import Column, write_table
 from apps.auth.models import Membership
 from apps.auth.permissions import Permission

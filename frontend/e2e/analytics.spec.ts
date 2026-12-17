@@ -63,3 +63,18 @@ test('a teacher has no analysis in the menu', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Guruhlar' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Tahlil' })).toHaveCount(0);
 });
+
+test('a centre begins to compare itself and stops again', async ({ page }) => {
+  // One answer for the whole centre: the two projects would disturb each other.
+  test.skip(isPhone(), 'on the computer only');
+  await login(page, 'kichik');
+  await page.goto('/analytics?tab=compare');
+  await page.getByRole('button', { name: 'Qatnashish' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Qatnashish' }).click();
+  await expect(page.getByText("Markaz qo'shildi")).toBeVisible();
+  await expect(page.getByRole('heading', { name: "Guruhlar to'lishi" })).toBeVisible();
+  await page.getByRole('button', { name: 'Taqqoslashdan chiqish' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Taqqoslashdan chiqish' }).click();
+  await expect(page.getByText('Markaz chiqdi')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Qatnashish' })).toBeVisible();
+});

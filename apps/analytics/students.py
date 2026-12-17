@@ -12,17 +12,18 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Date, and_, cast, or_
+from sqlalchemy import Date, cast
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlmodel import func, select
 
 from apps import clock
+from apps.analytics.facts import here_on
 from apps.auth.tenancy import Tenant
 from apps.enrollment.models import Enrollment
 from apps.finance.report import charged_for, in_branch
 from apps.payments.billing import ZERO, round_money
 from apps.payments.models import LedgerEntry
-from apps.types import EnrollmentStatus, LedgerKind
+from apps.types import LedgerKind
 
 HISTORY = 12  # months
 RECENT = 3  # months that say what is usual here
@@ -42,22 +43,6 @@ def _days(days: Sequence[date]) -> Any:
     return select(column.label("day")).subquery("days")
 
 
-def _here_on(day: Any) -> Any:
-    return and_(
-        Enrollment.deleted_at.is_(None),
-        Enrollment.joined_on <= day,
-        or_(
-            Enrollment.left_on.is_(None),
-            Enrollment.left_on > day,
-            # In the new group from the next morning on.
-            and_(
-                Enrollment.left_on == day,
-                Enrollment.status == EnrollmentStatus.TRANSFERRED,
-            ),
-        ),
-    )
-
-
 async def count_students(tenant: Tenant, months: Sequence[date]) -> list[dict]:
     """By month: who was here at the end, who was new and who was not here any more."""
     first_day = months[0] - clock.DAY
@@ -65,7 +50,7 @@ async def count_students(tenant: Tenant, months: Sequence[date]) -> list[dict]:
     days = _days(ends)
     here = (
         select(Enrollment.student_id, days.c.day)
-        .join(days, _here_on(days.c.day))
+        .join(days, here_on(days.c.day))
         .where(*tenant.visible(Enrollment))
         .distinct()
         .subquery("here")
@@ -138,7 +123,7 @@ async def count_cohorts(tenant: Tenant, months: Sequence[date]) -> list[dict]:
         )
         .select_from(began)
         .join(Enrollment, Enrollment.student_id == began.c.student_id)
-        .join(days, _here_on(days.c.day))
+        .join(days, here_on(days.c.day))
         .where(began.c.month.in_(months), *tenant.visible(Enrollment))
         .group_by(began.c.month, days.c.day)
     )

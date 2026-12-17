@@ -2730,6 +2730,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Comparison
+         * @description Next to other centres. Only for those who let their own numbers be counted.
+         */
+        get: operations["comparison_api_v1_analytics_comparison_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/risks": {
         parameters: {
             query?: never;
@@ -5127,6 +5147,27 @@ export interface components {
             /** Description */
             description?: string | null;
         };
+        /** CentresCompared */
+        CentresCompared: {
+            /** Takes Part */
+            takes_part: boolean;
+            /** Fewest */
+            fewest: number;
+            /** Centres */
+            centres: number;
+            /**
+             * First Month
+             * Format: date
+             */
+            first_month: string;
+            /**
+             * Last Month
+             * Format: date
+             */
+            last_month: string;
+            /** Rows */
+            rows: components["schemas"]["ComparedFigure"][];
+        };
         /**
          * CertificateCheck
          * @description What anybody sees who reads the QR code.
@@ -5317,6 +5358,27 @@ export interface components {
             name: string;
             /** Is Teacher */
             is_teacher: boolean;
+        };
+        /**
+         * ComparedBy
+         * @description What centres are compared by: apps/analytics/compare.py.
+         * @enum {string}
+         */
+        ComparedBy: "attendance" | "collected" | "left" | "filled" | "leads" | "per_student";
+        /**
+         * ComparedFigure
+         * @description Percent, or so'm for `per_student`. Empty: too few centres, or too little data.
+         */
+        ComparedFigure: {
+            name: components["schemas"]["ComparedBy"];
+            /** Own */
+            own: string | null;
+            /** Low */
+            low: number | null;
+            /** Middle */
+            middle: number | null;
+            /** High */
+            high: number | null;
         };
         /**
          * Comparison
@@ -9058,6 +9120,28 @@ export interface components {
             reason: string;
         };
         /**
+         * RiskCheckRead
+         * @description The same list some months ago, and who has left since.
+         */
+        RiskCheckRead: {
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /** Left */
+            left: number;
+            /** Listed */
+            listed: number;
+            /** Caught */
+            caught: number;
+        };
+        /**
          * RiskReason
          * @description Why a student may leave: apps/analytics/risk.py.
          * @enum {string}
@@ -9073,6 +9157,7 @@ export interface components {
             medium: number;
             /** Quiet */
             quiet: number;
+            check: components["schemas"]["RiskCheckRead"] | null;
             /** Students */
             students: components["schemas"]["RiskyStudent"][];
         };
@@ -9085,6 +9170,8 @@ export interface components {
             groups: string[];
             /** Points */
             points: number;
+            /** Chance */
+            chance: number | null;
             /** Is High */
             is_high: boolean;
             /** Is Quiet */
@@ -9323,6 +9410,8 @@ export interface components {
             asks_home: boolean;
             /** Uses Assistant */
             uses_assistant: boolean;
+            /** Shares Figures */
+            shares_figures: boolean;
             /** Require Cash Shift */
             require_cash_shift: boolean;
         };
@@ -9349,6 +9438,8 @@ export interface components {
             asks_home?: boolean | null;
             /** Uses Assistant */
             uses_assistant?: boolean | null;
+            /** Shares Figures */
+            shares_figures?: boolean | null;
             /** Require Cash Shift */
             require_cash_shift?: boolean | null;
         };
@@ -19279,6 +19370,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Forecast"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    comparison_api_v1_analytics_comparison_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CentresCompared"];
                 };
             };
             /** @description Unprocessable Entity */

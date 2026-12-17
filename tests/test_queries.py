@@ -17,7 +17,7 @@ LIST = 4
 LONGER = {
     "/analytics/forecast": 14,  # two months: lessons, times, holidays; the past ones
     "/analytics/marketing": 10,  # adverts, sources, newcomers, how long people stay
-    "/analytics/risks": 8,  # lessons, debts, homework, breaks, who was called
+    "/analytics/risks": 10,  # every fact about students, who was called, the check
     "/analytics/students": 7,  # months, cohorts, the money
     "/reports/month": 25,  # /finance/profit, /finance/groups, people, adverts
     "/auth/me": 5,  # the rules, the telephone, the other centres

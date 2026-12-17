@@ -423,12 +423,18 @@ async def student(tenant: Tenant, args: OneStudent) -> dict[str, Any]:
 async def students_at_risk(tenant: Tenant, args: ByBranch) -> dict[str, Any]:
     """Students who may leave soon and why: missed lessons, falling attendance, a debt,
     low grades. `value` of a reason is a number of lessons, days, percent or so'm,
-    depending on the reason. `is_quiet`: somebody has just spoken with the family."""
+    depending on the reason. `is_quiet`: somebody has just spoken with the family.
+    `chance`: percent, only where enough students have left to learn from. `check`: the
+    same list some months ago: how many were on it (listed), how many have left since
+    (left), and how many of those who left had been on it (caught)."""
     branch_id = await _branch(tenant, args.branch)
     found = await risk.get_risks(tenant, branch_id, with_quiet=True)
     told = Risks.model_validate(found).model_dump()
     told["students"] = [
-        {key: row[key] for key in ("student", "groups", "is_high", "is_quiet")}
+        {
+            key: row[key]
+            for key in ("student", "groups", "chance", "is_high", "is_quiet")
+        }
         | {"reasons": {each["reason"]: each["value"] for each in row["reasons"]}}
         for row in told["students"][:ROWS]
     ]

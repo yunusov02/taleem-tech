@@ -1,6 +1,7 @@
 import { useCan, type Needs } from '@/api/me';
 import { t } from '@/i18n';
 import { Page, Segments, useFilters } from '@/ui/page';
+import { CompareTab } from './compare';
 import { FilesTab } from './files';
 import { ForecastTab } from './forecast';
 import { MarketingTab } from './marketing';
@@ -12,6 +13,7 @@ const TABS = [
   { name: 'students', needs: 'finance.read', Content: StudentsTab },
   { name: 'marketing', needs: 'finance.read', Content: MarketingTab },
   { name: 'forecast', needs: 'finance.read', Content: ForecastTab },
+  { name: 'compare', needs: 'finance.read', Content: CompareTab },
   {
     name: 'files',
     needs: ['finance.read', 'students.manage', 'payments.read'],
