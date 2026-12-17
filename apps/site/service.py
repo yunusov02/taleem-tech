@@ -12,6 +12,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from apps import clock
 from apps.auth.tenancy import Tenant
 from apps.branch.models import Branch
+from apps.brand.hosts import Own
 from apps.centre.models import Centre
 from apps.course.models import Course
 from apps.crud import save
@@ -63,6 +64,15 @@ def new_site(centre: Centre) -> Site:
     )
 
 
+def link_of(site: Site, centre: Centre) -> str:
+    """On its own address the page is the first thing that one sees."""
+    return (
+        f"{centre.public_url}/"
+        if centre.domain
+        else f"{centre.public_url}/c/{site.slug}"
+    )
+
+
 async def find_site(session: AsyncSession) -> Site | None:
     """Of the centre that the session is bound to."""
     return (await session.exec(select(Site))).first()
@@ -85,21 +95,26 @@ async def _check_pictures(tenant: Tenant, data: SiteInput) -> set[uuid.UUID]:
     return used
 
 
+def _columns(data: SiteInput) -> dict[str, Any]:
+    """The blocks are stored as they were sent, the rest has its own types."""
+    blocks = data.model_dump(mode="json")["blocks"]
+    return {**data.model_dump(exclude={"blocks"}), "blocks": blocks}
+
+
 async def check_page(tenant: Tenant, data: SiteInput) -> Site:
     """The same page, not stored: to look at it before it is saved."""
     await _check_pictures(tenant, data)
-    return Site(centre_id=tenant.centre.id, **data.model_dump(mode="json"))
+    return Site(centre_id=tenant.centre.id, **_columns(data))
 
 
 async def save_site(tenant: Tenant, data: SiteInput) -> Site:
     used = await _check_pictures(tenant, data)
     site = await find_site(tenant.session)
     if site is None:
-        site = Site(**data.model_dump(mode="json"))
+        site = Site(**_columns(data))
     else:
-        for key, value in data.model_dump(exclude={"blocks"}).items():
+        for key, value in _columns(data).items():
             setattr(site, key, value)
-        site.blocks = data.model_dump(mode="json")["blocks"]
     try:
         await save(tenant.session, site, commit=False)
     except ApiError as error:
@@ -164,14 +179,18 @@ class Content:
 
 
 async def find_published(
-    session: AsyncSession, slug: str
+    session: AsyncSession, slug: str | None = None, own: Own | None = None
 ) -> tuple[Site, Centre] | None:
-    """The session is not bound to a centre: the address says which one it is."""
+    """The session is not bound to a centre: the address says which one it is.
+
+    On the `own` address of a centre no other page is shown.
+    """
     statement = (
         select(Site, Centre)
         .join(Centre, Centre.id == Site.centre_id)
         .where(
-            Site.slug == slug,
+            *([Site.slug == slug] if slug is not None else []),
+            *([Site.centre_id == own.centre_id] if own else []),
             Site.is_published,
             Centre.is_active,
             Centre.deleted_at.is_(None),

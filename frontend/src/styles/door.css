@@ -45,7 +45,7 @@
 }
 
 .door__head p {
-  color: #d5e1fd;
+  color: var(--wash, #d5e1fd);
 }
 
 .door__clock {
@@ -99,7 +99,7 @@
 .door__scan p {
   max-width: 34ch;
   margin-top: 6px;
-  color: #d5e1fd;
+  color: var(--wash, #d5e1fd);
 }
 
 .door__card {

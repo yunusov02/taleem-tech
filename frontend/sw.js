@@ -4,7 +4,9 @@
  * src/offline/memory.ts.
  */
 const CACHE = 'tizm';
-const PAGE = '/'; // the same page for every address
+// The same page for every address but one: at the own address of a centre `/` is its
+// public page, see apps/site.
+const PAGE = '/login';
 const PATIENCE = 5000;
 
 self.addEventListener('install', (event) => {
@@ -59,7 +61,8 @@ async function page(event) {
   try {
     const response = await fetch(event.request, { signal: AbortSignal.timeout(PATIENCE) });
     if (response.status >= 500) throw new Error('The server is down');
-    if (response.ok) event.waitUntil(cache.put(PAGE, response.clone()));
+    const isOurs = new URL(event.request.url).pathname !== '/';
+    if (response.ok && isOurs) event.waitUntil(cache.put(PAGE, response.clone()));
     return response;
   } catch {
     return (await cache.match(PAGE, { ignoreVary: true })) ?? Response.error();

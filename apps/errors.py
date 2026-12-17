@@ -63,6 +63,7 @@ class ErrorCode(str, Enum):
     WRONG_PERIOD = "wrong_period", 400, "The days are in the wrong order or too far"
 
     # --- accounts, staff and roles ---
+    NOT_OF_THIS_CENTRE = "not_of_this_centre", 403, "You do not work in this centre"
     NO_ACTIVE_CENTRE = "no_active_centre", 403, "No active centre for this account"
     DIRECTOR_PROTECTED = "director_protected", 403, "The director is managed elsewhere"
     ROLE_ABOVE_YOURS = "role_above_yours", 403, "You cannot manage the role {role}"

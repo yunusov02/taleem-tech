@@ -163,6 +163,21 @@ class SiteBlockKind(str, Enum):
     FORM = "form"
 
 
+class DomainState(str, Enum):
+    WAITING_DNS = "waiting_dns"  # the centre has to write two records
+    WAITING_CERTIFICATE = "waiting_certificate"  # our server has to get one
+    LIVE = "live"
+
+
+class DomainProblem(str, Enum):
+    NO_PROOF = "no_proof"
+    NO_ADDRESS = "no_address"
+    WRONG_ADDRESS = "wrong_address"
+    TAKEN = "taken"  # another centre still proves that it is theirs
+    SILENT = "silent"  # the servers of the name do not answer
+    CERTIFICATE = "certificate"
+
+
 class SiteColour(str, Enum):
     BLUE = "blue"
     GREEN = "green"

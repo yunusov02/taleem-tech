@@ -302,7 +302,7 @@
 
 .bubble[data-own] .bubble__body {
   border-radius: 18px 18px 5px 18px;
-  background: #dbe5fc;
+  background: color-mix(in oklab, var(--blue), #fff 82%);
 }
 
 .bubble strong {

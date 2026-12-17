@@ -11,11 +11,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ centre.name }}">
 <meta property="og:description" content="{{ site.headline }}">
-<meta property="og:url" content="{{ site.link }}">
+<meta property="og:url" content="{{ link }}">
 {% if site.cover_id or centre.logo_url %}
 <meta property="og:image" content="{{ public_url }}{{ site.cover_id|picture if site.cover_id else centre.logo_url }}">
 {% endif %}
-<link rel="canonical" href="{{ site.link }}">
+<link rel="canonical" href="{{ link }}">
 <link rel="icon" href="{{ centre.logo_url or '/icon.svg' }}">
 <style>
 {% include 'page.css' %}

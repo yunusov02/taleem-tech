@@ -15,6 +15,8 @@ import {
 } from '@/ui/form';
 import { toast } from '@/ui/overlays';
 import { Load, Sheet } from '@/ui/page';
+import { Swatches } from '@/ui/swatches';
+import { DomainSheet } from './domain';
 import { LogoForm } from './logo';
 
 // The last days are not in every month.
@@ -31,6 +33,7 @@ export function CentreSettings() {
         <LogoForm />
         <Load query={centre}>{(data) => <CentreForm centre={data} />}</Load>
       </Sheet>
+      <DomainSheet />
       <Sheet title={t('settings.rules')}>
         <Load query={rules}>{(data) => <RulesForm rules={data} />}</Load>
       </Sheet>
@@ -44,11 +47,12 @@ function CentreForm({ centre }: { centre: Schema['CentreRead'] }) {
       name: centre.name,
       phone: centre.phone ?? '',
       description: centre.description ?? '',
+      colour: centre.colour,
     },
-    async ({ name, phone, description }) => {
+    async ({ name, phone, description, colour }) => {
       await send(
         api.PATCH('/centre', {
-          body: { name, phone: orNull(phone), description: orNull(description) },
+          body: { name, phone: orNull(phone), description: orNull(description), colour },
         }),
       );
       await queryClient.invalidateQueries({ queryKey: ME }); // the menu shows the name
@@ -73,6 +77,12 @@ function CentreForm({ centre }: { centre: Schema['CentreRead'] }) {
         label={t('settings.description')}
         rows={2}
         isOptional
+      />
+      <Swatches
+        label={t('settings.colour')}
+        hint={t('settings.colourHint')}
+        value={form.values.colour}
+        onChange={(colour) => form.set({ colour })}
       />
     </FormBody>
   );

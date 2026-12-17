@@ -1,6 +1,7 @@
 import { Camera as CameraIcon, CameraOff } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useParams } from 'react-router';
+import { pageTitle } from '@/api/brand';
 import { $api, api, type Schema } from '@/api/client';
 import { hasCode, problem } from '@/api/problem';
 import { t } from '@/i18n';
@@ -72,7 +73,7 @@ function Screen({
   const now = useNow();
   const [said, setSaid] = useState<Said | null>(null);
   useEffect(() => {
-    document.title = `${door.centre} — Tizm`;
+    document.title = pageTitle(door.centre);
   }, [door.centre]);
   useEffect(() => {
     if (!said) return;

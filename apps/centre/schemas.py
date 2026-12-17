@@ -8,6 +8,7 @@ from apps.types import (
     CustomFieldType,
     DiscountKind,
     PhoneNumber,
+    SiteColour,
 )
 
 
@@ -15,6 +16,7 @@ class CentreInput(Input):
     name: str = Field(min_length=2, max_length=100)
     phone: PhoneNumber | None = None
     description: str | None = None
+    colour: SiteColour = SiteColour.BLUE
 
 
 CentreUpdate = partial("CentreUpdate", CentreInput)
@@ -26,6 +28,7 @@ class CentreRead(Output):
     phone: str | None
     description: str | None
     logo_url: str | None
+    colour: SiteColour
 
 
 class SettingsInput(Input):

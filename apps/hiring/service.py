@@ -34,13 +34,14 @@ def with_numbers(tenant: Tenant) -> Any:
     ).options(joinedload(Vacancy.branch))
 
 
-def describe(row: Any) -> dict[str, Any]:
+def describe(tenant: Tenant, row: Any) -> dict[str, Any]:
     vacancy, candidates, new = row
     return {
         **vacancy.model_dump(),
         "branch": vacancy.branch,
         "candidates": candidates,
         "new": new,
+        "link": f"{tenant.centre.public_url}/v/{vacancy.code}",
     }
 
 

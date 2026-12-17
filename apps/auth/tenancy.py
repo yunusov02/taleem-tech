@@ -10,7 +10,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Annotated, Any, TypeVar
 
-from fastapi import Depends, Path
+from fastapi import Depends, Path, Request
 from sqlalchemy import ColumnElement, or_
 from sqlalchemy.orm.interfaces import ORMOption
 from sqlmodel import SQLModel, func, select
@@ -24,6 +24,7 @@ from apps.auth.permissions import Permission
 from apps.auth.security import password_version, read_token
 from apps.auth.session import TokenDependency
 from apps.branch.models import Branch
+from apps.brand.hosts import own_of
 from apps.calls.models import PhoneCall
 from apps.centre.models import Centre
 from apps.chat.models import Chat, ChatMember
@@ -354,14 +355,22 @@ async def load_tenant(
     return tenant
 
 
-async def get_tenant(token: TokenDependency, session: SessionDependency) -> Tenant:
+async def get_tenant(
+    request: Request, token: TokenDependency, session: SessionDependency
+) -> Tenant:
     payload = await read_token(token) or {}
     membership_id = _as_uuid(payload.get("membership"))
     tenant = None
     if membership_id is not None:
         role_id = _as_uuid(payload.get("role"))
         tenant = await load_tenant(session, membership_id, role_id)
-    if tenant is None or payload.get("password") != password_version(tenant.user):
+    own = own_of(request)
+    if (
+        tenant is None
+        or payload.get("password") != password_version(tenant.user)
+        # The name belonged to another centre when the session was opened.
+        or (own is not None and own.centre_id != tenant.centre.id)
+    ):
         raise ApiError(ErrorCode.UNAUTHORIZED, headers={"WWW-Authenticate": "Bearer"})
     return tenant
 

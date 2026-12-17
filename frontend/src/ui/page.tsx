@@ -2,6 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { ArrowLeft, Inbox, Search } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { pageTitle } from '@/api/brand';
 import { problem } from '@/api/problem';
 import { t } from '@/i18n';
 import { Button } from './button';
@@ -20,7 +21,7 @@ export function Page({
   children: ReactNode;
 }) {
   useEffect(() => {
-    document.title = `${title} — Tizm`;
+    document.title = pageTitle(title);
   }, [title]);
   return (
     <>

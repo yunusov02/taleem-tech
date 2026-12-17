@@ -30,6 +30,7 @@ os.environ.update(
 
 from datetime import date, time, timedelta  # noqa: E402
 from itertools import count  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
 
 import asyncpg  # noqa: E402
 import fakeredis  # noqa: E402
@@ -40,6 +41,7 @@ from sqlmodel import SQLModel  # noqa: E402
 
 import apps.db.redis as redis_module  # noqa: E402
 from apps import clock  # noqa: E402
+from apps.brand import dns, hosts  # noqa: E402
 from apps.db.session import AsyncSessionLocal, engine  # noqa: E402
 from apps.settings import pwd_context  # noqa: E402
 from apps.types import RoleCode  # noqa: E402
@@ -87,6 +89,25 @@ def travel(monkeypatch):
 @pytest.fixture(autouse=True)
 def token_store(monkeypatch):
     monkeypatch.setattr(redis_module, "token_blocklist", fakeredis.FakeAsyncRedis())
+
+
+@pytest.fixture(autouse=True)
+def names(monkeypatch) -> dict[tuple[str, str], list[str]]:
+    """The DNS: `names["ustoz.uz", "A"] = ["192.0.2.1"]`. The real one is never asked."""
+    hosts.forget()
+    zone = {("tizm.qtest.uz", "A"): ["192.0.2.1"]}
+
+    async def ask(name: str, kind: str) -> list:
+        if (name, "silent") in zone:
+            raise dns.Silent
+        found = zone.get((name, kind), [])
+        if kind == "TXT":
+            return [SimpleNamespace(strings=[text.encode()]) for text in found]
+        return [SimpleNamespace(address=address) for address in found]
+
+    monkeypatch.setattr(dns, "_ask", ask)
+    yield zone
+    hosts.forget()
 
 
 @pytest.fixture

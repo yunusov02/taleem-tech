@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { createBrowserRouter, Link, Navigate, type RouteObject } from 'react-router';
+import { brand } from '@/api/brand';
 import { useCan, type Needs } from '@/api/me';
 import { t } from '@/i18n';
 import { Button } from '@/ui/button';
@@ -142,7 +143,11 @@ const pages: RouteObject[] = [
 export const router = createBrowserRouter([
   {
     path: '/',
-    lazy: async () => ({ Component: (await import('@/pages/landing/landing')).LandingPage }),
+    // It is about Tizm. At the address of a centre nobody has to read about us.
+    lazy: async () =>
+      brand()
+        ? { element: <Navigate to="/login" replace /> }
+        : { Component: (await import('@/pages/landing/landing')).LandingPage },
     hydrateFallbackElement: <Loading />,
   },
   { path: '/login', element: <LoginPage /> },

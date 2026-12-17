@@ -19,6 +19,7 @@ from apps.auth.models import (  # noqa: F401
     Role,
 )
 from apps.branch.models import Branch  # noqa: F401
+from apps.brand.models import CentreDomain  # noqa: F401
 from apps.calls.models import PhoneCall, PhoneLine  # noqa: F401
 from apps.centre.models import (  # noqa: F401
     Centre,

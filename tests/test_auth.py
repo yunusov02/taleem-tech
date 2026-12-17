@@ -36,6 +36,7 @@ async def test_log_in_by_username_or_phone(anonymous, own, login, session):
         "id": own.centre_id,
         "name": "own",
         "logo_url": None,
+        "colour": "blue",
         "uses_coins": False,
         "has_phone_line": True,
         "uses_assistant": False,

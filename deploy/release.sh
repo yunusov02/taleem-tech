@@ -27,3 +27,10 @@ cp frontend/dist/index.html "$www/index.html.new"
 mv "$www/index.html.new" "$www/index.html"
 find "$www/assets" -type f -mtime +30 -delete
 echo "Tayyor: $(git log -1 --format='%h %s')"
+
+# This one runs as root from its own copy.
+for file in domains.sh own-domain.conf; do
+    copy=/usr/local/lib/tizm/$file
+    [[ ! -e $copy ]] || cmp --silent "deploy/$file" "$copy" ||
+        echo "deploy/$file o'zgargan: docs/deploy.md, 11-bo'limdagi install qatorlarini bajaring"
+done

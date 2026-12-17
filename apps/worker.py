@@ -12,6 +12,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 import apps.models  # noqa: F401  (relationships refer to each other by name)
 from apps.analytics.backtest import check_risks
 from apps.analytics.compare import compare_centres
+from apps.brand.service import check_all as check_domains_all
 from apps.centre.models import Centre
 from apps.db.session import AsyncSessionLocal, Scope, engine, enter_centre
 from apps.enrollment import freezing
@@ -52,6 +53,11 @@ worker.conf.update(
         "close-abandoned-payments": {
             "task": "apps.worker.close_abandoned_payments",
             "schedule": crontab(hour=3, minute=20),
+        },
+        "check-domains": {
+            "task": "apps.worker.check_domains",
+            "schedule": crontab(minute="*/10"),
+            "options": {"expires": 500},
         },
         "forget-deliveries": {
             "task": "apps.worker.forget_deliveries",
@@ -170,6 +176,11 @@ def check_the_risks() -> None:
 @worker.task
 def close_abandoned_payments() -> None:
     asyncio.run(_run(close_all))
+
+
+@worker.task
+def check_domains() -> None:
+    asyncio.run(_run(check_domains_all))
 
 
 @worker.task

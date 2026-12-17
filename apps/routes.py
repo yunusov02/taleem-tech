@@ -9,6 +9,7 @@ from apps.auth.routes import public_router as public_auth
 from apps.auth.routes import router as auth
 from apps.auth.tenancy import get_tenant
 from apps.branch.routes import router as branches
+from apps.brand.routes import brand, domain
 from apps.calls.routes import calls, phone_hook, phone_line
 from apps.centre.routes import centre, custom_fields, logos
 from apps.chat.routes import chats
@@ -73,6 +74,7 @@ public_api_router.include_router(phone_hook, prefix="/phone-hook")
 public_api_router.include_router(
     vacancy_forms, prefix="/vacancy-forms", tags=["Hiring"]
 )
+public_api_router.include_router(brand, prefix="/brand", tags=["Centre"])
 public_api_router.include_router(logos, prefix="/logos")
 public_api_router.include_router(pictures, prefix="/prize-pictures")
 public_api_router.include_router(site_pictures, prefix="/site-pictures")
@@ -93,6 +95,7 @@ for path, router, tag in (
     ("/auth", auth, "Auth"),
     ("/dashboard", dashboard, "Dashboard"),
     ("/centre", centre, "Centre"),
+    ("/centre/domain", domain, "Centre"),
     ("/site", site, "Site"),
     ("/custom-fields", custom_fields, "Centre"),
     ("/roles", roles, "Centre"),

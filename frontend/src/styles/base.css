@@ -38,6 +38,43 @@
   -webkit-text-size-adjust: 100%;
 }
 
+/* The colour that a centre has chosen for itself: the same as COLOURS in
+   apps/site/page.py, and THEMES in api/brand.ts. The other shades follow from it. */
+:root[data-colour='green'] {
+  --blue: #1c7a4a;
+}
+
+:root[data-colour='violet'] {
+  --blue: #6d3fc4;
+}
+
+:root[data-colour='orange'] {
+  --blue: #b4540a;
+}
+
+:root[data-colour='red'] {
+  --blue: #b3263a;
+}
+
+:root[data-colour='ink'] {
+  --blue: #1b2540;
+}
+
+:root:is([data-colour='green'], [data-colour='violet'], [data-colour='orange'], [data-colour='red'], [data-colour='ink']) {
+  --blue-deep: color-mix(in oklab, var(--blue), #000 16%);
+  --blue-soft: color-mix(in oklab, var(--blue), #fff 45%);
+  --blue-tint: color-mix(in oklab, var(--blue), #fff 92%);
+  --line: color-mix(in oklab, var(--blue), #fff 85%);
+  --ground: color-mix(in oklab, var(--blue), #fff 96%);
+
+  /* These have values of their own where they are used: for our blue. */
+  --ground-soft: color-mix(in oklab, var(--blue), #fff 97%);
+  --line-soft: color-mix(in oklab, var(--blue), #fff 92%);
+  --blue-light: color-mix(in oklab, var(--blue), #fff 22%);
+  --wash: color-mix(in oklab, var(--blue), #fff 86%);
+  --wash-deep: color-mix(in oklab, var(--blue), #fff 76%);
+}
+
 *,
 ::before,
 ::after {

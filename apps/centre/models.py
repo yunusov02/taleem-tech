@@ -6,7 +6,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field
 
 from apps.db.basemodel import MONEY, CentreOwned, SoftDelete, Table, choice
-from apps.types import CustomFieldEntity, CustomFieldType, DiscountKind
+from apps.settings import settings
+from apps.types import CustomFieldEntity, CustomFieldType, DiscountKind, SiteColour
 
 
 class Centre(Table, SoftDelete, table=True):
@@ -15,6 +16,12 @@ class Centre(Table, SoftDelete, table=True):
     description: str | None = Field(default=None)
     is_active: bool = Field(default=True, nullable=False)
     logo_id: uuid.UUID | None = Field(default=None)  # a row of centre_logo
+    # Of the buttons and the menu. The public page has a colour of its own.
+    colour: SiteColour = Field(
+        default=SiteColour.BLUE, sa_type=choice(SiteColour), nullable=False
+    )
+    # Its own address while it works: apps/brand.
+    domain: str | None = Field(default=None, max_length=253, unique=True)
 
     def __str__(self) -> str:
         return self.name
@@ -23,6 +30,11 @@ class Centre(Table, SoftDelete, table=True):
     def logo_url(self) -> str | None:
         """Another logo has another address, so browsers may keep it forever."""
         return f"/api/v1/logos/{self.logo_id}" if self.logo_id else None
+
+    @property
+    def public_url(self) -> str:
+        """For links that people outside of the centre get."""
+        return f"https://{self.domain}" if self.domain else settings.PUBLIC_URL
 
 
 class CentreLogo(Table, CentreOwned, table=True):

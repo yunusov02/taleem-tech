@@ -20,7 +20,7 @@ from apps.marketing.schemas import CampaignInput, CampaignRead, CampaignUpdate
 from apps.payments.referral import find_friend
 from apps.settings import settings
 from apps.site.models import Site
-from apps.site.service import find_site
+from apps.site.service import find_site, link_of
 from apps.student.models import Student
 from apps.types import LeadSource, LeadStageKind
 
@@ -51,7 +51,7 @@ def _with_numbers(tenant: Tenant) -> Any:
 
 
 def _read(
-    site: Site | None, campaign: Campaign, leads: int, students: int
+    centre: Centre, site: Site | None, campaign: Campaign, leads: int, students: int
 ) -> CampaignRead:
     code, bot = campaign.code, settings.TELEGRAM_BOT_NAME
     return CampaignRead.model_validate(
@@ -61,9 +61,9 @@ def _read(
             "course": campaign.course,
             "leads": leads,
             "students": students,
-            "form_link": f"{settings.PUBLIC_URL}/a/{code}",
+            "form_link": f"{centre.public_url}/a/{code}",
             "telegram_link": f"https://t.me/{bot}?start={code}" if bot else None,
-            "site_link": f"{site.link}?from={code}" if site else None,
+            "site_link": f"{link_of(site, centre)}?from={code}" if site else None,
         }
     )
 
@@ -83,14 +83,17 @@ async def list_campaigns(
         tenant.session, statement, page, Campaign.created_at.desc(), Campaign.id
     )
     site = await _published(tenant)
-    return {**result, "items": [_read(site, *row) for row in result["items"]]}
+    return {
+        **result,
+        "items": [_read(tenant.centre, site, *row) for row in result["items"]],
+    }
 
 
 async def describe(tenant: Tenant, campaign_id: uuid.UUID) -> CampaignRead:
     statement = _with_numbers(tenant).where(Campaign.id == campaign_id)
     statement = statement.execution_options(populate_existing=True)
     found = (await tenant.session.exec(statement)).one()
-    return _read(await _published(tenant), *found)
+    return _read(tenant.centre, await _published(tenant), *found)
 
 
 def _check_days(campaign: Campaign) -> None:

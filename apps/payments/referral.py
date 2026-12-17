@@ -53,13 +53,14 @@ async def describe(session: AsyncSession, student: Student) -> dict | None:
     if not (rules.referral_bonus or rules.referral_welcome):
         return None
     code, bot = code_of(student.id), settings.TELEGRAM_BOT_NAME
+    centre = await session.get_one(Centre, student.centre_id)
     return {
         "bonus": rules.referral_bonus,
         "welcome": rules.referral_welcome,
         "link": (
             f"https://t.me/{bot}?start={code}"
             if bot
-            else f"{settings.PUBLIC_URL}/a/{code}"
+            else f"{centre.public_url}/a/{code}"
         ),
     }
 

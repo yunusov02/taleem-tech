@@ -274,6 +274,14 @@ o'tkazib yuboriladi.
 - Sahifa ochiq suhbatni 3 soniyada, ro'yxatni 8 soniyada, menyudagi sonni 20 soniyada bir so'raydi. Brauzer oynasi yopiq bo'lsa, so'ramaydi.
 - Bir daqiqa o'qilmagan xabar haqida bitta bildirishnoma boradi (`MessageKind.CHAT`), o'qimaguncha ikkinchisi bormaydi. Unda xabar matni yo'q, «Xabarlar» sahifasida ham ko'rinmaydi.
 
+**O'z domeni va rang**
+
+- `apps/brand/`: markaz Sozlamalarda domen yozadi, `_tizm.<domen>` TXT yozuvi uning egasi ekanini, `A` yozuvi bizga olib kelishini ko'rsatadi. Keyin `deploy/domains.sh` sertifikat oladi va manzil ishga tushadi (`Centre.domain`). Isboti yo'qolgan domenni boshqa markaz olishi mumkin.
+- `apps/brand/hosts.py` har so'rovda manzilga qaraydi. Markaz manzilida faqat `/api/`, `/c/`, `/` va ikonkalar ochiq: `/admin`, `/mcp`, `/oauth` yo'q. Notanish nomga 400 qaytadi.
+- O'sha manzilda kirgan sessiya faqat shu markazga tegishli (`within` tokenda), boshqa markazga o'tkazib bo'lmaydi.
+- Reklama, vakansiya va sayt havolalari `centre.public_url` dan olinadi. Bot, sertifikat, webhook, MCP va onlayn to'lov havolalari doim `PUBLIC_URL` da.
+- Sahifada `brand()` (`frontend/src/api/brand.ts`) markaz nomi, logosi va rangini beradi, Tizm manzilida u `null`. Rang `:root[data-colour]` orqali `--blue` ni almashtiradi, qolgan tuslar undan hisoblanadi. Yangi uslubda ko'kni raqam bilan yozmang, `--blue`, `--blue-tint`, `--wash` dan oling.
+
 **Model va so'rovlar**
 
 - So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.

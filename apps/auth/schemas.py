@@ -3,7 +3,7 @@ import uuid
 from pydantic import BaseModel, Field
 
 from apps.schemas import Input, NewPassword, Output, Password, Reference
-from apps.types import PhoneNumber
+from apps.types import PhoneNumber, SiteColour
 
 
 class Token(BaseModel):
@@ -58,6 +58,7 @@ class MembershipSummary(BaseModel):
 
 class CurrentCentre(Reference):
     logo_url: str | None  # empty: ours stands in the menu
+    colour: SiteColour
     uses_coins: bool
     has_phone_line: bool  # calls come here
     uses_assistant: bool  # an AI may read the data of the centre

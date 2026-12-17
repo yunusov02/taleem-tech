@@ -1,8 +1,8 @@
 import time
 
 from fastapi import FastAPI, Request
-from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
+from .brand.hosts import KnownHosts
 from .settings import settings
 
 """To see only Log info """
@@ -25,6 +25,7 @@ def register_middleware(app: FastAPI):
         print(message)
         return response
 
-    # No CORS: the frontend and the API share one origin (tizm.qtest.uz).
+    # No CORS: the frontend and the API share one origin, also on the own address of a
+    # centre.
 
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.ALLOWED_HOSTS)
+    app.add_middleware(KnownHosts, ours=settings.ALLOWED_HOSTS)

@@ -4,7 +4,8 @@ Bitta server: nginx → FastAPI (127.0.0.1:8010), Celery, PostgreSQL 16, Redis. 
 
 | Fayl | Vazifasi |
 | --- | --- |
-| `nginx.conf`, `headers.conf`, `proxy.conf` | HTTPS, sayt fayllari, `/api`, markazlar sahifalari (`/c`) va `/admin` |
+| `nginx.conf`, `site.conf`, `headers.conf`, `proxy.conf` | HTTPS, sayt fayllari, `/api`, markazlar sahifalari (`/c`) va `/admin` |
+| `own-domain.conf`, `domains.sh`, `systemd/tizm-domains.*` | markazlarning o'z domenlari: sertifikat va nginx fayllari |
 | `systemd/tizm-api.service` | API |
 | `systemd/tizm-worker.service` | fon vazifalari, faqat bitta nusxada |
 | `systemd/tizm-backup.*`, `backup.sh` | har kecha 02:30 da baza nusxasi |
@@ -129,6 +130,24 @@ Har bir markaz uni o'zi yoqadi: Sozlamalar, "AI yordamchi". Yoqilmaguncha hech q
 2. `ASSISTANT_QUESTIONS` bitta markazning oylik savollar chegarasi. Haqiqiy narxni birinchi haftadan keyin `assistant_turn` jadvalidagi tokenlardan hisoblang.
 3. Tekshirish: "AI yordamchi" sahifasida savol bering, keyin Claude'ga `https://tizm.qtest.uz/mcp` manzilini konnektor qilib qo'shing.
 4. O'quvchilarning ismi va to'lovlari chet eldagi serverga boradi. Markaz bilan shartnoma va ota-onalar roziligini yurist ko'rib chiqsin.
+
+## 11. O'z domenlar
+
+Markaz Sozlamalarda o'z domenini yozadi va DNS yozuvlarini kiritadi. Yozuvlar joyida bo'lgach, server har 5 daqiqada o'zi sertifikat oladi va nginx faylini yozadi. Bir marta yoqiladi:
+
+```bash
+sudo certbot register --agree-tos -m <texnik aloqa pochtasi>   # 5-qadamda kiritilgan bo'lsa, shart emas
+sudo install -D -m 755 /srv/tizm/app/deploy/domains.sh /usr/local/lib/tizm/domains.sh
+sudo install -D -m 644 /srv/tizm/app/deploy/own-domain.conf /usr/local/lib/tizm/own-domain.conf
+sudo systemctl enable --now tizm-domains.timer
+```
+
+- Skript root bo'lib ishlaydi, shuning uchun nusxasi `tizm` foydalanuvchisi o'zgartira olmaydigan joyda turadi. Bu ikki fayl yangi versiyada o'zgarsa, `release.sh` aytadi: `install` qatorlarini qayta bajaring.
+- Tekshirish: `sudo systemctl start tizm-domains`, keyin `journalctl -u tizm-domains`. Holatlar: `cd /srv/tizm/app && sudo -u tizm venv/bin/python -m scripts.domains list`.
+- Let's Encrypt rad etsa, 6 soatdan keyin yana uriniladi. Markaz buni sozlamada ko'radi.
+- Server manzili (IP) almashsa, o'z domeni bor markazlar `A` yozuvini o'zi o'zgartirishi kerak. Oldindan xabar bering.
+- `www` o'zi qo'shilmaydi: markaz bitta nomni tanlaydi, qolganini domen kabinetida shunga yo'naltiradi.
+- Telegram bot, ota-onalar kabineti, sertifikatlar, MCP va webhook manzillari `tizm.qtest.uz` da qoladi.
 
 ## Yangi versiya
 

@@ -1,6 +1,7 @@
 import { Coins, Copy, Phone, Send } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, Navigate } from 'react-router';
+import { pageTitle } from '@/api/brand';
 import { $api, type Schema } from '@/api/client';
 import { useTelegram } from '@/api/telegram';
 import { t } from '@/i18n';
@@ -57,7 +58,7 @@ function Students({ rows }: { rows: Student[] }) {
   const student = rows.find(({ id }) => id === filters.get('student')) ?? rows[0];
   const name = student?.name;
   useEffect(() => {
-    if (name) document.title = `${name} — Tizm`;
+    if (name) document.title = pageTitle(name);
   }, [name]);
   if (!student) return <Navigate to="/tg" replace />;
   return (

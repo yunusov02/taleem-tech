@@ -42,12 +42,12 @@ async def list_vacancies(tenant: TenantDependency):
         Vacancy.is_open.desc(), Vacancy.created_at.desc()
     )
     rows = (await tenant.session.exec(statement.limit(100))).all()
-    return [service.describe(row) for row in rows]
+    return [service.describe(tenant, row) for row in rows]
 
 
 async def _read(tenant: TenantDependency, vacancy: Vacancy):
     statement = service.with_numbers(tenant).where(Vacancy.id == vacancy.id)
-    return service.describe((await tenant.session.exec(statement)).one())
+    return service.describe(tenant, (await tenant.session.exec(statement)).one())
 
 
 @vacancies.post("", response_model=VacancyRead, status_code=status.HTTP_201_CREATED)

@@ -113,7 +113,7 @@
 }
 
 .scores li + li {
-  border-top: 1px solid #edf1fb;
+  border-top: 1px solid var(--line-soft, #edf1fb);
 }
 
 .scores li > a {
@@ -160,7 +160,7 @@
 .scores__parts input:focus {
   outline: 0;
   border-color: var(--blue);
-  box-shadow: 0 0 0 4px #3264de24;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 14%, transparent);
 }
 
 .scores__parts input:disabled {
@@ -206,7 +206,7 @@
 }
 
 .materials li + li {
-  border-top: 1px solid #edf1fb;
+  border-top: 1px solid var(--line-soft, #edf1fb);
 }
 
 .materials li > div:first-child {
@@ -231,7 +231,7 @@
 
 .progress {
   padding: 14px;
-  border-top: 1px solid #edf1fb;
+  border-top: 1px solid var(--line-soft, #edf1fb);
 }
 
 .progress header {
@@ -249,7 +249,7 @@
 
 .progress__title {
   padding: 16px 14px 8px;
-  border-top: 1px solid #edf1fb;
+  border-top: 1px solid var(--line-soft, #edf1fb);
 }
 
 .progress header strong {
@@ -393,7 +393,7 @@
 .family__homework + .family__homework {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #edf1fb;
+  border-top: 1px solid var(--line-soft, #edf1fb);
 }
 
 .family__homework header {

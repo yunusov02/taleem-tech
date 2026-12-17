@@ -434,7 +434,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - [x] Churn modeli va markazlar benchmarki. Har hafta qoidalar o'tgan oylarga qo'yib ko'riladi: o'sha kuni ro'yxatda kim bo'lardi va bir oy ichida kim ketdi. Natija «Tahlil» sahifasida yoziladi. Kamida 40 ta ketgan o'quvchi yig'ilsa, markazning o'z modeli o'rganadi va u ko'rmagan oylarda qoidalardan kamida 15% ko'p ketganni topsagina ishlatiladi. Benchmark ixtiyoriy: qatnashgan markaz davomat, to'lov, ketish, guruh to'lishi, lid konversiyasi va bitta o'quvchidan tushumni boshqalarniki bilan solishtiradi, kamida 5 markaz bo'lgandagina. Haqiqiy markazlar ma'lumotida hali sinalmagan.
 - [x] Ochiq API va webhook. Direktor «Sozlamalar» da kalit yaratadi va nimalar mumkinligini belgilaydi: guruhlar, o'quvchilar, to'lovlar, lidlar. Yangi o'quvchi, to'lov, lid yoki o'tilgan dars haqida imzolangan xabar boradi, javob bo'lmasa qayta yuboriladi, jurnali va sinov tugmasi bor. Dasturchilar uchun hujjat: `docs/api.md`.
 - [x] Xodimlar chati: ikki kishi orasida va guruh bo'lib yozishish, rasm yuborish, o'qilganini ko'rish, bildirishnoma. Suhbatni faqat a'zolari o'qiydi.
-- [ ] White-label va o'z domeni.
+- [x] White-label va o'z domeni. Markaz Sozlamalarda o'z domenini yozadi va ikkita DNS yozuvini kiritadi, server sertifikatni o'zi oladi. O'sha manzilda markazning ochiq sahifasi, logosi, nomi va rangi turadi, reklama va vakansiya havolalari ham unga o'tadi. Rang domensiz ham tanlanadi. Haqiqiy domen va Let's Encrypt bilan serverda sinash qoldi. Ota-onalar kabineti, bot va sertifikatlar Tizm manzilida qoladi.
 - [ ] Nasiya: qarzni kelishilgan kunlarga bo'lib to'lash.
 
 ### Oxirgi qadam — papkalar joylashuvi

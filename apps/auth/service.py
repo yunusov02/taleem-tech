@@ -18,6 +18,7 @@ from apps.auth.security import (
     verify_password,
 )
 from apps.auth.tenancy import Tenant, membership_query
+from apps.centre.models import Centre
 from apps.crud import save
 from apps.db.redis import RedisError, attempts, count_attempt
 from apps.db.session import AsyncSessionLocal
@@ -97,12 +98,17 @@ async def authenticate(session: AsyncSession, login: str, password: str) -> User
     return user
 
 
-async def memberships(user_id: uuid.UUID) -> list[MembershipSummary]:
-    """All centres of a person. Needs a session that is not bound to one centre."""
+async def memberships(
+    user_id: uuid.UUID, within: uuid.UUID | None = None
+) -> list[MembershipSummary]:
+    """All centres of a person. Needs a session that is not bound to one centre.
+
+    `within`: the session was opened on the own address of this centre.
+    """
     async with AsyncSessionLocal() as session:
         rows = await session.exec(
             membership_query()
-            .where(User.id == user_id)
+            .where(User.id == user_id, *([Centre.id == within] if within else []))
             .order_by(Membership.created_at, Membership.id)
         )
         return [
@@ -122,11 +128,17 @@ async def issue_token(
     expires_in: timedelta | None = None,
     *,
     by_code: bool = False,
+    within: uuid.UUID | None = None,
 ) -> str:
-    """A token for one membership, the oldest one by default."""
-    available = await memberships(user.id)
+    """A token for one membership, the oldest one by default.
+
+    `within` stays in the token: neither it nor what follows from it opens another
+    centre, wherever it is used. See apps/brand/hosts.py.
+    """
+    available = await memberships(user.id, within)
     if not available:
-        raise ApiError(ErrorCode.NO_ACTIVE_CENTRE)
+        code = ErrorCode.NOT_OF_THIS_CENTRE if within else ErrorCode.NO_ACTIVE_CENTRE
+        raise ApiError(code)
 
     chosen = available[0]
     if membership_id is not None:
@@ -144,9 +156,16 @@ async def issue_token(
             "membership": str(chosen.membership_id),
             "role": str(role_id) if role_id else None,
             **({"code_at": int(clock.now().timestamp())} if by_code else {}),
+            **({"within": str(within)} if within else {}),
         },
         expires_in,
     )
+
+
+def within_of(token: str) -> uuid.UUID | None:
+    """The only centre that this session may be in."""
+    found = (decode_token("api", token) or {}).get("within")
+    return uuid.UUID(found) if found else None
 
 
 def can_set_password(user: User, token: str) -> bool:

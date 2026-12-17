@@ -6,7 +6,6 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field
 
 from apps.db.basemodel import CentreOwned, SoftDelete, Table, choice
-from apps.settings import settings
 from apps.types import SiteColour
 
 
@@ -37,10 +36,6 @@ class Site(Table, CentreOwned, SoftDelete, table=True):
     youtube: str | None = Field(default=None, max_length=30)
     # In the order of the page: apps/site/schemas.py, Block.
     blocks: list[dict[str, Any]] = Field(sa_type=JSONB, nullable=False)
-
-    @property
-    def link(self) -> str:
-        return f"{settings.PUBLIC_URL}/c/{self.slug}"
 
 
 class SitePicture(Table, CentreOwned, table=True):

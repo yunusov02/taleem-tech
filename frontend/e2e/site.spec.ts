@@ -72,7 +72,7 @@ test('a parent leaves a number and the office sees it', async ({ page, browser }
   await expect(stranger.getByText('Raqamni tekshiring')).toBeVisible();
 
   const name = `Nodira ${Math.floor(Math.random() * 1e7)}`;
-  const phone = `9${Math.floor(1e7 + Math.random() * 8e7)}`;
+  const phone = `90${Math.floor(1e6 + Math.random() * 9e6)}`;
   await stranger.getByLabel('Ismingiz').fill(name);
   await stranger.getByLabel('Telefon raqamingiz').fill(phone);
   await stranger.getByLabel('Qaysi kurs').selectOption({ label: 'Matematika' });

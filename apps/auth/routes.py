@@ -1,3 +1,4 @@
+import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
@@ -26,6 +27,7 @@ from apps.auth.session import (
     set_cookie,
 )
 from apps.auth.tenancy import EVERYBODY, TenantDependency
+from apps.brand.hosts import own_of
 from apps.calls.service import get_line
 from apps.centre.service import get_settings
 from apps.db.session import SessionDependency
@@ -46,6 +48,12 @@ def _address(request: Request) -> str:
     return request.client.host if request.client else ""
 
 
+def _here(request: Request) -> uuid.UUID | None:
+    """On the own address of a centre only this centre can be entered."""
+    own = own_of(request)
+    return own.centre_id if own else None
+
+
 # --- the browser: the token is in a cookie --------------------------------
 
 
@@ -55,7 +63,8 @@ async def open_session(
 ) -> None:
     """Log in with a username or a phone number. `GET /auth/me` says who it is."""
     user = await service.log_in(session, _address(request), data.login, data.password)
-    set_cookie(response, await service.issue_token(user, expires_in=LIFETIME))
+    token = await service.issue_token(user, expires_in=LIFETIME, within=_here(request))
+    set_cookie(response, token)
     await session.commit()
 
 
@@ -90,7 +99,9 @@ async def open_session_with_code(
     user = await service.log_in_with_code(
         session, _address(request), data.phone_number, data.code
     )
-    token = await service.issue_token(user, expires_in=LIFETIME, by_code=True)
+    token = await service.issue_token(
+        user, expires_in=LIFETIME, by_code=True, within=_here(request)
+    )
     set_cookie(response, token)
     await session.commit()
 
@@ -104,7 +115,11 @@ async def change_session(
 ) -> None:
     """Go on in another centre, or in one of the roles of the same centre."""
     new = await service.issue_token(
-        tenant.user, data.membership_id, data.role_id, LIFETIME
+        tenant.user,
+        data.membership_id,
+        data.role_id,
+        LIFETIME,
+        within=service.within_of(token),
     )
     await revoke(token)
     set_cookie(response, new)
@@ -127,7 +142,12 @@ async def change_password(
     """This browser stays logged in, all other sessions of the person end."""
     await service.change_password(tenant, token, data)
     if COOKIE in request.cookies:
-        new = await service.issue_token(tenant.user, tenant.id, expires_in=LIFETIME)
+        new = await service.issue_token(
+            tenant.user,
+            tenant.id,
+            expires_in=LIFETIME,
+            within=service.within_of(token),
+        )
         set_cookie(response, new)
 
 
@@ -140,16 +160,21 @@ async def log_in(form: Form, request: Request, session: SessionDependency) -> To
     user = await service.log_in(
         session, _address(request), form.username, form.password
     )
-    token = await service.issue_token(user)
+    token = await service.issue_token(user, within=_here(request))
     await session.commit()
     return Token(access_token=token)
 
 
 @router.post("/switch")
-async def switch(data: SwitchInput, tenant: TenantDependency) -> Token:
+async def switch(
+    data: SwitchInput, token: TokenDependency, tenant: TenantDependency
+) -> Token:
     """A token for another centre, or for one of the roles in the same centre."""
-    token = await service.issue_token(tenant.user, data.membership_id, data.role_id)
-    return Token(access_token=token)
+    within = service.within_of(token)
+    new = await service.issue_token(
+        tenant.user, data.membership_id, data.role_id, within=within
+    )
+    return Token(access_token=new)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
@@ -169,6 +194,7 @@ async def me(token: TokenDependency, tenant: TenantDependency) -> Me:
             id=centre.id,
             name=centre.name,
             logo_url=centre.logo_url,
+            colour=centre.colour,
             uses_coins=rules.coins_per_lesson is not None,
             has_phone_line=await get_line(tenant.session) is not None,
             uses_assistant=rules.uses_assistant,
@@ -178,7 +204,7 @@ async def me(token: TokenDependency, tenant: TenantDependency) -> Me:
         branch_ids=None if tenant.branch_ids is None else sorted(tenant.branch_ids),
         own_groups_only=tenant.own_groups_only,
         extension=tenant.membership.extension,
-        memberships=await service.memberships(tenant.user.id),
+        memberships=await service.memberships(tenant.user.id, service.within_of(token)),
         csrf_token=csrf_token(token),
         can_set_password=service.can_set_password(tenant.user, token),
         has_password=tenant.user.password_hash is not None,

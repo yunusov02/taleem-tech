@@ -18,8 +18,7 @@ from apps.clock import today
 from apps.course.models import Course
 from apps.documents.paper import money
 from apps.documents.words import Language
-from apps.settings import settings
-from apps.site.service import Content
+from apps.site.service import Content, link_of
 from apps.types import SiteColour
 
 HERE = Path(__file__).parent
@@ -175,7 +174,8 @@ def draw(content: Content, answer: Answer | None = None) -> str:
         answer=answer or Answer(),
         colour=COLOURS[SiteColour(site.colour)],
         language=language,
-        public_url=settings.PUBLIC_URL,
+        public_url=content.centre.public_url,
+        link=link_of(site, content.centre),
         year=today().year,
         say=lambda word, **values: say(word, language, **values),
         about=lambda course: _about(course, language),

@@ -40,7 +40,7 @@
 }
 
 .chat-list li[data-current] {
-  background: #e3eafb;
+  background: var(--wash, #e3eafb);
 }
 
 .chat-list li > button:first-child {

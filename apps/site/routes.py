@@ -1,5 +1,5 @@
 import uuid
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import (
     APIRouter,
@@ -17,6 +17,7 @@ from pydantic import ValidationError
 
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import TenantDependency, can
+from apps.brand.hosts import Own, own_of
 from apps.centre.models import Centre
 from apps.db.session import Scope, SessionDependency, enter_centre
 from apps.errors import ApiError, ErrorCode, not_found
@@ -25,25 +26,31 @@ from apps.marketing.campaigns import find_by_code, receive
 from apps.marketing.schemas import FormInput
 from apps.pictures import MAX_BYTES, show
 from apps.site import page, service
+from apps.site.models import Site
 from apps.site.schemas import PictureRead, SiteInput, SiteRead
 
 site = APIRouter()
 site_pictures = APIRouter()
 pages = APIRouter(prefix="/c", include_in_schema=False)
+own_pages = APIRouter(include_in_schema=False)
 
 MANAGE = can(Permission.SITE_MANAGE)
 Slug = Annotated[str, Path(max_length=40)]
 
 
+def _read_site(tenant: TenantDependency, found: Site) -> dict[str, Any]:
+    return {**found.model_dump(), "link": service.link_of(found, tenant.centre)}
+
+
 @site.get("", response_model=SiteRead, dependencies=[MANAGE])
 async def get_site(tenant: TenantDependency):
     """Before the first saving: a page to start from."""
-    return await service.get_site(tenant)
+    return _read_site(tenant, await service.get_site(tenant))
 
 
 @site.put("", response_model=SiteRead, dependencies=[MANAGE])
 async def save_site(data: SiteInput, tenant: TenantDependency):
-    return await service.save_site(tenant, data)
+    return _read_site(tenant, await service.save_site(tenant, data))
 
 
 @site.post("/preview", response_class=HTMLResponse, dependencies=[MANAGE])
@@ -87,8 +94,10 @@ async def get_font(name: str) -> Response:
     )
 
 
-async def _open(session: SessionDependency, slug: str) -> service.Content | None:
-    found = await service.find_published(session, slug)
+async def _open(
+    session: SessionDependency, slug: str | None, own: Own | None
+) -> service.Content | None:
+    found = await service.find_published(session, slug, own)
     if found is None:
         return None
     site, centre = found
@@ -96,14 +105,31 @@ async def _open(session: SessionDependency, slug: str) -> service.Content | None
     return await service.get_content(session, centre, site)
 
 
+@own_pages.get("/")
+async def show_first_page(
+    request: Request,
+    session: SessionDependency,
+    came_from: Annotated[str, Query(alias="from")] = "",
+) -> Response:
+    """Of the own address of a centre. At our address the landing stands there."""
+    own = own_of(request)
+    if own is None:
+        raise not_found("Page")
+    content = await _open(session, None, own)
+    if content is None:
+        return RedirectResponse("/login", status.HTTP_302_FOUND)
+    return page.show(page.draw(content, page.Answer(came_from=came_from[:30])))
+
+
 @pages.get("/{slug}")
 async def show_page(
     slug: Slug,
+    request: Request,
     session: SessionDependency,
     came_from: Annotated[str, Query(alias="from")] = "",
     sent: bool = False,
 ) -> Response:
-    content = await _open(session, slug)
+    content = await _open(session, slug, own_of(request))
     if content is None:
         return page.show_missing()
     answer = page.Answer(came_from=came_from[:30], is_sent=sent)
@@ -157,7 +183,7 @@ async def apply(
     website: Annotated[str, Form()] = "",
 ) -> Response:
     """An application. It works without scripts: the answer is a page again."""
-    content = await _open(session, slug)
+    content = await _open(session, slug, own_of(request))
     if content is None:
         return page.show_missing()
     answer = page.Answer(

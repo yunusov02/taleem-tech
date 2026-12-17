@@ -1,6 +1,7 @@
 import { Menu as MenuIcon } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { paint } from '@/api/brand';
 import { $api } from '@/api/client';
 import { chooseBranch, useBranch, useBranches } from '@/api/lists';
 import { MeContext, useCan, useMe, useSession } from '@/api/me';
@@ -45,6 +46,10 @@ function Frame() {
   const me = useMe();
   const { centre, user } = me;
   useEffect(() => void startDevice(user.id), [user.id]);
+  useEffect(() => {
+    paint(centre.colour);
+    return () => paint();
+  }, [centre.colour]);
   const items = MENU.filter(
     ({ needs, without, isFor }) =>
       (!needs || can(needs)) && !(without && can(without)) && (!isFor || isFor(me)),

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import { brand, pageTitle } from '@/api/brand';
 import { $api, api } from '@/api/client';
 import { startSession, useSession } from '@/api/me';
 import { send } from '@/api/query';
@@ -17,7 +18,7 @@ export function LoginPage() {
   const ways = $api.useQuery('get', '/auth/ways', {}, { staleTime: Infinity });
   const [withPassword, setWithPassword] = useState(false);
   useEffect(() => {
-    document.title = `${t('login.title')} — Tizm`;
+    document.title = pageTitle(t('login.title'));
   }, []);
 
   async function enter() {
@@ -29,9 +30,7 @@ export function LoginPage() {
   return (
     <div className="login">
       <header className="login__head">
-        <Link to="/" aria-label={t('login.home')}>
-          <Logo />
-        </Link>
+        <Home />
         <select
           className="language"
           aria-label={t('account.language')}
@@ -69,6 +68,24 @@ export function LoginPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+/** At the own address of a centre the first page is drawn by the server: apps/site. */
+function Home() {
+  const own = brand();
+  if (!own)
+    return (
+      <Link to="/" aria-label={t('login.home')}>
+        <Logo />
+      </Link>
+    );
+  return own.has_site ? (
+    <a href="/">
+      <Logo />
+    </a>
+  ) : (
+    <Logo />
   );
 }
 

@@ -18,11 +18,13 @@ import './styles/calls.css';
 import './styles/assistant.css';
 import './styles/open-api.css';
 import './styles/chat.css';
+import './styles/brand.css';
 import './styles/offline.css';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
+import { loadBrand } from '@/api/brand';
 import { queryClient } from '@/api/query';
 import { loadLanguage } from '@/i18n';
 import { watchInstall } from '@/offline/device';
@@ -34,7 +36,7 @@ if (!root) throw new Error('No #root in index.html');
 
 forget('old');
 watchInstall();
-await loadLanguage();
+await Promise.all([loadLanguage(), loadBrand()]);
 // The texts are in memory now, and the pages may use them while they load.
 const { router } = await import('./router');
 

@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from apps.admin_setup import admin_setup
 from apps.assistant.mcp import mcp
 from apps.assistant.oauth import oauth
+from apps.brand.routes import brand_files
 from apps.errors import ErrorBody, register_errors
 from apps.middleware_setup import register_middleware
 from apps.monitoring import start_monitoring
@@ -13,6 +14,7 @@ from apps.routes import (
     family_api_router,
     public_api_router,
 )
+from apps.site.routes import own_pages
 from apps.site.routes import pages as site_pages
 
 start_monitoring()
@@ -33,6 +35,9 @@ app.include_router(public_api_router)
 app.include_router(family_api_router)
 app.include_router(api_router)
 app.include_router(site_pages)  # HTML for everybody, not a part of the API
+# What nginx asks for under the own address of a centre: deploy/own-domain.conf.
+app.include_router(own_pages)
+app.include_router(brand_files)
 # For other programs, at the addresses that their standards ask for.
 app.include_router(oauth)
 app.include_router(mcp)

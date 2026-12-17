@@ -677,6 +677,56 @@
     }
    }
   },
+  "/brand": {
+   "get": {
+    "tags": [
+     "Centre"
+    ],
+    "summary": "Get Brand",
+    "description": "Nothing: this is our own address.",
+    "operationId": "get_brand_api_v1_brand_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Brand"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Get Brand Api V1 Brand Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/certificate-checks/{certificate_id}": {
    "get": {
     "tags": [
@@ -2083,6 +2133,200 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/SettingsRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/centre/domain": {
+   "get": {
+    "tags": [
+     "Centre"
+    ],
+    "summary": "Get Domain",
+    "description": "The own address of the centre, and what has to be written in its DNS.",
+    "operationId": "get_domain_api_v1_centre_domain_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/DomainRead"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Get Domain Api V1 Centre Domain Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "Centre"
+    ],
+    "summary": "Choose Domain",
+    "description": "Another name replaces the one before: that one stops working.",
+    "operationId": "choose_domain_api_v1_centre_domain_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DomainInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DomainRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Centre"
+    ],
+    "summary": "Remove Domain",
+    "operationId": "remove_domain_api_v1_centre_domain_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/centre/domain/check": {
+   "post": {
+    "tags": [
+     "Centre"
+    ],
+    "summary": "Check Domain",
+    "description": "Look now whether the records are there. It happens by itself as well.",
+    "operationId": "check_domain_api_v1_centre_domain_check_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DomainRead"
         }
        }
       }
@@ -25284,6 +25528,41 @@
     "type": "object",
     "title": "BranchUpdate"
    },
+   "Brand": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "logo_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Logo Url"
+     },
+     "colour": {
+      "$ref": "#/components/schemas/SiteColour"
+     },
+     "has_site": {
+      "type": "boolean",
+      "title": "Has Site"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "logo_url",
+     "colour",
+     "has_site"
+    ],
+    "title": "Brand",
+    "description": "Whose address this is."
+   },
    "BudgetInput": {
     "properties": {
      "month": {
@@ -26603,6 +26882,9 @@
        }
       ],
       "title": "Logo Url"
+     },
+     "colour": {
+      "$ref": "#/components/schemas/SiteColour"
      }
     },
     "type": "object",
@@ -26611,7 +26893,8 @@
      "name",
      "phone",
      "description",
-     "logo_url"
+     "logo_url",
+     "colour"
     ],
     "title": "CentreRead"
    },
@@ -26651,6 +26934,16 @@
        }
       ],
       "title": "Description"
+     },
+     "colour": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SiteColour"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "additionalProperties": false,
@@ -28378,6 +28671,9 @@
       ],
       "title": "Logo Url"
      },
+     "colour": {
+      "$ref": "#/components/schemas/SiteColour"
+     },
      "uses_coins": {
       "type": "boolean",
       "title": "Uses Coins"
@@ -28396,6 +28692,7 @@
      "id",
      "name",
      "logo_url",
+     "colour",
      "uses_coins",
      "has_phone_line",
      "uses_assistant"
@@ -29515,6 +29812,121 @@
     "type": "object",
     "title": "DocumentUpdate"
    },
+   "DomainInput": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 4,
+      "title": "Name"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "DomainInput"
+   },
+   "DomainProblem": {
+    "type": "string",
+    "enum": [
+     "no_proof",
+     "no_address",
+     "wrong_address",
+     "taken",
+     "silent",
+     "certificate"
+    ],
+    "title": "DomainProblem"
+   },
+   "DomainRead": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "state": {
+      "$ref": "#/components/schemas/DomainState"
+     },
+     "problem": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DomainProblem"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "checked_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Checked At"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/components/schemas/DomainRecord"
+      },
+      "type": "array",
+      "title": "Records"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "state",
+     "problem",
+     "checked_at",
+     "records"
+    ],
+    "title": "DomainRead"
+   },
+   "DomainRecord": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "TXT",
+       "A",
+       "AAAA"
+      ],
+      "title": "Kind"
+     },
+     "host": {
+      "type": "string",
+      "title": "Host"
+     },
+     "value": {
+      "type": "string",
+      "title": "Value"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "host",
+     "value"
+    ],
+    "title": "DomainRecord",
+    "description": "What has to be written where the name was bought."
+   },
+   "DomainState": {
+    "type": "string",
+    "enum": [
+     "waiting_dns",
+     "waiting_certificate",
+     "live"
+    ],
+    "title": "DomainState"
+   },
    "Done": {
     "properties": {
      "count": {
@@ -29931,6 +30343,7 @@
      "value_missing",
      "out_of_range",
      "wrong_period",
+     "not_of_this_centre",
      "no_active_centre",
      "director_protected",
      "role_above_yours",
@@ -42850,8 +43263,7 @@
      },
      "link": {
       "type": "string",
-      "title": "Link",
-      "readOnly": true
+      "title": "Link"
      }
     },
     "type": "object",

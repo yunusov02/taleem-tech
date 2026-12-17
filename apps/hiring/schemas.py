@@ -1,10 +1,9 @@
 import uuid
 from datetime import datetime
 
-from pydantic import Field, computed_field
+from pydantic import Field
 
 from apps.schemas import Input, Output, Reference, partial
-from apps.settings import settings
 from apps.types import CandidateStage, PhoneNumber
 
 
@@ -26,15 +25,10 @@ class VacancyRead(Output):
     pay: str | None
     branch: Reference | None
     is_open: bool
-    code: str = Field(exclude=True)
     candidates: int
     new: int  # nobody has spoken with them yet
     created_at: datetime
-
-    @computed_field
-    @property
-    def link(self) -> str:
-        return f"{settings.PUBLIC_URL}/v/{self.code}"
+    link: str
 
 
 class CandidateInput(Input):

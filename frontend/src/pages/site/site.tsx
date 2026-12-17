@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { $api, api, type Schema } from '@/api/client';
+import { $api, api } from '@/api/client';
 import { send } from '@/api/query';
 import { t } from '@/i18n';
 import { Button } from '@/ui/button';
@@ -8,12 +8,12 @@ import { CheckField, ChoiceField, Field, TextAreaField, TextField, useForm } fro
 import { LinkLine } from '@/ui/link-line';
 import { toast } from '@/ui/overlays';
 import { Load, Page, Segments, Sheet } from '@/ui/page';
+import { Swatches } from '@/ui/swatches';
 import { Blocks } from './blocks';
 import { COVER, type Site } from './kinds';
 import { SitePicture } from './picture';
 import { Preview } from './preview';
 
-const COLOURS: Schema['SiteColour'][] = ['blue', 'green', 'violet', 'orange', 'red', 'ink'];
 const FORM = 'site-form';
 
 /** The public page of the centre: parents find it, read it and leave their number. */
@@ -124,23 +124,11 @@ function Editor({ saved, link }: { saved: Site; link: string }) {
                   </div>
                 )}
               </Field>
-              <fieldset className="field">
-                <legend>{t('site.colour')}</legend>
-                <div className="swatches">
-                  {COLOURS.map((colour) => (
-                    <label key={colour} title={t(`siteColour.${colour}`)}>
-                      <input
-                        type="radio"
-                        name="colour"
-                        aria-label={t(`siteColour.${colour}`)}
-                        checked={site.colour === colour}
-                        onChange={() => form.set({ colour })}
-                      />
-                      <span data-colour={colour} />
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <Swatches
+                label={t('site.colour')}
+                value={site.colour}
+                onChange={(colour) => form.set({ colour })}
+              />
               <ChoiceField
                 form={form}
                 name="language"

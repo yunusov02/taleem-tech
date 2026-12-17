@@ -1,6 +1,7 @@
 import { CircleCheck, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useSearchParams } from 'react-router';
+import { pageTitle } from '@/api/brand';
 import { $api, api, type Schema } from '@/api/client';
 import { useSession, type Me } from '@/api/me';
 import { send } from '@/api/query';
@@ -21,7 +22,7 @@ export function ConnectPage() {
   const here = useLocation();
   const [params] = useSearchParams();
   useEffect(() => {
-    document.title = `${t('connect.title')} — Tizm`;
+    document.title = pageTitle(t('connect.title'));
   }, []);
 
   if (session.isPending) return <Loading />;

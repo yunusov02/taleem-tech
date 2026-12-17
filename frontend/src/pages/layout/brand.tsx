@@ -1,4 +1,5 @@
 import type { Schema } from '@/api/client';
+import { Mark } from '@/ui/logo';
 
 /** The logo and the name of the centre. Without a logo our own mark stands there. */
 export function Brand({ centre }: { centre: Schema['CurrentCentre'] }) {
@@ -7,9 +8,7 @@ export function Brand({ centre }: { centre: Schema['CurrentCentre'] }) {
       {centre.logo_url ? (
         <img className="brand__logo" src={centre.logo_url} alt="" />
       ) : (
-        <span className="logo__mark brand__mark" aria-hidden>
-          T
-        </span>
+        <Mark className="brand__mark" />
       )}
       <span className="brand__name" title={centre.name}>
         {centre.name}
