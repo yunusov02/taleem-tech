@@ -93,6 +93,7 @@ from apps.types import (
 )
 from fake_data.calls import connect_telephone
 from fake_data.coming import get_tired, invite, join, talk
+from fake_data.debts import divide_debts
 from fake_data.homes import put_on_the_map, send_homes
 from fake_data.others import make_up_the_others
 from fake_data.site import publish_site
@@ -603,6 +604,7 @@ async def main() -> None:
             await hire(tenant)
             await talk(tenant)
             if centre is big:  # the small one shows an empty map
+                await divide_debts(tenant)
                 await send_homes(tenant, centre.branches)
                 await publish_site(tenant)
                 desks = {"101": "admin", "102": "menejer", "103": "marketing"}

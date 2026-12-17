@@ -1,5 +1,5 @@
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, status
 from sqlalchemy.orm import joinedload
@@ -9,6 +9,9 @@ from apps.auth.permissions import Permission
 from apps.auth.tenancy import TenantDependency, can, owned
 from apps.crud import PageParameters, matches, paginate
 from apps.enrollment.models import Enrollment
+from apps.instalments.schemas import PlanBrief
+from apps.instalments.service import brief
+from apps.instalments.state import PlanState, read_plans
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.lessons.schemas import StudentAttendanceRead
 from apps.payments import prepayment
@@ -33,7 +36,7 @@ from apps.student.schemas import (
     StudentRead,
     StudentUpdate,
 )
-from apps.types import StudentStatus
+from apps.types import InstalmentState, StudentStatus
 
 router = APIRouter()
 
@@ -50,8 +53,10 @@ async def list_students(
     group_id: uuid.UUID | None = None,
     status: StudentStatus | None = None,
     debtors: bool = False,
+    instalments: InstalmentState | Literal["none"] | None = None,
 ):
-    """`debtors=true`: only students who owe money, the largest debt first."""
+    """`debtors=true`: only students who owe money, the largest debt first.
+    `instalments` then chooses those who pay in parts (in time or late), or the rest."""
     sees_money = tenant.can(Permission.PAYMENTS_READ)
     if debtors:
         tenant.require(Permission.PAYMENTS_READ)
@@ -71,6 +76,7 @@ async def list_students(
         .options(joinedload(Student.branch))
     )
     order = (Student.created_at.desc(), Student.id)
+    plans: dict[uuid.UUID, PlanState] = {}
     if branch_id is not None:
         statement = statement.where(Student.branch_id == branch_id)
     if group_id is not None:
@@ -83,12 +89,20 @@ async def list_students(
     if debtors:
         statement = statement.where(balance < 0)
         order = (balance, Student.id)
+        plans = await read_plans(tenant.session)
+        if instalments == "none":
+            statement = statement.where(Student.id.not_in(plans))
+        elif instalments is not None:
+            chosen = [key for key, plan in plans.items() if plan.state is instalments]
+            statement = statement.where(Student.id.in_(chosen))
 
     result = await paginate(tenant.session, statement, page, *order)
     items = []
     for student, amount in result["items"]:
         item = StudentRead.model_validate(student)
         item.balance = amount if sees_money else None
+        if plan := plans.get(student.id):
+            item.instalments = PlanBrief.model_validate(brief(plan))
         items.append(item)
     return {"items": items, "total": result["total"]}
 

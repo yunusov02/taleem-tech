@@ -35,6 +35,7 @@ from apps.hiring.routes import forms as vacancy_forms
 from apps.homes.routes import family_homes, homes, student_map
 from apps.hr.routes import colleagues, salary_rules, staff, staff_attendance
 from apps.imports.routes import router as imports
+from apps.instalments.routes import instalments
 from apps.lessons.routes import holidays
 from apps.lessons.routes import router as lessons
 from apps.marketing.applications import router as applications
@@ -124,6 +125,7 @@ for path, router, tag in (
     ("/lessons", lesson_study, "Study"),
     ("/exams", exams, "Study"),
     ("/materials", materials, "Study"),
+    ("/students/{student_id}/instalments", instalments, "Students"),
     ("/students", progress, "Study"),
     ("/students", homes, "Homes"),
     ("/student-map", student_map, "Homes"),

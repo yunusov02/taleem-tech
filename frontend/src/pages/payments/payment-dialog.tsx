@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { $api, api, type Schema } from '@/api/client';
 import { useBranch, useBranches } from '@/api/lists';
+import { useCan } from '@/api/me';
 import { hasCode } from '@/api/problem';
 import { send } from '@/api/query';
 import { t } from '@/i18n';
@@ -23,6 +24,7 @@ import { toast } from '@/ui/overlays';
 import { paperUrl } from '@/ui/paper';
 import { Picker, type Found } from '@/ui/picker';
 import { stored } from '@/ui/storage';
+import { PlanNote } from '@/pages/instalments/instalments';
 import { useStudentSearch } from '@/pages/students/search';
 
 type Method = Schema['PaymentMethod'];
@@ -88,6 +90,13 @@ function PaymentForm({
     { params },
     { enabled: !isRefund },
   ).data;
+  const canSee = useCan()('payments.read');
+  const plan = $api.useQuery(
+    'get',
+    '/students/{student_id}/instalments',
+    { params },
+    { enabled: !isRefund && canSee },
+  ).data;
   const hasPrepaid = !!refund?.without_prepaid;
   const last = METHODS.find((method) => method === stored.get(LAST_METHOD));
   const form = useForm(
@@ -138,6 +147,8 @@ function PaymentForm({
   const balance = Number(rest ?? 0);
   const whole = plainNumber(rest?.replace('-', ''));
   const chosen = offers?.find(({ rule_id }) => rule_id === form.values.prepaid_rule_id);
+  // What was missed, and if nothing was, the next part.
+  const asked = plainNumber(plan?.state === 'late' ? plan.late : plan?.next_amount);
   const isUseful = isRefund ? balance > 0 : balance < 0;
   return (
     <FormBody
@@ -155,6 +166,16 @@ function PaymentForm({
           {isUseful && form.values.amount !== whole && (
             <button type="button" className="link" onClick={() => form.set({ amount: whole })}>
               {t('payment.fillAll')}
+            </button>
+          )}
+        </div>
+      )}
+      {plan?.next_on && (
+        <div className="balance-line">
+          <PlanNote plan={plan} />
+          {form.values.amount !== asked && (
+            <button type="button" className="link" onClick={() => form.set({ amount: asked })}>
+              {t('instalment.fill')}
             </button>
           )}
         </div>

@@ -5596,7 +5596,7 @@
      "Students"
     ],
     "summary": "List Students",
-    "description": "`debtors=true`: only students who owe money, the largest debt first.",
+    "description": "`debtors=true`: only students who owe money, the largest debt first.\n`instalments` then chooses those who pay in parts (in time or late), or the rest.",
     "operationId": "list_students_api_v1_students_get",
     "security": [
      {
@@ -5662,6 +5662,26 @@
        "type": "boolean",
        "default": false,
        "title": "Debtors"
+      }
+     },
+     {
+      "name": "instalments",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/InstalmentState"
+        },
+        {
+         "const": "none",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Instalments"
       }
      },
      {
@@ -11785,6 +11805,189 @@
        "type": "string",
        "format": "uuid",
        "title": "Material Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/students/{student_id}/instalments": {
+   "get": {
+    "tags": [
+     "Students"
+    ],
+    "summary": "Get Instalments",
+    "description": "The debt that is paid in parts now. Nothing: there is no agreement.",
+    "operationId": "get_instalments_api_v1_students__student_id__instalments_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/PlanRead"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Get Instalments Api V1 Students  Student Id  Instalments Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Students"
+    ],
+    "summary": "Agree On Instalments",
+    "description": "Divides the debt, or a part of it, between days. An agreement that is there\nalready is replaced.",
+    "operationId": "agree_on_instalments_api_v1_students__student_id__instalments_put",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlanInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Students"
+    ],
+    "summary": "Give Up Instalments",
+    "operationId": "give_up_instalments_api_v1_students__student_id__instalments_delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
       }
      }
     ],
@@ -30402,6 +30605,7 @@
      "wrong_score",
      "not_on_the_roster",
      "refund_too_large",
+     "instalments_too_large",
      "prepayment_too_small",
      "sibling_rule_exists",
      "promo_code_taken",
@@ -31478,6 +31682,16 @@
       "type": "string",
       "title": "Balance"
      },
+     "instalments": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FamilyPlan"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "coins": {
       "anyOf": [
        {
@@ -31521,6 +31735,7 @@
      "can_pay",
      "invitation",
      "balance",
+     "instalments",
      "coins",
      "asks_home",
      "lessons",
@@ -31528,6 +31743,61 @@
      "entries"
     ],
     "title": "FamilyPage"
+   },
+   "FamilyPlan": {
+    "properties": {
+     "state": {
+      "$ref": "#/components/schemas/InstalmentState"
+     },
+     "late": {
+      "type": "string",
+      "title": "Late"
+     },
+     "next_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next On"
+     },
+     "next_amount": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Amount"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/InstalmentRead"
+      },
+      "type": "array",
+      "title": "Parts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "state",
+     "late",
+     "next_on",
+     "next_amount",
+     "amount",
+     "parts"
+    ],
+    "title": "FamilyPlan"
    },
    "FamilyStudent": {
     "properties": {
@@ -33447,6 +33717,67 @@
      "ignored_columns"
     ],
     "title": "ImportResult"
+   },
+   "InstalmentInput": {
+    "properties": {
+     "due_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Due On"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Amount"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "due_on",
+     "amount"
+    ],
+    "title": "InstalmentInput"
+   },
+   "InstalmentRead": {
+    "properties": {
+     "due_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Due On"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     },
+     "paid": {
+      "type": "string",
+      "title": "Paid"
+     }
+    },
+    "type": "object",
+    "required": [
+     "due_on",
+     "amount",
+     "paid"
+    ],
+    "title": "InstalmentRead"
+   },
+   "InstalmentState": {
+    "type": "string",
+    "enum": [
+     "kept",
+     "late"
+    ],
+    "title": "InstalmentState",
+    "description": "A debt that is paid in parts. It is never stored: payments say it."
    },
    "Item": {
     "properties": {
@@ -35868,6 +36199,8 @@
     "type": "string",
     "enum": [
      "debt",
+     "instalment",
+     "instalment_late",
      "frozen",
      "arrived",
      "absence",
@@ -38270,6 +38603,153 @@
     ],
     "title": "PlaceInput"
    },
+   "PlanBrief": {
+    "properties": {
+     "state": {
+      "$ref": "#/components/schemas/InstalmentState"
+     },
+     "late": {
+      "type": "string",
+      "title": "Late"
+     },
+     "next_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next On"
+     },
+     "next_amount": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Amount"
+     }
+    },
+    "type": "object",
+    "required": [
+     "state",
+     "late",
+     "next_on",
+     "next_amount"
+    ],
+    "title": "PlanBrief",
+    "description": "For lists: is it kept, and what comes next."
+   },
+   "PlanInput": {
+    "properties": {
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/InstalmentInput"
+      },
+      "type": "array",
+      "maxItems": 24,
+      "minItems": 1,
+      "title": "Parts"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "parts"
+    ],
+    "title": "PlanInput"
+   },
+   "PlanRead": {
+    "properties": {
+     "state": {
+      "$ref": "#/components/schemas/InstalmentState"
+     },
+     "late": {
+      "type": "string",
+      "title": "Late"
+     },
+     "next_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next On"
+     },
+     "next_amount": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Amount"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/InstalmentRead"
+      },
+      "type": "array",
+      "title": "Parts"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "state",
+     "late",
+     "next_on",
+     "next_amount",
+     "amount",
+     "parts",
+     "note",
+     "created_at"
+    ],
+    "title": "PlanRead"
+   },
    "PrepaymentOffer": {
     "properties": {
      "rule_id": {
@@ -40069,7 +40549,7 @@
        "$ref": "#/components/schemas/RuleInput"
       },
       "type": "array",
-      "maxItems": 16,
+      "maxItems": 18,
       "minItems": 1,
       "title": "Rules"
      }
@@ -41730,6 +42210,16 @@
       ],
       "title": "Balance"
      },
+     "instalments": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlanBrief"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "birthday": {
       "anyOf": [
        {
@@ -42165,6 +42655,16 @@
        }
       ],
       "title": "Balance"
+     },
+     "instalments": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlanBrief"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",

@@ -8,11 +8,13 @@ import { FormBody, MoneyField, plainNumber, useForm } from '@/ui/form';
 
 type Page = Schema['FamilyPage'];
 
-/** The debt is suggested, any other amount can be typed: many pay for months ahead. */
+/** The debt is suggested, or the next part of it; any other amount can be typed: many pay for months ahead. */
 export function Pay({ studentId, page }: { studentId: string; page: Page }) {
   const [links, setLinks] = useState<Schema['PayLink'][] | null>(null);
   const debt = Number(page.balance) < 0 ? plainNumber(page.balance.replace('-', '')) : '';
-  const form = useForm({ amount: debt }, async ({ amount }) => {
+  const plan = page.instalments;
+  const part = plan && plainNumber(plan.state === 'late' ? plan.late : plan.next_amount);
+  const form = useForm({ amount: part || debt }, async ({ amount }) => {
     const answer = await send(
       api.GET('/family/students/{student_id}/pay-links', {
         params: { path: { student_id: studentId }, query: { amount, language: language === 'ru' ? 'ru' : 'uz' } },

@@ -19,6 +19,7 @@ import './styles/assistant.css';
 import './styles/open-api.css';
 import './styles/chat.css';
 import './styles/brand.css';
+import './styles/instalments.css';
 import './styles/offline.css';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';

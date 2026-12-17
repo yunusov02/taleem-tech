@@ -23,6 +23,14 @@ DEFAULTS: dict[MessageKind, Template] = {
         "Assalomu alaykum! {student}ning o'qish uchun {amount} so'm qarzi bor. "
         "Iltimos, to'lovni amalga oshiring. {centre}"
     ),
+    MessageKind.INSTALMENT: _template(
+        "Eslatma: {student}ning o'qishi uchun {day} kuni {amount} so'm to'lash "
+        "kelishilgan. {centre}"
+    ),
+    MessageKind.INSTALMENT_LATE: _template(
+        "{student}ning o'qishi uchun {day} kuni to'lanadigan {amount} so'm hali "
+        "kelmadi. Iltimos, to'lovni amalga oshiring. {centre}"
+    ),
     MessageKind.FROZEN: _template(
         "{student}ning darslari {amount} so'm qarz sababli vaqtincha to'xtatildi. "
         "To'lov qilinsa, darslar o'sha kuni davom etadi. {centre}"

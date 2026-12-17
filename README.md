@@ -106,6 +106,13 @@ o'tkazib yuboriladi.
 - `give_siblings` guruhlarni qulflaydi va o'zi commit qiladi, shuning uchun u tranzaksiya oxirida, boshqa hech narsa qulflanmaganda chaqiriladi. Odam olib tashlagan chegirmani (`ended_by_id`) qoida qaytarmaydi.
 - Muzlatish kunlari `enrollment_freeze` da, `Enrollment.status` faqat bugungi holat. Biror kunda o'quvchi darsda bo'lishi kerakmi, degan savolga `frozen_on(day)` javob beradi. Har kecha 00:30 da `refresh_places` holatlarni yangilaydi.
 
+**Nasiya (bo'lib to'lash)**
+
+- `apps/instalments/`: qarz kelishilgan kunlarga bo'linadi. Bu pul emas, va'da: `ledger_entry` ga hech narsa yozilmaydi, balans o'zgarmaydi. O'quvchida bitta ochiq kelishuv bo'ladi, yangisi eskisini yopadi.
+- Nima to'langani saqlanmaydi, `state.py` uni har safar hisoblaydi: kelishuvdan keyin kelgan pul muddati eng birinchi kelgan narsaga ketadi. Bu kelishuvning qismi ham, oylik darslar ham bo'lishi mumkin. Shuning uchun yangi oyni vaqtida, eski qarzni qismlab to'layotgan oila kechikkan hisoblanmaydi.
+- Hozir qancha so'ralishini `plan.asked(day)` aytadi. Oylik eslatma, qarz uchun muzlatish va xavf ro'yxati shunga qaraydi. Muzlatish muhlati har bir qism kunidan alohida sanaladi.
+- To'liq to'langan kelishuvni tungi vazifa yopadi (`is_kept`): shu kunning o'zida to'lov bekor qilinishi mumkin.
+
 **Referal**
 
 - `settle_referral` (`apps/payments/referral.py`) har to'lov, qaytarish va bekor qilishdan keyin chaqiriladi. Bonus `ledger_entry.referral_id` bo'yicha topiladi, shuning uchun takror chaqirilsa ham bir marta beriladi.

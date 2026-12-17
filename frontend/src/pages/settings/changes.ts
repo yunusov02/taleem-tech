@@ -59,6 +59,7 @@ export const ENTITIES = [
   'api_key',
   'webhook',
   'centre_domain',
+  'instalment_plan',
 ] as const;
 
 const KINDS: Record<string, string> = {

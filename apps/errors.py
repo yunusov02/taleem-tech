@@ -179,6 +179,11 @@ class ErrorCode(str, Enum):
 
     # --- money ---
     REFUND_TOO_LARGE = "refund_too_large", 409, "The refund is more than the balance"
+    INSTALMENTS_TOO_LARGE = (
+        "instalments_too_large",
+        409,
+        "The parts together are more than the debt",
+    )
     PREPAYMENT_TOO_SMALL = (
         "prepayment_too_small",
         409,

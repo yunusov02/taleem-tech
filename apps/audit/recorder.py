@@ -18,6 +18,7 @@ LOGS = {
     "lead_stage_change",
     "phone_call",
     "risk_check",
+    "instalment_part",  # the plan says it all, and parts are never changed
     "webhook_delivery",
     # What somebody asks the AI is between the two of them.
     "assistant_chat",

@@ -24,6 +24,7 @@ from apps.door.models import Arrival
 from apps.enrollment.freezing import frozen_on
 from apps.enrollment.models import Enrollment, Freeze
 from apps.group.models import Group
+from apps.instalments.state import read_plans
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.marketing.models import Lead, LeadTask
 from apps.messaging.basis import (
@@ -40,7 +41,7 @@ from apps.messaging.basis import (
 from apps.messaging.models import Message, MessageRule
 from apps.messaging.report import write_report
 from apps.messaging.staff_news import StaffNews
-from apps.messaging.templates import say_money
+from apps.messaging.templates import say_day, say_money
 from apps.payments.billing import balance_of
 from apps.payments.models import LedgerEntry
 from apps.student.models import Guardian, Student, StudentGuardian
@@ -67,8 +68,9 @@ class Contact:
     guardian: str | None
 
 
-# Lessons that are moved or cancelled, leave that is asked for or answered.
-PAIRS = (MessageKind.LESSON_MOVED, MessageKind.LEAVE_ASKED)
+# Lessons that are moved or cancelled, leave that is asked for or answered, a part of a
+# debt that has to be paid or has not been.
+PAIRS = (MessageKind.LESSON_MOVED, MessageKind.LEAVE_ASKED, MessageKind.INSTALMENT)
 
 
 class Collector(StaffNews):
@@ -84,6 +86,7 @@ class Collector(StaffNews):
             (MessageKind.LESSON_MOVED, self._lessons),
             (MessageKind.TRIAL, self._trials),
             (MessageKind.DEBT, self._debts),
+            (MessageKind.INSTALMENT, self._instalments),
             (MessageKind.FROZEN, self._frozen),
             (MessageKind.UNMARKED, self._unmarked),
             (MessageKind.NEW_LEAD, self._new_leads),
@@ -366,6 +369,11 @@ class Collector(StaffNews):
             .having(func.sum(LedgerEntry.amount) < 0)
         )
         debts = dict((await self.session.exec(statement)).all())
+        # What is agreed for a later day is not asked for now.
+        plans = await read_plans(self.session, debts) if debts else {}
+        for student_id, plan in plans.items():
+            debts[student_id] = -plan.asked(clock.local_date(first))
+        debts = {student_id: debt for student_id, debt in debts.items() if debt < 0}
         contacts = await self._contacts(debts) if debts else {}
         for student_id, contact in contacts.items():
             self._add(
@@ -377,6 +385,40 @@ class Collector(StaffNews):
                 branch_id=contact.branch_id,
                 student_id=student_id,
             )
+
+    async def _instalments(self) -> None:
+        """The day before, and once more when the day is over without the money."""
+        news = []
+        for student_id, plan in (await read_plans(self.session)).items():
+            for due in plan.parts:
+                if not due.left:
+                    continue
+                before = clock.at(due.due_on - clock.DAY, REMIND_AT)
+                after = clock.at(due.due_on + clock.DAY, REMIND_AT)
+                # Whoever has agreed on it today does not have to be reminded.
+                if plan.plan.created_at < before <= self.now < after - A_DAY:
+                    until = clock.at(due.due_on, EVENING)
+                    news.append((MessageKind.INSTALMENT, student_id, plan, due, until))
+                elif after <= self.now < after + REMIND_DAYS:
+                    until = after + REMIND_DAYS
+                    late = MessageKind.INSTALMENT_LATE
+                    news.append((late, student_id, plan, due, until))
+        contacts = await self._contacts(row[1] for row in news) if news else {}
+        for kind, student_id, plan, due, until in news:
+            if contact := contacts.get(student_id):
+                self._add(
+                    kind,
+                    f"{kind.value}:{plan.plan.id}:{due.due_on}",
+                    [contact.guardian or contact.own],
+                    {
+                        "student": contact.name,
+                        "day": say_day(due.due_on),
+                        "amount": say_money(due.left),
+                    },
+                    expires_at=until,
+                    branch_id=contact.branch_id,
+                    student_id=student_id,
+                )
 
     async def _frozen(self) -> None:
         """Places that were closed for a debt. Those who have paid since are not told."""

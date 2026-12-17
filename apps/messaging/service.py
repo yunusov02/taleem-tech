@@ -21,6 +21,8 @@ WITH_STUDENT = (joinedload(Message.student),)
 # A message says what its reader may otherwise not see.
 _SECRETS = {
     MessageKind.DEBT: Permission.PAYMENTS_READ,
+    MessageKind.INSTALMENT: Permission.PAYMENTS_READ,
+    MessageKind.INSTALMENT_LATE: Permission.PAYMENTS_READ,
     MessageKind.DAILY_REPORT: Permission.SETTINGS_MANAGE,
     MessageKind.MISSED_CALL: Permission.CALLS_READ,
     MessageKind.NEW_CANDIDATE: Permission.STAFF_MANAGE,

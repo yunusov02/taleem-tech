@@ -325,6 +325,13 @@ class PaymentStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
+class InstalmentState(str, Enum):
+    """A debt that is paid in parts. It is never stored: payments say it."""
+
+    KEPT = "kept"
+    LATE = "late"
+
+
 class LedgerKind(str, Enum):
     """Why a student's balance changed."""
 
@@ -456,6 +463,8 @@ class MessageKind(str, Enum):
     """Why a message is sent. Nobody writes them by hand."""
 
     DEBT = "debt"
+    INSTALMENT = "instalment"  # a part of the debt has to be paid tomorrow
+    INSTALMENT_LATE = "instalment_late"
     FROZEN = "frozen"
     ARRIVED = "arrived"
     ABSENCE = "absence"

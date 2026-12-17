@@ -20,6 +20,7 @@ import { CallHistory, PhoneLink } from '@/pages/calls/parts';
 import { StudentCoins } from '@/pages/coins/coins';
 import { EnrollDialog, EnrollmentList } from '@/pages/enrollments/enrollments';
 import { StudentHome } from '@/pages/homes/home';
+import { Instalments } from '@/pages/instalments/instalments';
 import { MessageList } from '@/pages/messages/messages';
 import { PaymentDialog } from '@/pages/payments/payment-dialog';
 import { StudentCertificates } from '@/pages/study/certificates';
@@ -122,6 +123,7 @@ function Profile({ student }: { student: Student }) {
               <p className="big-number">
                 <Balance value={student.balance} />
               </p>
+              <Instalments studentId={student.id} balance={student.balance} />
             </Sheet>
           )}
           <Guardians student={student} />

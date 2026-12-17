@@ -11,6 +11,7 @@ import type { Found } from '@/ui/picker';
 import { Empty, FilterSelect, Load, Page, Pager, SearchBox, Sheet, useFilters } from '@/ui/page';
 import { Table } from '@/ui/table';
 import { PhoneLink } from '@/pages/calls/parts';
+import { PlanNote } from '@/pages/instalments/instalments';
 import { PaymentDialog } from './payment-dialog';
 
 /** The largest debt first. From here one calls, and takes the money. */
@@ -30,13 +31,14 @@ export function DebtorsPage() {
           branch_id,
           q: filters.sent('q'),
           group_id: filters.sent('group'),
+          instalments: filters.sent('parts') as 'kept' | 'late' | 'none' | undefined,
           ...filters.paging,
         },
       },
     },
     { placeholderData: keepPreviousData },
   );
-  const isFiltered = ['q', 'group'].some(filters.get);
+  const isFiltered = ['q', 'group', 'parts'].some(filters.get);
   return (
     <Page
       title={t('menu.debtors')}
@@ -56,6 +58,15 @@ export function DebtorsPage() {
             onChange={(group) => filters.set({ group })}
           />
         )}
+        <FilterSelect
+          label={t('instalment.title')}
+          value={filters.get('parts')}
+          options={(['late', 'kept', 'none'] as const).map((value) => ({
+            value,
+            label: t(`instalmentFilter.${value}`),
+          }))}
+          onChange={(parts) => filters.set({ parts })}
+        />
       </div>
       <Sheet isFlush>
         <Load query={query}>
@@ -82,6 +93,10 @@ export function DebtorsPage() {
                       title: t('debtor.debt'),
                       cell: (row) => <Balance value={row.balance} />,
                       isNumber: true,
+                    },
+                    {
+                      title: t('instalment.title'),
+                      cell: (row) => row.instalments && <PlanNote plan={row.instalments} />,
                     },
                     {
                       title: t('common.branch'),

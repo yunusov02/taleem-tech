@@ -17,7 +17,7 @@ LIST = 4
 LONGER = {
     "/analytics/forecast": 14,  # two months: lessons, times, holidays; the past ones
     "/analytics/marketing": 10,  # adverts, sources, newcomers, how long people stay
-    "/analytics/risks": 10,  # every fact about students, who was called, the check
+    "/analytics/risks": 11,  # every fact about students, who was called, the check
     "/analytics/students": 7,  # months, cohorts, the money
     "/reports/month": 25,  # /finance/profit, /finance/groups, people, adverts
     "/auth/me": 5,  # the rules, the telephone, the other centres
@@ -132,6 +132,25 @@ async def test_lists_are_cheap(ceo, own, path):
 async def test_pages_are_cheap(ceo, own, path, limit):
     statements = await cost(ceo.get(routes.fill(path, own.ids)))
     assert len(statements) <= limit, "\n\n".join(statements)
+
+
+async def test_debts_in_parts_are_read_together(ceo, own):
+    """The plans, their parts, the sums of the ledger and the rules of the centre."""
+    debt = {"kind": "adjustment", "amount": "-900000", "description": "Eski qarz"}
+    part = {"due_on": "2026-12-20", "amount": "100000"}
+
+    async def agree(student: str) -> None:
+        path = f"/students/{student}"
+        assert (await ceo.post(f"{path}/ledger", json=debt)).status_code == 201
+        answer = await ceo.put(f"{path}/instalments", json={"parts": [part]})
+        assert answer.status_code == 200, answer.text
+
+    await agree(own.ids["student_id"])
+    one = await cost(ceo.get("/students?debtors=true"))
+    for student in await fill(ceo, own, 5):
+        await agree(student)
+    many = await cost(ceo.get("/students?debtors=true"))
+    assert len(many) == len(one) <= LIST + 4, "\n\n".join(many)
 
 
 async def test_attendance_is_saved_in_bulk(ceo, own):

@@ -1,0 +1,88 @@
+/* --- a debt that is paid in parts --- */
+
+.instalments {
+  display: grid;
+  gap: 12px;
+}
+
+.sheet .instalments:not(:first-child) {
+  margin-top: 16px;
+}
+
+.instalments h3 {
+  font-size: 1rem;
+}
+
+.instalments__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* The day and the sum, and under them what has happened to this part. */
+.instalments__parts > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 10px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.instalments__parts > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.instalments__parts > li > span:first-child {
+  flex: 1 0 40%;
+}
+
+.instalments__parts > li > strong {
+  flex: none;
+  white-space: nowrap;
+}
+
+.instalments__parts > li[data-paid] > strong {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.instalments__left {
+  margin-left: auto;
+  color: var(--ink-soft);
+}
+
+.instalments__paid {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--good-ink);
+}
+
+.instalments__paid svg {
+  width: 16px;
+  height: 16px;
+}
+
+.instalments__note {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.instalments__edit {
+  display: grid;
+  gap: 8px;
+}
+
+.instalments__edit > legend {
+  margin-bottom: 6px;
+}
+
+.instalments__edit > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}

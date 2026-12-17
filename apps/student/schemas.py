@@ -4,6 +4,7 @@ from typing import Any
 
 from pydantic import Field
 
+from apps.instalments.schemas import PlanBrief
 from apps.schemas import Input, Money, Output, Reference, partial
 from apps.types import Gender, GuardianRelation, PhoneNumber, StudentStatus
 
@@ -58,6 +59,8 @@ class StudentRead(Output):
     created_at: datetime
     # Empty for those who may not see payments.
     balance: Money | None = None
+    # How the debt is paid in parts. Only in the list of debtors.
+    instalments: PlanBrief | None = None
 
 
 class StudentDetail(StudentRead):

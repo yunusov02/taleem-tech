@@ -40,6 +40,8 @@ from apps.finance.service import get_summary
 from apps.group.models import Group
 from apps.group.routes import get_group, get_journal, list_groups
 from apps.hr.service import WITH_DETAILS as WITH_ROLES
+from apps.instalments.service import brief
+from apps.instalments.state import read_plans
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.lessons.routes import list_lessons
 from apps.lessons.schemas import LessonRead
@@ -260,7 +262,8 @@ class Debtors(Arguments):
 @tool(P.STUDENTS_READ, P.PAYMENTS_READ)
 async def debtors(tenant: Tenant, args: Debtors) -> dict[str, Any]:
     """Students who owe money, the largest debt first, and how much all of them owe
-    together. A debt is a balance below zero."""
+    together. A debt is a balance below zero. `instalments`: it was agreed that the debt
+    is paid in parts; `late` of it should have been paid already."""
     balance = balance_of(Student.id)
     conditions = [balance < 0, *await _where(tenant, args.branch, args.group)]
     owed = (
@@ -268,9 +271,18 @@ async def debtors(tenant: Tenant, args: Debtors) -> dict[str, Any]:
         .select_from(Student)
         .where(Student.deleted_at.is_(None), *tenant.visible(Student), *conditions)
     )
+    found = await _list_students(tenant, conditions, balance, args.limit)
+    plans = {
+        state.plan.student.code: brief(state)
+        for state in (await read_plans(tenant.session, with_students=True)).values()
+        if state.plan.student  # somebody who was deleted has none
+    }
+    for student in found["students"]:
+        if plan := plans.get(student["code"]):
+            student["instalments"] = plan
     return {
         "owed_by_all": await tenant.session.scalar(owed),
-        **await _list_students(tenant, conditions, balance, args.limit),
+        **found,
         "page": "/debtors",
     }
 

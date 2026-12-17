@@ -13,6 +13,8 @@ from apps.enrollment.freezing import in_group_on
 from apps.enrollment.models import Enrollment
 from apps.family.access import Family
 from apps.homes.models import StudentHome
+from apps.instalments.service import describe as describe_plan
+from apps.instalments.state import read_plan
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.online.models import PaymentProvider
 from apps.payments.billing import get_balance
@@ -27,11 +29,13 @@ ENTRIES = 30
 async def get_page(family: Family, student_id: uuid.UUID) -> dict[str, Any]:
     student = await family.enter(student_id)
     connected = select(PaymentProvider.id).where(PaymentProvider.is_active).limit(1)
+    plan = await read_plan(family.session, student.id)
     return {
         "code": student.code,
         "invitation": await describe(family.session, student),
         "can_pay": (await family.session.exec(connected)).first() is not None,
         "balance": await get_balance(family.session, student.id),
+        "instalments": plan and describe_plan(plan),
         "coins": await _coins(family, student.id),
         "asks_home": await _asks_home(family, student.id),
         "lessons": await _lessons(family, student.id),

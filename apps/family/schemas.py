@@ -1,6 +1,7 @@
 import uuid
 from datetime import date, datetime
 
+from apps.instalments.schemas import FamilyPlan
 from apps.schemas import Money, Output
 from apps.types import AttendanceStatus, LedgerKind, LessonStatus
 
@@ -54,6 +55,7 @@ class FamilyPage(Output):
     can_pay: bool  # online
     invitation: FamilyInvitation | None  # if the centre thanks for bringing friends
     balance: Money  # below zero: has to be paid
+    instalments: FamilyPlan | None  # the debt is paid in parts
     coins: int | None  # empty: the centre does not use them
     asks_home: bool  # where they live can be sent, or has been
     lessons: list[FamilyLesson]  # the next two weeks

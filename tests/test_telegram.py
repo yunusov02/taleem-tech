@@ -220,6 +220,23 @@ async def test_family_sees_its_children_everywhere(family, own, foreign):
         assert (await family.get(url)).status_code == 200
 
 
+async def test_family_sees_what_is_agreed(family, ceo, own):
+    student = own.ids["student_id"]
+    url = f"/family/students/{student}"
+    assert (await family.get(url)).json()["instalments"] is None
+    debt = {"kind": "adjustment", "amount": "-900000", "description": "Eski qarz"}
+    await ceo.post(f"/students/{student}/ledger", json=debt)
+    parts = [{"due_on": "2026-12-20", "amount": "300000"}]
+    body = {"parts": parts, "note": "Faqat xodimlarga"}
+    answer = await ceo.put(f"/students/{student}/instalments", json=body)
+    assert answer.status_code == 200, answer.text
+    page = (await family.get(url)).json()["instalments"]
+    assert page["parts"] == [
+        {"due_on": "2026-12-20", "amount": "300000.00", "paid": "0.00"}
+    ]
+    assert "note" not in page  # it is for the people of the centre
+
+
 async def test_family_sees_nobody_else(family, own, foreign):
     for student in (own.free_student, foreign.free_student, own.ids["group_id"]):
         response = await family.get(f"/family/students/{student}")

@@ -1182,6 +1182,7 @@ export interface paths {
         /**
          * List Students
          * @description `debtors=true`: only students who owe money, the largest debt first.
+         *     `instalments` then chooses those who pay in parts (in time or late), or the rest.
          */
         get: operations["list_students_api_v1_students_get"];
         put?: never;
@@ -2313,6 +2314,32 @@ export interface paths {
         head?: never;
         /** Update Material */
         patch: operations["update_material_api_v1_materials__material_id__patch"];
+        trace?: never;
+    };
+    "/students/{student_id}/instalments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Instalments
+         * @description The debt that is paid in parts now. Nothing: there is no agreement.
+         */
+        get: operations["get_instalments_api_v1_students__student_id__instalments_get"];
+        /**
+         * Agree On Instalments
+         * @description Divides the debt, or a part of it, between days. An agreement that is there
+         *     already is replaced.
+         */
+        put: operations["agree_on_instalments_api_v1_students__student_id__instalments_put"];
+        post?: never;
+        /** Give Up Instalments */
+        delete: operations["give_up_instalments_api_v1_students__student_id__instalments_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/students/{student_id}/progress": {
@@ -6841,7 +6868,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "not_of_this_centre" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "parent_needed" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "site_address_taken" | "too_many_pictures" | "phone_line_off" | "phone_line_refused" | "phone_line_silent" | "no_extension" | "no_recording" | "assistant_off" | "chat_off" | "chat_busy" | "chat_failed" | "questions_over" | "program_unknown" | "key_unknown" | "key_not_allowed" | "too_many_programs" | "chat_needs_people" | "chat_needs_name" | "chat_of_two" | "chat_is_full" | "chat_closed" | "message_too_old" | "program_wrong" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "not_of_this_centre" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "parent_needed" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "instalments_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "site_address_taken" | "too_many_pictures" | "phone_line_off" | "phone_line_refused" | "phone_line_silent" | "no_extension" | "no_recording" | "assistant_off" | "chat_off" | "chat_busy" | "chat_failed" | "questions_over" | "program_unknown" | "key_unknown" | "key_not_allowed" | "too_many_programs" | "chat_needs_people" | "chat_needs_name" | "chat_of_two" | "chat_is_full" | "chat_closed" | "message_too_old" | "program_wrong" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /** ExamDetail */
         ExamDetail: {
             /**
@@ -7193,6 +7220,7 @@ export interface components {
             invitation: components["schemas"]["FamilyInvitation"] | null;
             /** Balance */
             balance: string;
+            instalments: components["schemas"]["FamilyPlan"] | null;
             /** Coins */
             coins: number | null;
             /** Asks Home */
@@ -7203,6 +7231,20 @@ export interface components {
             marks: components["schemas"]["FamilyMark"][];
             /** Entries */
             entries: components["schemas"]["FamilyEntry"][];
+        };
+        /** FamilyPlan */
+        FamilyPlan: {
+            state: components["schemas"]["InstalmentState"];
+            /** Late */
+            late: string;
+            /** Next On */
+            next_on: string | null;
+            /** Next Amount */
+            next_amount: string | null;
+            /** Amount */
+            amount: string;
+            /** Parts */
+            parts: components["schemas"]["InstalmentRead"][];
         };
         /** FamilyStudent */
         FamilyStudent: {
@@ -7842,6 +7884,34 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** InstalmentInput */
+        InstalmentInput: {
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Amount */
+            amount: number | string;
+        };
+        /** InstalmentRead */
+        InstalmentRead: {
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Amount */
+            amount: string;
+            /** Paid */
+            paid: string;
+        };
+        /**
+         * InstalmentState
+         * @description A debt that is paid in parts. It is never stored: payments say it.
+         * @enum {string}
+         */
+        InstalmentState: "kept" | "late";
         /**
          * Item
          * @description A teacher, a result, a review, a photo or a question with its answer.
@@ -8643,7 +8713,7 @@ export interface components {
          * @description Why a message is sent. Nobody writes them by hand.
          * @enum {string}
          */
-        MessageKind: "debt" | "frozen" | "arrived" | "absence" | "lesson_moved" | "lesson_cancelled" | "trial" | "unmarked" | "new_lead" | "missed_call" | "new_candidate" | "document_ends" | "leave_asked" | "leave_answered" | "chat" | "daily_report";
+        MessageKind: "debt" | "instalment" | "instalment_late" | "frozen" | "arrived" | "absence" | "lesson_moved" | "lesson_cancelled" | "trial" | "unmarked" | "new_lead" | "missed_call" | "new_candidate" | "document_ends" | "leave_asked" | "leave_answered" | "chat" | "daily_report";
         /** MessageRead */
         MessageRead: {
             /**
@@ -9474,6 +9544,47 @@ export interface components {
              * @constant
              */
             has_agreed: true;
+        };
+        /**
+         * PlanBrief
+         * @description For lists: is it kept, and what comes next.
+         */
+        PlanBrief: {
+            state: components["schemas"]["InstalmentState"];
+            /** Late */
+            late: string;
+            /** Next On */
+            next_on: string | null;
+            /** Next Amount */
+            next_amount: string | null;
+        };
+        /** PlanInput */
+        PlanInput: {
+            /** Parts */
+            parts: components["schemas"]["InstalmentInput"][];
+            /** Note */
+            note?: string | null;
+        };
+        /** PlanRead */
+        PlanRead: {
+            state: components["schemas"]["InstalmentState"];
+            /** Late */
+            late: string;
+            /** Next On */
+            next_on: string | null;
+            /** Next Amount */
+            next_amount: string | null;
+            /** Amount */
+            amount: string;
+            /** Parts */
+            parts: components["schemas"]["InstalmentRead"][];
+            /** Note */
+            note: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** PrepaymentOffer */
         PrepaymentOffer: {
@@ -10561,6 +10672,7 @@ export interface components {
             created_at: string;
             /** Balance */
             balance?: string | null;
+            instalments?: components["schemas"]["PlanBrief"] | null;
             /** Birthday */
             birthday: string | null;
             gender: components["schemas"]["Gender"] | null;
@@ -10706,6 +10818,7 @@ export interface components {
             created_at: string;
             /** Balance */
             balance?: string | null;
+            instalments?: components["schemas"]["PlanBrief"] | null;
         };
         /**
          * StudentStatus
@@ -15113,6 +15226,7 @@ export interface operations {
                 group_id?: string | null;
                 status?: components["schemas"]["StudentStatus"] | null;
                 debtors?: boolean;
+                instalments?: components["schemas"]["InstalmentState"] | "none" | null;
                 /** @description Search */
                 q?: string | null;
                 skip?: number;
@@ -18783,6 +18897,128 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MaterialRead"];
                 };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_instalments_api_v1_students__student_id__instalments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanRead"] | null;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    agree_on_instalments_api_v1_students__student_id__instalments_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    give_up_instalments_api_v1_students__student_id__instalments_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unprocessable Entity */
             422: {

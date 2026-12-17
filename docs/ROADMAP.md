@@ -435,7 +435,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - [x] Ochiq API va webhook. Direktor «Sozlamalar» da kalit yaratadi va nimalar mumkinligini belgilaydi: guruhlar, o'quvchilar, to'lovlar, lidlar. Yangi o'quvchi, to'lov, lid yoki o'tilgan dars haqida imzolangan xabar boradi, javob bo'lmasa qayta yuboriladi, jurnali va sinov tugmasi bor. Dasturchilar uchun hujjat: `docs/api.md`.
 - [x] Xodimlar chati: ikki kishi orasida va guruh bo'lib yozishish, rasm yuborish, o'qilganini ko'rish, bildirishnoma. Suhbatni faqat a'zolari o'qiydi.
 - [x] White-label va o'z domeni. Markaz Sozlamalarda o'z domenini yozadi va ikkita DNS yozuvini kiritadi, server sertifikatni o'zi oladi. O'sha manzilda markazning ochiq sahifasi, logosi, nomi va rangi turadi, reklama va vakansiya havolalari ham unga o'tadi. Rang domensiz ham tanlanadi. Haqiqiy domen va Let's Encrypt bilan serverda sinash qoldi. Ota-onalar kabineti, bot va sertifikatlar Tizm manzilida qoladi.
-- [ ] Nasiya: qarzni kelishilgan kunlarga bo'lib to'lash.
+- [x] Nasiya: qarzni kelishilgan kunlarga bo'lib to'lash. Moliyachi yoki menejer o'quvchi kartasida qarzni qismlarga bo'ladi. Bir kun oldin va kechiksa ertasiga ota-onaga eslatma boradi, kelishuvga amal qilayotgan o'quvchi muzlatilmaydi va oylik eslatmada ortiqcha bezovta qilinmaydi. Ota-ona qismlarni kabinetida ko'radi. Bank nasiyasi (Uzum Nasiya va boshqalar) ulanmagan: u alohida shartnoma talab qiladi.
 
 ### Oxirgi qadam — papkalar joylashuvi
 

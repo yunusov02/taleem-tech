@@ -19,6 +19,7 @@ from apps.centre.models import CentreSettings
 from apps.centre.service import get_settings
 from apps.enrollment.models import Enrollment, Freeze
 from apps.group.models import Group
+from apps.instalments.state import close_kept, read_plans
 from apps.payments.models import LedgerEntry
 from apps.types import EnrollmentStatus, FreezeReason, LedgerKind, PriceType
 
@@ -98,15 +99,27 @@ async def freeze_debtors(session: AsyncSession) -> None:
     if rules.freeze_debt_days is None:
         return
     due = last_due_day(rules)
-    if clock.today() < due + timedelta(days=rules.freeze_debt_days):
-        return
-    debtors = await overdue(session, due)
+    patience = timedelta(days=rules.freeze_debt_days)
+    # Who, and until when they should have paid.
+    debtors: dict[uuid.UUID, date] = {}
+    if clock.today() >= due + patience:
+        debtors = dict.fromkeys(await overdue(session, due), due)
+    # Those who pay in parts have days of their own.
+    for student_id, plan in (await read_plans(session)).items():
+        debtors.pop(student_id, None)
+        if missed := plan.missed(clock.today() - patience):
+            debtors[student_id] = missed
     if not debtors:
         return
-    # Once for each payment day: somebody may have let the student in on a promise.
-    tried = select(Freeze.enrollment_id).where(
-        Freeze.reason == FreezeReason.DEBT, Freeze.starts_on > due
+    # Once for each such day: somebody may have let the student in on a promise.
+    tried = (
+        select(Freeze.enrollment_id, func.max(Freeze.starts_on))
+        .join(Enrollment, Enrollment.id == Freeze.enrollment_id)
+        .where(Freeze.reason == FreezeReason.DEBT, Enrollment.student_id.in_(debtors))
+        .group_by(Freeze.enrollment_id)
+        .execution_options(include_deleted=True)
     )
+    last = dict((await session.exec(tried)).all())
     statement = (
         select(Enrollment)
         .join(Group, Group.id == Enrollment.group_id)
@@ -114,12 +127,13 @@ async def freeze_debtors(session: AsyncSession) -> None:
             Enrollment.student_id.in_(debtors),
             Enrollment.status == EnrollmentStatus.ACTIVE,
             Enrollment.joined_on <= clock.today(),
-            Enrollment.id.not_in(tried.execution_options(include_deleted=True)),
             Group.price_type != PriceType.FREE,
             ~frozen_on(clock.today()),
         )
     )
     for enrollment in (await session.exec(statement)).all():
+        if last.get(enrollment.id, date.min) > debtors[enrollment.student_id]:
+            continue
         enrollment.status = EnrollmentStatus.FROZEN
         session.add(
             Freeze(
@@ -150,7 +164,12 @@ async def thaw(
     if not rows:
         return
     due = last_due_day(await get_settings(session))
-    owing = await overdue(session, due, {place.student_id for _, place in rows})
+    students = {place.student_id for _, place in rows}
+    owing = await overdue(session, due, students)
+    for student_id, plan in (await read_plans(session, students)).items():
+        owing.discard(student_id)
+        if plan.late:
+            owing.add(student_id)
     for freeze, enrollment in rows:
         if enrollment.student_id not in owing:
             end(freeze)
@@ -171,5 +190,6 @@ async def refresh(session: AsyncSession) -> None:
         for enrollment in (await session.exec(statement)).all():
             enrollment.status = then
         await session.flush()
+    await close_kept(session)
     await thaw(session)
     await freeze_debtors(session)

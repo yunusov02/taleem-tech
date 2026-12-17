@@ -25,6 +25,7 @@ import { toast } from '@/ui/overlays';
 import { Chip, Load, Segments, Sheet, useFilters } from '@/ui/page';
 import { FamilyFrame } from './frame';
 import { HomeCard } from './home';
+import { Parts } from '@/pages/instalments/instalments';
 import { Pay } from './pay';
 import { StudyCard } from './study';
 
@@ -90,6 +91,13 @@ function StudentPage({ student }: { student: Student }) {
       {(page) => (
         <>
           <Money balance={page.balance} centre={student.centre} />
+          {page.instalments && (
+            <Sheet title={t('instalment.title')}>
+              <div className="instalments">
+                <Parts plan={page.instalments} />
+              </div>
+            </Sheet>
+          )}
           {page.can_pay && (
             <Sheet title={t('family.payTitle')}>
               <Pay studentId={student.id} page={page} />

@@ -18,6 +18,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from apps import clock
 from apps.enrollment.models import Enrollment, Freeze
 from apps.group.service import TAKES_PLACE
+from apps.instalments.state import read_plans
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.payments.billing import ZERO
 from apps.payments.models import LedgerEntry, Payment
@@ -26,6 +27,7 @@ from apps.types import (
     AttendanceStatus,
     EnrollmentStatus,
     HomeworkStatus,
+    InstalmentState,
     PaymentKind,
     PaymentStatus,
 )
@@ -224,8 +226,11 @@ async def _debts(viewer: Viewer, when: _Moment, people: People) -> None:
     )
     if not when.is_now:
         statement = statement.where(LedgerEntry.occurred_on <= when.day)
+    # Whoever keeps to an agreement is not somebody who has stopped paying.
+    plans = await read_plans(viewer.session) if when.is_now else {}
+    kept = {key for key, plan in plans.items() if plan.state is InstalmentState.KEPT}
     for student_id, debt in await viewer.session.exec(statement):
-        if student_id in people:
+        if student_id in people and student_id not in kept:
             people[student_id].debt = debt
 
 

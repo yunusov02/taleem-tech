@@ -5,6 +5,7 @@ import uuid
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import case
@@ -26,6 +27,7 @@ from apps.finance.models import CashEntry
 from apps.finance.report import get_groups, in_branch
 from apps.group.models import Group
 from apps.group.service import TAKES_PLACE
+from apps.instalments.state import PlanState, read_plans
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.marketing.models import Campaign, Lead, LeadStage
 from apps.payments.billing import balance_of
@@ -144,7 +146,16 @@ DEBTORS = (
     Column("Guruhlari", "Группы", 26),
     Column("Qarzi", "Долг", **MONEY),
     Column("Oxirgi to'lov", "Последний платёж", 16, "day"),
+    Column("Nasiya: kechikkan", "Рассрочка: просрочено", **MONEY),
+    Column("Nasiya: keyingi kun", "Рассрочка: следующий день", 18, "day"),
 )
+
+
+def _promise(plan: PlanState | None) -> tuple[Decimal | None, date | None]:
+    if plan is None:
+        return None, None
+    part = plan.next_part
+    return plan.late or None, part and part.due_on
 
 
 async def _debtors(tenant: Tenant, period: Period, language: Language) -> Rows:
@@ -173,6 +184,7 @@ async def _debtors(tenant: Tenant, period: Period, language: Language) -> Rows:
         .where(balance < 0)
         .order_by(balance, Student.id)
     )
+    plans = await read_plans(tenant.session)
     return [
         (
             f"{student.last_name} {student.first_name}",
@@ -182,6 +194,7 @@ async def _debtors(tenant: Tenant, period: Period, language: Language) -> Rows:
             groups,
             -owes,
             paid and clock.local_date(paid),
+            *_promise(plans.get(student.id)),
         )
         for student, branch, parents, groups, owes, paid in await _fetch(
             tenant, statement
