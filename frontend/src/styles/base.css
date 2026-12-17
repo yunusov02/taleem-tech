@@ -1,0 +1,207 @@
+/* Colours, corners and fonts of qtest.uz: Tizm is a part of the same family. */
+:root {
+  --blue: #3264de;
+  --blue-deep: #1e47df;
+  --blue-soft: #7ea6f3;
+  --blue-tint: #eef3fe;
+  --ink: #0e1a47;
+  --ink-soft: #4a5578;
+  --ink-faint: #69739a;
+  --line: #dce4f7;
+  --paper: #fff;
+  --ground: #f4f7fe;
+  --yellow: #ffc83d;
+  --violet: #a77bf3;
+  --green: #5dbb63;
+  --red: #e5484d;
+  --good-ink: #256b2b;
+  --good-tint: #e6f6e7;
+  --warn-ink: #855c00;
+  --warn-tint: #fff4d6;
+  --bad-ink: #c22c31;
+  --bad-tint: #fdecec;
+  --off-ink: #5f6988;
+  --off-tint: #eef1f8;
+
+  --round-control: 12px;
+  --round-sheet: 22px;
+
+  /* Archivo has no Cyrillic letters: they come from Golos Text. */
+  --font: 'Archivo Variable', 'Golos Text Variable', system-ui, sans-serif;
+
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--ground);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* The colour that a centre has chosen for itself: the same as COLOURS in
+   backend/apps/site/page.py, and THEMES in api/brand.ts. The other shades follow from it. */
+:root[data-colour='green'] {
+  --blue: #1c7a4a;
+}
+
+:root[data-colour='violet'] {
+  --blue: #6d3fc4;
+}
+
+:root[data-colour='orange'] {
+  --blue: #b4540a;
+}
+
+:root[data-colour='red'] {
+  --blue: #b3263a;
+}
+
+:root[data-colour='ink'] {
+  --blue: #1b2540;
+}
+
+:root:is([data-colour='green'], [data-colour='violet'], [data-colour='orange'], [data-colour='red'], [data-colour='ink']) {
+  --blue-deep: color-mix(in oklab, var(--blue), #000 16%);
+  --blue-soft: color-mix(in oklab, var(--blue), #fff 45%);
+  --blue-tint: color-mix(in oklab, var(--blue), #fff 92%);
+  --line: color-mix(in oklab, var(--blue), #fff 85%);
+  --ground: color-mix(in oklab, var(--blue), #fff 96%);
+
+  /* These have values of their own where they are used: for our blue. */
+  --ground-soft: color-mix(in oklab, var(--blue), #fff 97%);
+  --line-soft: color-mix(in oklab, var(--blue), #fff 92%);
+  --blue-light: color-mix(in oklab, var(--blue), #fff 22%);
+  --wash: color-mix(in oklab, var(--blue), #fff 86%);
+  --wash-deep: color-mix(in oklab, var(--blue), #fff 76%);
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+a {
+  color: var(--blue-deep);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 760;
+  font-stretch: 112%;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 740;
+  font-stretch: 106%;
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* The voice of qtest: wide, slanted capitals. Only outside of the working screens. */
+.display {
+  font-weight: 400;
+  font-stretch: 125%;
+  font-style: italic;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+:is([lang='ru'], [lang='uz-Cyrl']) .display {
+  font-weight: 600;
+  font-style: normal;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--ink-faint);
+  font-size: 0.9rem;
+}
+
+.debt {
+  color: var(--bad-ink);
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

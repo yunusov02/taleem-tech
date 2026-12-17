@@ -1,0 +1,11 @@
+[Unit]
+Description=Tizm certificates for the own addresses of centres
+After=network-online.target nginx.service tizm-api.service
+OnFailure=tizm-alert@%n.service
+
+[Service]
+Type=oneshot
+# Root: certbot and the files of nginx. What it runs of Tizm, it runs as the user tizm,
+# and itself it is a copy that only root can change: docs/deploy.md, "O'z domenlar".
+ExecStart=/usr/local/lib/tizm/domains.sh
+PrivateTmp=true

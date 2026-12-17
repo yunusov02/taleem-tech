@@ -1,0 +1,84 @@
+/* --- other programs of a centre: keys and webhooks --- */
+
+.hooks {
+  margin-top: 6px;
+}
+
+.hooks > li {
+  display: grid;
+  gap: 8px;
+  padding: 16px 0;
+}
+
+.hooks > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.hooks__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.hooks__head h3 {
+  min-width: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.hooks__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.deliveries {
+  margin-top: 12px;
+}
+
+.deliveries li + li {
+  border-top: 1px solid var(--line);
+}
+
+.deliveries summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 12px 4px;
+  cursor: pointer;
+}
+
+.deliveries time {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.deliveries details > :not(summary) {
+  margin: 0 4px 12px;
+}
+
+.deliveries pre {
+  max-height: 320px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  overflow-y: auto;
+  background: var(--blue-tint);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+@media (width < 600px) {
+  .deliveries summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .deliveries summary span:first-child {
+    grid-column: 1 / -1;
+  }
+}

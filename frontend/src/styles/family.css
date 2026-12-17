@@ -1,0 +1,209 @@
+/* --- the Mini App for students and parents: one column, read in half a minute --- */
+
+.family {
+  min-height: 100dvh;
+  padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+  background: linear-gradient(var(--blue) 168px, var(--ground) 168px);
+}
+
+.family__head,
+.family main {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.family__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  color: #fff;
+}
+
+.family main > h1 {
+  margin-bottom: 12px;
+  color: #fff;
+}
+
+.family main > .segments {
+  margin-bottom: 12px;
+}
+
+.family main > .state {
+  margin-top: 90px;
+}
+
+.family h3 {
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.family small {
+  display: block;
+  color: var(--ink-faint);
+  font-size: 0.88rem;
+}
+
+.family__other {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.family__notice {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.family__notice h1 {
+  font-size: 1.3rem;
+}
+
+.family__choice {
+  display: grid;
+  gap: 10px;
+}
+
+.family__choice a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-sheet);
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.family__choice strong {
+  font-size: 1.1rem;
+}
+
+.family__choice svg {
+  color: var(--blue);
+}
+
+.family__money {
+  display: grid;
+  gap: 14px;
+}
+
+.family__money .big-number {
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+
+.family__money[data-owes] .big-number {
+  color: var(--bad-ink);
+}
+
+.family__centre {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.family__centre a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.family__centre svg {
+  width: 16px;
+  height: 16px;
+}
+
+.family__days {
+  display: grid;
+  gap: 18px;
+}
+
+.family__days ul {
+  display: grid;
+  gap: 10px;
+}
+
+.family__days ul li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+}
+
+.family__days strong {
+  font-weight: 600;
+}
+
+.family__days [data-off] > :is(.number, span:nth-child(2)) {
+  color: var(--ink-faint);
+  text-decoration: line-through;
+}
+
+.family__strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 12px 0 6px;
+}
+
+.family__strip span {
+  width: 14px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--green);
+}
+
+.family__strip [data-status='late'] {
+  background: var(--yellow);
+}
+
+.family__strip [data-status='absent'] {
+  background: var(--red);
+}
+
+.family__strip [data-status='excused'] {
+  background: var(--blue-soft);
+}
+
+.family__rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.family__rows li + li {
+  border-top: 1px solid var(--line);
+}
+
+.family__rows li:last-child {
+  padding-bottom: 0;
+}
+
+/* --- the page of an advertisement --- */
+
+.family__notice--wide {
+  gap: 18px;
+  justify-items: stretch;
+}
+
+.family__notice--wide h2 {
+  margin-bottom: 4px;
+}
+
+.family__pay {
+  display: grid;
+  gap: 10px;
+}
+
+.family__pay .button {
+  justify-content: center;
+}

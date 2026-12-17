@@ -1,0 +1,203 @@
+/* The tablet at the entrance. It is read from two metres away. */
+
+.door {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: clamp(16px, 3vw, 36px);
+  min-height: 100dvh;
+  padding: clamp(18px, 3.5vw, 44px);
+  background: var(--blue);
+  color: #fff;
+}
+
+.door--closed {
+  place-items: center;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.door__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.door__centre {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.door__centre img {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  object-fit: contain;
+  background: #fff;
+}
+
+.door__head h1 {
+  font-size: clamp(1.3rem, 3vw, 2.2rem);
+  font-stretch: 112%;
+  line-height: 1.15;
+}
+
+.door__head p {
+  color: var(--wash, #d5e1fd);
+}
+
+.door__clock {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.door__clock time {
+  font-size: clamp(2rem, 6vw, 4.4rem);
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.door__ways {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
+  gap: clamp(16px, 3vw, 36px);
+  align-items: center;
+}
+
+.door__scan {
+  display: grid;
+  gap: 22px;
+  justify-items: center;
+  text-align: center;
+}
+
+.door__code {
+  display: grid;
+  place-items: center;
+  width: min(100%, 56dvh, 560px);
+  aspect-ratio: 1;
+  padding: clamp(18px, 3vw, 34px);
+  border-radius: 32px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.door__code svg {
+  width: 100%;
+  height: 100%;
+}
+
+.door h2 {
+  font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+  line-height: 1.2;
+}
+
+.door__scan p {
+  max-width: 34ch;
+  margin-top: 6px;
+  color: var(--wash, #d5e1fd);
+}
+
+.door__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: clamp(18px, 2.4vw, 28px);
+  border-radius: var(--round-sheet);
+  background: #fff;
+  color: var(--ink);
+}
+
+.door__card > p {
+  color: var(--ink-soft);
+}
+
+.door__card form {
+  display: flex;
+  gap: 8px;
+}
+
+.door__card input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-control);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.door__card input::placeholder {
+  color: var(--ink-faint);
+  font-weight: 450;
+}
+
+.door__card .door__failed {
+  color: var(--bad-ink);
+}
+
+.door__video {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  background: var(--ink);
+  object-fit: cover;
+  transform: scaleX(-1); /* as a mirror */
+}
+
+.door__said {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.door__answer {
+  display: grid;
+  gap: 8px;
+  width: min(680px, 100%);
+  padding: clamp(28px, 6vw, 64px) 28px;
+  border-radius: 32px;
+  background: var(--good-tint);
+  color: var(--good-ink);
+  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  text-align: center;
+  box-shadow: 0 24px 80px rgb(14 26 71 / 45%);
+  animation: rise 0.18s ease-out;
+}
+
+.door__answer strong {
+  font-size: clamp(1.7rem, 5vw, 3rem);
+  font-stretch: 112%;
+  line-height: 1.1;
+}
+
+.door__answer--bad {
+  background: var(--bad-tint);
+  color: var(--bad-ink);
+}
+
+@media (max-width: 760px) {
+  .door__ways {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .door__head {
+    flex-wrap: wrap;
+  }
+
+  .door__clock {
+    text-align: left;
+  }
+}

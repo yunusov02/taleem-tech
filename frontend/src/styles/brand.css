@@ -1,0 +1,66 @@
+/* --- the own address of a centre, in its settings --- */
+
+.domain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 1.15rem;
+  font-weight: 640;
+  overflow-wrap: anywhere;
+}
+
+.domain > svg {
+  width: 22px;
+  height: 22px;
+  color: var(--blue);
+}
+
+.domain .chip {
+  font-size: 0.86rem;
+}
+
+.domain__records {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 16px;
+}
+
+.domain__records li {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.domain__records h3 {
+  font-size: 1rem;
+}
+
+/* The name of a centre may be long, and it is not our word. */
+.logo[data-own] {
+  font-size: 1.1rem;
+  font-style: normal;
+  font-stretch: 100%;
+  line-height: 1.2;
+}
+
+.logo__mark[data-own] {
+  font-style: normal;
+  font-stretch: 100%;
+}
+
+.logo[data-own] .brand__logo {
+  border: 1px solid var(--line);
+}
+
+/* On a phone the button goes under the value: it has to be seen whole. */
+.domain__records .link-line {
+  flex-wrap: wrap;
+}
+
+.domain__records .link-line input {
+  flex: 1 1 210px;
+}

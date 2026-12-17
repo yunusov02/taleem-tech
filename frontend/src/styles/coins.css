@@ -1,0 +1,167 @@
+/* --- coins and the small shop --- */
+
+.coins__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+
+.coins__head p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+}
+
+/* Gold is for coins only. */
+.coins__head p svg,
+.family__coins > svg {
+  flex: none;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.coins__head p svg {
+  width: 34px;
+  height: 34px;
+}
+
+.places--inside li {
+  align-items: center;
+  padding-inline: 0;
+}
+
+.shop__add {
+  margin-bottom: 14px;
+}
+
+.shop {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+}
+
+.prize {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-sheet);
+  background: var(--paper);
+}
+
+.prize[data-off] .prize__picture {
+  opacity: 0.45;
+}
+
+.prize__picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 88px;
+  aspect-ratio: 1;
+  border-radius: var(--round-control);
+  background: var(--blue-tint);
+  color: var(--blue-soft);
+  object-fit: cover;
+}
+
+.prize__picture svg {
+  width: 34px;
+  height: 34px;
+}
+
+.prize__text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  justify-items: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.prize__text small {
+  color: var(--ink-faint);
+}
+
+.prize-form__picture {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.prize-form__picture > div {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+
+/* --- in the Mini App --- */
+
+.family__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.family__back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.family__coins {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.family__coins > svg {
+  width: 44px;
+  height: 44px;
+}
+
+.family__coins > p {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.family__coins strong {
+  white-space: nowrap;
+}
+
+.family__note {
+  margin-top: 12px;
+}
+
+.family__shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 18px 14px;
+}
+
+.family__shelf li {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 4px;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+
+.family__shelf .prize__picture {
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.family__shelf .button {
+  margin-top: 4px;
+}

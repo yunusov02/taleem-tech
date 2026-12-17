@@ -1,0 +1,8 @@
+[Unit]
+Description=Tell the team that %i has failed
+
+[Service]
+Type=oneshot
+User=tizm
+EnvironmentFile=/srv/tizm/app/.env
+ExecStart=/srv/tizm/app/infra/alert.sh %i
