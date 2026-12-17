@@ -16,6 +16,7 @@ LOGS = {
     "cash_entry",
     "coin_entry",
     "lead_stage_change",
+    "phone_call",
 }
 # Created in bulk, and the row already says who created it and when.
 BULK = {
@@ -29,7 +30,14 @@ BULK = {
 }
 # Secrets, the bytes of a picture, and where a student lives: whoever does not agree
 # to it any more must not find the point in the log.
-HIDDEN = {"password_hash", "secret", "content", "latitude", "longitude"}
+HIDDEN = {
+    "password_hash",
+    "secret",
+    "hook_key",
+    "content",
+    "latitude",
+    "longitude",
+}
 NOISE = {"id", "centre_id", "created_at", "updated_at"}
 
 

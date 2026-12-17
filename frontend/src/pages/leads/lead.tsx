@@ -6,13 +6,14 @@ import { useOpenGroups, useStages } from '@/api/lists';
 import { useCan } from '@/api/me';
 import { send } from '@/api/query';
 import { t } from '@/i18n';
-import { addDays, formatDay, formatMoment, formatPhone, formatTime, localDay, today } from '@/i18n/format';
+import { addDays, formatDay, formatMoment, formatTime, localDay, today } from '@/i18n/format';
 import { Button, IconButton, LinkButton } from '@/ui/button';
 import { useCustomFacts } from '@/ui/custom-fields';
 import { Dialog } from '@/ui/dialog';
 import { FormBody, orNull, SelectField, TextField, toOptions, useForm } from '@/ui/form';
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Empty, Facts, Load, Page, Sheet } from '@/ui/page';
+import { CallHistory, PhoneLink } from '@/pages/calls/parts';
 import { LeadDialog } from './lead-form';
 import { StageChip } from './leads';
 import { ConvertDialog, leadName, useMoveLead } from './move';
@@ -59,9 +60,7 @@ function LeadCard({ lead }: { lead: Lead }) {
       back={{ to: '/leads', label: t('menu.leads') }}
       note={
         <>
-          <a href={`tel:${lead.phone_number}`} className="number">
-            {formatPhone(lead.phone_number)}
-          </a>
+          <PhoneLink number={lead.phone_number} />
           <StageChip stage={lead.stage} />
         </>
       }
@@ -130,6 +129,7 @@ function LeadCard({ lead }: { lead: Lead }) {
           >
             <Tasks leadId={lead.id} />
           </Sheet>
+          <CallHistory lead_id={lead.id} />
         </div>
         <div>
           <Sheet>

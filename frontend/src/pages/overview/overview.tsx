@@ -123,9 +123,10 @@ function Numbers({ data: { money, students, leads, attendance, attendance_before
 
 // --- what needs somebody --------------------------------------------------
 
-function Attention({ data: { lessons, leads, missing, weak_groups } }: { data: Overview }) {
+function Attention({ data: { lessons, leads, calls, missing, weak_groups } }: { data: Overview }) {
   const jobs = [
     { to: '/lessons?show=unmarked', count: lessons?.unmarked, text: t('overview.unmarked') },
+    { to: '/calls?show=missed', count: calls?.to_call_back, text: t('overview.callBack') },
     { to: '/tasks', count: leads?.tasks_due, text: t('overview.tasks') },
     { to: '/leads', count: leads?.forgotten, text: t('overview.forgotten') },
   ].filter(({ count }) => count);

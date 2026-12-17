@@ -26,6 +26,7 @@ from apps.auth.session import (
     set_cookie,
 )
 from apps.auth.tenancy import EVERYBODY, TenantDependency
+from apps.calls.service import get_line
 from apps.centre.service import get_settings
 from apps.db.session import SessionDependency
 from apps.errors import ApiError, ErrorCode
@@ -169,11 +170,13 @@ async def me(token: TokenDependency, tenant: TenantDependency) -> Me:
             name=centre.name,
             logo_url=centre.logo_url,
             uses_coins=rules.coins_per_lesson is not None,
+            has_phone_line=await get_line(tenant.session) is not None,
         ),
         roles=[Reference(id=role.id, name=role.name) for role in tenant.roles],
         permissions=sorted(tenant.permissions),
         branch_ids=None if tenant.branch_ids is None else sorted(tenant.branch_ids),
         own_groups_only=tenant.own_groups_only,
+        extension=tenant.membership.extension,
         memberships=await service.memberships(tenant.user.id),
         csrf_token=csrf_token(token),
         can_set_password=service.can_set_password(tenant.user, token),

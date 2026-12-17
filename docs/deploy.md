@@ -110,6 +110,17 @@ Kod o'zgarmaydi, hammasi markaz sozlamalarida: Sozlamalar, "Onlayn to'lov".
 4. Payme kassasida hisob turi "to'planadigan" (bir hisobga ko'p to'lov), hisob maydonining nomi `student`.
 5. Avval to'lov tizimining sinov muhitida tekshiriladi, keyin kichik summa bilan haqiqiy to'lov qilinadi.
 
+## 9. Telefoniya
+
+Kod o'zgarmaydi, hammasi markaz sozlamalarida: Sozlamalar, "Telefoniya".
+
+1. Markaz OnlinePBX'da ro'yxatdan o'tadi va o'z raqamini ulaydi. Mavjud raqamni o'tkazish mumkinligini operatordan so'rang.
+2. OnlinePBX kabinetidan manzil (`pbx12345.onpbx.ru`) va API kalit olinadi (Servislar, Integratsiya, API), Tizmga kiritiladi. Kalit shu zahoti tekshiriladi.
+3. Tizm bergan havola kabinetga qo'yiladi (Servislar, Integratsiya, Webhooks), olti hodisaning hammasi belgilanadi.
+4. Xodimlarga ichki raqam beriladi. Raqamsiz xodim kim qo'ng'iroq qilayotganini ko'rmaydi.
+5. Markaz raqamiga qo'ng'iroq qilib ko'riladi: sozlamada oxirgi qo'ng'iroq vaqti chiqishi kerak.
+6. Suhbat yozilsa, salomlashuvga "suhbat yoziladi" degan ogohlantirish qo'shiladi.
+
 ## Yangi versiya
 
 ```bash

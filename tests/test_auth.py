@@ -32,8 +32,13 @@ async def test_log_in_by_username_or_phone(anonymous, own, login, session):
     assert response.status_code == 200
     me = await anonymous.get("/auth/me", **bearer(response.json()["access_token"]))
     assert me.json()["user"]["username"] == "own-ceo"
-    centre = {"id": own.centre_id, "name": "own", "logo_url": None, "uses_coins": False}
-    assert me.json()["centre"] == centre
+    assert me.json()["centre"] == {
+        "id": own.centre_id,
+        "name": "own",
+        "logo_url": None,
+        "uses_coins": False,
+        "has_phone_line": True,
+    }
     statement = select(User.last_login_at).where(User.username == "own-ceo")
     assert (await session.exec(statement)).one() is not None
 

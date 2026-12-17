@@ -25,7 +25,7 @@ MESSAGE_KINDS = (
 )
 NEW_KINDS = (
     "unmarked", "new_lead", "new_candidate", "document_ends", "leave_asked",
-    "leave_answered",
+    "leave_answered", "missed_call",
 )
 # Alembic does not compare them: table, name, before (none: it is new), after.
 CHECKS = [
@@ -56,6 +56,8 @@ CHECKS = [
 PERMISSIONS = {
     "locations.read": ("ceo", "manager"),
     "site.manage": ("ceo", "manager", "marketing"),
+    "calls.read": ("ceo", "manager", "admin", "marketing"),
+    "calls.listen": ("ceo", "manager"),
 }
 TABLES = (
     "homework",
@@ -74,6 +76,8 @@ TABLES = (
     "student_home",
     "site",
     "site_picture",
+    "phone_line",
+    "phone_call",
 )
 
 
@@ -436,6 +440,53 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id', name=op.f('pk_site_picture'))
     )
     op.create_index(op.f('ix_site_picture_centre_id'), 'site_picture', ['centre_id'], unique=False)
+    op.create_table('phone_line',
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('domain', sqlmodel.sql.sqltypes.AutoString(length=100), nullable=False),
+    sa.Column('secret', sqlmodel.sql.sqltypes.AutoString(length=200), nullable=False),
+    sa.Column('hook_key', sqlmodel.sql.sqltypes.AutoString(length=64), nullable=False),
+    sa.Column('makes_leads', sa.Boolean(), nullable=False),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_phone_line_centre_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_phone_line'))
+    )
+    op.create_index(op.f('ix_phone_line_centre_id'), 'phone_line', ['centre_id'], unique=False)
+    op.create_index('uq_phone_line_centre', 'phone_line', ['centre_id'], unique=True)
+    op.create_index('uq_phone_line_hook_key', 'phone_line', ['hook_key'], unique=True)
+    op.create_table('phone_call',
+    sa.Column('centre_id', sa.Uuid(), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('external_id', sqlmodel.sql.sqltypes.AutoString(length=64), nullable=False),
+    sa.Column('direction', sa.Enum('in', 'out', name='call_direction', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('state', sa.Enum('ringing', 'talking', 'done', 'missed', name='call_state', native_enum=False, create_constraint=True, length=32), nullable=False),
+    sa.Column('phone_number', sqlmodel.sql.sqltypes.AutoString(length=20), nullable=True),
+    sa.Column('extensions', postgresql.JSONB(astext_type=sa.Text()), nullable=False),
+    sa.Column('branch_id', sa.Uuid(), nullable=True),
+    sa.Column('membership_id', sa.Uuid(), nullable=True),
+    sa.Column('started_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('answered_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('ended_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('talk_seconds', sa.Integer(), nullable=False),
+    sa.Column('is_recorded', sa.Boolean(), nullable=False),
+    sa.Column('needs_call_back', sa.Boolean(), nullable=False),
+    sa.Column('note', sqlmodel.sql.sqltypes.AutoString(length=1000), nullable=True),
+    sa.CheckConstraint('talk_seconds >= 0', name=op.f('ck_phone_call_talk_seconds')),
+    sa.ForeignKeyConstraint(['branch_id'], ['branch.id'], name=op.f('fk_phone_call_branch_id')),
+    sa.ForeignKeyConstraint(['centre_id'], ['centre.id'], name=op.f('fk_phone_call_centre_id')),
+    sa.ForeignKeyConstraint(['membership_id'], ['membership.id'], name=op.f('fk_phone_call_membership_id')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_phone_call'))
+    )
+    op.create_index(op.f('ix_phone_call_branch_id'), 'phone_call', ['branch_id'], unique=False)
+    op.create_index(op.f('ix_phone_call_centre_id'), 'phone_call', ['centre_id'], unique=False)
+    op.create_index('ix_phone_call_list', 'phone_call', ['centre_id', 'started_at'], unique=False)
+    op.create_index(op.f('ix_phone_call_membership_id'), 'phone_call', ['membership_id'], unique=False)
+    op.create_index('ix_phone_call_number', 'phone_call', ['centre_id', 'phone_number', 'started_at'], unique=False)
+    op.create_index('ix_phone_call_to_call_back', 'phone_call', ['centre_id'], unique=False, postgresql_where=sa.text('needs_call_back'))
+    op.create_index('uq_phone_call_external', 'phone_call', ['centre_id', 'external_id'], unique=True)
+    op.add_column('membership', sa.Column('extension', sqlmodel.sql.sqltypes.AutoString(length=5), nullable=True))
+    op.create_index('uq_membership_extension', 'membership', ['centre_id', 'extension'], unique=True, postgresql_where=sa.text('deleted_at IS NULL'))
     # ### end Alembic commands ###
     for permission, roles in PERMISSIONS.items():
         op.execute(
@@ -474,6 +525,20 @@ def downgrade() -> None:
         if before:
             op.create_check_constraint(op.f(name), table, before)
     # ### commands auto generated by Alembic - please adjust! ###
+    op.drop_index('uq_membership_extension', table_name='membership')
+    op.drop_column('membership', 'extension')
+    op.drop_index('uq_phone_call_external', table_name='phone_call')
+    op.drop_index('ix_phone_call_to_call_back', table_name='phone_call')
+    op.drop_index('ix_phone_call_number', table_name='phone_call')
+    op.drop_index(op.f('ix_phone_call_membership_id'), table_name='phone_call')
+    op.drop_index('ix_phone_call_list', table_name='phone_call')
+    op.drop_index(op.f('ix_phone_call_centre_id'), table_name='phone_call')
+    op.drop_index(op.f('ix_phone_call_branch_id'), table_name='phone_call')
+    op.drop_table('phone_call')
+    op.drop_index('uq_phone_line_hook_key', table_name='phone_line')
+    op.drop_index('uq_phone_line_centre', table_name='phone_line')
+    op.drop_index(op.f('ix_phone_line_centre_id'), table_name='phone_line')
+    op.drop_table('phone_line')
     op.drop_index(op.f('ix_site_picture_centre_id'), table_name='site_picture')
     op.drop_table('site_picture')
     op.drop_index('uq_site_slug', table_name='site')

@@ -35,6 +35,7 @@ export const KINDS: Kind[] = [
   'trial',
   'unmarked',
   'new_lead',
+  'missed_call',
   'new_candidate',
   'document_ends',
   'leave_asked',

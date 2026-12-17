@@ -20,6 +20,9 @@ LONGER = {
     "/analytics/risks": 8,  # lessons, debts, homework, breaks, who was called
     "/analytics/students": 7,  # months, cohorts, the money
     "/reports/month": 25,  # /finance/profit, /finance/groups, people, adverts
+    "/auth/me": 5,  # the rules, the telephone, the other centres
+    "/calls": 7,  # whose numbers: students, leads, staff
+    "/phone-line": 5,  # the last call, who has a telephone
     "/audit-log": 5,  # and the names of everything it mentions
     "/payrolls": 5,  # lines
     "/dashboard/overview": 8,  # money, attendance, branches, numbers, who is missing

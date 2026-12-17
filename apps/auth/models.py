@@ -65,6 +65,13 @@ class Membership(Table, CentreOwned, SoftDelete, table=True):
             unique=True,
             postgresql_where=text("deleted_at IS NULL"),
         ),
+        Index(
+            "uq_membership_extension",
+            "centre_id",
+            "extension",
+            unique=True,
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
     )
 
     user_id: uuid.UUID = reference("users.id")
@@ -74,6 +81,9 @@ class Membership(Table, CentreOwned, SoftDelete, table=True):
 
     # If false, only the branches in membership_branch are visible.
     all_branches: bool = Field(default=True, nullable=False)
+
+    # The telephone on their desk (apps/calls), if the centre has connected its line.
+    extension: str | None = Field(default=None, max_length=5)
 
     user: User = related()
     roles: list[Role] = Relationship(

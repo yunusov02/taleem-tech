@@ -12,6 +12,7 @@ import { MessageSettings } from './messages';
 import { PaymentSettings } from './payments';
 import { RoleSettings } from './roles';
 import { StageSettings } from './stages';
+import { TelephoneSettings } from './telephone';
 
 type Tab = { value: string; text: Key; needs: Permission; View: ComponentType };
 
@@ -19,6 +20,7 @@ const TABS: Tab[] = [
   { value: 'centre', text: 'settings.centre', needs: 'settings.manage', View: CentreSettings },
   { value: 'messages', text: 'settings.messages', needs: 'settings.manage', View: MessageSettings },
   { value: 'online', text: 'settings.online', needs: 'settings.manage', View: PaymentSettings },
+  { value: 'telephone', text: 'settings.telephone', needs: 'settings.manage', View: TelephoneSettings },
   { value: 'discounts', text: 'settings.discounts', needs: 'prices.manage', View: DiscountSettings },
   { value: 'contract', text: 'settings.contract', needs: 'settings.manage', View: ContractSettings },
   { value: 'holidays', text: 'settings.holidays', needs: 'settings.manage', View: HolidaySettings },

@@ -8,6 +8,7 @@ from apps.auth.routes import public_router as public_auth
 from apps.auth.routes import router as auth
 from apps.auth.tenancy import get_tenant
 from apps.branch.routes import router as branches
+from apps.calls.routes import calls, phone_hook, phone_line
 from apps.centre.routes import centre, custom_fields, logos
 from apps.coins.routes import coins, orders, pictures, prizes
 from apps.course.routes import router as courses
@@ -65,6 +66,7 @@ public_api_router.include_router(health, prefix="/health", tags=["Monitoring"])
 public_api_router.include_router(applications, prefix="/applications", tags=["Landing"])
 public_api_router.include_router(telegram, prefix="/telegram", tags=["Telegram"])
 public_api_router.include_router(webhooks, prefix="/online")
+public_api_router.include_router(phone_hook, prefix="/phone-hook")
 public_api_router.include_router(
     vacancy_forms, prefix="/vacancy-forms", tags=["Hiring"]
 )
@@ -144,6 +146,8 @@ for path, router, tag in (
     ("/lead-stages", lead_stages, "Leads"),
     ("/lead-tasks", lead_tasks, "Leads"),
     ("/campaigns", campaigns, "Leads"),
+    ("/calls", calls, "Calls"),
+    ("/phone-line", phone_line, "Calls"),
     ("", coins, "Coins"),
     ("/prizes", prizes, "Coins"),
     ("/prize-orders", orders, "Coins"),

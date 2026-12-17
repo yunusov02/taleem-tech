@@ -85,6 +85,14 @@ export function formatDayMonth(value: string): string {
     : `${Number(day.slice(8))}-${month}`;
 }
 
+/** 1:35 of a conversation */
+export function formatLength(seconds: number): string {
+  const two = (part: number) => String(Math.floor(part)).padStart(2, '0');
+  const [hours, minutes] = [Math.floor(seconds / 3600), (seconds % 3600) / 60];
+  const rest = two(seconds % 60);
+  return hours ? `${hours}:${two(minutes)}:${rest}` : `${Math.floor(minutes)}:${rest}`;
+}
+
 /** Dekabr 2026 */
 export function formatMonth(day: string): string {
   return `${t(`month.${Number(day.slice(5, 7))}` as Key)} ${day.slice(0, 4)}`;

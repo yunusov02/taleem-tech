@@ -1,3 +1,4 @@
+import { PhoneMissed } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { $api, type Schema } from '@/api/client';
@@ -21,6 +22,13 @@ export function TodayPage() {
         {(data) => (
           <>
             <Numbers data={data} />
+            {data.calls && data.calls.to_call_back > 0 && (
+              <Link to="/calls?show=missed" className="reminder reminder--line">
+                <PhoneMissed aria-hidden />
+                <strong>{t('today.callBack', { count: data.calls.to_call_back })}</strong>
+                <span>{t('today.callBackNote')}</span>
+              </Link>
+            )}
             {data.lessons && data.lessons.unmarked > 0 && <Unmarked data={data.lessons} />}
             <div className={can('groups.read') && can('leads.read') ? 'columns' : undefined}>
               {can('groups.read') && <Lessons />}

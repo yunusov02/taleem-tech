@@ -4,6 +4,7 @@ import { Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react
 import { chooseBranch, useBranch, useBranches } from '@/api/lists';
 import { MeContext, useCan, useMe, useSession } from '@/api/me';
 import { t } from '@/i18n';
+import { LiveCalls } from '@/pages/calls/live';
 import { startDevice } from '@/offline/device';
 import { ConnectionNotice } from '@/offline/notice';
 import { launch } from '@/telegram';
@@ -69,6 +70,7 @@ function Frame() {
           <Outlet />
         </Suspense>
       </main>
+      <LiveCalls />
       <PhoneMenu first={onPhone} items={items} />
       <ScrollRestoration />
     </div>

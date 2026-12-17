@@ -4,13 +4,13 @@ import { $api } from '@/api/client';
 import { useBranch, useOpenGroups } from '@/api/lists';
 import { useCan } from '@/api/me';
 import { t } from '@/i18n';
-import { formatPhone } from '@/i18n/format';
 import { Button } from '@/ui/button';
 import { toOptions } from '@/ui/form';
 import { Balance } from '@/ui/money';
 import type { Found } from '@/ui/picker';
 import { Empty, FilterSelect, Load, Page, Pager, SearchBox, Sheet, useFilters } from '@/ui/page';
 import { Table } from '@/ui/table';
+import { PhoneLink } from '@/pages/calls/parts';
 import { PaymentDialog } from './payment-dialog';
 
 /** The largest debt first. From here one calls, and takes the money. */
@@ -75,9 +75,7 @@ export function DebtorsPage() {
                       title: t('common.phone'),
                       cell: (row) =>
                         row.phone_number && (
-                          <a href={`tel:${row.phone_number}`} className="number">
-                            {formatPhone(row.phone_number)}
-                          </a>
+                          <PhoneLink number={row.phone_number} />
                         ),
                     },
                     {

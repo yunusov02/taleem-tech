@@ -48,6 +48,11 @@ DEFAULTS: dict[MessageKind, Template] = {
     MessageKind.NEW_LEAD: _template(
         "Yangi ariza: {name}, {phone}. Qayerdan: {source}.", "centre"
     ),
+    MessageKind.MISSED_CALL: _template(
+        "Qo'ng'iroqqa javob berilmadi: {name}, {phone}, soat {time}. Qayta "
+        "qo'ng'iroq qiling.",
+        "centre",
+    ),
     MessageKind.NEW_CANDIDATE: _template(
         "Yangi nomzod: {name}, {phone}. Vakansiya: {vacancy}.", "centre"
     ),
@@ -68,6 +73,7 @@ DEFAULTS: dict[MessageKind, Template] = {
 FOR_STAFF = {
     MessageKind.UNMARKED,
     MessageKind.NEW_LEAD,
+    MessageKind.MISSED_CALL,
     MessageKind.NEW_CANDIDATE,
     MessageKind.DOCUMENT_ENDS,
     MessageKind.LEAVE_ASKED,

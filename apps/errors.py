@@ -256,6 +256,15 @@ class ErrorCode(str, Enum):
         "Another centre already has this address",
     )
     TOO_MANY_PICTURES = "too_many_pictures", 409, "The site has too many pictures"
+    PHONE_LINE_OFF = "phone_line_off", 409, "The centre has no telephone line here"
+    PHONE_LINE_REFUSED = (
+        "phone_line_refused",
+        409,
+        "The telephone service has refused: check the address and the key",
+    )
+    PHONE_LINE_SILENT = "phone_line_silent", 502, "The telephone service is silent"
+    NO_EXTENSION = "no_extension", 409, "You have no telephone of your own here"
+    NO_RECORDING = "no_recording", 404, "There is no recording of this call"
     PRIZE_IS_OVER = "prize_is_over", 409, "This prize is out of stock"
     ORDER_CLOSED = "order_closed", 409, "The order is already closed"
     REFERRAL_SELF = "referral_self", 409, "A student cannot bring themselves"

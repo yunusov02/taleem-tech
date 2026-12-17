@@ -22,6 +22,7 @@ WITH_STUDENT = (joinedload(Message.student),)
 _SECRETS = {
     MessageKind.DEBT: Permission.PAYMENTS_READ,
     MessageKind.DAILY_REPORT: Permission.SETTINGS_MANAGE,
+    MessageKind.MISSED_CALL: Permission.CALLS_READ,
     MessageKind.NEW_CANDIDATE: Permission.STAFF_MANAGE,
     MessageKind.DOCUMENT_ENDS: Permission.STAFF_MANAGE,
     MessageKind.LEAVE_ASKED: Permission.STAFF_MANAGE,

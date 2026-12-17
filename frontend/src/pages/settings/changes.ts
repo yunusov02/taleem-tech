@@ -54,6 +54,7 @@ export const ENTITIES = [
   'student_home',
   'site',
   'site_picture',
+  'phone_line',
 ] as const;
 
 const KINDS: Record<string, string> = {

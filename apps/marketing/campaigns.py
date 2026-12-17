@@ -158,7 +158,8 @@ async def receive(
     friend: Student | None = None,
     branch_id: uuid.UUID | None = None,
     course_id: uuid.UUID | None = None,
-) -> None:
+    source: LeadSource = LeadSource.WEBSITE,
+) -> Lead:
     """Somebody has left a phone number. The session is bound to the centre.
 
     If the office is already talking to this person, they stay one lead.
@@ -176,12 +177,11 @@ async def receive(
         if notes and notes not in old and len(old) < LONGEST_NOTES:
             known.notes = "\n".join(filter(None, [old, notes]))
         await save(session, known)
-        return
+        return known
 
     stages = select(LeadStage.id).order_by(LeadStage.position)
     stage_id = (await session.exec(stages.limit(1))).first()
     # What the person has chosen says more than where the advertisement belongs.
-    source = LeadSource.WEBSITE
     if campaign is not None:
         source = campaign.source
         branch_id = branch_id or campaign.branch_id
@@ -207,3 +207,4 @@ async def receive(
     )
     await save(session, lead, commit=False)
     await save(session, LeadStageChange(lead_id=lead.id, to_stage_id=stage_id))
+    return lead

@@ -10,7 +10,6 @@ import {
   formatDate,
   formatMoney,
   formatNumber,
-  formatPhone,
   localDay,
   today,
 } from '@/i18n/format';
@@ -20,6 +19,7 @@ import { ChoiceField, FormBody, TextAreaField, useForm } from '@/ui/form';
 import { toast } from '@/ui/overlays';
 import { Chip, Empty, Load, Segments, Sheet, useFilters } from '@/ui/page';
 import { Table } from '@/ui/table';
+import { PhoneLink } from '@/pages/calls/parts';
 import { Figure } from './figure';
 
 type Risky = Schema['RiskyStudent'];
@@ -105,9 +105,7 @@ export function RisksTab() {
                     cell: (row) => (
                       <div className="risk-contact">
                         {row.phone && (
-                          <a href={`tel:${row.phone}`} className="number">
-                            {formatPhone(row.phone)}
-                          </a>
+                          <PhoneLink number={row.phone} />
                         )}
                         {row.contact && (
                           <small>

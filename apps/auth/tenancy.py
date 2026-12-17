@@ -23,6 +23,7 @@ from apps.auth.permissions import Permission
 from apps.auth.security import password_version, read_token
 from apps.auth.session import TokenDependency
 from apps.branch.models import Branch
+from apps.calls.models import PhoneCall
 from apps.centre.models import Centre
 from apps.coins.models import PrizeOrder
 from apps.db.session import Scope, SessionDependency, enter_centre
@@ -157,11 +158,11 @@ class Tenant:
             elif model in OF_STAFF:
                 allowed = select(Membership.id).where(*self.visible(Membership))
                 rules.append(model.membership_id.in_(allowed))
-            elif model is Vacancy:
+            elif model in (Vacancy, PhoneCall):
                 rules.append(
                     or_(
-                        Vacancy.branch_id.is_(None),
-                        Vacancy.branch_id.in_(self.branch_ids),
+                        model.branch_id.is_(None),
+                        model.branch_id.in_(self.branch_ids),
                     )
                 )
             elif model is Candidate:

@@ -1,11 +1,11 @@
-import { Pencil, Phone, Plus, Trash2, Wallet } from 'lucide-react';
+import { Pencil, Plus, Trash2, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { $api, api, type Schema } from '@/api/client';
 import { useCan, useMe } from '@/api/me';
 import { send } from '@/api/query';
 import { t } from '@/i18n';
-import { formatDate, formatMoment, formatMonth, formatPhone } from '@/i18n/format';
+import { formatDate, formatMoment, formatMonth } from '@/i18n/format';
 import { Button, IconButton } from '@/ui/button';
 import { useCustomFacts } from '@/ui/custom-fields';
 import { Dialog } from '@/ui/dialog';
@@ -16,6 +16,7 @@ import { ask, toast, useAction } from '@/ui/overlays';
 import { Chip, Empty, Facts, Load, Page, Pager, Segments, Sheet, useFilters } from '@/ui/page';
 import { openPaper, paperUrl } from '@/ui/paper';
 import { Table } from '@/ui/table';
+import { CallHistory, PhoneLink } from '@/pages/calls/parts';
 import { StudentCoins } from '@/pages/coins/coins';
 import { EnrollDialog, EnrollmentList } from '@/pages/enrollments/enrollments';
 import { StudentHome } from '@/pages/homes/home';
@@ -68,9 +69,7 @@ function Profile({ student }: { student: Student }) {
       note={
         <>
           {student.phone_number && (
-            <a href={`tel:${student.phone_number}`} className="number">
-              {formatPhone(student.phone_number)}
-            </a>
+            <PhoneLink number={student.phone_number} />
           )}
           <StudentStatusChip status={student.status} />
         </>
@@ -114,6 +113,7 @@ function Profile({ student }: { student: Student }) {
             <Places student={student} onAdd={() => setOpened('enroll')} />
           )}
           <History student={student} />
+          <CallHistory student_id={student.id} />
         </div>
         <div>
           {student.balance !== null && student.balance !== undefined && (
@@ -250,10 +250,7 @@ function Guardians({ student }: { student: Student }) {
                   {t(`relation.${guardian.relation}`)}
                   {guardian.is_primary && `, ${t('guardian.primary').toLowerCase()}`}
                 </small>
-                <a href={`tel:${guardian.phone_number}`} className="number">
-                  <Phone aria-hidden />
-                  {formatPhone(guardian.phone_number)}
-                </a>
+                <PhoneLink number={guardian.phone_number} hasIcon />
               </div>
               {canManage && (
                 <Menu

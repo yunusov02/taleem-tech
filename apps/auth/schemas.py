@@ -59,6 +59,7 @@ class MembershipSummary(BaseModel):
 class CurrentCentre(Reference):
     logo_url: str | None  # empty: ours stands in the menu
     uses_coins: bool
+    has_phone_line: bool  # calls come here
 
 
 class Me(BaseModel):
@@ -69,6 +70,7 @@ class Me(BaseModel):
     permissions: list[str]
     branch_ids: list[uuid.UUID] | None  # empty value: every branch
     own_groups_only: bool
+    extension: str | None  # of the telephone on their desk
     memberships: list[MembershipSummary]
     # Goes into the X-CSRF-Token header of every request that changes something.
     csrf_token: str

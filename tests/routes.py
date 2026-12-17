@@ -32,6 +32,7 @@ PUBLIC = {
         ("POST", f"/online/uzum/{{provider_id}}/{action}")
         for action in ("check", "create", "confirm", "reverse", "status")
     ),
+    ("POST", "/phone-hook/{hook_key}"),
     ("POST", "/telegram/session"),
     ("POST", "/telegram/webhook"),
 }
@@ -50,7 +51,9 @@ ALL = sorted(
 FAMILY = [r for r in ALL if r[1].startswith("/family/")]
 PROTECTED = [r for r in ALL if r not in PUBLIC and r not in FAMILY]
 WITH_ID = [r for r in PROTECTED if "{" in r[1]]
-GET = [r for r in PROTECTED if r[0] == "GET"]
+# They ask another service: tests/test_calls.py plays it.
+OUTSIDE = {"/calls/{call_id}/recording"}
+GET = [r for r in PROTECTED if r[0] == "GET" and r[1] not in OUTSIDE]
 LISTS = [path for _, path in GET if "{" not in path]
 
 

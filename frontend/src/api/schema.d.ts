@@ -3853,6 +3853,137 @@ export interface paths {
         patch: operations["update_campaign_api_v1_campaigns__campaign_id__patch"];
         trace?: never;
     };
+    "/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Calls
+         * @description The newest first. `q` is a part of the number or of a name.
+         *
+         *     With `student_id` the calls of the parents are there too.
+         */
+        get: operations["list_calls_api_v1_calls_get"];
+        put?: never;
+        /**
+         * Dial
+         * @description Their own telephone rings first. Then it calls the number.
+         */
+        post: operations["dial_api_v1_calls_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/calls/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Live Calls
+         * @description On the telephone of this person right now. Asked every few seconds.
+         */
+        get: operations["list_live_calls_api_v1_calls_live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/calls/{call_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Call
+         * @description `needs_call_back: false`: there is no need to call back any more.
+         */
+        patch: operations["update_call_api_v1_calls__call_id__patch"];
+        trace?: never;
+    };
+    "/calls/{call_id}/recording": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Recording
+         * @description It stays with the telephone service: here it only passes through.
+         */
+        get: operations["get_recording_api_v1_calls__call_id__recording_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-line": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Line
+         * @description Nothing: the centre has not connected its telephone.
+         */
+        get: operations["get_line_api_v1_phone_line_get"];
+        /**
+         * Connect Line
+         * @description The key is tried at once. Afterwards enter `hook_url` in the cabinet.
+         */
+        put: operations["connect_line_api_v1_phone_line_put"];
+        post?: never;
+        /** Disconnect Line */
+        delete: operations["disconnect_line_api_v1_phone_line_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-line/extensions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Extensions
+         * @description All of them: whoever is not in the list has none.
+         */
+        put: operations["set_extensions_api_v1_phone_line_extensions_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/coins": {
         parameters: {
             query?: never;
@@ -4423,6 +4554,73 @@ export interface components {
             /** Amount */
             amount: number | string;
         };
+        /**
+         * CallDirection
+         * @enum {string}
+         */
+        CallDirection: "in" | "out";
+        /** CallNumbers */
+        CallNumbers: {
+            /** To Call Back */
+            to_call_back: number;
+        };
+        /** CallPerson */
+        CallPerson: {
+            kind: components["schemas"]["CallerKind"];
+            /** Name */
+            name: string | null;
+            /** Lead Id */
+            lead_id?: string | null;
+            /**
+             * Students
+             * @default []
+             */
+            students?: components["schemas"]["Reference"][];
+        };
+        /** CallRead */
+        CallRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            direction: components["schemas"]["CallDirection"];
+            state: components["schemas"]["CallState"];
+            /** Phone Number */
+            phone_number: string | null;
+            person: components["schemas"]["CallPerson"] | null;
+            member: components["schemas"]["Reference"] | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Talk Seconds */
+            talk_seconds: number;
+            /** Is Recorded */
+            is_recorded: boolean;
+            /** Needs Call Back */
+            needs_call_back: boolean;
+            /** Note */
+            note: string | null;
+        };
+        /**
+         * CallState
+         * @enum {string}
+         */
+        CallState: "ringing" | "talking" | "done" | "missed";
+        /** CallUpdate */
+        CallUpdate: {
+            /** Note */
+            note?: string | null;
+            /** Needs Call Back */
+            needs_call_back?: boolean | null;
+        };
+        /**
+         * CallerKind
+         * @enum {string}
+         */
+        CallerKind: "student" | "guardian" | "lead" | "staff";
         /** CampaignInput */
         CampaignInput: {
             /** Name */
@@ -5087,6 +5285,8 @@ export interface components {
             logo_url: string | null;
             /** Uses Coins */
             uses_coins: boolean;
+            /** Has Phone Line */
+            has_phone_line: boolean;
         };
         /** CurrentUser */
         CurrentUser: {
@@ -5183,6 +5383,7 @@ export interface components {
             lessons?: components["schemas"]["LessonNumbers"] | null;
             money?: components["schemas"]["MoneyNumbers"] | null;
             leads?: components["schemas"]["LeadNumbers"] | null;
+            calls?: components["schemas"]["CallNumbers"] | null;
         };
         /** DeskOrderInput */
         DeskOrderInput: {
@@ -5222,6 +5423,11 @@ export interface components {
             /** Closed At */
             closed_at: string | null;
             student: components["schemas"]["Reference"];
+        };
+        /** DialInput */
+        DialInput: {
+            /** Phone Number */
+            phone_number: string;
         };
         /** DiscountInput */
         DiscountInput: {
@@ -5552,7 +5758,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "parent_needed" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "site_address_taken" | "too_many_pictures" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "parent_needed" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "site_address_taken" | "too_many_pictures" | "phone_line_off" | "phone_line_refused" | "phone_line_silent" | "no_extension" | "no_recording" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /** ExamDetail */
         ExamDetail: {
             /**
@@ -5747,6 +5953,22 @@ export interface components {
             description?: string | null;
             /** Is Active */
             is_active?: boolean | null;
+        };
+        /** Extension */
+        Extension: {
+            /**
+             * Membership Id
+             * Format: uuid
+             */
+            membership_id: string;
+            /** Extension */
+            extension: string;
+        };
+        /** ExtensionRead */
+        ExtensionRead: {
+            member: components["schemas"]["Reference"];
+            /** Extension */
+            extension: string;
         };
         /** FamilyCentre */
         FamilyCentre: {
@@ -7014,11 +7236,105 @@ export interface components {
             is_bonus?: boolean | null;
         };
         /**
+         * LineInput
+         * @description What stands in the cabinet of OnlinePBX.
+         */
+        LineInput: {
+            /** Domain */
+            domain: string;
+            /** Secret */
+            secret?: string | null;
+            /**
+             * Makes Leads
+             * @default true
+             */
+            makes_leads?: boolean;
+        };
+        /** LineRead */
+        LineRead: {
+            /** Domain */
+            domain: string;
+            /** Makes Leads */
+            makes_leads: boolean;
+            /** Hook Url */
+            hook_url: string;
+            /** Last Call At */
+            last_call_at: string | null;
+            /** Extensions */
+            extensions: components["schemas"]["ExtensionRead"][];
+        };
+        /**
          * ListKind
          * @description A list that can be taken away as an Excel file: apps/analytics/lists.py.
          * @enum {string}
          */
         ListKind: "students" | "debtors" | "payments" | "attendance" | "leads" | "cash" | "groups";
+        /**
+         * LiveCall
+         * @description What is worth knowing while the telephone rings.
+         */
+        LiveCall: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            direction: components["schemas"]["CallDirection"];
+            state: components["schemas"]["CallState"];
+            /** Phone Number */
+            phone_number: string | null;
+            person: components["schemas"]["CallPerson"] | null;
+            member: components["schemas"]["Reference"] | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Talk Seconds */
+            talk_seconds: number;
+            /** Is Recorded */
+            is_recorded: boolean;
+            /** Needs Call Back */
+            needs_call_back: boolean;
+            /** Note */
+            note: string | null;
+            /** Answered At */
+            answered_at: string | null;
+            /**
+             * Students
+             * @default []
+             */
+            students?: components["schemas"]["LiveStudent"][];
+            lead?: components["schemas"]["LiveLead"] | null;
+        };
+        /** LiveLead */
+        LiveLead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Stage */
+            stage: string;
+            /** Course */
+            course: string | null;
+            /** Notes */
+            notes: string | null;
+        };
+        /** LiveStudent */
+        LiveStudent: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Groups */
+            groups: string[];
+            /** Balance */
+            balance: string | null;
+        };
         /** LoginInput */
         LoginInput: {
             /** Login */
@@ -7191,6 +7507,8 @@ export interface components {
             branch_ids: string[] | null;
             /** Own Groups Only */
             own_groups_only: boolean;
+            /** Extension */
+            extension: string | null;
             /** Memberships */
             memberships: components["schemas"]["MembershipSummary"][];
             /** Csrf Token */
@@ -7224,7 +7542,7 @@ export interface components {
          * @description Why a message is sent. Nobody writes them by hand.
          * @enum {string}
          */
-        MessageKind: "debt" | "frozen" | "arrived" | "absence" | "lesson_moved" | "lesson_cancelled" | "trial" | "unmarked" | "new_lead" | "new_candidate" | "document_ends" | "leave_asked" | "leave_answered" | "daily_report";
+        MessageKind: "debt" | "frozen" | "arrived" | "absence" | "lesson_moved" | "lesson_cancelled" | "trial" | "unmarked" | "new_lead" | "missed_call" | "new_candidate" | "document_ends" | "leave_asked" | "leave_answered" | "daily_report";
         /** MessageRead */
         MessageRead: {
             /**
@@ -7554,6 +7872,7 @@ export interface components {
             lessons?: components["schemas"]["OverviewLessons"] | null;
             money?: components["schemas"]["MoneyNumbers"] | null;
             leads?: components["schemas"]["OverviewLeads"] | null;
+            calls?: components["schemas"]["CallNumbers"] | null;
             /** Missing */
             missing: components["schemas"]["MissingStudent"][];
             /** Weak Groups */
@@ -7588,6 +7907,13 @@ export interface components {
         Page_BranchRead_: {
             /** Items */
             items: components["schemas"]["BranchRead"][];
+            /** Total */
+            total: number;
+        };
+        /** Page[CallRead] */
+        Page_CallRead_: {
+            /** Items */
+            items: components["schemas"]["CallRead"][];
             /** Total */
             total: number;
         };
@@ -7991,7 +8317,7 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "settings.manage" | "roles.manage" | "audit.read" | "branches.manage" | "rooms.manage" | "courses.manage" | "staff.read" | "staff.manage" | "accounts.manage" | "students.read" | "students.manage" | "locations.read" | "groups.read" | "groups.manage" | "attendance.mark" | "payments.read" | "payments.create" | "payments.cancel" | "prices.manage" | "finance.read" | "finance.manage" | "payroll.read" | "payroll.manage" | "leads.read" | "leads.manage" | "site.manage";
+        Permission: "settings.manage" | "roles.manage" | "audit.read" | "branches.manage" | "rooms.manage" | "courses.manage" | "staff.read" | "staff.manage" | "accounts.manage" | "students.read" | "students.manage" | "locations.read" | "groups.read" | "groups.manage" | "attendance.mark" | "payments.read" | "payments.create" | "payments.cancel" | "prices.manage" | "finance.read" | "finance.manage" | "payroll.read" | "payroll.manage" | "leads.read" | "leads.manage" | "site.manage" | "calls.read" | "calls.listen";
         /** PersonKpi */
         PersonKpi: {
             staff: components["schemas"]["Reference"];
@@ -21758,6 +22084,378 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_calls_api_v1_calls_get: {
+        parameters: {
+            query?: {
+                direction?: components["schemas"]["CallDirection"] | null;
+                state?: components["schemas"]["CallState"] | null;
+                needs_call_back?: boolean | null;
+                membership_id?: string | null;
+                branch_id?: string | null;
+                student_id?: string | null;
+                lead_id?: string | null;
+                day_from?: string | null;
+                day_to?: string | null;
+                /** @description Search */
+                q?: string | null;
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CallRead_"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    dial_api_v1_calls_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DialInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_live_calls_api_v1_calls_live_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveCall"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_call_api_v1_calls__call_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_recording_api_v1_calls__call_id__recording_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                call_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_line_api_v1_phone_line_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineRead"] | null;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    connect_line_api_v1_phone_line_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    disconnect_line_api_v1_phone_line_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    set_extensions_api_v1_phone_line_extensions_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Extension"][];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineRead"];
                 };
             };
             /** @description Unprocessable Entity */

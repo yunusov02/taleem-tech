@@ -418,6 +418,7 @@ class MessageKind(str, Enum):
     # To those who work in the centre:
     UNMARKED = "unmarked"
     NEW_LEAD = "new_lead"
+    MISSED_CALL = "missed_call"
     NEW_CANDIDATE = "new_candidate"
     DOCUMENT_ENDS = "document_ends"
     LEAVE_ASKED = "leave_asked"
@@ -437,6 +438,28 @@ class MessageStatus(str, Enum):
     UNREACHABLE = "unreachable"  # not in Telegram, and SMS is off
     EXPIRED = "expired"  # it was too late to send it
     FAILED = "failed"
+
+
+# --- telephone ------------------------------------------------------------
+
+
+class CallDirection(str, Enum):
+    IN = "in"  # they are calling us
+    OUT = "out"
+
+
+class CallState(str, Enum):
+    RINGING = "ringing"
+    TALKING = "talking"
+    DONE = "done"
+    MISSED = "missed"  # nobody has answered: we did not, or they did not
+
+
+class CallerKind(str, Enum):
+    STUDENT = "student"
+    GUARDIAN = "guardian"
+    LEAD = "lead"
+    STAFF = "staff"
 
 
 # --- settings -------------------------------------------------------------

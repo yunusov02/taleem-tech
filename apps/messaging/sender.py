@@ -25,6 +25,7 @@ MAX_ATTEMPTS = 5
 LONGEST_PUSH = 1000  # characters, the phone shows fewer
 # For messages that are not about one lesson or one lead.
 PAGES = {
+    MessageKind.MISSED_CALL: "/calls?show=missed",
     MessageKind.NEW_CANDIDATE: "/hiring",
     MessageKind.DOCUMENT_ENDS: "/staff?tab=documents",
     MessageKind.LEAVE_ASKED: "/staff?tab=leaves",

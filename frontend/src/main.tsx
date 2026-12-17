@@ -14,6 +14,7 @@ import './styles/study.css';
 import './styles/analytics.css';
 import './styles/map.css';
 import './styles/site.css';
+import './styles/calls.css';
 import './styles/offline.css';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';

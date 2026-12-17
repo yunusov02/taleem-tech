@@ -44,6 +44,9 @@ class Permission(str, Enum):
     LEADS_MANAGE = "leads.manage"
     SITE_MANAGE = "site.manage"  # the public page of the centre
 
+    CALLS_READ = "calls.read"  # who has called, and to call from here
+    CALLS_LISTEN = "calls.listen"  # recordings
+
 
 # Whoever has these can give themselves everything else. They can be handed out only
 # by somebody who has them too.
@@ -73,6 +76,7 @@ _OFFICE = {
     P.PAYMENTS_CREATE,
     P.LEADS_READ,
     P.LEADS_MANAGE,
+    P.CALLS_READ,
 }
 _MONEY = {
     P.PAYMENTS_READ,
@@ -93,6 +97,7 @@ DEFAULT_ROLES: dict[RoleCode, DefaultRole] = {
             | {
                 P.LOCATIONS_READ,
                 P.SITE_MANAGE,
+                P.CALLS_LISTEN,
                 P.ROOMS_MANAGE,
                 P.COURSES_MANAGE,
                 P.STAFF_READ,
@@ -125,7 +130,8 @@ DEFAULT_ROLES: dict[RoleCode, DefaultRole] = {
         ),
     ),
     RoleCode.MARKETING: DefaultRole(
-        "Marketing", frozenset({P.LEADS_READ, P.LEADS_MANAGE, P.SITE_MANAGE})
+        "Marketing",
+        frozenset({P.LEADS_READ, P.LEADS_MANAGE, P.SITE_MANAGE, P.CALLS_READ}),
     ),
     RoleCode.TECH_STAFF: DefaultRole("Texnik xodim", frozenset()),
 }

@@ -230,6 +230,17 @@ o'tkazib yuboriladi.
 - Suratlar `site_picture` da. Saqlangan sahifada ishlatilmaganlari bir kundan keyin o'chadi.
 - Ariza `marketing.campaigns.receive` orqali lid bo'ladi. `?from=<kampaniya kodi>` bilan kelganlar o'sha reklamaga yoziladi.
 
+**Telefoniya**
+
+- Provayder so'zlari faqat `apps/calls/onlinepbx.py` da: kelgan xabar `Event` ga aylanadi, chiqadigan so'rovlar `call` va `record`. Boshqa provayder qo'shilsa, shu fayl yoniga yana bittasi yoziladi.
+- Webhook manzili `/api/v1/phone-hook/<hook_key>`. OnlinePBX xabarni imzolamaydi, shuning uchun manzildagi kalit maxfiy, o'zgarishlar jurnalida ham yashiriladi.
+- Bitta qo'ng'iroq haqida bir nechta xabar keladi, takror va tartibsiz kelishi mumkin. Har biri faqat bilganini qo'shadi, tugagan qo'ng'iroq qayta ochilmaydi (`service.hear`).
+- Kim qo'ng'iroq qilgani saqlanmaydi: raqam har safar o'quvchi, ota-ona, lid va xodimlar orasidan qidiriladi (`people.recognise`). Har kim faqat o'zi ko'ra oladigan odamning ismini ko'radi.
+- Notanish kiruvchi raqam lid bo'ladi (`LeadSource.PHONE_CALL`). Chiquvchi qo'ng'iroq, yashirin va qisqa raqamlar, xodim va nomzodlar bo'lmaydi.
+- `needs_call_back` har raqamda bittada turadi. Shu raqam bilan gaplashilsa, o'zi o'chadi.
+- Suhbat yozuvi OnlinePBX'da qoladi, bizda saqlanmaydi. Eshitish uchun alohida ruxsat: `calls.listen`.
+- Jonli oyna `/calls/live` ni har 4 soniyada so'raydi, faqat ichki raqami bor xodimda (`membership.extension`).
+
 **Model va so'rovlar**
 
 - So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.

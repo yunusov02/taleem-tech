@@ -87,6 +87,7 @@ class Collector(StaffNews):
             (MessageKind.FROZEN, self._frozen),
             (MessageKind.UNMARKED, self._unmarked),
             (MessageKind.NEW_LEAD, self._new_leads),
+            (MessageKind.MISSED_CALL, self._missed_calls),
             (MessageKind.NEW_CANDIDATE, self._new_candidates),
             (MessageKind.DOCUMENT_ENDS, self._documents),
             (MessageKind.LEAVE_ASKED, self._leaves),

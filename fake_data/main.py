@@ -90,6 +90,7 @@ from apps.types import (
     PaymentKind,
     RoleCode,
 )
+from fake_data.calls import connect_telephone
 from fake_data.coming import get_tired, invite, join, talk
 from fake_data.homes import put_on_the_map, send_homes
 from fake_data.site import publish_site
@@ -599,6 +600,12 @@ async def main() -> None:
             if centre is big:  # the small one shows an empty map
                 await send_homes(tenant, centre.branches)
                 await publish_site(tenant)
+                desks = {"101": "admin", "102": "menejer", "103": "marketing"}
+                numbers = {
+                    extension: centre.staff[f"{centre.login}-{name}"]
+                    for extension, name in desks.items()
+                }
+                await connect_telephone(tenant, numbers)
     await engine.dispose()
 
     print(f"\n\nThe password of every account is '{PASSWORD}':")

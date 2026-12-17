@@ -15,6 +15,7 @@ from apps import clock
 from apps.auth.permissions import Permission
 from apps.auth.tenancy import Tenant
 from apps.branch.models import Branch
+from apps.calls.models import PhoneCall
 from apps.enrollment.models import Enrollment
 from apps.group.models import Group
 from apps.group.service import TAKES_PLACE
@@ -145,11 +146,21 @@ def _leads(tenant: Tenant) -> dict[str, Any]:
     }
 
 
+def _calls(tenant: Tenant) -> dict[str, Any]:
+    waiting = (
+        select(func.count())
+        .select_from(PhoneCall)
+        .where(PhoneCall.needs_call_back, *tenant.visible(PhoneCall))
+    )
+    return {"to_call_back": waiting.scalar_subquery()}
+
+
 PARTS = {
     "students": (Permission.STUDENTS_READ, _students),
     "lessons": (Permission.GROUPS_READ, _lessons),
     "money": (Permission.PAYMENTS_READ, _money),
     "leads": (Permission.LEADS_READ, _leads),
+    "calls": (Permission.CALLS_READ, _calls),
 }
 
 

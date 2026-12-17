@@ -20046,6 +20046,678 @@
     }
    }
   },
+  "/calls": {
+   "get": {
+    "tags": [
+     "Calls"
+    ],
+    "summary": "List Calls",
+    "description": "The newest first. `q` is a part of the number or of a name.\n\nWith `student_id` the calls of the parents are there too.",
+    "operationId": "list_calls_api_v1_calls_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/CallDirection"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Direction"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/CallState"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "State"
+      }
+     },
+     {
+      "name": "needs_call_back",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Needs Call Back"
+      }
+     },
+     {
+      "name": "membership_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Membership Id"
+      }
+     },
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     },
+     {
+      "name": "student_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Student Id"
+      }
+     },
+     {
+      "name": "lead_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Lead Id"
+      }
+     },
+     {
+      "name": "day_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day From"
+      }
+     },
+     {
+      "name": "day_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day To"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_CallRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Calls"
+    ],
+    "summary": "Dial",
+    "description": "Their own telephone rings first. Then it calls the number.",
+    "operationId": "dial_api_v1_calls_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DialInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/calls/live": {
+   "get": {
+    "tags": [
+     "Calls"
+    ],
+    "summary": "List Live Calls",
+    "description": "On the telephone of this person right now. Asked every few seconds.",
+    "operationId": "list_live_calls_api_v1_calls_live_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/LiveCall"
+         },
+         "type": "array",
+         "title": "Response List Live Calls Api V1 Calls Live Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/calls/{call_id}": {
+   "patch": {
+    "tags": [
+     "Calls"
+    ],
+    "summary": "Update Call",
+    "description": "`needs_call_back: false`: there is no need to call back any more.",
+    "operationId": "update_call_api_v1_calls__call_id__patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "call_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Call Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CallUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CallRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/calls/{call_id}/recording": {
+   "get": {
+    "tags": [
+     "Calls"
+    ],
+    "summary": "Get Recording",
+    "description": "It stays with the telephone service: here it only passes through.",
+    "operationId": "get_recording_api_v1_calls__call_id__recording_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "call_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Call Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "audio/mpeg": {}
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/phone-line": {
+   "get": {
+    "tags": [
+     "Calls"
+    ],
+    "summary": "Get Line",
+    "description": "Nothing: the centre has not connected its telephone.",
+    "operationId": "get_line_api_v1_phone_line_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/LineRead"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Get Line Api V1 Phone Line Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "Calls"
+    ],
+    "summary": "Connect Line",
+    "description": "The key is tried at once. Afterwards enter `hook_url` in the cabinet.",
+    "operationId": "connect_line_api_v1_phone_line_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LineInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LineRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Calls"
+    ],
+    "summary": "Disconnect Line",
+    "operationId": "disconnect_line_api_v1_phone_line_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/phone-line/extensions": {
+   "put": {
+    "tags": [
+     "Calls"
+    ],
+    "summary": "Set Extensions",
+    "description": "All of them: whoever is not in the list has none.",
+    "operationId": "set_extensions_api_v1_phone_line_extensions_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "items": {
+         "$ref": "#/components/schemas/Extension"
+        },
+        "type": "array",
+        "title": "Data"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LineRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
   "/coins": {
    "post": {
     "tags": [
@@ -22280,6 +22952,210 @@
     ],
     "title": "BudgetLine"
    },
+   "CallDirection": {
+    "type": "string",
+    "enum": [
+     "in",
+     "out"
+    ],
+    "title": "CallDirection"
+   },
+   "CallNumbers": {
+    "properties": {
+     "to_call_back": {
+      "type": "integer",
+      "title": "To Call Back"
+     }
+    },
+    "type": "object",
+    "required": [
+     "to_call_back"
+    ],
+    "title": "CallNumbers"
+   },
+   "CallPerson": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/CallerKind"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "lead_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lead Id"
+     },
+     "students": {
+      "items": {
+       "$ref": "#/components/schemas/Reference"
+      },
+      "type": "array",
+      "title": "Students",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "name"
+    ],
+    "title": "CallPerson"
+   },
+   "CallRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "direction": {
+      "$ref": "#/components/schemas/CallDirection"
+     },
+     "state": {
+      "$ref": "#/components/schemas/CallState"
+     },
+     "phone_number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone Number"
+     },
+     "person": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CallPerson"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "member": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Started At"
+     },
+     "talk_seconds": {
+      "type": "integer",
+      "title": "Talk Seconds"
+     },
+     "is_recorded": {
+      "type": "boolean",
+      "title": "Is Recorded"
+     },
+     "needs_call_back": {
+      "type": "boolean",
+      "title": "Needs Call Back"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "direction",
+     "state",
+     "phone_number",
+     "person",
+     "member",
+     "started_at",
+     "talk_seconds",
+     "is_recorded",
+     "needs_call_back",
+     "note"
+    ],
+    "title": "CallRead"
+   },
+   "CallState": {
+    "type": "string",
+    "enum": [
+     "ringing",
+     "talking",
+     "done",
+     "missed"
+    ],
+    "title": "CallState"
+   },
+   "CallUpdate": {
+    "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "needs_call_back": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Needs Call Back"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "CallUpdate"
+   },
+   "CallerKind": {
+    "type": "string",
+    "enum": [
+     "student",
+     "guardian",
+     "lead",
+     "staff"
+    ],
+    "title": "CallerKind"
+   },
    "CampaignInput": {
     "properties": {
      "name": {
@@ -24410,6 +25286,10 @@
      "uses_coins": {
       "type": "boolean",
       "title": "Uses Coins"
+     },
+     "has_phone_line": {
+      "type": "boolean",
+      "title": "Has Phone Line"
      }
     },
     "type": "object",
@@ -24417,7 +25297,8 @@
      "id",
      "name",
      "logo_url",
-     "uses_coins"
+     "uses_coins",
+     "has_phone_line"
     ],
     "title": "CurrentCentre"
    },
@@ -24681,6 +25562,16 @@
         "type": "null"
        }
       ]
+     },
+     "calls": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CallNumbers"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",
@@ -24767,6 +25658,20 @@
      "student"
     ],
     "title": "DeskOrderRead"
+   },
+   "DialInput": {
+    "properties": {
+     "phone_number": {
+      "type": "string",
+      "title": "Phone Number"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "phone_number"
+    ],
+    "title": "DialInput"
    },
    "DiscountInput": {
     "properties": {
@@ -25912,6 +26817,11 @@
      "coins_not_enough",
      "site_address_taken",
      "too_many_pictures",
+     "phone_line_off",
+     "phone_line_refused",
+     "phone_line_silent",
+     "no_extension",
+     "no_recording",
      "prize_is_over",
      "order_closed",
      "referral_self",
@@ -26494,6 +27404,44 @@
     "additionalProperties": false,
     "type": "object",
     "title": "ExpenseTemplateUpdate"
+   },
+   "Extension": {
+    "properties": {
+     "membership_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Membership Id"
+     },
+     "extension": {
+      "type": "string",
+      "pattern": "^\\d{2,5}$",
+      "title": "Extension"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "membership_id",
+     "extension"
+    ],
+    "title": "Extension"
+   },
+   "ExtensionRead": {
+    "properties": {
+     "member": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "extension": {
+      "type": "string",
+      "title": "Extension"
+     }
+    },
+    "type": "object",
+    "required": [
+     "member",
+     "extension"
+    ],
+    "title": "ExtensionRead"
    },
    "FamilyCentre": {
     "properties": {
@@ -30298,6 +31246,85 @@
     "type": "object",
     "title": "LessonUpdate"
    },
+   "LineInput": {
+    "properties": {
+     "domain": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z0-9][a-z0-9.-]{2,99}$",
+      "title": "Domain"
+     },
+     "secret": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 4
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Secret"
+     },
+     "makes_leads": {
+      "type": "boolean",
+      "title": "Makes Leads",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "domain"
+    ],
+    "title": "LineInput",
+    "description": "What stands in the cabinet of OnlinePBX."
+   },
+   "LineRead": {
+    "properties": {
+     "domain": {
+      "type": "string",
+      "title": "Domain"
+     },
+     "makes_leads": {
+      "type": "boolean",
+      "title": "Makes Leads"
+     },
+     "hook_url": {
+      "type": "string",
+      "title": "Hook Url"
+     },
+     "last_call_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Call At"
+     },
+     "extensions": {
+      "items": {
+       "$ref": "#/components/schemas/ExtensionRead"
+      },
+      "type": "array",
+      "title": "Extensions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "domain",
+     "makes_leads",
+     "hook_url",
+     "last_call_at",
+     "extensions"
+    ],
+    "title": "LineRead"
+   },
    "ListKind": {
     "type": "string",
     "enum": [
@@ -30311,6 +31338,209 @@
     ],
     "title": "ListKind",
     "description": "A list that can be taken away as an Excel file: apps/analytics/lists.py."
+   },
+   "LiveCall": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "direction": {
+      "$ref": "#/components/schemas/CallDirection"
+     },
+     "state": {
+      "$ref": "#/components/schemas/CallState"
+     },
+     "phone_number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone Number"
+     },
+     "person": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CallPerson"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "member": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Started At"
+     },
+     "talk_seconds": {
+      "type": "integer",
+      "title": "Talk Seconds"
+     },
+     "is_recorded": {
+      "type": "boolean",
+      "title": "Is Recorded"
+     },
+     "needs_call_back": {
+      "type": "boolean",
+      "title": "Needs Call Back"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "answered_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answered At"
+     },
+     "students": {
+      "items": {
+       "$ref": "#/components/schemas/LiveStudent"
+      },
+      "type": "array",
+      "title": "Students",
+      "default": []
+     },
+     "lead": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LiveLead"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "direction",
+     "state",
+     "phone_number",
+     "person",
+     "member",
+     "started_at",
+     "talk_seconds",
+     "is_recorded",
+     "needs_call_back",
+     "note",
+     "answered_at"
+    ],
+    "title": "LiveCall",
+    "description": "What is worth knowing while the telephone rings."
+   },
+   "LiveLead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "stage": {
+      "type": "string",
+      "title": "Stage"
+     },
+     "course": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Course"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "stage",
+     "course",
+     "notes"
+    ],
+    "title": "LiveLead"
+   },
+   "LiveStudent": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "groups": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Groups"
+     },
+     "balance": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Balance"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "groups",
+     "balance"
+    ],
+    "title": "LiveStudent"
    },
    "LoginInput": {
     "properties": {
@@ -30861,6 +32091,17 @@
       "type": "boolean",
       "title": "Own Groups Only"
      },
+     "extension": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Extension"
+     },
      "memberships": {
       "items": {
        "$ref": "#/components/schemas/MembershipSummary"
@@ -30890,6 +32131,7 @@
      "permissions",
      "branch_ids",
      "own_groups_only",
+     "extension",
      "memberships",
      "csrf_token",
      "can_set_password",
@@ -30945,6 +32187,7 @@
      "trial",
      "unmarked",
      "new_lead",
+     "missed_call",
      "new_candidate",
      "document_ends",
      "leave_asked",
@@ -31847,6 +33090,16 @@
        }
       ]
      },
+     "calls": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CallNumbers"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "missing": {
       "items": {
        "$ref": "#/components/schemas/MissingStudent"
@@ -31962,6 +33215,27 @@
      "total"
     ],
     "title": "Page[BranchRead]"
+   },
+   "Page_CallRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CallRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[CallRead]"
    },
    "Page_CampaignRead_": {
     "properties": {
@@ -33162,7 +34436,9 @@
      "payroll.manage",
      "leads.read",
      "leads.manage",
-     "site.manage"
+     "site.manage",
+     "calls.read",
+     "calls.listen"
     ],
     "title": "Permission"
    },
@@ -34926,7 +36202,7 @@
        "$ref": "#/components/schemas/RuleInput"
       },
       "type": "array",
-      "maxItems": 14,
+      "maxItems": 15,
       "minItems": 1,
       "title": "Rules"
      }

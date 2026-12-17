@@ -11,6 +11,7 @@ from apps.analytics.models import StudentContact
 from apps.auth.models import Membership, MembershipRole, Role
 from apps.auth.security import hash_password
 from apps.branch.models import Branch
+from apps.calls.models import PhoneCall, PhoneLine
 from apps.centre.models import CustomField
 from apps.centre.schemas import CentreInput, Owner
 from apps.centre.service import create_centre
@@ -247,6 +248,22 @@ async def build_centre(name: str, number: int) -> World:
                 external_time=clock.now(),
             )
         )
+        await add(
+            PhoneLine(
+                domain=f"{name}.onpbx.ru", secret="secret", hook_key=f"hook-{name}"
+            )
+        )
+        phone_call = await add(
+            PhoneCall(
+                external_id=f"call-{name}",
+                direction="in",
+                state="missed",
+                phone_number="+998907778899",
+                branch_id=branch.id,
+                started_at=clock.now(),
+                needs_call_back=True,
+            )
+        )
         template = await add(
             ExpenseTemplate(
                 branch_id=branch.id, name="Rent", amount=Decimal(5_000), category="rent"
@@ -423,6 +440,7 @@ async def build_centre(name: str, number: int) -> World:
         "shift_id": str(shift.id),
         "template_id": str(template.id),
         "provider_id": str(provider.id),
+        "call_id": str(phone_call.id),
         "payroll_id": str(payroll.id),
         "line_id": str(payroll.lines[0].id),
         "lead_id": str(lead.id),

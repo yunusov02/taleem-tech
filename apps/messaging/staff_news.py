@@ -11,6 +11,8 @@ from sqlmodel import func, select
 from apps import clock
 from apps.auth.models import Membership, MembershipBranch, MembershipRole, Role
 from apps.auth.permissions import Permission
+from apps.calls.models import PhoneCall
+from apps.calls.people import names_of
 from apps.enrollment.models import Enrollment
 from apps.group.models import Group
 from apps.hiring.models import Candidate
@@ -31,7 +33,7 @@ from apps.messaging.basis import (
 )
 from apps.messaging.models import Message
 from apps.messaging.templates import say_day
-from apps.types import LeaveStatus, MessageKind, RoleCode
+from apps.types import LeadSource, LeaveStatus, MessageKind, RoleCode
 from apps.users.models import User
 from apps.work.models import StaffDocument, StaffLeave
 
@@ -101,6 +103,8 @@ class StaffNews(Basis):
             .outerjoin(Campaign, Campaign.id == Lead.campaign_id)
             .where(
                 Lead.created_by_id.is_(None),
+                # Somebody has talked to them already, or see `_missed_calls`.
+                Lead.source != LeadSource.PHONE_CALL,
                 Lead.created_at > self.now - NEWS,
                 ~told.exists(),
             )
@@ -123,6 +127,38 @@ class StaffNews(Basis):
                 expires_at=self.now + A_DAY,
                 branch_id=lead.branch_id,
                 lead_id=lead.id,
+            )
+
+    async def _missed_calls(self) -> None:
+        """Said once for each number, and not if somebody has called back at once."""
+        key = func.concat("missed_call:", PhoneCall.id)
+        told = select(Message.id).where(Message.key == key)
+        statement = (
+            select(PhoneCall)
+            .where(
+                PhoneCall.needs_call_back,
+                PhoneCall.ended_at > self.now - NEWS,
+                ~told.exists(),
+            )
+            .order_by(PhoneCall.started_at)
+        )
+        calls = (await self.session.exec(statement)).all()
+        if not calls:
+            return
+        callers = await self._those_who_can(Permission.CALLS_READ)
+        names = await names_of(self.session, {call.phone_number for call in calls})
+        for call in calls:
+            self._add(
+                MessageKind.MISSED_CALL,
+                f"missed_call:{call.id}",
+                _in_branch(callers, call.branch_id),
+                {
+                    "name": names.get(call.phone_number, "notanish raqam"),
+                    "phone": call.phone_number,
+                    "time": f"{clock.local_time(call.started_at):%H:%M}",
+                },
+                expires_at=self.now + IN_TIME,
+                branch_id=call.branch_id,
             )
 
     async def _new_candidates(self) -> None:

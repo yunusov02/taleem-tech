@@ -1080,7 +1080,7 @@
   color: var(--ink-faint);
 }
 
-.list-editor :is(input, select) {
+:is(.list-editor, .extensions) :is(input, select) {
   min-height: 42px;
   padding: 0 12px;
   border: 1.5px solid var(--line);
@@ -1093,7 +1093,7 @@
   min-width: 0;
 }
 
-.list-editor :is(input, select):focus {
+:is(.list-editor, .extensions) :is(input, select):focus {
   outline: 0;
   border-color: var(--blue);
 }

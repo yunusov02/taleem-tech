@@ -35,6 +35,10 @@ class LeadNumbers(Output):
     my_tasks_due: int
 
 
+class CallNumbers(Output):
+    to_call_back: int  # missed, and nobody has talked to them since
+
+
 class Dashboard(Output):
     """A part is empty for those who may not see it."""
 
@@ -43,6 +47,7 @@ class Dashboard(Output):
     lessons: LessonNumbers | None = None
     money: MoneyNumbers | None = None
     leads: LeadNumbers | None = None
+    calls: CallNumbers | None = None
 
 
 class Share(Output):
@@ -95,5 +100,6 @@ class Overview(Output):
     lessons: OverviewLessons | None = None
     money: MoneyNumbers | None = None
     leads: OverviewLeads | None = None
+    calls: CallNumbers | None = None
     missing: list[MissingStudent]
     weak_groups: list[WeakGroup]
