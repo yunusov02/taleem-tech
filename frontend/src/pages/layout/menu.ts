@@ -98,12 +98,6 @@ export const MENU: MenuGroup[] = [
         needs: ['students.manage', 'settings.manage'],
         isFor: ({ centre }) => centre.uses_coins,
       },
-      {
-        to: '/map',
-        text: 'map.title',
-        icon: MapPinned,
-        needs: ['students.manage', 'locations.read'],
-      },
     ],
   },
   {
@@ -146,6 +140,12 @@ export const MENU: MenuGroup[] = [
         text: 'menu.analytics',
         icon: ChartSpline,
         needs: ['finance.read', 'students.manage'],
+      },
+      {
+        to: '/map',
+        text: 'map.title',
+        icon: MapPinned,
+        needs: ['students.manage', 'locations.read'],
       },
       {
         to: '/assistant',
