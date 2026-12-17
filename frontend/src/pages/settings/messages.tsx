@@ -59,7 +59,7 @@ function RuleList({ data }: { data: Rules }) {
                 isBusy={isBusy}
                 onChange={(is_enabled) => run(() => save(rule, { is_enabled }), t('common.saved'))}
               />
-              {rule.is_enabled && hasSms && (
+              {rule.is_enabled && hasSms && rule.kind !== 'daily_report' && (
                 <Switch
                   label={t('messages.useSms')}
                   of={t(`messageKind.${rule.kind}`)}

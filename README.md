@@ -108,6 +108,7 @@ o'tkazib yuboriladi.
 - Servislar xabar yubormaydi. Har daqiqada `apps/messaging/triggers.py` bazaga qarab nima aytish kerakligini o'zi topadi va navbatga (`message`) qo'yadi, `sender.py` yuboradi. Yangi xabar turi: `MessageKind`, `templates.py` dagi matn va `Collector` dagi bitta metod.
 - `key` + telefon raqami takrorlanmaydi, shuning uchun bir gap bir odamga bir marta aytiladi. Xato 10 daqiqa ichida tuzatilsa, xabar ketmaydi. Kechasi (21:00–08:00) faqat ertalabgacha kutib bo'lmaydigan xabar ketadi.
 - Avval Telegram (bepul), odam botni ochmagan bo'lsa va markaz ruxsat bergan bo'lsa SMS. Kanallar `channels.py` da, testlarda `_client` almashtiriladi.
+- Kechki hisobot (`report.py`) 20:30 da direktor rolidagilarga boradi, faqat Telegram orqali. Raqamlar bosh sahifa bilan bitta joydan olinadi (`dashboard/service.py: read_numbers`). Hech narsa bo'lmagan kuni yuborilmaydi.
 
 **Telegram va oila**
 

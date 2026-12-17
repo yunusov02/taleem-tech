@@ -19,6 +19,7 @@ from sqlmodel import func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from apps import clock
+from apps.auth.models import Membership, MembershipRole, Role
 from apps.centre.models import Centre
 from apps.centre.service import get_settings
 from apps.crud import one_at_a_time
@@ -27,6 +28,7 @@ from apps.group.models import Group
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.marketing.models import Lead, LeadTask
 from apps.messaging.models import Message, MessageRule
+from apps.messaging.report import write_report
 from apps.messaging.templates import DEFAULTS, render, say_day, say_money
 from apps.payments.models import LedgerEntry
 from apps.student.models import Guardian, Student, StudentGuardian
@@ -36,8 +38,10 @@ from apps.types import (
     LeadTaskKind,
     LessonStatus,
     MessageKind,
+    RoleCode,
     StudentStatus,
 )
+from apps.users.models import User
 
 # Time to correct a mistake before others hear about it.
 GRACE = timedelta(minutes=10)
@@ -45,6 +49,8 @@ MORNING, EVENING = time(8), time(21)  # nobody is disturbed outside of these hou
 IN_TIME = timedelta(hours=2)  # the first lesson of tomorrow cannot wait until then
 REMIND_AT = time(10)
 REMIND_DAYS = timedelta(days=3)  # if the job did not run on the day itself
+REPORT_AT = time(20, 30)  # most lessons are over, and it is not night yet
+REPORT_WITHIN = timedelta(hours=1)
 A_DAY = timedelta(days=1)
 
 
@@ -77,6 +83,7 @@ class Collector:
             (MessageKind.LESSON_MOVED, self._lessons),
             (MessageKind.TRIAL, self._trials),
             (MessageKind.DEBT, self._debts),
+            (MessageKind.DAILY_REPORT, self._reports),
         ):
             # Moved and cancelled lessons are looked for together.
             if self._rules[kind].is_enabled or kind is MessageKind.LESSON_MOVED:
@@ -367,6 +374,33 @@ class Collector:
                 branch_id=contact.branch_id,
                 student_id=student_id,
             )
+
+    # --- the day is over ---
+
+    async def _reports(self) -> None:
+        first = clock.at(self.today, REPORT_AT)
+        key = f"report:{self.today}"
+        told = select(Message.id).where(Message.key == key).limit(1)
+        if not first <= self.now < first + REPORT_WITHIN:
+            return
+        if (await self.session.exec(told)).first():
+            return
+        directors = (
+            select(Membership.id, User.phone_number)
+            .join(User, User.id == Membership.user_id)
+            .join(MembershipRole, MembershipRole.membership_id == Membership.id)
+            .join(Role, Role.id == MembershipRole.role_id)
+            .where(Role.code == RoleCode.CEO, Membership.is_active, User.is_active)
+        )
+        for membership_id, phone in (await self.session.exec(directors)).all():
+            if report := await write_report(membership_id):
+                self._add(
+                    MessageKind.DAILY_REPORT,
+                    key,
+                    [phone],
+                    {"report": report},
+                    expires_at=first + 3 * REPORT_WITHIN,
+                )
 
 
 def _when(lesson: Lesson) -> dict[str, str]:

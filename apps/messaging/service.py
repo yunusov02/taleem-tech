@@ -67,7 +67,10 @@ async def change_rules(tenant: Tenant, changes: list[RuleInput]) -> None:
     rules = await get_rules(tenant.session)
     for change in changes:
         rule = rules[change.kind]
-        rule.is_enabled, rule.use_sms = change.is_enabled, change.use_sms
+        rule.is_enabled = change.is_enabled
+        # The report is too long for an SMS.
+        is_long = change.kind is MessageKind.DAILY_REPORT
+        rule.use_sms = change.use_sms and not is_long
         # The usual text may become better later, so it is not copied.
         usual = DEFAULTS[change.kind].text
         rule.text = None if change.text in (None, "", usual) else change.text

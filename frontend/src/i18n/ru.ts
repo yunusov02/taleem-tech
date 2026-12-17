@@ -861,7 +861,7 @@ export const ru: Messages = {
   'messageWhen.lesson_moved': 'Через 10 минут после переноса, всей группе',
   'messageWhen.lesson_cancelled': 'Через 10 минут после отмены, всей группе',
   'messageWhen.trial': 'За день до пробного занятия, лиду',
-  'messageWhen.daily_report': 'Каждый вечер, директору',
+  'messageWhen.daily_report': 'Каждый день в 20:30 директору. В пустой день не приходит',
   'messageStatus.pending': 'В очереди',
   'messageStatus.sent': 'Отправлено',
   'messageStatus.unreachable': 'Некуда отправить',

@@ -1,19 +1,23 @@
 """Who hears what: absences, debts, lessons that move, trial lessons, one way or another."""
 
 import json
+import uuid
 from datetime import date, time, timedelta
+from decimal import Decimal
 
 import httpx
 import pytest
 from sqlmodel import select
 
 from apps import clock
+from apps.auth.models import Membership
 from apps.lessons.models import Lesson
 from apps.messaging import channels
 from apps.messaging.models import Message, TelegramAccount
 from apps.messaging.templates import DEFAULTS, render, unknown_fields
 from apps.settings import settings
-from apps.types import MessageKind, MessageStatus
+from apps.types import MessageKind, MessageStatus, RoleCode
+from apps.users.models import User
 from apps.worker import send_all
 from tests.conftest import TODAY
 from tests.test_money import Office
@@ -427,8 +431,6 @@ async def test_log(office, own, world, mother, absent, log_in, ceo):
     # Somebody from the other branch does not see it.
     admin_id = own.staff["admin"]
     await ceo.patch(f"/staff/{admin_id}", json={"branch_ids": [own.other_branch]})
-    from apps.types import RoleCode
-
     admin = await log_in(own, RoleCode.ADMIN)
     assert (await admin.get("/messages")).json()["total"] == 0
 
@@ -440,3 +442,88 @@ async def test_centres_do_not_mix(office, own, foreign, session, world, mother, 
     assert str(message.centre_id) == own.centre_id
     lessons = (await session.exec(select(Lesson))).all()
     assert len({lesson.centre_id for lesson in lessons}) == 2
+
+
+# --- the day is over ------------------------------------------------------
+
+
+@pytest.fixture
+async def director(session, own):
+    """They have opened the bot."""
+    member = await session.get(Membership, uuid.UUID(own.staff[RoleCode.CEO]))
+    user = await session.get(User, member.user_id)
+    session.add(
+        TelegramAccount(
+            telegram_id=1, phone_number=user.phone_number, name="D", language="uz"
+        )
+    )
+    await session.commit()
+
+
+async def test_evening_report(office, own, session, world, director, travel):
+    lesson = await office.lesson(TODAY)
+    await office.mark(lesson)
+    await office.pay(250_000)
+    lead = {
+        "name": "Nodira",
+        "phone_number": "+998935550000",
+        "source": "instagram",
+        "branch_id": own.ids["branch_id"],
+    }
+    await office.call("POST", "/leads", lead)
+
+    for at in (time(20, 29), time(20, 30), time(20, 31), time(21, 15), time(21, 31)):
+        travel(TODAY, at)
+        await send_all()
+    reports = [text for who, text in world.telegram if who == 1]
+    (report,) = reports  # once, at half past eight
+    (message,) = await messages(session, Message.kind == MessageKind.DAILY_REPORT)
+    assert message.status == MessageStatus.SENT
+    lines = report.splitlines()
+    assert lines[0] == f"own, {TODAY.day}-dekabr"
+    assert "Davomat: 1 kishidan 1 tasi keldi" in lines
+    assert not any("ketdi" in line for line in lines)  # what is zero is not said
+
+    # The same numbers as on the first page.
+    page = await office.call("GET", "/dashboard")
+    lessons, money = page["lessons"], page["money"]
+    assert Decimal(money["received_today"]) >= 250_000
+    received, debt = (
+        f"{Decimal(money[name]):,.0f}".replace(",", " ")
+        for name in ("received_today", "debt")
+    )
+    assert f"O'tilgan darslar: {lessons['held_today']} ta" in lines
+    assert f"Davomati belgilanmagan: {lessons['unmarked']} ta dars" in lines
+    assert f"Bugungi tushum: {received} so'm" in lines
+    if money["debtors"]:
+        assert f"Qarzdorlar: {money['debtors']} kishi, {debt} so'm" in lines
+
+
+async def test_no_report_about_an_empty_day(office, world, director, travel):
+    sunday = date(2027, 1, 3)
+    travel(sunday, time(20, 30))
+    await send_all()
+    assert world.telegram == []
+
+
+async def test_report_can_be_turned_off(office, world, director, travel):
+    await office.pay(250_000)
+    rule = {"kind": "daily_report", "is_enabled": False, "use_sms": True}
+    rules = (await office.call("PUT", "/message-rules", {"rules": [rule]}))["rules"]
+    (saved,) = [row for row in rules if row["kind"] == "daily_report"]
+    assert not saved["use_sms"]  # it is too long for an SMS
+    travel(TODAY, time(20, 30))
+    await send_all()
+    assert world.telegram == []
+
+
+async def test_only_those_who_manage_the_centre_read_old_reports(
+    office, own, world, director, travel, log_in
+):
+    await office.pay(250_000)
+    travel(TODAY, time(20, 30))
+    await send_all()
+    path = "/messages?kind=daily_report"
+    assert (await office.call("GET", path))["total"] == 1
+    admin = Office(await log_in(own, RoleCode.ADMIN), own)
+    assert (await admin.call("GET", path))["total"] == 0

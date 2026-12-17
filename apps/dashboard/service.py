@@ -153,23 +153,29 @@ PARTS = {
 }
 
 
+async def read_numbers(tenant: Tenant, **more: dict[str, Any]) -> dict[str, dict]:
+    """What this person may know. `more` is added to the part of the same name."""
+    columns = {
+        (part, name): value
+        for part, (permission, numbers) in PARTS.items()
+        if tenant.can(permission)
+        for name, value in {**numbers(tenant), **more.get(part, {})}.items()
+    }
+    parts: dict[str, dict] = {}
+    if columns:
+        row = (await tenant.session.execute(select(*columns.values()))).one()
+        for (part, name), value in zip(columns, row, strict=True):
+            parts.setdefault(part, {})[name] = value
+    return parts
+
+
 async def get_dashboard(tenant: Tenant, branch_id: uuid.UUID | None) -> dict:
     if branch_id is not None:
         # As if this person worked only in this branch.
         await tenant.check((Branch, branch_id))
         tenant = replace(tenant, branch_ids=frozenset({branch_id}))
 
-    columns = {
-        (part, name): value
-        for part, (permission, numbers) in PARTS.items()
-        if tenant.can(permission)
-        for name, value in numbers(tenant).items()
-    }
-    page: dict[str, Any] = {"today": clock.today()}
-    if columns:
-        row = (await tenant.session.execute(select(*columns.values()))).one()
-        for (part, name), value in zip(columns, row, strict=True):
-            page.setdefault(part, {})[name] = value
+    page: dict[str, Any] = {"today": clock.today(), **await read_numbers(tenant)}
     if "lessons" in page:
         oldest = (
             tenant.select(Lesson)

@@ -860,7 +860,7 @@ export const uz = {
   'messageWhen.lesson_moved': "Dars vaqti o'zgargandan 10 daqiqa keyin, butun guruhga",
   'messageWhen.lesson_cancelled': 'Dars bekor qilingandan 10 daqiqa keyin, butun guruhga',
   'messageWhen.trial': 'Sinov darsidan bir kun oldin, lidga',
-  'messageWhen.daily_report': 'Har kuni kechqurun, direktorga',
+  'messageWhen.daily_report': "Har kuni 20:30 da direktorga. Hech narsa bo'lmagan kuni yuborilmaydi",
   'messageStatus.pending': 'Navbatda',
   'messageStatus.sent': 'Yuborildi',
   'messageStatus.unreachable': "Yetkazib bo'lmadi",

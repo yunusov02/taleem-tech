@@ -6,12 +6,12 @@ Sana: 2026-12-16. Asos: funksionallik spetsifikatsiyasi va `main` (a2b856f) kodi
 
 Auditdagi faktlar alohida Docker muhitida, repo nusxasi va fake data ustida **ishga tushirib** olingan. "Tekshirilmagan" deb yozilgan joylar faqat kod o'qib aniqlangan.
 
-## Holat (2026-12-16)
+## Holat (2026-12-17)
 
-**0-, 1-, 2- va 3-bosqich kodi tayyor.** Keyingi qadam: serverga qo'yish ([deploy.md](deploy.md)) va 4-bosqich.
+**0-, 1-, 2-, 3- va 4-bosqich kodi tayyor.** Keyingi qadam: serverga qo'yish ([deploy.md](deploy.md)), haqiqiy bot va SMS bilan sinash, pilot.
 
-- Har bosqich oldingisining ustida: `feat/stage-0-hardening`, `feat/stage-1-erd-ledger`, `feat/stage-2-api-v1`, `feat/stage-3-frontend`.
-- Testlar: backend 279, interfeys 20 ta unit va 3 ta brauzer ssenariysi (kompyuter va telefon o'lchamida).
+- Har bosqich oldingisining ustida: `feat/stage-0-hardening`, `feat/stage-1-erd-ledger`, `feat/stage-2-api-v1`, `feat/stage-3-frontend`, `feat/stage-4-bot-import`.
+- Testlar: backend 429, interfeys 20 ta unit va 9 ta brauzer ssenariysi (kompyuter va telefon o'lchamida).
 - Administrator lid → o'quvchi → guruh → davomat → to'lov yo'lini brauzerda oxirigacha bosib o'tadi.
 - Serverga hali qo'yilmagan: DNS yozuvi va server kirish huquqi kerak.
 
@@ -383,16 +383,24 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 - Landingda aloqa telefoni va Telegram yo'q: haqiqiysi berilgach qo'shiladi.
 - O'zgarishlar jurnali, kassa xarajatlari va ish haqining ekrani yo'q (5-bosqich), API'si bor.
 
-### Bosqich 4 — Bot, SMS, import va pilot (MVP yakuni)
+### Bosqich 4 — Bot, SMS, import va pilot (kod tayyor, pilot qoldi)
 
 - [x] Telegram bot va Mini App: o'qituvchi uchun bugungi darslar va davomat; o'quvchi va ota-ona uchun jadval, davomat, balans. Kirish parolsiz: bot raqamni biladi, Telegram imzosi tekshiriladi. Haqiqiy bot bilan hali sinalmagan (token kerak).
 - [x] Xabarlar navbati, shablonlar, SMS provayder. Triggerlar: qarz, kelmagan dars, ko'chirilgan va bekor qilingan dars, sinov darsi. Avval Telegram, keyin (markaz ruxsat bersa) SMS. SMS uchun Eskiz kodi yozilgan, haqiqiy akkaunt bilan hali sinalmagan (Q4).
 - [x] Excel import: o'quvchi, guruh, o'qituvchi, to'lov, lid. Yuklashdan oldin xatolar ko'rsatiladi. Shablon markazning o'z ro'yxatlari bilan beriladi, fayl yo to'liq yuklanadi, yo umuman yuklanmaydi.
 - [x] Lid manbasi: har bir reklamaga alohida havola (ariza sahifasi `/a/<kod>`, botda `?start=<kod>`, landingda `utm_campaign`), nechta lid va o'quvchi kelgani, bitta lid narxi.
-- [ ] Direktorga kechki hisobot Telegram'da.
+- [x] Direktorga kechki hisobot Telegram'da: har kuni 20:30, darslar, davomat, tushum, qarzdorlar, yangi lidlar. Sozlamalarda o'chiriladi.
 - [ ] 5–10 markazda bepul pilot.
 
 **Tayyor mezoni:** pilot markaz Excel va daftarsiz bir oy ishlaydi, oy oxirida kassa mos keladi.
+
+**Pilotdan oldin kerak:** server va DNS, Telegram bot tokeni, SMS akkaunti. Haqiqiy bot va haqiqiy SMS bilan bir marta sinab ko'rish.
+
+**Keyingi bosqichlarga qoldi:**
+
+- Jadvaldan tashqari qo'shilgan dars (`scheduled_for` bo'sh) ko'chirilsa, xabar ketmaydi.
+- Excel shabloni Telegram ichida yuklab olinmaydi, brauzerda kirish kerak.
+- Bot, Mini App va ariza sahifasi ikki tilda, xabar matnlari va kechki hisobot esa o'zbekcha.
 
 ### Bosqich 5 — Pul va avtomatlashtirish
 
