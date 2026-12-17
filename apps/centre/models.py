@@ -67,6 +67,8 @@ class CentreSettings(SoftDelete, table=True):
     referral_welcome: Decimal = Field(default=Decimal(0), sa_type=MONEY, nullable=False)
     # For coming to a lesson in time. Empty: the centre does not use coins at all.
     coins_per_lesson: int | None = Field(default=None)
+    # Parents may send from Telegram where the student lives: apps/homes.
+    asks_home: bool = Field(default=False, nullable=False)
     # Cash can be taken only while a cash shift is open.
     require_cash_shift: bool = Field(default=False, nullable=False)
 

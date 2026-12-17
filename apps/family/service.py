@@ -12,6 +12,7 @@ from apps.coins import service as coins
 from apps.enrollment.freezing import in_group_on
 from apps.enrollment.models import Enrollment
 from apps.family.access import Family
+from apps.homes.models import StudentHome
 from apps.lessons.models import Lesson, LessonAttendance
 from apps.online.models import PaymentProvider
 from apps.payments.billing import get_balance
@@ -32,6 +33,7 @@ async def get_page(family: Family, student_id: uuid.UUID) -> dict[str, Any]:
         "can_pay": (await family.session.exec(connected)).first() is not None,
         "balance": await get_balance(family.session, student.id),
         "coins": await _coins(family, student.id),
+        "asks_home": await _asks_home(family, student.id),
         "lessons": await _lessons(family, student.id),
         "marks": await _marks(family, student.id),
         "entries": await _entries(family, student.id),
@@ -42,6 +44,16 @@ async def _coins(family: Family, student_id: uuid.UUID) -> int | None:
     if (await get_settings(family.session)).coins_per_lesson is None:
         return None
     return await coins.get_balance(family.session, student_id)
+
+
+async def _asks_home(family: Family, student_id: uuid.UUID) -> bool:
+    """Whoever has sent it can take it back, also when the centre stops asking."""
+    if (await get_settings(family.session)).asks_home:
+        return True
+    sent = select(StudentHome.id).where(
+        StudentHome.student_id == student_id, StudentHome.withdrawn_at.is_(None)
+    )
+    return (await family.session.exec(sent)).first() is not None
 
 
 async def get_shop(family: Family, student_id: uuid.UUID) -> dict[str, Any]:

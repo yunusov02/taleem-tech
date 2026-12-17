@@ -55,6 +55,7 @@ class FamilyPage(Output):
     invitation: FamilyInvitation | None  # if the centre thanks for bringing friends
     balance: Money  # below zero: has to be paid
     coins: int | None  # empty: the centre does not use them
+    asks_home: bool  # where they live can be sent, or has been
     lessons: list[FamilyLesson]  # the next two weeks
     marks: list[FamilyMark]  # the newest first
     entries: list[FamilyEntry]  # the newest first

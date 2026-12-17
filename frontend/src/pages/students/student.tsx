@@ -18,6 +18,7 @@ import { openPaper, paperUrl } from '@/ui/paper';
 import { Table } from '@/ui/table';
 import { StudentCoins } from '@/pages/coins/coins';
 import { EnrollDialog, EnrollmentList } from '@/pages/enrollments/enrollments';
+import { StudentHome } from '@/pages/homes/home';
 import { MessageList } from '@/pages/messages/messages';
 import { PaymentDialog } from '@/pages/payments/payment-dialog';
 import { StudentCertificates } from '@/pages/study/certificates';
@@ -126,6 +127,7 @@ function Profile({ student }: { student: Student }) {
           <Guardians student={student} />
           {can('students.manage') && <Contracts studentId={student.id} />}
           <StudentCertificates studentId={student.id} />
+          <StudentHome student={student} />
           <Sheet title={t('student.info')}>
             <Facts
               rows={[

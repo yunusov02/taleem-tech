@@ -292,13 +292,18 @@ export function CheckField<Values extends object>({
   name,
   label,
   hint,
-}: Omit<Common<Values, Flag<Values>>, 'isOptional'>) {
+  isRequired,
+}: Omit<Common<Values, Flag<Values>>, 'isOptional'> & {
+  /** The form is sent only with the tick. */
+  isRequired?: boolean;
+}) {
   const id = useId();
   return (
     <div className="check">
       <input
         id={id}
         type="checkbox"
+        required={isRequired}
         checked={form.values[name] as boolean}
         onChange={(event) => form.set({ [name]: event.target.checked } as Partial<Values>)}
       />

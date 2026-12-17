@@ -405,6 +405,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/family/students/{student_id}/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Family Home */
+        get: operations["get_family_home_api_v1_family_students__student_id__home_get"];
+        /** Send Home */
+        put: operations["send_home_api_v1_family_students__student_id__home_put"];
+        post?: never;
+        /**
+         * Erase Home
+         * @description The child may do it too.
+         */
+        delete: operations["erase_home_api_v1_family_students__student_id__home_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/password": {
         parameters: {
             query?: never;
@@ -2196,6 +2218,54 @@ export interface paths {
         };
         /** Print Progress */
         get: operations["print_progress_api_v1_students__student_id__progress_file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{student_id}/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Home
+         * @description The office sees whether there is a point, not where it is.
+         */
+        get: operations["get_home_api_v1_students__student_id__home_get"];
+        /**
+         * Set Home
+         * @description Somebody has agreed at the desk: the student, or a parent if it is a child.
+         */
+        put: operations["set_home_api_v1_students__student_id__home_put"];
+        post?: never;
+        /**
+         * Forget Home
+         * @description They do not agree any more. The point is erased, not hidden.
+         */
+        delete: operations["forget_home_api_v1_students__student_id__home_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Map
+         * @description Homes for those with `locations.read`, for the office how many live where.
+         */
+        get: operations["get_map_api_v1_student_map_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4038,6 +4108,12 @@ export interface components {
             times: string | null;
         };
         /**
+         * AgreedAs
+         * @description Who has agreed that the home of a student is on the map.
+         * @enum {string}
+         */
+        AgreedAs: "student" | "guardian";
+        /**
          * ApplicationInput
          * @description From the landing page.
          */
@@ -4185,6 +4261,10 @@ export interface components {
             name: string;
             /** Location */
             location?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
             /** Manager Id */
             manager_id?: string | null;
         };
@@ -4212,6 +4292,10 @@ export interface components {
             name: string;
             /** Location */
             location: string | null;
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
             /** Manager Id */
             manager_id: string | null;
         };
@@ -4221,6 +4305,10 @@ export interface components {
             name?: string | null;
             /** Location */
             location?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
             /** Manager Id */
             manager_id?: string | null;
         };
@@ -5369,7 +5457,7 @@ export interface components {
          *     400: the request makes no sense. 409: it does, but not in the current state.
          * @enum {string}
          */
-        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
+        ErrorCode: "bad_request" | "unauthorized" | "wrong_password" | "wrong_code" | "telegram_off" | "push_off" | "csrf" | "too_many_attempts" | "wrong_current_password" | "forbidden" | "not_found" | "method_not_allowed" | "invalid_input" | "internal_error" | "session_store_down" | "wrong_dates" | "already_exists" | "bad_reference" | "value_missing" | "out_of_range" | "wrong_period" | "no_active_centre" | "director_protected" | "role_above_yours" | "permission_above_yours" | "only_own_branches" | "own_job" | "works_elsewhere" | "no_branch_chosen" | "still_teaches" | "role_built_in" | "role_in_use" | "leave_taken" | "leave_answered" | "own_leave" | "own_substitute" | "nothing_to_observe" | "own_lesson" | "not_your_observation" | "room_in_use" | "branch_in_use" | "course_in_use" | "course_inside_itself" | "field_options" | "field_unknown" | "field_wrong_value" | "field_required" | "student_in_group" | "balance_not_zero" | "parent_needed" | "guardian_added" | "group_closed" | "group_full" | "group_not_empty" | "group_charged" | "already_in_group" | "was_in_group" | "already_waiting" | "not_in_group" | "marked_later" | "already_frozen" | "not_frozen" | "has_attended" | "room_in_another_branch" | "day_or_weekday" | "in_the_past" | "in_the_future" | "before_current_teacher" | "time_taken" | "lesson_cancelled" | "lesson_not_cancelled" | "lesson_marked" | "lesson_in_schedule" | "lesson_not_yet" | "topic_of_another_course" | "no_homework" | "wrong_score" | "not_on_the_roster" | "refund_too_large" | "prepayment_too_small" | "sibling_rule_exists" | "promo_code_taken" | "promo_unknown" | "promo_over" | "promo_used" | "payment_cancelled" | "payment_online" | "provider_incomplete" | "registry_unknown" | "payment_too_old" | "entry_reversed" | "entry_automatic" | "shift_open" | "shift_required" | "shift_closed" | "advance_given" | "rule_used" | "nothing_to_pay" | "payroll_status" | "lost_reason_required" | "stage_in_use" | "stages_incomplete" | "applications_closed" | "link_closed" | "lead_exists" | "lead_is_student" | "trial_follows_lesson" | "telegram_launch" | "card_unknown" | "coins_off" | "coins_not_enough" | "prize_is_over" | "order_closed" | "referral_self" | "referral_paid" | "message_unknown_words" | "file_unreadable" | "file_too_large" | "not_a_picture" | "file_empty" | "too_many_rows" | "columns_missing" | "not_in_list" | "several_match" | "row_repeated" | "price_for_one_group" | "row_loaded";
         /** ExamDetail */
         ExamDetail: {
             /**
@@ -5599,6 +5687,20 @@ export interface components {
             /** Period */
             period: string | null;
         };
+        /** FamilyHome */
+        FamilyHome: {
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+            /** Agreed By */
+            agreed_by: string | null;
+            /** Agreed At */
+            agreed_at: string | null;
+            /** Can Agree */
+            can_agree: boolean;
+            branch: components["schemas"]["MapBranch"];
+        };
         /** FamilyHomework */
         FamilyHomework: {
             /** Group */
@@ -5693,6 +5795,8 @@ export interface components {
             balance: string;
             /** Coins */
             coins: number | null;
+            /** Asks Home */
+            asks_home: boolean;
             /** Lessons */
             lessons: components["schemas"]["FamilyLesson"][];
             /** Marks */
@@ -6201,6 +6305,41 @@ export interface components {
              * Format: date
              */
             ends_on: string;
+        };
+        /** HomeInput */
+        HomeInput: {
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /**
+             * Has Agreed
+             * @constant
+             */
+            has_agreed: true;
+            /** Guardian Id */
+            guardian_id?: string | null;
+        };
+        /**
+         * HomeRead
+         * @description Without a point for those who may not see it, and after it has been erased.
+         */
+        HomeRead: {
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+            /** Agreed By */
+            agreed_by: string;
+            agreed_as: components["schemas"]["AgreedAs"];
+            /**
+             * Agreed At
+             * Format: date-time
+             */
+            agreed_at: string;
+            created_by: components["schemas"]["Reference"] | null;
+            /** Withdrawn At */
+            withdrawn_at: string | null;
         };
         /** HomeworkCheck */
         HomeworkCheck: {
@@ -6800,6 +6939,57 @@ export interface components {
             group_id?: string | null;
             /** Description */
             description?: string | null;
+        };
+        /**
+         * MapArea
+         * @description A square of about a kilometre, for those who may not see the homes.
+         */
+        MapArea: {
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Students */
+            students: number;
+        };
+        /** MapBranch */
+        MapBranch: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+        };
+        /** MapDistance */
+        MapDistance: {
+            /** Up To Km */
+            up_to_km: number | null;
+            /** Students */
+            students: number;
+        };
+        /** MapStudent */
+        MapStudent: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            branch: components["schemas"]["Reference"];
+            /** Distance Km */
+            distance_km: number | null;
+            closer: components["schemas"]["Reference"] | null;
         };
         /** Mark */
         Mark: {
@@ -7688,7 +7878,7 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "settings.manage" | "roles.manage" | "audit.read" | "branches.manage" | "rooms.manage" | "courses.manage" | "staff.read" | "staff.manage" | "accounts.manage" | "students.read" | "students.manage" | "groups.read" | "groups.manage" | "attendance.mark" | "payments.read" | "payments.create" | "payments.cancel" | "prices.manage" | "finance.read" | "finance.manage" | "payroll.read" | "payroll.manage" | "leads.read" | "leads.manage";
+        Permission: "settings.manage" | "roles.manage" | "audit.read" | "branches.manage" | "rooms.manage" | "courses.manage" | "staff.read" | "staff.manage" | "accounts.manage" | "students.read" | "students.manage" | "locations.read" | "groups.read" | "groups.manage" | "attendance.mark" | "payments.read" | "payments.create" | "payments.cancel" | "prices.manage" | "finance.read" | "finance.manage" | "payroll.read" | "payroll.manage" | "leads.read" | "leads.manage";
         /** PersonKpi */
         PersonKpi: {
             staff: components["schemas"]["Reference"];
@@ -7700,6 +7890,18 @@ export interface components {
             met: number;
             /** Goals */
             goals: number;
+        };
+        /** PlaceInput */
+        PlaceInput: {
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /**
+             * Has Agreed
+             * @constant
+             */
+            has_agreed: true;
         };
         /** PrepaymentOffer */
         PrepaymentOffer: {
@@ -8336,6 +8538,8 @@ export interface components {
             referral_welcome: string;
             /** Coins Per Lesson */
             coins_per_lesson: number | null;
+            /** Asks Home */
+            asks_home: boolean;
             /** Require Cash Shift */
             require_cash_shift: boolean;
         };
@@ -8358,6 +8562,8 @@ export interface components {
             referral_welcome?: number | string | null;
             /** Coins Per Lesson */
             coins_per_lesson?: number | null;
+            /** Asks Home */
+            asks_home?: boolean | null;
             /** Require Cash Shift */
             require_cash_shift?: boolean | null;
         };
@@ -8660,10 +8866,6 @@ export interface components {
             gender: components["schemas"]["Gender"] | null;
             /** Address */
             address: string | null;
-            /** Latitude */
-            latitude: number | null;
-            /** Longitude */
-            longitude: number | null;
             /** Notes */
             notes: string | null;
             /** Custom Values */
@@ -8681,6 +8883,12 @@ export interface components {
              * @default []
              */
             has_brought?: components["schemas"]["Reference"][];
+        };
+        /** StudentHomeRead */
+        StudentHomeRead: {
+            home: components["schemas"]["HomeRead"] | null;
+            /** Needs Parent */
+            needs_parent: boolean;
         };
         /** StudentInput */
         StudentInput: {
@@ -8702,10 +8910,6 @@ export interface components {
             gender?: components["schemas"]["Gender"] | null;
             /** Address */
             address?: string | null;
-            /** Latitude */
-            latitude?: number | null;
-            /** Longitude */
-            longitude?: number | null;
             /** Notes */
             notes?: string | null;
             /** Referred By Id */
@@ -8722,6 +8926,29 @@ export interface components {
              * @default []
              */
             guardians?: components["schemas"]["GuardianInput"][];
+        };
+        /** StudentMap */
+        StudentMap: {
+            /** Students Total */
+            students_total: number;
+            /** Located */
+            located: number;
+            /** Average Km */
+            average_km: number | null;
+            /** Closer Elsewhere */
+            closer_elsewhere: number;
+            /** Distances */
+            distances: components["schemas"]["MapDistance"][];
+            /** Branches */
+            branches: components["schemas"]["MapBranch"][];
+            /** Is Exact */
+            is_exact: boolean;
+            /** Students */
+            students: components["schemas"]["MapStudent"][];
+            /** Areas */
+            areas: components["schemas"]["MapArea"][];
+            /** Alone */
+            alone: number;
         };
         /** StudentMonth */
         StudentMonth: {
@@ -8801,10 +9028,6 @@ export interface components {
             gender?: components["schemas"]["Gender"] | null;
             /** Address */
             address?: string | null;
-            /** Latitude */
-            latitude?: number | null;
-            /** Longitude */
-            longitude?: number | null;
             /** Notes */
             notes?: string | null;
             /** Referred By Id */
@@ -10285,6 +10508,130 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayLink"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_family_home_api_v1_family_students__student_id__home_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyHome"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    send_home_api_v1_family_students__student_id__home_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyHome"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    erase_home_api_v1_family_students__student_id__home_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyHome"];
                 };
             };
             /** @description Unprocessable Entity */
@@ -16378,6 +16725,169 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_home_api_v1_students__student_id__home_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentHomeRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    set_home_api_v1_students__student_id__home_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HomeInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentHomeRead"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    forget_home_api_v1_students__student_id__home_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_map_api_v1_student_map_get: {
+        parameters: {
+            query?: {
+                branch_id?: string | null;
+                group_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentMap"];
                 };
             };
             /** @description Unprocessable Entity */

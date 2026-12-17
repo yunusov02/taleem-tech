@@ -48,8 +48,6 @@ class Student(Table, CentreOwned, SoftDelete, table=True):
     birthday: date | None = Field(default=None)
     gender: Gender | None = Field(default=None, sa_type=choice(Gender))
     address: str | None = Field(default=None)
-    latitude: float | None = Field(default=None)
-    longitude: float | None = Field(default=None)
     notes: str | None = Field(default=None)
     # Who has brought this student (apps/payments/referral.py).
     referred_by_id: uuid.UUID | None = reference("student.id", optional=True)

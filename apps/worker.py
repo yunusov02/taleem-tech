@@ -14,6 +14,7 @@ from apps.centre.models import Centre
 from apps.db.session import AsyncSessionLocal, Scope, engine, enter_centre
 from apps.enrollment import freezing
 from apps.enrollment.discounts import give_siblings
+from apps.homes.service import forget_former
 from apps.lessons.planner import plan_centre
 from apps.messaging.channels import has_sms, has_telegram
 from apps.messaging.sender import send_due
@@ -80,6 +81,7 @@ async def _refresh(session: AsyncSession, centre: Centre) -> None:
     await freezing.refresh(session)
     await session.commit()
     await give_siblings(session)
+    await forget_former(session)
 
 
 async def refresh_all() -> None:

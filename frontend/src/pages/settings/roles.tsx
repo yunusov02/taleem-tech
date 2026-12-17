@@ -26,6 +26,7 @@ const GROUPS = {
   study: [
     'students.read',
     'students.manage',
+    'locations.read',
     'groups.read',
     'groups.manage',
     'attendance.mark',

@@ -76,6 +76,10 @@ const pages: RouteObject[] = [
   page('/lessons/:id', async () => (await import('@/pages/lessons/lesson')).LessonPage, 'groups.read'),
   page('/students', async () => (await import('@/pages/students/students')).StudentsPage, 'students.read'),
   page('/students/:id', async () => (await import('@/pages/students/student')).StudentPage, 'students.read'),
+  page('/map', async () => (await import('@/pages/homes/map')).MapPage, [
+    'students.manage',
+    'locations.read',
+  ]),
   page('/groups', async () => (await import('@/pages/groups/groups')).GroupsPage, 'groups.read'),
   page('/groups/:id', async () => (await import('@/pages/groups/group')).GroupPage, 'groups.read'),
   page(
@@ -141,6 +145,7 @@ export const router = createBrowserRouter([
   page('/tg', async () => (await import('@/pages/family/telegram')).TelegramPage),
   page('/family/shop', async () => (await import('@/pages/family/shop')).FamilyShopPage),
   page('/family/study', async () => (await import('@/pages/family/study')).FamilyStudyPage),
+  page('/family/home', async () => (await import('@/pages/family/home')).FamilyHomePage),
   page('/family', async () => (await import('@/pages/family/family')).FamilyPage),
   {
     element: <Layout />,

@@ -37,8 +37,6 @@ class StudentInput(Input):
     birthday: date | None = None
     gender: Gender | None = None
     address: str | None = None
-    latitude: float | None = Field(default=None, ge=-90, le=90)
-    longitude: float | None = Field(default=None, ge=-180, le=180)
     notes: str | None = None
     referred_by_id: uuid.UUID | None = None  # the student who has brought them
     custom_values: dict[str, Any] = {}
@@ -66,8 +64,6 @@ class StudentDetail(StudentRead):
     birthday: date | None
     gender: Gender | None
     address: str | None
-    latitude: float | None
-    longitude: float | None
     notes: str | None
     custom_values: dict[str, Any]
     guardians: list[GuardianRead] = []

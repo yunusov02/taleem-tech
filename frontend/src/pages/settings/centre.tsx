@@ -89,6 +89,7 @@ function RulesForm({ rules }: { rules: Schema['SettingsRead'] }) {
       freeze_debt_days: rules.freeze_debt_days ? String(rules.freeze_debt_days) : '',
       referral_bonus: plainNumber(rules.referral_bonus),
       referral_welcome: plainNumber(rules.referral_welcome),
+      asks_home: rules.asks_home,
       uses_coins: rules.coins_per_lesson !== null,
       coins_per_lesson: String(rules.coins_per_lesson ?? 10),
     },
@@ -168,6 +169,12 @@ function RulesForm({ rules }: { rules: Schema['SettingsRead'] }) {
           inputMode="numeric"
         />
       )}
+      <CheckField
+        form={form}
+        name="asks_home"
+        label={t('settings.asksHome')}
+        hint={t('settings.asksHomeHint')}
+      />
       <CheckField form={form} name="charge_absent_monthly" label={t('settings.absentMonthly')} />
       <CheckField
         form={form}

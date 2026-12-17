@@ -148,6 +148,13 @@ class KpiMetric(str, Enum):
     TASKS_DONE = "tasks_done"  # not later than they were planned
 
 
+class AgreedAs(str, Enum):
+    """Who has agreed that the home of a student is on the map."""
+
+    STUDENT = "student"
+    GUARDIAN = "guardian"
+
+
 class RiskReason(str, Enum):
     """Why a student may leave: apps/analytics/risk.py."""
 

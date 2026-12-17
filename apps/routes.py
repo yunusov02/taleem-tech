@@ -28,6 +28,7 @@ from apps.finance.routes import (
 from apps.group.routes import group_times, groups, timetable, waitlist_entries
 from apps.hiring.routes import candidates, vacancies
 from apps.hiring.routes import forms as vacancy_forms
+from apps.homes.routes import family_homes, homes, student_map
 from apps.hr.routes import colleagues, salary_rules, staff, staff_attendance
 from apps.imports.routes import router as imports
 from apps.lessons.routes import holidays
@@ -76,6 +77,7 @@ public_api_router.include_router(screen, prefix="/doors", tags=["Door"])
 # For students and parents, who have no account: another kind of token.
 family_api_router = APIRouter(prefix=API_PREFIX, dependencies=[Depends(get_family)])
 family_api_router.include_router(family, prefix="/family", tags=["Family"])
+family_api_router.include_router(family_homes, prefix="/family", tags=["Family"])
 
 # Everything else requires a valid token, including endpoints added later.
 api_router = APIRouter(prefix=API_PREFIX, dependencies=[Depends(get_tenant)])
@@ -112,6 +114,8 @@ for path, router, tag in (
     ("/exams", exams, "Study"),
     ("/materials", materials, "Study"),
     ("/students", progress, "Study"),
+    ("/students", homes, "Homes"),
+    ("/student-map", student_map, "Homes"),
     ("/certificates", certificates, "Study"),
     ("/groups", group_certificates, "Study"),
     ("/vacancies", vacancies, "Hiring"),

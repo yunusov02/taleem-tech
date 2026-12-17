@@ -13,6 +13,7 @@ from apps.enrollment.discounts import give_siblings
 from apps.enrollment.models import Enrollment
 from apps.errors import ApiError, ErrorCode, not_found
 from apps.group.service import TAKES_PLACE
+from apps.homes.service import forget
 from apps.payments.billing import get_balance
 from apps.payments.referral import get_given, settle_referral
 from apps.schemas import Reference
@@ -91,6 +92,7 @@ async def delete_student(tenant: Tenant, student: Student) -> None:
         raise ApiError(ErrorCode.STUDENT_IN_GROUP)
     if await get_balance(tenant.session, student.id):
         raise ApiError(ErrorCode.BALANCE_NOT_ZERO)
+    await forget(tenant.session, student.id)  # where they live
     await soft_delete(tenant.session, student)
 
 

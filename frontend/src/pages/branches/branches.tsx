@@ -11,6 +11,8 @@ import { FormBody, orNull, SelectField, TextField, toOptions, useForm } from '@/
 import { Menu, type MenuAction } from '@/ui/menu';
 import { ask, toast, useAction } from '@/ui/overlays';
 import { Empty, Load, Page, Sheet } from '@/ui/page';
+import { parsePlace, placeOf, placeText } from '@/ui/place';
+import { PlaceField } from '@/ui/place-field';
 import { DoorDialog } from './door';
 
 type Branch = Schema['BranchRead'];
@@ -159,14 +161,24 @@ export function BranchesPage() {
 
 function BranchDialog({ branch, onClose }: { branch?: Branch; onClose: () => void }) {
   const colleagues = useColleagues();
+  const here = branch ? placeOf(branch) : null;
   const form = useForm(
     {
       name: branch?.name ?? '',
       location: branch?.location ?? '',
       manager_id: branch?.manager_id ?? '',
+      place: here ? placeText(here) : '',
     },
-    async ({ name, location, manager_id }) => {
-      const body = { name, location: orNull(location), manager_id: orNull(manager_id) };
+    async ({ name, location, manager_id, place }) => {
+      const point = parsePlace(place);
+      if (place.trim() && !point) throw new Error(t('place.wrong'));
+      const body = {
+        name,
+        location: orNull(location),
+        manager_id: orNull(manager_id),
+        latitude: point?.latitude ?? null,
+        longitude: point?.longitude ?? null,
+      };
       await send(
         branch
           ? api.PATCH('/branches/{branch_id}', {
@@ -202,6 +214,7 @@ function BranchDialog({ branch, onClose }: { branch?: Branch; onClose: () => voi
           options={toOptions(colleagues)}
           empty={t('branch.noManager')}
         />
+        <PlaceField form={form} name="place" label={t('branch.place')} isOptional />
       </FormBody>
     </Dialog>
   );

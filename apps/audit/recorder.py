@@ -27,8 +27,9 @@ BULK = {
     "message",
     "online_payment",
 }
-# Secrets, and the bytes of a picture.
-HIDDEN = {"password_hash", "secret", "content"}
+# Secrets, the bytes of a picture, and where a student lives: whoever does not agree
+# to it any more must not find the point in the log.
+HIDDEN = {"password_hash", "secret", "content", "latitude", "longitude"}
 NOISE = {"id", "centre_id", "created_at", "updated_at"}
 
 

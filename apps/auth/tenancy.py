@@ -32,6 +32,7 @@ from apps.errors import ApiError, ErrorCode, not_found
 from apps.finance.models import CashEntry, CashShift, ExpenseTemplate, Payroll
 from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
 from apps.hiring.models import Candidate, Vacancy
+from apps.homes.models import StudentHome
 from apps.hr.models import SalaryRule
 from apps.lessons.models import Lesson
 from apps.marketing.models import Campaign, Lead, LeadTask
@@ -72,7 +73,14 @@ GROUP_COLUMN: dict[type[SQLModel], Any] = {
 # Rows about somebody who works here: `membership_id` says about whom.
 OF_STAFF = (Payroll, SalaryRule, StaffDocument, StaffLeave, Observation)
 # And about a student.
-OF_STUDENT = (OnlinePayment, Contract, PrizeOrder, Certificate, StudentContact)
+OF_STUDENT = (
+    OnlinePayment,
+    Contract,
+    PrizeOrder,
+    Certificate,
+    StudentContact,
+    StudentHome,
+)
 
 
 @dataclass(frozen=True)
@@ -192,7 +200,7 @@ class Tenant:
                     Enrollment.group_id.in_(own), Enrollment.deleted_at.is_(None)
                 )
                 rules.append(Student.id.in_(students))
-            elif model in (Certificate, StudentContact):
+            elif model in (Certificate, StudentContact, StudentHome):
                 students = select(Student.id).where(*self.visible(Student))
                 rules.append(model.student_id.in_(students))
             elif model is Material:

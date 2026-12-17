@@ -28,6 +28,7 @@ from apps.finance.models import (
 )
 from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
 from apps.hiring.models import Candidate, Vacancy
+from apps.homes.models import StudentHome
 from apps.hr.models import SalaryRule, StaffAttendance
 from apps.lessons.models import Holiday, Lesson
 from apps.marketing.models import (
@@ -103,7 +104,9 @@ async def build_centre(name: str, number: int) -> World:
             )
         teacher = staff[RoleCode.TEACHER]
 
-        branch = await add(Branch(name="Main", manager_id=ceo.id))
+        branch = await add(
+            Branch(name="Main", manager_id=ceo.id, latitude=41.31, longitude=69.25)
+        )
         other_branch = await add(Branch(name="Second"))
         room = await add(Room(name="Room 1", capacity=12, branch_id=branch.id))
         course = await add(Course(name="English", price=Decimal(600_000)))
@@ -124,6 +127,15 @@ async def build_centre(name: str, number: int) -> World:
                 note="Kasal bo'lgan",
                 quiet_until=date(2026, 12, 1),
                 created_by_id=ceo.id,
+            )
+        )
+        await add(
+            StudentHome(
+                student_id=student.id,
+                latitude=41.35,
+                longitude=69.25,
+                agreed_by="Valijon",
+                agreed_as="guardian",
             )
         )
         guardian = await add(

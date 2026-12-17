@@ -211,6 +211,15 @@ o'tkazib yuboriladi.
 - Yangi Excel ro'yxati: `ListKind`, `lists.py` dagi ustunlar, so'rov va huquq, `list_*` so'zi, `files.*` matnlari.
 - PDF shriftida yo'q belgi jimgina tushib qoladi (masalan `−`). Yangi so'zlar `documents/words.py` ga yoziladi, test har bir belgini shriftdan qidiradi.
 
+**Joylashuv xaritasi**
+
+- Bu o'quvchining uyi, hozir qayerda ekani emas. Nuqta `student_home` da va faqat rozilik bilan turadi: baza roziliksiz nuqtani qabul qilmaydi (`ck_student_home_agreed`).
+- 18 yoshga to'lmagan o'quvchi uchun ota-onasi rozilik beradi. Tug'ilgan kuni yozilmagan bo'lsa, kartasida ota-onasi borlar bola hisoblanadi.
+- Rozilik qaytarib olinsa yoki o'quvchi ketsa (har kecha, `forget_former`), koordinata o'chadi, kim va qachon rozilik bergani qoladi. O'zgarishlar jurnaliga koordinata hech qachon yozilmaydi: `audit/recorder.py` dagi `HIDDEN`.
+- Aniq nuqtani faqat `locations.read` huquqi borlar ko'radi. `students.manage` borlar ikki kilometrlik kvadratlarni ko'radi, uchtadan kam o'quvchi bo'lgan joy ko'rsatilmaydi.
+- Xarita rasmlari OpenStreetMap serveridan keladi. U faqat xaritaning qaysi qismi ochilganini biladi, o'quvchilar haqida hech narsa yuborilmaydi. Serverni almashtirsangiz: `ui/map.tsx` dagi `TILES` va `nginx.conf` dagi `img-src`.
+- Xaritadagi ismlar `element()` orqali matn bo'lib qo'yiladi: Leaflet oddiy qatorni HTML deb o'qiydi.
+
 **Model va so'rovlar**
 
 - So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.

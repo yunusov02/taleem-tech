@@ -1307,6 +1307,187 @@
     }
    }
   },
+  "/family/students/{student_id}/home": {
+   "get": {
+    "tags": [
+     "Family"
+    ],
+    "summary": "Get Family Home",
+    "operationId": "get_family_home_api_v1_family_students__student_id__home_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FamilyHome"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Family"
+    ],
+    "summary": "Send Home",
+    "operationId": "send_home_api_v1_family_students__student_id__home_put",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlaceInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FamilyHome"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Family"
+    ],
+    "summary": "Erase Home",
+    "description": "The child may do it too.",
+    "operationId": "erase_home_api_v1_family_students__student_id__home_delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FamilyHome"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/auth/password": {
    "put": {
     "tags": [
@@ -11370,6 +11551,265 @@
     }
    }
   },
+  "/students/{student_id}/home": {
+   "get": {
+    "tags": [
+     "Homes"
+    ],
+    "summary": "Get Home",
+    "description": "The office sees whether there is a point, not where it is.",
+    "operationId": "get_home_api_v1_students__student_id__home_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudentHomeRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Homes"
+    ],
+    "summary": "Set Home",
+    "description": "Somebody has agreed at the desk: the student, or a parent if it is a child.",
+    "operationId": "set_home_api_v1_students__student_id__home_put",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HomeInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudentHomeRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Homes"
+    ],
+    "summary": "Forget Home",
+    "description": "They do not agree any more. The point is erased, not hidden.",
+    "operationId": "forget_home_api_v1_students__student_id__home_delete",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/student-map": {
+   "get": {
+    "tags": [
+     "Homes"
+    ],
+    "summary": "Get Map",
+    "description": "Homes for those with `locations.read`, for the office how many live where.",
+    "operationId": "get_map_api_v1_student_map_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "branch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Branch Id"
+      }
+     },
+     {
+      "name": "group_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Group Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudentMap"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/certificates": {
    "get": {
     "tags": [
@@ -20931,6 +21371,15 @@
     ],
     "title": "AdvertisingTotal"
    },
+   "AgreedAs": {
+    "type": "string",
+    "enum": [
+     "student",
+     "guardian"
+    ],
+    "title": "AgreedAs",
+    "description": "Who has agreed that the home of a student is on the map."
+   },
    "ApplicationInput": {
     "properties": {
      "name": {
@@ -21283,6 +21732,32 @@
       ],
       "title": "Location"
      },
+     "latitude": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 90.0,
+        "minimum": -90.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latitude"
+     },
+     "longitude": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 180.0,
+        "minimum": -180.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Longitude"
+     },
      "manager_id": {
       "anyOf": [
        {
@@ -21361,6 +21836,28 @@
       ],
       "title": "Location"
      },
+     "latitude": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latitude"
+     },
+     "longitude": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Longitude"
+     },
      "manager_id": {
       "anyOf": [
        {
@@ -21379,6 +21876,8 @@
      "id",
      "name",
      "location",
+     "latitude",
+     "longitude",
      "manager_id"
     ],
     "title": "BranchRead"
@@ -21408,6 +21907,32 @@
        }
       ],
       "title": "Location"
+     },
+     "latitude": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 90.0,
+        "minimum": -90.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latitude"
+     },
+     "longitude": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 180.0,
+        "minimum": -180.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Longitude"
      },
      "manager_id": {
       "anyOf": [
@@ -25043,6 +25568,7 @@
      "field_required",
      "student_in_group",
      "balance_not_zero",
+     "parent_needed",
      "guardian_added",
      "group_closed",
      "group_full",
@@ -25786,6 +26312,72 @@
     "title": "FamilyEntry",
     "description": "One line of the account. Lessons of one month are one line."
    },
+   "FamilyHome": {
+    "properties": {
+     "latitude": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latitude"
+     },
+     "longitude": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Longitude"
+     },
+     "agreed_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Agreed By"
+     },
+     "agreed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Agreed At"
+     },
+     "can_agree": {
+      "type": "boolean",
+      "title": "Can Agree"
+     },
+     "branch": {
+      "$ref": "#/components/schemas/MapBranch"
+     }
+    },
+    "type": "object",
+    "required": [
+     "latitude",
+     "longitude",
+     "agreed_by",
+     "agreed_at",
+     "can_agree",
+     "branch"
+    ],
+    "title": "FamilyHome"
+   },
    "FamilyHomework": {
     "properties": {
      "group": {
@@ -26032,6 +26624,10 @@
       ],
       "title": "Coins"
      },
+     "asks_home": {
+      "type": "boolean",
+      "title": "Asks Home"
+     },
      "lessons": {
       "items": {
        "$ref": "#/components/schemas/FamilyLesson"
@@ -26061,6 +26657,7 @@
      "invitation",
      "balance",
      "coins",
+     "asks_home",
      "lessons",
      "marks",
      "entries"
@@ -27585,6 +28182,119 @@
      "ends_on"
     ],
     "title": "HolidayRead"
+   },
+   "HomeInput": {
+    "properties": {
+     "latitude": {
+      "type": "number",
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "title": "Latitude"
+     },
+     "longitude": {
+      "type": "number",
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "title": "Longitude"
+     },
+     "has_agreed": {
+      "type": "boolean",
+      "const": true,
+      "title": "Has Agreed"
+     },
+     "guardian_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Guardian Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "latitude",
+     "longitude",
+     "has_agreed"
+    ],
+    "title": "HomeInput"
+   },
+   "HomeRead": {
+    "properties": {
+     "latitude": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latitude"
+     },
+     "longitude": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Longitude"
+     },
+     "agreed_by": {
+      "type": "string",
+      "title": "Agreed By"
+     },
+     "agreed_as": {
+      "$ref": "#/components/schemas/AgreedAs"
+     },
+     "agreed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Agreed At"
+     },
+     "created_by": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "withdrawn_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Withdrawn At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "latitude",
+     "longitude",
+     "agreed_by",
+     "agreed_as",
+     "agreed_at",
+     "created_by",
+     "withdrawn_at"
+    ],
+    "title": "HomeRead",
+    "description": "Without a point for those who may not see it, and after it has been erased."
    },
    "HomeworkCheck": {
     "properties": {
@@ -29399,6 +30109,154 @@
     ],
     "title": "ManualLineInput",
     "description": "Advances are given with money (`/payrolls/advances`), the rest is counted."
+   },
+   "MapArea": {
+    "properties": {
+     "latitude": {
+      "type": "number",
+      "title": "Latitude"
+     },
+     "longitude": {
+      "type": "number",
+      "title": "Longitude"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     }
+    },
+    "type": "object",
+    "required": [
+     "latitude",
+     "longitude",
+     "students"
+    ],
+    "title": "MapArea",
+    "description": "A square of about a kilometre, for those who may not see the homes."
+   },
+   "MapBranch": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "latitude": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latitude"
+     },
+     "longitude": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Longitude"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "latitude",
+     "longitude"
+    ],
+    "title": "MapBranch"
+   },
+   "MapDistance": {
+    "properties": {
+     "up_to_km": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Up To Km"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     }
+    },
+    "type": "object",
+    "required": [
+     "up_to_km",
+     "students"
+    ],
+    "title": "MapDistance"
+   },
+   "MapStudent": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "latitude": {
+      "type": "number",
+      "title": "Latitude"
+     },
+     "longitude": {
+      "type": "number",
+      "title": "Longitude"
+     },
+     "branch": {
+      "$ref": "#/components/schemas/Reference"
+     },
+     "distance_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance Km"
+     },
+     "closer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "latitude",
+     "longitude",
+     "branch",
+     "distance_km",
+     "closer"
+    ],
+    "title": "MapStudent"
    },
    "Mark": {
     "properties": {
@@ -31976,6 +32834,7 @@
      "accounts.manage",
      "students.read",
      "students.manage",
+     "locations.read",
      "groups.read",
      "groups.manage",
      "attendance.mark",
@@ -32024,6 +32883,35 @@
      "goals"
     ],
     "title": "PersonKpi"
+   },
+   "PlaceInput": {
+    "properties": {
+     "latitude": {
+      "type": "number",
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "title": "Latitude"
+     },
+     "longitude": {
+      "type": "number",
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "title": "Longitude"
+     },
+     "has_agreed": {
+      "type": "boolean",
+      "const": true,
+      "title": "Has Agreed"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "latitude",
+     "longitude",
+     "has_agreed"
+    ],
+    "title": "PlaceInput"
    },
    "PrepaymentOffer": {
     "properties": {
@@ -33981,6 +34869,10 @@
       ],
       "title": "Coins Per Lesson"
      },
+     "asks_home": {
+      "type": "boolean",
+      "title": "Asks Home"
+     },
      "require_cash_shift": {
       "type": "boolean",
       "title": "Require Cash Shift"
@@ -33997,6 +34889,7 @@
      "referral_bonus",
      "referral_welcome",
      "coins_per_lesson",
+     "asks_home",
      "require_cash_shift"
     ],
     "title": "SettingsRead"
@@ -34114,6 +35007,17 @@
        }
       ],
       "title": "Coins Per Lesson"
+     },
+     "asks_home": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Asks Home"
      },
      "require_cash_shift": {
       "anyOf": [
@@ -35111,28 +36015,6 @@
       ],
       "title": "Address"
      },
-     "latitude": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Latitude"
-     },
-     "longitude": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Longitude"
-     },
      "notes": {
       "anyOf": [
        {
@@ -35189,12 +36071,34 @@
      "birthday",
      "gender",
      "address",
-     "latitude",
-     "longitude",
      "notes",
      "custom_values"
     ],
     "title": "StudentDetail"
+   },
+   "StudentHomeRead": {
+    "properties": {
+     "home": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HomeRead"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "needs_parent": {
+      "type": "boolean",
+      "title": "Needs Parent"
+     }
+    },
+    "type": "object",
+    "required": [
+     "home",
+     "needs_parent"
+    ],
+    "title": "StudentHomeRead"
    },
    "StudentInput": {
     "properties": {
@@ -35263,32 +36167,6 @@
       ],
       "title": "Address"
      },
-     "latitude": {
-      "anyOf": [
-       {
-        "type": "number",
-        "maximum": 90.0,
-        "minimum": -90.0
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Latitude"
-     },
-     "longitude": {
-      "anyOf": [
-       {
-        "type": "number",
-        "maximum": 180.0,
-        "minimum": -180.0
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Longitude"
-     },
      "notes": {
       "anyOf": [
        {
@@ -35335,6 +36213,83 @@
      "branch_id"
     ],
     "title": "StudentInput"
+   },
+   "StudentMap": {
+    "properties": {
+     "students_total": {
+      "type": "integer",
+      "title": "Students Total"
+     },
+     "located": {
+      "type": "integer",
+      "title": "Located"
+     },
+     "average_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Km"
+     },
+     "closer_elsewhere": {
+      "type": "integer",
+      "title": "Closer Elsewhere"
+     },
+     "distances": {
+      "items": {
+       "$ref": "#/components/schemas/MapDistance"
+      },
+      "type": "array",
+      "title": "Distances"
+     },
+     "branches": {
+      "items": {
+       "$ref": "#/components/schemas/MapBranch"
+      },
+      "type": "array",
+      "title": "Branches"
+     },
+     "is_exact": {
+      "type": "boolean",
+      "title": "Is Exact"
+     },
+     "students": {
+      "items": {
+       "$ref": "#/components/schemas/MapStudent"
+      },
+      "type": "array",
+      "title": "Students"
+     },
+     "areas": {
+      "items": {
+       "$ref": "#/components/schemas/MapArea"
+      },
+      "type": "array",
+      "title": "Areas"
+     },
+     "alone": {
+      "type": "integer",
+      "title": "Alone"
+     }
+    },
+    "type": "object",
+    "required": [
+     "students_total",
+     "located",
+     "average_km",
+     "closer_elsewhere",
+     "distances",
+     "branches",
+     "is_exact",
+     "students",
+     "areas",
+     "alone"
+    ],
+    "title": "StudentMap"
    },
    "StudentMonth": {
     "properties": {
@@ -35580,32 +36535,6 @@
        }
       ],
       "title": "Address"
-     },
-     "latitude": {
-      "anyOf": [
-       {
-        "type": "number",
-        "maximum": 90.0,
-        "minimum": -90.0
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Latitude"
-     },
-     "longitude": {
-      "anyOf": [
-       {
-        "type": "number",
-        "maximum": 180.0,
-        "minimum": -180.0
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Longitude"
      },
      "notes": {
       "anyOf": [

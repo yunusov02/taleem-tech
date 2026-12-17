@@ -23,6 +23,7 @@ import { Balance } from '@/ui/money';
 import { toast } from '@/ui/overlays';
 import { Chip, Load, Segments, Sheet, useFilters } from '@/ui/page';
 import { FamilyFrame } from './frame';
+import { HomeCard } from './home';
 import { Pay } from './pay';
 import { StudyCard } from './study';
 
@@ -98,6 +99,7 @@ function StudentPage({ student }: { student: Student }) {
           <StudyCard studentId={student.id} />
           <Attendance marks={page.marks} />
           <Account entries={page.entries} />
+          {page.asks_home && <HomeCard studentId={student.id} />}
           {page.invitation && (
             <Invite invitation={page.invitation} centre={student.centre.name} />
           )}

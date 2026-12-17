@@ -91,6 +91,7 @@ from apps.types import (
     RoleCode,
 )
 from fake_data.coming import get_tired, invite, join, talk
+from fake_data.homes import put_on_the_map, send_homes
 from fake_data.study import (
     TOPICS,
     add_materials,
@@ -215,6 +216,7 @@ class Demo:
 
         async with self.work() as tenant:
             self.branches = [Branch(name=name) for name in ("Markaziy", "Chilonzor")]
+            put_on_the_map(self.branches)
             self.courses = [
                 Course(name=name, price=Decimal(price)) for name, price in COURSES
             ]
@@ -276,6 +278,7 @@ class Demo:
             rules.referral_bonus = Decimal(50_000)
             rules.referral_welcome = Decimal(30_000)
             rules.coins_per_lesson = 10
+            rules.asks_home = True
             await save(tenant.session, rules)
 
             for name, price, stock in PRIZES:
@@ -592,6 +595,8 @@ async def main() -> None:
             await visit_lessons(tenant, teachers)
             await hire(tenant)
             await talk(tenant)
+            if centre is big:  # the small one shows an empty map
+                await send_homes(tenant, centre.branches)
     await engine.dispose()
 
     print(f"\n\nThe password of every account is '{PASSWORD}':")

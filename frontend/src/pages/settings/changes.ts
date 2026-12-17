@@ -51,6 +51,7 @@ export const ENTITIES = [
   'observation',
   'kpi_goal',
   'student_contact',
+  'student_home',
 ] as const;
 
 const KINDS: Record<string, string> = {
@@ -87,6 +88,7 @@ const KINDS: Record<string, string> = {
   frequency: 'frequency',
   price_type: 'priceType',
   left_reason: 'leftReason',
+  agreed_as: 'agreedAs',
   lost_reason: 'lostReason',
 };
 const MONEY = new Set([

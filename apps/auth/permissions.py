@@ -25,6 +25,7 @@ class Permission(str, Enum):
 
     STUDENTS_READ = "students.read"
     STUDENTS_MANAGE = "students.manage"
+    LOCATIONS_READ = "locations.read"  # where exactly a student lives
     GROUPS_READ = "groups.read"  # with the schedule and lessons
     GROUPS_MANAGE = "groups.manage"
     ATTENDANCE_MARK = "attendance.mark"
@@ -88,7 +89,13 @@ DEFAULT_ROLES: dict[RoleCode, DefaultRole] = {
         frozenset(
             _OFFICE
             | _MONEY
-            | {P.ROOMS_MANAGE, P.COURSES_MANAGE, P.STAFF_READ, P.STAFF_MANAGE}
+            | {
+                P.LOCATIONS_READ,
+                P.ROOMS_MANAGE,
+                P.COURSES_MANAGE,
+                P.STAFF_READ,
+                P.STAFF_MANAGE,
+            }
         ),
     ),
     RoleCode.ADMIN: DefaultRole("Administrator", frozenset(_OFFICE)),

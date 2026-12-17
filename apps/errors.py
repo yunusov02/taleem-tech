@@ -112,6 +112,11 @@ class ErrorCode(str, Enum):
     # --- students and groups ---
     STUDENT_IN_GROUP = "student_in_group", 409, "The student is still in a group"
     BALANCE_NOT_ZERO = "balance_not_zero", 409, "The student's balance is not zero"
+    PARENT_NEEDED = (
+        "parent_needed",
+        409,
+        "The student is a child: a parent has to agree",
+    )
     GUARDIAN_ADDED = "guardian_added", 409, "This guardian has already been added"
     GROUP_CLOSED = "group_closed", 409, "The group is closed"
     GROUP_FULL = "group_full", 409, "The group is full"
