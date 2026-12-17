@@ -15,6 +15,27 @@ Reja va bosqichlar: [docs/ROADMAP.md](docs/ROADMAP.md). Serverga o'rnatish: [doc
 
 ## Ishga tushirish
 
+### Docker bilan
+
+Faqat Docker kerak, `.env` shart emas: local uchun qiymatlar `compose.yaml` da yozilgan.
+
+```bash
+docker compose up -d --build
+docker compose exec api python -m fake_data.main   # demo ma'lumot, faqat bo'sh bazaga
+```
+
+Sayt: http://localhost:5173 (demo'dan keyin login: `demo`, parol: `password`). API: http://localhost:8000/api/v1/docs,
+platforma paneli: http://localhost:8000/admin (`admin` / `admin`).
+
+- `backend/` va `frontend/src` dagi o'zgarish darrov ko'rinadi. Fon vazifalari uchun: `docker compose restart worker`.
+- Paket qo'shilsa yoki `frontend/` ildizidagi fayl o'zgarsa: `docker compose up -d --build`.
+- Telegram, Eskiz, Claude kalitlari `.env` ga yoziladi, keyin `docker compose up -d`.
+- To'xtatish: `docker compose down`. `docker compose down -v` bazani ham **o'chiradi**.
+
+Bu fayllar faqat local uchun, serverga [docs/deploy.md](docs/deploy.md) bo'yicha o'rnatiladi.
+
+### Dockersiz
+
 Python 3.12, Node 24, PostgreSQL va Redis kerak.
 
 ```bash

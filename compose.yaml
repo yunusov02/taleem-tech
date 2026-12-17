@@ -1,0 +1,104 @@
+# Tizm on your own computer: `docker compose up`, then http://localhost:5173.
+# The passwords here are for development only. The server is in docs/deploy.md.
+name: tizm
+
+x-backend: &backend
+  build: ./backend
+  image: tizm-backend
+  init: true
+  volumes:
+    - ./backend:/app/backend
+  # Keys of Telegram, Eskiz, Claude and others, if you have them. See .env.example.
+  env_file:
+    - path: .env
+      required: false
+  # These are stronger than .env: it may describe a database outside of Docker.
+  environment: &environment
+    DB_HOST: db
+    DB_PORT: "5432"
+    DB_USER: postgres
+    DB_PASSWORD: postgres
+    DB_NAME: tizm
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+    SECRET_KEY: ${SECRET_KEY:-only-for-development-not-for-the-server}
+    ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+    # Vite passes requests on under the name `api`.
+    ALLOWED_HOSTS: '["localhost", "127.0.0.1", "api"]'
+    COOKIE_SECURE: "false"
+    # Another one only to try the Telegram bot through an https tunnel.
+    PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5173}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tizm
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: while the database is being created, only the socket answers.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "tizm"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Runs at every start and stops when the tables are ready.
+  migrate:
+    <<: *backend
+    command: alembic upgrade head
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request as r; r.urlopen('http://localhost:8000/api/v1/health', timeout=3)
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Does not see changes of the code by itself: `docker compose restart worker`.
+  worker:
+    <<: *backend
+    command: celery -A apps.worker worker --beat --schedule /tmp/tizm-beat --concurrency 2 --loglevel info
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build: ./frontend
+    image: tizm-web
+    init: true
+    environment:
+      API_URL: http://api:8000
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/public:/app/public:ro
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  db:
