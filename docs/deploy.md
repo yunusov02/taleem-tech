@@ -81,6 +81,18 @@ sudo nginx -t && sudo systemctl start nginx
    ga yozing: landingdagi arizalar shu markazga lid bo'lib tushadi. Bo'sh qolsa, forma ishlamaydi.
 3. `sudo systemctl restart tizm-api`.
 
+## 7. Telegram bot va SMS
+
+1. @BotFather'da `/newbot` bilan bot oching. Tokenni va bot nomini `.env` ga yozing:
+   `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_NAME` (`@` belgisisiz). Token parol bilan teng.
+2. `cd /srv/tizm/app && sudo -u tizm venv/bin/python -m scripts.telegram` botni saytga ulaydi.
+   Token, `PUBLIC_URL` yoki `SECRET_KEY` almashsa, yana bir marta ishga tushiring.
+3. `sudo systemctl restart tizm-api tizm-worker`.
+4. SMS kerak bo'lsa: `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_SENDER`. Xabar matnlarini Eskiz
+   kabinetida oldindan tasdiqlatish kerak bo'lishi mumkin. Markaz SMS'ni o'zi yoqadi.
+
+Bot ham, SMS ham sozlanmagan bo'lsa, xabar navbatga qo'yilmaydi, qolgan hamma narsa ishlaydi.
+
 ## Yangi versiya
 
 ```bash

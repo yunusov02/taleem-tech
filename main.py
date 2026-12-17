@@ -4,7 +4,12 @@ from apps.admin_setup import admin_setup
 from apps.errors import ErrorBody, register_errors
 from apps.middleware_setup import register_middleware
 from apps.monitoring import start_monitoring
-from apps.routes import API_PREFIX, api_router, public_api_router
+from apps.routes import (
+    API_PREFIX,
+    api_router,
+    family_api_router,
+    public_api_router,
+)
 
 start_monitoring()
 
@@ -21,5 +26,6 @@ app = FastAPI(
 register_errors(app)
 register_middleware(app)
 app.include_router(public_api_router)
+app.include_router(family_api_router)
 app.include_router(api_router)
 admin_setup(app)

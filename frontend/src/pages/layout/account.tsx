@@ -1,11 +1,13 @@
 import { KeyRound, LogOut } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { api } from '@/api/client';
+import { Link, useNavigate } from 'react-router';
+import { api, setTokens } from '@/api/client';
 import { chooseBranch } from '@/api/lists';
 import { startSession, useMe } from '@/api/me';
 import { send } from '@/api/query';
+import { signIn, useTelegram } from '@/api/telegram';
 import { LANGUAGES, language, setLanguage, t, type Language } from '@/i18n';
+import { launch } from '@/telegram';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Field, FormBody, TextField, useForm } from '@/ui/form';
@@ -37,14 +39,17 @@ function AccountDialog({ onClose }: { onClose: () => void }) {
   const me = useMe();
   const navigate = useNavigate();
   const { run, isBusy } = useAction();
+  const family = useTelegram().data?.family;
   const [isChangingPassword, setChangingPassword] = useState(false);
   if (isChangingPassword) return <PasswordDialog onClose={onClose} />;
 
   async function switchTo(membershipId: string, roleId: string | null) {
     await run(async () => {
-      await send(
-        api.PUT('/auth/session', { body: { membership_id: membershipId, role_id: roleId } }),
-      );
+      const body = { membership_id: membershipId, role_id: roleId };
+      if (launch) {
+        const { access_token } = await send(api.POST('/auth/switch', { body }));
+        setTokens({ staff: access_token });
+      } else await send(api.PUT('/auth/session', { body }));
       if (membershipId !== me.membership_id) chooseBranch(null);
       navigate('/today');
       await startSession();
@@ -102,13 +107,16 @@ function AccountDialog({ onClose }: { onClose: () => void }) {
           </Field>
         )}
         <LanguageField />
+        {family && <Link to="/family">{t('telegram.family')}</Link>}
         <div className="form-actions">
           <Button icon={KeyRound} onClick={() => setChangingPassword(true)}>
             {t('account.password')}
           </Button>
-          <Button icon={LogOut} isBusy={isBusy} onClick={logOut}>
-            {t('account.logout')}
-          </Button>
+          {!launch && (
+            <Button icon={LogOut} isBusy={isBusy} onClick={logOut}>
+              {t('account.logout')}
+            </Button>
+          )}
         </div>
       </div>
     </Dialog>
@@ -138,6 +146,7 @@ export function LanguageField() {
 function PasswordDialog({ onClose }: { onClose: () => void }) {
   const form = useForm({ current: '', new: '' }, async (body) => {
     await send(api.PUT('/auth/password', { body }));
+    if (launch) await signIn(true);
     // The session is new, and so is its CSRF token.
     await startSession();
     toast(t('account.passwordChanged'));

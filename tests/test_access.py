@@ -11,6 +11,7 @@ from sqlmodel import SQLModel, select
 from apps.auth.tenancy import PermissionCheck, _everybody
 from apps.branch.models import Branch
 from apps.db.session import AsyncSessionLocal, Scope, enter_centre
+from apps.family.access import get_family
 from apps.student.models import Student
 from apps.types import RoleCode
 from tests import routes
@@ -29,8 +30,15 @@ async def failures(client, cases, expected):
 
 
 async def test_every_route_requires_a_token(anonymous):
-    cases = [(m, routes.fill_with(p, uuid.uuid4())) for m, p in routes.PROTECTED]
+    closed = routes.PROTECTED + routes.FAMILY
+    cases = [(m, routes.fill_with(p, uuid.uuid4())) for m, p in closed]
     assert not await failures(anonymous, cases, 401)
+
+
+async def test_staff_and_families_have_different_tokens(ceo, own):
+    """Also the director cannot pretend to be a parent."""
+    cases = [(m, routes.fill(p, own.ids)) for m, p in routes.FAMILY]
+    assert not await failures(ceo, cases, 401)
 
 
 def test_every_route_says_who_may_use_it():
@@ -43,7 +51,7 @@ def test_every_route_says_who_may_use_it():
         )
         path = route.path.removeprefix(routes.API_PREFIX)
         is_public = {(method, path) for method in route.methods} <= routes.PUBLIC
-        if not decided and not is_public:
+        if not (decided or is_public or get_family in calls):
             undecided.append(route.path)
     assert not undecided
 

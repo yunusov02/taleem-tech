@@ -1,3 +1,5 @@
+import { launchLanguage } from '@/telegram';
+import { stored } from '@/ui/storage';
 import { uz } from './uz';
 
 /** Every text of the interface. `ru` must have the same keys, or it does not compile. */
@@ -14,8 +16,8 @@ export const LANGUAGES: Record<Language, string> = {
 const STORED = 'tizm.language';
 
 function readLanguage(): Language {
-  const stored = localStorage.getItem(STORED);
-  return stored && stored in LANGUAGES ? (stored as Language) : 'uz';
+  const chosen = stored.get(STORED);
+  return chosen && chosen in LANGUAGES ? (chosen as Language) : launchLanguage();
 }
 
 export const language = readLanguage();
@@ -36,7 +38,7 @@ export async function loadLanguage(): Promise<void> {
 
 /** The page is drawn anew, so texts can be plain function calls everywhere. */
 export function setLanguage(next: Language): void {
-  localStorage.setItem(STORED, next);
+  stored.set(STORED, next);
   location.reload();
 }
 

@@ -13,6 +13,8 @@ PUBLIC = {
     ("POST", "/auth/session"),
     ("POST", "/applications"),
     ("GET", "/health"),
+    ("POST", "/telegram/session"),
+    ("POST", "/telegram/webhook"),
 }
 
 ROUTES = [
@@ -25,7 +27,9 @@ ALL = sorted(
     for route in ROUTES
     for method in route.methods
 )
-PROTECTED = [r for r in ALL if r not in PUBLIC]
+# For students and parents: tests/test_telegram.py.
+FAMILY = [r for r in ALL if r[1].startswith("/family/")]
+PROTECTED = [r for r in ALL if r not in PUBLIC and r not in FAMILY]
 WITH_ID = [r for r in PROTECTED if "{" in r[1]]
 GET = [r for r in PROTECTED if r[0] == "GET"]
 LISTS = [path for _, path in GET if "{" not in path]

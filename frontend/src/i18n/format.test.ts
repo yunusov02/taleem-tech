@@ -1,6 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-vi.stubGlobal('localStorage', { getItem: () => null });
 const format = await import('./format');
 
 describe('days', () => {

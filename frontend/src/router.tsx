@@ -20,6 +20,7 @@ function page(
 ): RouteObject {
   return {
     path,
+    hydrateFallbackElement: <Loading />,
     lazy: async () => {
       const Component = await load();
       return { element: needs ? <Only needs={needs}>{<Component />}</Only> : <Component /> };
@@ -100,6 +101,8 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <Loading />,
   },
   { path: '/login', element: <LoginPage /> },
+  page('/tg', async () => (await import('@/pages/family/telegram')).TelegramPage),
+  page('/family', async () => (await import('@/pages/family/family')).FamilyPage),
   {
     element: <Layout />,
     errorElement: <Broken />,

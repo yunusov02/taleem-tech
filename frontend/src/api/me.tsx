@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { createContext, useContext } from 'react';
 import { api, setCsrfToken, type Schema } from './client';
+import { launch } from '@/telegram';
 import { ME, queryClient } from './query';
+import { signIn } from './telegram';
 
 export type Me = Schema['Me'];
 export type Permission = Schema['Permission'];
@@ -11,6 +13,7 @@ export function useSession() {
   return useQuery({
     queryKey: ME,
     queryFn: async (): Promise<Me | null> => {
+      if (launch) await signIn();
       const { data, error, response } = await api.GET('/auth/me');
       if (response.status === 401) return null;
       if (!data) throw error;

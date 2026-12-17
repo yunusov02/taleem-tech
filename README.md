@@ -62,7 +62,9 @@ npm run e2e                 # brauzerda: lid, o'quvchi, guruh, davomat, to'lov
 ```
 
 `npm run e2e` uchun Chrome, demo ma'lumotli baza va ishlab turgan API (`make run`) kerak. API
-boshqa manzilda bo'lsa: `API_URL=http://localhost:8765 npm run e2e`.
+boshqa manzilda bo'lsa: `API_URL=http://localhost:8765 npm run e2e`. Telegram testlari API'dagi
+`TELEGRAM_BOT_TOKEN` (istalgan yozuv, masalan `1:pretend`) va `SECRET_KEY` ni ham so'raydi, bo'lmasa
+o'tkazib yuboriladi.
 
 ## Kod qoidalari
 
@@ -106,6 +108,13 @@ boshqa manzilda bo'lsa: `API_URL=http://localhost:8765 npm run e2e`.
 - Servislar xabar yubormaydi. Har daqiqada `apps/messaging/triggers.py` bazaga qarab nima aytish kerakligini o'zi topadi va navbatga (`message`) qo'yadi, `sender.py` yuboradi. Yangi xabar turi: `MessageKind`, `templates.py` dagi matn va `Collector` dagi bitta metod.
 - `key` + telefon raqami takrorlanmaydi, shuning uchun bir gap bir odamga bir marta aytiladi. Xato 10 daqiqa ichida tuzatilsa, xabar ketmaydi. Kechasi (21:00–08:00) faqat ertalabgacha kutib bo'lmaydigan xabar ketadi.
 - Avval Telegram (bepul), odam botni ochmagan bo'lsa va markaz ruxsat bergan bo'lsa SMS. Kanallar `channels.py` da, testlarda `_client` almashtiriladi.
+
+**Telegram va oila**
+
+- Botning ishi bitta: telefon raqamini bilish (`telegram_account`). Faqat odamning o'z raqami qabul qilinadi (`contact.user_id`), raqam oxirgi yuborgan odamniki bo'ladi. Javob webhook javobida qaytadi.
+- Mini App shu SPA'ning o'zi, `/tg` dan ochiladi. Telegram imzolagan `initData` tekshiriladi va token `Authorization` sarlavhasida yuradi: Telegram'ning veb versiyasida cookie ishlamaydi. Telegram skripti ulanmagan.
+- O'quvchi va ota-onaning akkaunti yo'q. `apps/family/access.py`: kartochkada shu raqam yozilgan o'quvchilar shu odamniki, hamma markazda. Ularning tokeni boshqa turda (`family`) va faqat `/family/...` ni ochadi. Yangi yo'l faqat `family.enter(student_id)` orqali ma'lumot olsin.
+- Xodimning raqami boshqa odamga o'tsa, u Telegram orqali kira oladi. Ishdan ketgan xodim darhol o'chirilsin.
 
 **Model va so'rovlar**
 

@@ -179,7 +179,8 @@ class ErrorCode(str, Enum):
         "The time of a trial is the time of its lesson: choose another lesson",
     )
 
-    # --- messages ---
+    # --- Telegram and messages ---
+    TELEGRAM_LAUNCH = "telegram_launch", 400, "Open the page from Telegram again"
     MESSAGE_UNKNOWN_WORDS = (
         "message_unknown_words",
         400,

@@ -1,0 +1,49 @@
+import uuid
+from datetime import date, datetime
+
+from apps.schemas import Money, Output
+from apps.types import AttendanceStatus, LedgerKind, LessonStatus
+
+
+class FamilyCentre(Output):
+    name: str
+    phone: str | None
+
+
+class FamilyStudent(Output):
+    id: uuid.UUID
+    name: str
+    centre: FamilyCentre
+
+
+class FamilyLesson(Output):
+    id: uuid.UUID
+    group: str
+    starts_at: datetime
+    ends_at: datetime
+    status: LessonStatus
+    room: str | None
+    teacher: str | None
+
+
+class FamilyMark(Output):
+    lesson_id: uuid.UUID
+    group: str
+    starts_at: datetime
+    status: AttendanceStatus
+
+
+class FamilyEntry(Output):
+    """One line of the account. Lessons of one month are one line."""
+
+    kind: LedgerKind
+    amount: Money
+    day: date  # the last one, if there are several
+    period: date | None
+
+
+class FamilyPage(Output):
+    balance: Money  # below zero: has to be paid
+    lessons: list[FamilyLesson]  # the next two weeks
+    marks: list[FamilyMark]  # the newest first
+    entries: list[FamilyEntry]  # the newest first

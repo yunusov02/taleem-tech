@@ -11,6 +11,7 @@ from apps.db.session import AsyncSessionLocal
 from apps.messaging import channels
 from apps.messaging.channels import Blocked, SendError, TryLater
 from apps.messaging.models import Message, MessageRule, TelegramAccount
+from apps.telegram.bot import open_button
 from apps.types import MessageChannel, MessageStatus
 
 logger = logging.getLogger(__name__)
@@ -80,7 +81,10 @@ async def _deliver(session: AsyncSession, message: Message) -> MessageChannel | 
         if account is not None:
             try:
                 await channels.telegram(
-                    "sendMessage", chat_id=account.telegram_id, text=message.text
+                    "sendMessage",
+                    chat_id=account.telegram_id,
+                    text=message.text,
+                    reply_markup=open_button(account.language),
                 )
                 return MessageChannel.TELEGRAM
             except Blocked:

@@ -1,3 +1,4 @@
+import { stored } from '@/ui/storage';
 import { createStore } from '@/ui/store';
 import { $api } from './client';
 
@@ -29,20 +30,19 @@ export function useStages() {
 // --- the branch that the person works with --------------------------------
 
 const STORED = 'tizm.branch';
-const chosen = createStore(localStorage.getItem(STORED));
+const chosen = createStore(stored.get(STORED));
 
 export function chooseBranch(id: string | null): void {
-  if (id) localStorage.setItem(STORED, id);
-  else localStorage.removeItem(STORED);
+  stored.set(STORED, id);
   chosen.set(id);
 }
 
 /** Chosen once in the menu and used by every list. `undefined`: all branches. */
 export function useBranch(): string | undefined {
-  const stored = chosen.use();
+  const id = chosen.use();
   // A branch of another centre, or a deleted one, must not hide everything.
   const branches = useBranches();
-  return branches.find((branch) => branch.id === stored)?.id;
+  return branches.find((branch) => branch.id === id)?.id;
 }
 
 /** What a new record should start with. */

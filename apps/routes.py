@@ -11,6 +11,8 @@ from apps.centre.routes import centre, custom_fields
 from apps.course.routes import router as courses
 from apps.dashboard.routes import router as dashboard
 from apps.enrollment.routes import discounts, enrollments
+from apps.family.access import get_family
+from apps.family.routes import router as family
 from apps.finance.routes import cash_entries, cash_shifts, expense_templates, payrolls
 from apps.group.routes import group_times, groups, timetable, waitlist_entries
 from apps.hr.routes import colleagues, salary_rules, staff, staff_attendance
@@ -24,6 +26,7 @@ from apps.monitoring import router as health
 from apps.payments.routes import ledger, payments
 from apps.room.routes import router as rooms
 from apps.student.routes import router as students
+from apps.telegram.routes import router as telegram
 
 API_PREFIX = "/api/v1"
 
@@ -32,6 +35,11 @@ public_api_router = APIRouter(prefix=API_PREFIX)
 public_api_router.include_router(public_auth, prefix="/auth", tags=["Auth"])
 public_api_router.include_router(health, prefix="/health", tags=["Monitoring"])
 public_api_router.include_router(applications, prefix="/applications", tags=["Landing"])
+public_api_router.include_router(telegram, prefix="/telegram", tags=["Telegram"])
+
+# For students and parents, who have no account: another kind of token.
+family_api_router = APIRouter(prefix=API_PREFIX, dependencies=[Depends(get_family)])
+family_api_router.include_router(family, prefix="/family", tags=["Family"])
 
 # Everything else requires a valid token, including endpoints added later.
 api_router = APIRouter(prefix=API_PREFIX, dependencies=[Depends(get_tenant)])

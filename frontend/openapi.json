@@ -278,6 +278,167 @@
     }
    }
   },
+  "/telegram/session": {
+   "post": {
+    "tags": [
+     "Telegram"
+    ],
+    "summary": "Open Session",
+    "description": "Log in from the Mini App. The tokens go into the Authorization header.\n\nNot a cookie: in the web version of Telegram our page is inside of another site.",
+    "operationId": "open_session_api_v1_telegram_session_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LaunchInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LaunchTokens"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/family/students": {
+   "get": {
+    "tags": [
+     "Family"
+    ],
+    "summary": "List Students",
+    "description": "The person and their children, in all centres.",
+    "operationId": "list_students_api_v1_family_students_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/FamilyStudent"
+         },
+         "type": "array",
+         "title": "Response List Students Api V1 Family Students Get"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/family/students/{student_id}": {
+   "get": {
+    "tags": [
+     "Family"
+    ],
+    "summary": "Get Student",
+    "operationId": "get_student_api_v1_family_students__student_id__get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Student Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FamilyPage"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
   "/auth/password": {
    "put": {
     "tags": [
@@ -13314,6 +13475,7 @@
      "lead_exists",
      "lead_is_student",
      "trial_follows_lesson",
+     "telegram_launch",
      "message_unknown_words",
      "file_unreadable",
      "file_too_large",
@@ -13572,6 +13734,216 @@
     "additionalProperties": false,
     "type": "object",
     "title": "ExpenseTemplateUpdate"
+   },
+   "FamilyCentre": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "phone"
+    ],
+    "title": "FamilyCentre"
+   },
+   "FamilyEntry": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/LedgerKind"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     },
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "period": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Period"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "amount",
+     "day",
+     "period"
+    ],
+    "title": "FamilyEntry",
+    "description": "One line of the account. Lessons of one month are one line."
+   },
+   "FamilyLesson": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "group": {
+      "type": "string",
+      "title": "Group"
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "ends_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Ends At"
+     },
+     "status": {
+      "$ref": "#/components/schemas/LessonStatus"
+     },
+     "room": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Room"
+     },
+     "teacher": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Teacher"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "group",
+     "starts_at",
+     "ends_at",
+     "status",
+     "room",
+     "teacher"
+    ],
+    "title": "FamilyLesson"
+   },
+   "FamilyMark": {
+    "properties": {
+     "lesson_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Lesson Id"
+     },
+     "group": {
+      "type": "string",
+      "title": "Group"
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "status": {
+      "$ref": "#/components/schemas/AttendanceStatus"
+     }
+    },
+    "type": "object",
+    "required": [
+     "lesson_id",
+     "group",
+     "starts_at",
+     "status"
+    ],
+    "title": "FamilyMark"
+   },
+   "FamilyPage": {
+    "properties": {
+     "balance": {
+      "type": "string",
+      "title": "Balance"
+     },
+     "lessons": {
+      "items": {
+       "$ref": "#/components/schemas/FamilyLesson"
+      },
+      "type": "array",
+      "title": "Lessons"
+     },
+     "marks": {
+      "items": {
+       "$ref": "#/components/schemas/FamilyMark"
+      },
+      "type": "array",
+      "title": "Marks"
+     },
+     "entries": {
+      "items": {
+       "$ref": "#/components/schemas/FamilyEntry"
+      },
+      "type": "array",
+      "title": "Entries"
+     }
+    },
+    "type": "object",
+    "required": [
+     "balance",
+     "lessons",
+     "marks",
+     "entries"
+    ],
+    "title": "FamilyPage"
+   },
+   "FamilyStudent": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "centre": {
+      "$ref": "#/components/schemas/FamilyCentre"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "centre"
+    ],
+    "title": "FamilyStudent"
    },
    "FieldError": {
     "properties": {
@@ -14667,6 +15039,62 @@
      "status"
     ],
     "title": "JournalMark"
+   },
+   "LaunchInput": {
+    "properties": {
+     "init_data": {
+      "type": "string",
+      "maxLength": 5000,
+      "minLength": 1,
+      "title": "Init Data"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "init_data"
+    ],
+    "title": "LaunchInput"
+   },
+   "LaunchTokens": {
+    "properties": {
+     "phone_number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone Number"
+     },
+     "staff": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Staff"
+     },
+     "family": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Family"
+     }
+    },
+    "type": "object",
+    "title": "LaunchTokens",
+    "description": "A person may work in a centre, have children in one, both or neither."
    },
    "LeadInput": {
     "properties": {

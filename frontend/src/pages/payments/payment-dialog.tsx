@@ -20,6 +20,7 @@ import {
 } from '@/ui/form';
 import { toast } from '@/ui/overlays';
 import { Picker, type Found } from '@/ui/picker';
+import { stored } from '@/ui/storage';
 import { useStudentSearch } from '@/pages/students/search';
 
 type Method = Schema['PaymentMethod'];
@@ -72,9 +73,9 @@ function PaymentForm({
   const student = $api.useQuery('get', '/students/{student_id}', {
     params: { path: { student_id: studentId } },
   }).data;
-  const stored = METHODS.find((method) => method === localStorage.getItem(LAST_METHOD));
+  const last = METHODS.find((method) => method === stored.get(LAST_METHOD));
   const form = useForm(
-    { amount: '', method: stored ?? ('cash' as Method), branch_id: branch, comment: '' },
+    { amount: '', method: last ?? ('cash' as Method), branch_id: branch, comment: '' },
     async ({ amount, method, branch_id, comment }) => {
       setNeedsShift(false);
       const body = {
@@ -92,7 +93,7 @@ function PaymentForm({
         setNeedsShift(hasCode(error, 'shift_required'));
         throw error;
       }
-      localStorage.setItem(LAST_METHOD, method);
+      stored.set(LAST_METHOD, method);
       toast(
         t(isRefund ? 'payment.refunded' : 'payment.taken', { amount: formatMoney(amount) }),
       );

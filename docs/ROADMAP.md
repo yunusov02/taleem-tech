@@ -386,7 +386,7 @@ Vaqtlar kodni Claude yozgan holat uchun taxmin: yozish, test va tuzatish kiradi.
 
 ### Bosqich 4 — Bot, SMS, import va pilot (MVP yakuni)
 
-- [ ] Telegram Mini App: o'qituvchi uchun bugungi darslar va davomat; o'quvchi va ota-ona uchun jadval, davomat, balans.
+- [x] Telegram bot va Mini App: o'qituvchi uchun bugungi darslar va davomat; o'quvchi va ota-ona uchun jadval, davomat, balans. Kirish parolsiz: bot raqamni biladi, Telegram imzosi tekshiriladi. Haqiqiy bot bilan hali sinalmagan (token kerak).
 - [x] Xabarlar navbati, shablonlar, SMS provayder. Triggerlar: qarz, kelmagan dars, ko'chirilgan va bekor qilingan dars, sinov darsi. Avval Telegram, keyin (markaz ruxsat bersa) SMS. SMS uchun Eskiz kodi yozilgan, haqiqiy akkaunt bilan hali sinalmagan (Q4).
 - [x] Excel import: o'quvchi, guruh, o'qituvchi, to'lov, lid. Yuklashdan oldin xatolar ko'rsatiladi. Shablon markazning o'z ro'yxatlari bilan beriladi, fayl yo to'liq yuklanadi, yo umuman yuklanmaydi.
 - [ ] Lid manbasi: `?start=` va UTM havolalar.

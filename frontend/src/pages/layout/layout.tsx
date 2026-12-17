@@ -4,21 +4,29 @@ import { Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react
 import { chooseBranch, useBranch, useBranches } from '@/api/lists';
 import { MeContext, useCan, useMe, useSession } from '@/api/me';
 import { t } from '@/i18n';
+import { launch } from '@/telegram';
+import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Logo } from '@/ui/logo';
-import { Failure, Loading } from '@/ui/page';
+import { Empty, Failure, Loading } from '@/ui/page';
 import { Account } from './account';
 import { MENU, PHONE_FIRST, type MenuItem } from './menu';
 
 /** Everything behind the login. */
 export function Layout() {
   const session = useSession();
-  const location = useLocation();
+  const here = useLocation();
   if (session.isPending) return <Loading />;
   if (session.error && !session.data)
     return <Failure error={session.error} onRetry={() => session.refetch()} />;
+  if (!session.data && launch)
+    return (
+      <Empty text={t('telegram.ended')}>
+        <Button onClick={() => location.assign('/tg')}>{t('telegram.again')}</Button>
+      </Empty>
+    );
   if (!session.data) {
-    const from = location.pathname + location.search;
+    const from = here.pathname + here.search;
     return <Navigate to="/login" replace state={{ from }} />;
   }
   return (
