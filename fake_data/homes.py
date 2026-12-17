@@ -13,11 +13,15 @@ from apps.types import AgreedAs, StudentStatus
 
 # The middle of Tashkent and of Chilonzor.
 PLACES = ((41.3111, 69.2797), (41.2756, 69.2036))
+ADDRESSES = ("Amir Temur shoh ko'chasi, 15-uy", "Chilonzor, 5-mavze, 12-uy")
 AGREE = 0.6
 
 
 def put_on_the_map(branches: Sequence[Branch]) -> None:
-    for branch, (latitude, longitude) in zip(branches, PLACES, strict=True):
+    for branch, (latitude, longitude), address in zip(
+        branches, PLACES, ADDRESSES, strict=True
+    ):
+        branch.location = address
         branch.latitude, branch.longitude = latitude, longitude
 
 

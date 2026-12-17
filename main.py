@@ -10,6 +10,7 @@ from apps.routes import (
     family_api_router,
     public_api_router,
 )
+from apps.site.routes import pages as site_pages
 
 start_monitoring()
 
@@ -28,4 +29,5 @@ register_middleware(app)
 app.include_router(public_api_router)
 app.include_router(family_api_router)
 app.include_router(api_router)
+app.include_router(site_pages)  # HTML for everybody, not a part of the API
 admin_setup(app)

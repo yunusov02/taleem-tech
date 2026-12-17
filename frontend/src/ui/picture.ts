@@ -32,6 +32,20 @@ export async function makeSmall(
   }
 }
 
+// The server takes no more (apps/pictures.py).
+const MOST_BYTES = 300 * 1024;
+
+/** A photo with many details becomes smaller until the server takes it. */
+export async function makeFit(file: File, { width, height }: Limits): Promise<Blob> {
+  let blob: Blob;
+  let scale = 1;
+  do {
+    blob = await makeSmall(file, { width: width * scale, height: height * scale }, 'image/jpeg');
+    scale *= 0.8;
+  } while (blob.size > MOST_BYTES && scale > 0.2);
+  return blob;
+}
+
 /** `api.PUT(path, { ...asFile(blob) })` */
 export function asFile(content: Blob, name = 'picture') {
   return {

@@ -63,8 +63,11 @@ test('attendance without internet', async ({ page, context }) => {
     .toBe(true);
 
   await test.step('the internet is off', async () => {
+    // The page of a centre has the same address, and must not be kept as the interface.
+    await page.goto('/c/demo-akademiya');
+    await expect(page.getByRole('link', { name: 'Ariza qoldirish' })).toBeVisible();
     await context.setOffline(true);
-    await page.reload();
+    await page.goto(`/lessons/${lesson}`);
     await expect(page.getByRole('heading', { name: group })).toBeVisible();
     await expect(page.getByText("Internet yo'q.")).toBeVisible();
     await page.getByRole('button', { name: 'Hammasi keldi' }).click();

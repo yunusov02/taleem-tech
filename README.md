@@ -220,6 +220,16 @@ o'tkazib yuboriladi.
 - Xarita rasmlari OpenStreetMap serveridan keladi. U faqat xaritaning qaysi qismi ochilganini biladi, o'quvchilar haqida hech narsa yuborilmaydi. Serverni almashtirsangiz: `ui/map.tsx` dagi `TILES` va `nginx.conf` dagi `img-src`.
 - Xaritadagi ismlar `element()` orqali matn bo'lib qo'yiladi: Leaflet oddiy qatorni HTML deb o'qiydi.
 
+**Markazning sayti**
+
+- Manzili `/c/<slug>`, HTML'ni server tayyorlaydi (`apps/site`, Jinja): tez ochiladi, Google va Telegram o'qiy oladi. Interfeysdan alohida, birorta ham skript yo'q, `Content-Security-Policy` ham skriptga ruxsat bermaydi.
+- Sahifa bo'limlari `site.blocks` da (JSON). Har `SiteBlockKind` bir marta turadi, tartibi sahifadagi tartib. Yangi bo'lim: enum, `page.html`, `_WORDS`, `kinds.ts`, `siteBlock.*` va `siteHint.*` matnlari; eski sahifalarga migratsiyada qo'shiladi.
+- Kurslar, filiallar, telefon va logo sozlamalardan olinadi, qayta yozilmaydi.
+- Ijtimoiy tarmoqning havolasi emas, nomi saqlanadi: havola istalgan joyga olib borishi mumkin edi.
+- Muharrirdagi ko'rinish ham shu serverdan (`/site/preview`), hech narsa saqlanmaydi. Ramka `sandbox` ichida: havola va forma u yerda ishlamaydi.
+- Suratlar `site_picture` da. Saqlangan sahifada ishlatilmaganlari bir kundan keyin o'chadi.
+- Ariza `marketing.campaigns.receive` orqali lid bo'ladi. `?from=<kampaniya kodi>` bilan kelganlar o'sha reklamaga yoziladi.
+
 **Model va so'rovlar**
 
 - So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="{{ language }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ site.headline if site.headline == centre.name else centre.name ~ ': ' ~ site.headline }}</title>
+{% if site.intro %}
+<meta name="description" content="{{ site.intro|truncate(160) }}">
+{% endif %}
+<meta name="theme-color" content="{{ colour }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ centre.name }}">
+<meta property="og:description" content="{{ site.headline }}">
+<meta property="og:url" content="{{ site.link }}">
+{% if site.cover_id or centre.logo_url %}
+<meta property="og:image" content="{{ public_url }}{{ site.cover_id|picture if site.cover_id else centre.logo_url }}">
+{% endif %}
+<link rel="canonical" href="{{ site.link }}">
+<link rel="icon" href="{{ centre.logo_url or '/icon.svg' }}">
+<style>
+{% include 'page.css' %}
+:root { --brand: {{ colour }}; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wide">
+    <p class="name">
+      {% if centre.logo_url %}<img src="{{ centre.logo_url }}" alt="">{% endif %}
+      {{ centre.name }}
+    </p>
+    {% if centre.phone %}
+    <a class="call" href="tel:{{ centre.phone }}">{{ centre.phone|spaced }}</a>
+    {% endif %}
+  </div>
+</header>
+
+<main>
+<section class="hero{% if site.cover_id %} hero--photo{% endif %}">
+  <div class="wide">
+    <div class="hero__text">
+      <h1>{{ site.headline }}</h1>
+      {% if site.intro %}<p>{{ site.intro }}</p>{% endif %}
+      {% if blocks|selectattr('kind', 'equalto', 'form')|list %}
+      <a class="button" href="#form">{{ say('apply') }}</a>
+      {% endif %}
+    </div>
+    {% if site.cover_id %}
+    <img class="hero__photo" src="{{ site.cover_id|picture }}" alt="">
+    {% endif %}
+  </div>
+</section>
+
+{% for block in blocks %}
+{% set items = block['items'] %}
+{% set kind = block.kind %}
+<section class="block block--{{ kind }}" id="{{ kind }}">
+  <div class="wide">
+    <h2>{{ block.title or say(kind) }}</h2>
+    <div class="body">
+    {% if block.text %}
+      <p class="text">{{ block.text }}</p>
+    {% elif kind == 'form' and not answer.is_sent %}
+      <p class="text">{{ say('form_text') }}</p>
+    {% endif %}
+
+    {% if kind == 'courses' %}
+      <ul class="courses">
+        {% for course in content.courses %}
+        <li>
+          <div>
+            <h3>{{ course.name }}</h3>
+            {% if about(course) %}<p>{{ about(course) }}</p>{% endif %}
+            {% if course.description %}<p>{{ course.description }}</p>{% endif %}
+          </div>
+          {% if site.shows_prices and price(course) %}<strong>{{ price(course) }}</strong>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+
+    {% elif kind == 'numbers' %}
+      <dl class="numbers">
+        {% for item in items %}
+        <div><dt>{{ item.text }}</dt><dd>{{ item.title }}</dd></div>
+        {% endfor %}
+      </dl>
+
+    {% elif kind in ('teachers', 'results') %}
+      <ul class="people">
+        {% for item in items %}
+        <li>
+          {% if item.picture_id %}<img src="{{ item.picture_id|picture }}" alt="" loading="lazy">{% endif %}
+          <h3>{{ item.title }}</h3>
+          {% if item.text %}<p>{{ item.text }}</p>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+
+    {% elif kind == 'reviews' %}
+      <div class="reviews">
+        {% for item in items %}
+        <figure>
+          <blockquote>{{ item.text }}</blockquote>
+          {% if item.title %}<figcaption>{{ item.title }}</figcaption>{% endif %}
+        </figure>
+        {% endfor %}
+      </div>
+
+    {% elif kind == 'gallery' %}
+      <ul class="gallery">
+        {% for item in items if item.picture_id %}
+        <li><img src="{{ item.picture_id|picture }}" alt="{{ item.title }}" loading="lazy"></li>
+        {% endfor %}
+      </ul>
+
+    {% elif kind == 'questions' %}
+      <div class="questions">
+        {% for item in items %}
+        <details><summary>{{ item.title }}</summary><p>{{ item.text }}</p></details>
+        {% endfor %}
+      </div>
+
+    {% elif kind == 'branches' %}
+      <ul class="branches">
+        {% for branch in content.branches %}
+        <li>
+          <h3>{{ branch.name }}</h3>
+          {% if branch.location %}<p>{{ branch.location }}</p>{% endif %}
+          {% if branch|on_map %}
+          <a href="{{ branch|on_map }}" target="_blank" rel="noopener">{{ say('on_map') }}</a>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+
+    {% elif kind == 'form' %}
+      {% if answer.is_sent %}
+      <div class="sent" role="status">
+        <h3>{{ say('sent') }}</h3>
+        <p>{{ say('sent_text') }}</p>
+      </div>
+      {% else %}
+      <form method="post" action="/c/{{ site.slug }}#form" novalidate>
+        {% if answer.wrong.form %}<p class="wrong" role="alert">{{ answer.wrong.form }}</p>{% endif %}
+        <label>
+          {{ say('name') }}
+          <input name="name" autocomplete="name" maxlength="100" value="{{ answer.name }}"{% if answer.wrong.name %} aria-invalid="true" aria-describedby="wrong-name"{% endif %}>
+        </label>
+        {% if answer.wrong.name %}<p class="wrong" id="wrong-name">{{ answer.wrong.name }}</p>{% endif %}
+        <label>
+          {{ say('phone') }}
+          <input name="phone_number" type="tel" autocomplete="tel" maxlength="30" placeholder="90 123 45 67" value="{{ answer.phone_number }}"{% if answer.wrong.phone_number %} aria-invalid="true" aria-describedby="wrong-phone"{% endif %}>
+        </label>
+        {% if answer.wrong.phone_number %}<p class="wrong" id="wrong-phone">{{ answer.wrong.phone_number }}</p>{% endif %}
+        {% if content.courses %}
+        <label>
+          {{ say('course') }}
+          <select name="course_id">
+            <option value="">{{ say('any_course') }}</option>
+            {% for course in content.courses %}
+            <option value="{{ course.id }}"{% if course.id|string == answer.course_id %} selected{% endif %}>{{ course.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        {% endif %}
+        {% if content.branches|length > 1 %}
+        <label>
+          {{ say('branch') }}
+          <select name="branch_id">
+            {% for branch in content.branches %}
+            <option value="{{ branch.id }}"{% if branch.id|string == answer.branch_id %} selected{% endif %}>{{ branch.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        {% endif %}
+        <p class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></p>
+        <input type="hidden" name="came_from" value="{{ answer.came_from }}">
+        <button class="button">{{ say('send') }}</button>
+      </form>
+      {% endif %}
+    {% endif %}
+    </div>
+  </div>
+</section>
+{% endfor %}
+</main>
+
+<footer>
+  <div class="wide">
+    <p>{{ centre.name }}, {{ year }}</p>
+    <ul>
+      {% if centre.phone %}<li><a href="tel:{{ centre.phone }}">{{ centre.phone|spaced }}</a></li>{% endif %}
+      {% if site.telegram %}<li><a href="https://t.me/{{ site.telegram }}" rel="noopener">Telegram</a></li>{% endif %}
+      {% if site.instagram %}<li><a href="https://instagram.com/{{ site.instagram }}" rel="noopener">Instagram</a></li>{% endif %}
+      {% if site.youtube %}<li><a href="https://youtube.com/@{{ site.youtube }}" rel="noopener">YouTube</a></li>{% endif %}
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

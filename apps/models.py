@@ -63,6 +63,7 @@ from apps.messaging.models import (  # noqa: F401
 from apps.online.models import OnlinePayment, PaymentProvider  # noqa: F401
 from apps.payments.models import LedgerEntry, Payment  # noqa: F401
 from apps.room.models import Room  # noqa: F401
+from apps.site.models import Site, SitePicture  # noqa: F401
 from apps.student.models import Guardian, Student, StudentGuardian  # noqa: F401
 from apps.study.models import (  # noqa: F401
     Certificate,

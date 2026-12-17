@@ -31,6 +31,7 @@ LONGER = {
     "/staff-leaves": 5,  # and the lessons that need a substitute
     "/my-pay": 14,  # the rules, the lessons, who came, the prices, what is paid
     "/student-map": 5,  # the branches, how many there are, the homes
+    "/campaigns": 5,  # and the address of the public page
     "/staff": 6,  # roles and branches
     "/leads/funnel": 5,  # stages, where the leads are, how far they have got
     "/timetable/free": 5,  # the branch, what is busy, rooms

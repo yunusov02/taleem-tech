@@ -87,6 +87,7 @@ class CampaignRead(Output):
     students: int  # those of them who have stayed
     form_link: str
     telegram_link: str | None  # empty: there is no bot
+    site_link: str | None  # empty: the centre has not published its page
 
 
 class LeadInput(Input):

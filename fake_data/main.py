@@ -92,6 +92,7 @@ from apps.types import (
 )
 from fake_data.coming import get_tired, invite, join, talk
 from fake_data.homes import put_on_the_map, send_homes
+from fake_data.site import publish_site
 from fake_data.study import (
     TOPICS,
     add_materials,
@@ -597,6 +598,7 @@ async def main() -> None:
             await talk(tenant)
             if centre is big:  # the small one shows an empty map
                 await send_homes(tenant, centre.branches)
+                await publish_site(tenant)
     await engine.dispose()
 
     print(f"\n\nThe password of every account is '{PASSWORD}':")

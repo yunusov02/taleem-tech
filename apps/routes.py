@@ -40,6 +40,7 @@ from apps.monitoring import router as health
 from apps.online.routes import online_payments, payment_providers, webhooks
 from apps.payments.routes import ledger, payments
 from apps.room.routes import router as rooms
+from apps.site.routes import site, site_pictures
 from apps.student.routes import router as students
 from apps.study.routes import (
     certificate_checks,
@@ -69,6 +70,7 @@ public_api_router.include_router(
 )
 public_api_router.include_router(logos, prefix="/logos")
 public_api_router.include_router(pictures, prefix="/prize-pictures")
+public_api_router.include_router(site_pictures, prefix="/site-pictures")
 public_api_router.include_router(
     certificate_checks, prefix="/certificate-checks", tags=["Study"]
 )
@@ -86,6 +88,7 @@ for path, router, tag in (
     ("/auth", auth, "Auth"),
     ("/dashboard", dashboard, "Dashboard"),
     ("/centre", centre, "Centre"),
+    ("/site", site, "Site"),
     ("/custom-fields", custom_fields, "Centre"),
     ("/roles", roles, "Centre"),
     ("/audit-log", audit, "Centre"),

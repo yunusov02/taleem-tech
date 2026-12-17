@@ -80,6 +80,7 @@ const pages: RouteObject[] = [
     'students.manage',
     'locations.read',
   ]),
+  page('/site', async () => (await import('@/pages/site/site')).SitePage, 'site.manage'),
   page('/groups', async () => (await import('@/pages/groups/groups')).GroupsPage, 'groups.read'),
   page('/groups/:id', async () => (await import('@/pages/groups/group')).GroupPage, 'groups.read'),
   page(

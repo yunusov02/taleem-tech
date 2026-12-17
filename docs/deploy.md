@@ -4,7 +4,7 @@ Bitta server: nginx → FastAPI (127.0.0.1:8010), Celery, PostgreSQL 16, Redis. 
 
 | Fayl | Vazifasi |
 | --- | --- |
-| `nginx.conf`, `headers.conf`, `proxy.conf` | HTTPS, sayt fayllari, `/api` va `/admin` |
+| `nginx.conf`, `headers.conf`, `proxy.conf` | HTTPS, sayt fayllari, `/api`, markazlar sahifalari (`/c`) va `/admin` |
 | `systemd/tizm-api.service` | API |
 | `systemd/tizm-worker.service` | fon vazifalari, faqat bitta nusxada |
 | `systemd/tizm-backup.*`, `backup.sh` | har kecha 02:30 da baza nusxasi |

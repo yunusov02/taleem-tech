@@ -21,6 +21,10 @@ function serviceWorker(): Plugin {
   };
 }
 
+const API = process.env.API_URL ?? 'http://localhost:8000';
+// Public pages of centres are drawn by the server as well: apps/site.
+const PROXY = { '/api': API, '^/c/': API };
+
 export default defineConfig({
   plugins: [react(), serviceWorker()],
   resolve: {
@@ -28,9 +32,9 @@ export default defineConfig({
   },
   // One origin, as on the server: cookies work and no CORS is needed.
   server: {
-    proxy: { '/api': process.env.API_URL ?? 'http://localhost:8000' },
+    proxy: PROXY,
   },
   preview: {
-    proxy: { '/api': process.env.API_URL ?? 'http://localhost:8000' },
+    proxy: PROXY,
   },
 });

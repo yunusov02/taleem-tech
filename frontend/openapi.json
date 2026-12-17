@@ -2115,6 +2115,221 @@
     ]
    }
   },
+  "/site": {
+   "get": {
+    "tags": [
+     "Site"
+    ],
+    "summary": "Get Site",
+    "description": "Before the first saving: a page to start from.",
+    "operationId": "get_site_api_v1_site_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SiteRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "Site"
+    ],
+    "summary": "Save Site",
+    "operationId": "save_site_api_v1_site_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SiteInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SiteRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/site/preview": {
+   "post": {
+    "tags": [
+     "Site"
+    ],
+    "summary": "Preview",
+    "description": "The page as it would be. Nothing is stored.",
+    "operationId": "preview_api_v1_site_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SiteInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "text/html": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "text/html": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "text/html": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
+  "/site/pictures": {
+   "post": {
+    "tags": [
+     "Site"
+    ],
+    "summary": "Add Picture",
+    "description": "PNG, JPEG or WebP. Those that are on no saved page are deleted after a day.",
+    "operationId": "add_picture_api_v1_site_pictures_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_add_picture_api_v1_site_pictures_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PictureRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
   "/custom-fields": {
    "get": {
     "tags": [
@@ -21573,6 +21788,45 @@
     ],
     "title": "AuditRead"
    },
+   "Block": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/SiteBlockKind"
+     },
+     "is_shown": {
+      "type": "boolean",
+      "title": "Is Shown",
+      "default": true
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 80,
+      "title": "Title",
+      "default": ""
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 2000,
+      "title": "Text",
+      "default": ""
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Item"
+      },
+      "type": "array",
+      "maxItems": 12,
+      "title": "Items",
+      "default": []
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "title": "Block"
+   },
    "BoardColumn": {
     "properties": {
      "stage": {
@@ -21597,6 +21851,20 @@
      "leads"
     ],
     "title": "BoardColumn"
+   },
+   "Body_add_picture_api_v1_site_pictures_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_add_picture_api_v1_site_pictures_post"
    },
    "Body_change_logo_api_v1_centre_logo_put": {
     "properties": {
@@ -22164,6 +22432,17 @@
        }
       ],
       "title": "Telegram Link"
+     },
+     "site_link": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Site Link"
      }
     },
     "type": "object",
@@ -22179,7 +22458,8 @@
      "leads",
      "students",
      "form_link",
-     "telegram_link"
+     "telegram_link",
+     "site_link"
     ],
     "title": "CampaignRead"
    },
@@ -25630,6 +25910,8 @@
      "card_unknown",
      "coins_off",
      "coins_not_enough",
+     "site_address_taken",
+     "too_many_pictures",
      "prize_is_over",
      "order_closed",
      "referral_self",
@@ -28583,6 +28865,38 @@
     ],
     "title": "ImportResult"
    },
+   "Item": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "maxLength": 150,
+      "title": "Title",
+      "default": ""
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 800,
+      "title": "Text",
+      "default": ""
+     },
+     "picture_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Picture Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "Item",
+    "description": "A teacher, a result, a review, a photo or a question with its answer."
+   },
    "Journal": {
     "properties": {
      "students": {
@@ -30132,7 +30446,7 @@
      "students"
     ],
     "title": "MapArea",
-    "description": "A square of about a kilometre, for those who may not see the homes."
+    "description": "A square of about two kilometres, for those who may not see the homes."
    },
    "MapBranch": {
     "properties": {
@@ -32847,7 +33161,8 @@
      "payroll.read",
      "payroll.manage",
      "leads.read",
-     "leads.manage"
+     "leads.manage",
+     "site.manage"
     ],
     "title": "Permission"
    },
@@ -32883,6 +33198,20 @@
      "goals"
     ],
     "title": "PersonKpi"
+   },
+   "PictureRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "title": "PictureRead"
    },
    "PlaceInput": {
     "properties": {
@@ -35136,6 +35465,250 @@
      "note"
     ],
     "title": "ShiftRead"
+   },
+   "SiteBlockKind": {
+    "type": "string",
+    "enum": [
+     "courses",
+     "about",
+     "numbers",
+     "teachers",
+     "results",
+     "reviews",
+     "gallery",
+     "questions",
+     "branches",
+     "form"
+    ],
+    "title": "SiteBlockKind",
+    "description": "The parts of the public page of a centre. This is also their first order."
+   },
+   "SiteColour": {
+    "type": "string",
+    "enum": [
+     "blue",
+     "green",
+     "violet",
+     "orange",
+     "red",
+     "ink"
+    ],
+    "title": "SiteColour"
+   },
+   "SiteInput": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,39}$",
+      "title": "Slug"
+     },
+     "is_published": {
+      "type": "boolean",
+      "title": "Is Published"
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "uz",
+       "ru"
+      ],
+      "title": "Language"
+     },
+     "colour": {
+      "$ref": "#/components/schemas/SiteColour"
+     },
+     "headline": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 3,
+      "title": "Headline"
+     },
+     "intro": {
+      "type": "string",
+      "maxLength": 600,
+      "title": "Intro",
+      "default": ""
+     },
+     "cover_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cover Id"
+     },
+     "shows_prices": {
+      "type": "boolean",
+      "title": "Shows Prices",
+      "default": true
+     },
+     "telegram": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\w{5,32}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Telegram"
+     },
+     "instagram": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[\\w.]{1,30}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instagram"
+     },
+     "youtube": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[\\w.-]{3,30}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Youtube"
+     },
+     "blocks": {
+      "items": {
+       "$ref": "#/components/schemas/Block"
+      },
+      "type": "array",
+      "title": "Blocks"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "slug",
+     "is_published",
+     "language",
+     "colour",
+     "headline",
+     "blocks"
+    ],
+    "title": "SiteInput"
+   },
+   "SiteRead": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "is_published": {
+      "type": "boolean",
+      "title": "Is Published"
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "uz",
+       "ru"
+      ],
+      "title": "Language"
+     },
+     "colour": {
+      "$ref": "#/components/schemas/SiteColour"
+     },
+     "headline": {
+      "type": "string",
+      "title": "Headline"
+     },
+     "intro": {
+      "type": "string",
+      "title": "Intro"
+     },
+     "cover_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cover Id"
+     },
+     "shows_prices": {
+      "type": "boolean",
+      "title": "Shows Prices"
+     },
+     "telegram": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Telegram"
+     },
+     "instagram": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instagram"
+     },
+     "youtube": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Youtube"
+     },
+     "blocks": {
+      "items": {
+       "$ref": "#/components/schemas/Block"
+      },
+      "type": "array",
+      "title": "Blocks"
+     },
+     "link": {
+      "type": "string",
+      "title": "Link"
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "is_published",
+     "language",
+     "colour",
+     "headline",
+     "intro",
+     "cover_id",
+     "shows_prices",
+     "telegram",
+     "instagram",
+     "youtube",
+     "blocks",
+     "link"
+    ],
+    "title": "SiteRead"
    },
    "SourceResult": {
     "properties": {

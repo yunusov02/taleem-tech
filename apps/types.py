@@ -148,6 +148,30 @@ class KpiMetric(str, Enum):
     TASKS_DONE = "tasks_done"  # not later than they were planned
 
 
+class SiteBlockKind(str, Enum):
+    """The parts of the public page of a centre. This is also their first order."""
+
+    COURSES = "courses"
+    ABOUT = "about"
+    NUMBERS = "numbers"
+    TEACHERS = "teachers"
+    RESULTS = "results"
+    REVIEWS = "reviews"
+    GALLERY = "gallery"
+    QUESTIONS = "questions"
+    BRANCHES = "branches"
+    FORM = "form"
+
+
+class SiteColour(str, Enum):
+    BLUE = "blue"
+    GREEN = "green"
+    VIOLET = "violet"
+    ORANGE = "orange"
+    RED = "red"
+    INK = "ink"
+
+
 class AgreedAs(str, Enum):
     """Who has agreed that the home of a student is on the map."""
 

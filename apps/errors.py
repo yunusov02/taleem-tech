@@ -250,6 +250,12 @@ class ErrorCode(str, Enum):
     CARD_UNKNOWN = "card_unknown", 404, "There is no student with this code"
     COINS_OFF = "coins_off", 409, "This centre gives no coins"
     COINS_NOT_ENOUGH = "coins_not_enough", 409, "There are not enough coins"
+    SITE_ADDRESS_TAKEN = (
+        "site_address_taken",
+        409,
+        "Another centre already has this address",
+    )
+    TOO_MANY_PICTURES = "too_many_pictures", 409, "The site has too many pictures"
     PRIZE_IS_OVER = "prize_is_over", 409, "This prize is out of stock"
     ORDER_CLOSED = "order_closed", 409, "The order is already closed"
     REFERRAL_SELF = "referral_self", 409, "A student cannot bring themselves"

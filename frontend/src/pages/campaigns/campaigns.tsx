@@ -155,6 +155,9 @@ function LinksDialog({
       {campaign.telegram_link && (
         <LinkLine label={t('campaign.telegramLink')} link={campaign.telegram_link} />
       )}
+      {campaign.site_link && (
+        <LinkLine label={t('campaign.siteLink')} link={campaign.site_link} />
+      )}
       <div className="facts-in-two">
         <Facts
           rows={[

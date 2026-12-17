@@ -223,13 +223,15 @@ export function TextAreaField<Values extends object>({
   hint,
   isOptional,
   rows = 3,
-}: Common<Values, Text<Values>> & { rows?: number }) {
+  maxLength,
+}: Common<Values, Text<Values>> & { rows?: number; maxLength?: number }) {
   return (
     <Field label={label} hint={hint} error={form.wrong(name)} isOptional={isOptional}>
       {(attributes) => (
         <textarea
           {...attributes}
           rows={rows}
+          maxLength={maxLength}
           required={!isOptional}
           value={form.values[name] as string}
           onChange={(event) => form.set({ [name]: event.target.value } as Partial<Values>)}

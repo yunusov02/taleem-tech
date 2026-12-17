@@ -52,6 +52,8 @@ export const ENTITIES = [
   'kpi_goal',
   'student_contact',
   'student_home',
+  'site',
+  'site_picture',
 ] as const;
 
 const KINDS: Record<string, string> = {
@@ -89,6 +91,7 @@ const KINDS: Record<string, string> = {
   price_type: 'priceType',
   left_reason: 'leftReason',
   agreed_as: 'agreedAs',
+  colour: 'siteColour',
   lost_reason: 'lostReason',
 };
 const MONEY = new Set([
@@ -104,7 +107,7 @@ const MONEY = new Set([
 ]);
 const IN_COINS = new Set(['prize', 'prize_order']);
 // For the program, not for people.
-const HIDDEN = new Set(['created_by_id', 'deleted_at', 'media_type', 'logo_id', 'picture_id', 'prize_id', 'is_counted']);
+const HIDDEN = new Set(['created_by_id', 'deleted_at', 'media_type', 'logo_id', 'picture_id', 'prize_id', 'is_counted', 'cover_id', 'blocks']);
 
 const isKey = (key: string): key is Key => key in uz;
 

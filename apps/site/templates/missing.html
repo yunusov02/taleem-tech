@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ texts[0][0] }}</title>
+<style>
+{% include 'page.css' %}
+:root { --brand: {{ colour }}; }
+</style>
+</head>
+<body>
+<main class="hero">
+  <div class="wide">
+    {% for title, text in texts %}
+    <div class="hero__text">
+      {% if loop.first %}<h1>{{ title }}</h1>{% else %}<h2 lang="ru">{{ title }}</h2>{% endif %}
+      <p>{{ text }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</main>
+</body>
+</html>

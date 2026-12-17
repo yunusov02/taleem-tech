@@ -22,6 +22,7 @@ PUBLIC = {
     ("GET", "/health"),
     ("GET", "/logos/{logo_id}"),
     ("GET", "/prize-pictures/{picture_id}"),
+    ("GET", "/site-pictures/{picture_id}"),
     ("GET", "/certificate-checks/{certificate_id}"),
     ("GET", "/doors/{key}"),
     ("POST", "/doors/{key}/arrivals"),
