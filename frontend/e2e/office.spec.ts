@@ -123,3 +123,21 @@ test('a file from Excel is checked before anything is written', async ({ page })
   await expect(page.getByText("Faylda to'ldirilgan qator yo'q.")).toBeVisible();
   await expect(page.getByRole('button', { name: 'Yuklash', exact: true })).toHaveCount(0);
 });
+
+test('the director writes the text of a message', async ({ page }) => {
+  await login(page, 'demo');
+  await page.goto('/settings?tab=messages');
+  const dialog = page.getByRole('dialog');
+  const absence = page.getByRole('listitem').filter({ hasText: 'Darsga kelmadi' });
+  await absence.getByRole('button', { name: "Matnni o'zgartirish" }).click();
+
+  await dialog.getByLabel('Matni').fill("Hurmatli {ota}, {student} darsga kelmadi.");
+  await dialog.getByRole('button', { name: 'Saqlash' }).click();
+  await expect(dialog.getByText(/ma'lumot yo'q: \{ota\}/)).toBeVisible();
+
+  await dialog.getByLabel('Matni').fill('{student} bugun {group} darsida yo\'q edi.');
+  await expect(dialog.getByText("Ali Valiyev bugun Ingliz tili A1 darsida yo'q edi.")).toBeVisible();
+  await dialog.getByRole('button', { name: 'Odatiy matnni qaytarish' }).click();
+  await dialog.getByRole('button', { name: 'Saqlash' }).click();
+  await expect(page.getByText('Saqlandi')).toBeVisible();
+});

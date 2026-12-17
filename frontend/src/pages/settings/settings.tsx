@@ -5,6 +5,7 @@ import { Page, Segments, useFilters } from '@/ui/page';
 import { CentreSettings } from './centre';
 import { FieldSettings } from './fields';
 import { HolidaySettings } from './holidays';
+import { MessageSettings } from './messages';
 import { RoleSettings } from './roles';
 import { StageSettings } from './stages';
 
@@ -12,6 +13,7 @@ type Tab = { value: string; text: Key; needs: Permission; View: ComponentType };
 
 const TABS: Tab[] = [
   { value: 'centre', text: 'settings.centre', needs: 'settings.manage', View: CentreSettings },
+  { value: 'messages', text: 'settings.messages', needs: 'settings.manage', View: MessageSettings },
   { value: 'holidays', text: 'settings.holidays', needs: 'settings.manage', View: HolidaySettings },
   { value: 'stages', text: 'settings.stages', needs: 'settings.manage', View: StageSettings },
   { value: 'fields', text: 'settings.fields', needs: 'settings.manage', View: FieldSettings },

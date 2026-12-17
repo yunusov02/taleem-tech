@@ -78,7 +78,6 @@ class Guardian(Table, CentreOwned, SoftDelete, table=True):
 
     full_name: str = Field(max_length=200, nullable=False)
     phone_number: str = Field(max_length=20, nullable=False)
-    telegram_id: str | None = Field(default=None, max_length=32)
 
 
 class StudentGuardian(CentreOwned, SQLModel, table=True):

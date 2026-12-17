@@ -1,9 +1,21 @@
 import { $api, api, type Schema } from '@/api/client';
 import { ME, queryClient, send } from '@/api/query';
 import { t } from '@/i18n';
-import { CheckField, FormBody, orNull, PhoneField, TextAreaField, TextField, useForm } from '@/ui/form';
+import {
+  CheckField,
+  FormBody,
+  orNull,
+  PhoneField,
+  SelectField,
+  TextAreaField,
+  TextField,
+  useForm,
+} from '@/ui/form';
 import { toast } from '@/ui/overlays';
 import { Load, Sheet } from '@/ui/page';
+
+// The last days are not in every month.
+const DAYS = Array.from({ length: 28 }, (_, index) => String(index + 1));
 
 export function CentreSettings() {
   const centre = $api.useQuery('get', '/centre');
@@ -67,14 +79,26 @@ function RulesForm({ rules }: { rules: Schema['SettingsRead'] }) {
       charge_absent_per_lesson: rules.charge_absent_per_lesson,
       charge_excused: rules.charge_excused,
       require_cash_shift: rules.require_cash_shift,
+      payment_due_day: String(rules.payment_due_day),
     },
-    async (body) => {
-      await send(api.PATCH('/centre/settings', { body }));
+    async ({ payment_due_day, ...body }) => {
+      await send(
+        api.PATCH('/centre/settings', {
+          body: { ...body, payment_due_day: Number(payment_due_day) },
+        }),
+      );
       toast(t('common.saved'));
     },
   );
   return (
     <FormBody form={form} action={t('action.save')}>
+      <SelectField
+        form={form}
+        name="payment_due_day"
+        label={t('settings.dueDay')}
+        hint={t('settings.dueDayHint')}
+        options={DAYS.map((day) => ({ value: day, label: t('settings.dayOfMonth', { day }) }))}
+      />
       <CheckField form={form} name="charge_absent_monthly" label={t('settings.absentMonthly')} />
       <CheckField
         form={form}

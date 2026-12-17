@@ -30,6 +30,7 @@ from apps.finance.models import CashEntry, CashShift, ExpenseTemplate
 from apps.group.models import Group, GroupTeacher, GroupTime, WaitlistEntry
 from apps.lessons.models import Lesson
 from apps.marketing.models import Lead, LeadTask
+from apps.messaging.models import Message
 from apps.payments.models import LedgerEntry, Payment
 from apps.room.models import Room
 from apps.student.models import Student
@@ -49,6 +50,7 @@ BRANCH_COLUMN: dict[type[SQLModel], Any] = {
     CashEntry: CashEntry.branch_id,
     ExpenseTemplate: ExpenseTemplate.branch_id,
     Lead: Lead.branch_id,
+    Message: Message.branch_id,
 }
 GROUP_COLUMN: dict[type[SQLModel], Any] = {
     Group: Group.id,
@@ -149,6 +151,9 @@ class Tenant:
                     Enrollment.group_id.in_(own), Enrollment.deleted_at.is_(None)
                 )
                 rules.append(Student.id.in_(students))
+            elif model is Message:
+                students = select(Student.id).where(*self.visible(Student))
+                rules.append(Message.student_id.in_(students))
 
         return rules
 

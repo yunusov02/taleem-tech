@@ -2,15 +2,20 @@
 
 import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 
 from celery import Celery
 from celery.schedules import crontab
 from sqlmodel import select
+from sqlmodel.ext.asyncio.session import AsyncSession
 
 import apps.models  # noqa: F401  (relationships refer to each other by name)
 from apps.centre.models import Centre
 from apps.db.session import AsyncSessionLocal, Scope, engine, enter_centre
 from apps.lessons.planner import plan_centre
+from apps.messaging.channels import has_sms, has_telegram
+from apps.messaging.sender import send_due
+from apps.messaging.triggers import Collector
 from apps.monitoring import start_monitoring
 from apps.settings import settings
 
@@ -28,21 +33,47 @@ worker.conf.update(
             "task": "apps.worker.plan_lessons",
             "schedule": crontab(hour=0, minute=10),
         },
+        "send-messages": {
+            "task": "apps.worker.send_messages",
+            "schedule": crontab(),  # every minute
+            # After a break there is no need to make up for the missed runs.
+            "options": {"expires": 50},
+        },
     },
 )
 
 
-async def plan_all() -> None:
+async def for_each_centre(job: Callable[[AsyncSession, Centre], Awaitable]) -> None:
     """Every active centre by itself: a problem in one does not stop the others."""
     async with AsyncSessionLocal() as session:
-        centres = (await session.exec(select(Centre.id).where(Centre.is_active))).all()
-    for centre_id in centres:
+        centres = (await session.exec(select(Centre).where(Centre.is_active))).all()
+    for centre in centres:
         try:
             async with AsyncSessionLocal() as session:
-                await enter_centre(session, Scope(centre_id))
-                await plan_centre(session)
+                await enter_centre(session, Scope(centre.id))
+                await job(session, centre)
         except Exception:
-            logger.exception("Lessons of the centre %s were not planned", centre_id)
+            logger.exception("%s failed for the centre %s", job.__name__, centre.id)
+
+
+async def _plan(session: AsyncSession, centre: Centre) -> None:
+    await plan_centre(session)
+
+
+async def plan_all() -> None:
+    await for_each_centre(_plan)
+
+
+async def _collect(session: AsyncSession, centre: Centre) -> None:
+    await Collector(session, centre).collect()
+    await session.commit()
+
+
+async def send_all() -> None:
+    if not (has_telegram() or has_sms()):
+        return  # nothing would leave the queue
+    await for_each_centre(_collect)
+    await send_due()
 
 
 async def _run(job) -> None:
@@ -55,3 +86,8 @@ async def _run(job) -> None:
 @worker.task
 def plan_lessons() -> None:
     asyncio.run(_run(plan_all))
+
+
+@worker.task
+def send_messages() -> None:
+    asyncio.run(_run(send_all))

@@ -179,6 +179,13 @@ class ErrorCode(str, Enum):
         "The time of a trial is the time of its lesson: choose another lesson",
     )
 
+    # --- messages ---
+    MESSAGE_UNKNOWN_WORDS = (
+        "message_unknown_words",
+        400,
+        "These words cannot be filled in: {words}",
+    )
+
     # --- Excel files ---
     FILE_UNREADABLE = "file_unreadable", 400, "Not an Excel file (.xlsx)"
     FILE_TOO_LARGE = "file_too_large", 400, "The file is too large"

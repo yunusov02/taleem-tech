@@ -19,6 +19,7 @@ from apps.lessons.routes import holidays
 from apps.lessons.routes import router as lessons
 from apps.marketing.applications import router as applications
 from apps.marketing.routes import lead_stages, lead_tasks, leads
+from apps.messaging.routes import message_rules, messages
 from apps.monitoring import router as health
 from apps.payments.routes import ledger, payments
 from apps.room.routes import router as rooms
@@ -67,6 +68,8 @@ for path, router, tag in (
     ("/leads", leads, "Leads"),
     ("/lead-stages", lead_stages, "Leads"),
     ("/lead-tasks", lead_tasks, "Leads"),
+    ("/messages", messages, "Messages"),
+    ("/message-rules", message_rules, "Messages"),
     ("/imports", imports, "Imports"),
 ):
     api_router.include_router(router, prefix=path, tags=[tag])

@@ -11000,6 +11000,264 @@
     }
    }
   },
+  "/messages": {
+   "get": {
+    "tags": [
+     "Messages"
+    ],
+    "summary": "List Messages",
+    "description": "What has been sent and what is going to be. `q` is a phone number.",
+    "operationId": "list_messages_api_v1_messages_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "student_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Student Id"
+      }
+     },
+     {
+      "name": "lead_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Lead Id"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/MessageKind"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/MessageStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Search",
+       "title": "Q"
+      },
+      "description": "Search"
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Skip"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_MessageRead_"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Client Error"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     }
+    }
+   }
+  },
+  "/message-rules": {
+   "get": {
+    "tags": [
+     "Messages"
+    ],
+    "summary": "List Rules",
+    "operationId": "list_rules_api_v1_message_rules_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RulesRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "Messages"
+    ],
+    "summary": "Change Rules",
+    "description": "Applies to messages that are not in the queue yet.",
+    "operationId": "change_rules_api_v1_message_rules_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RulesInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RulesRead"
+        }
+       }
+      }
+     },
+     "4XX": {
+      "description": "Client Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Entity",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ]
+   }
+  },
   "/imports/template": {
    "get": {
     "tags": [
@@ -13056,6 +13314,7 @@
      "lead_exists",
      "lead_is_student",
      "trial_follows_lesson",
+     "message_unknown_words",
      "file_unreadable",
      "file_too_large",
      "file_empty",
@@ -15537,6 +15796,142 @@
     "title": "MembershipSummary",
     "description": "One of the centres the person can switch to."
    },
+   "MessageChannel": {
+    "type": "string",
+    "enum": [
+     "telegram",
+     "sms"
+    ],
+    "title": "MessageChannel"
+   },
+   "MessageKind": {
+    "type": "string",
+    "enum": [
+     "debt",
+     "absence",
+     "lesson_moved",
+     "lesson_cancelled",
+     "trial",
+     "daily_report"
+    ],
+    "title": "MessageKind",
+    "description": "Why a message is sent. Nobody writes them by hand."
+   },
+   "MessageRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/MessageKind"
+     },
+     "status": {
+      "$ref": "#/components/schemas/MessageStatus"
+     },
+     "channel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MessageChannel"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "phone_number": {
+      "type": "string",
+      "title": "Phone Number"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "send_after": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Send After"
+     },
+     "sent_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sent At"
+     },
+     "student": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reference"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "lead_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lead Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "status",
+     "channel",
+     "phone_number",
+     "text",
+     "error",
+     "created_at",
+     "send_after",
+     "sent_at",
+     "student",
+     "lead_id"
+    ],
+    "title": "MessageRead"
+   },
+   "MessageStatus": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "sent",
+     "unreachable",
+     "expired",
+     "failed"
+    ],
+    "title": "MessageStatus"
+   },
    "MoneyNumbers": {
     "properties": {
      "received_today": {
@@ -15856,6 +16251,27 @@
      "total"
     ],
     "title": "Page[LessonRead]"
+   },
+   "Page_MessageRead_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/MessageRead"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total"
+    ],
+    "title": "Page[MessageRead]"
    },
    "Page_PaymentRead_": {
     "properties": {
@@ -16927,6 +17343,141 @@
      "message"
     ],
     "title": "RowError"
+   },
+   "RuleInput": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/MessageKind"
+     },
+     "is_enabled": {
+      "type": "boolean",
+      "title": "Is Enabled"
+     },
+     "use_sms": {
+      "type": "boolean",
+      "title": "Use Sms"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "is_enabled",
+     "use_sms"
+    ],
+    "title": "RuleInput"
+   },
+   "RuleRead": {
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/MessageKind"
+     },
+     "is_enabled": {
+      "type": "boolean",
+      "title": "Is Enabled"
+     },
+     "use_sms": {
+      "type": "boolean",
+      "title": "Use Sms"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     },
+     "default_text": {
+      "type": "string",
+      "title": "Default Text"
+     },
+     "words": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Words"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "is_enabled",
+     "use_sms",
+     "text",
+     "default_text",
+     "words"
+    ],
+    "title": "RuleRead"
+   },
+   "RulesInput": {
+    "properties": {
+     "rules": {
+      "items": {
+       "$ref": "#/components/schemas/RuleInput"
+      },
+      "type": "array",
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Rules"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "rules"
+    ],
+    "title": "RulesInput",
+    "description": "Kinds that are left out stay as they are."
+   },
+   "RulesRead": {
+    "properties": {
+     "rules": {
+      "items": {
+       "$ref": "#/components/schemas/RuleRead"
+      },
+      "type": "array",
+      "title": "Rules"
+     },
+     "telegram_bot": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Telegram Bot"
+     },
+     "has_sms": {
+      "type": "boolean",
+      "title": "Has Sms"
+     }
+    },
+    "type": "object",
+    "required": [
+     "rules",
+     "telegram_bot",
+     "has_sms"
+    ],
+    "title": "RulesRead"
    },
    "SalaryKind": {
     "type": "string",

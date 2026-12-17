@@ -4,6 +4,7 @@ from typing import Any
 
 import sentry_sdk
 from fastapi import APIRouter
+from sentry_sdk.integrations.httpx import HttpxIntegration
 from sqlmodel import text
 
 from apps.db.redis import RedisError, ping
@@ -43,4 +44,6 @@ def start_monitoring() -> None:
             include_local_variables=False,
             max_request_body_size="never",
             before_send=without_query,
+            # It would write down addresses, and the one of Telegram has our token.
+            disabled_integrations=[HttpxIntegration],
         )

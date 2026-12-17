@@ -38,6 +38,18 @@ class Settings(BaseSettings):
     # too, so this rarely needs to be turned off in development.
     COOKIE_SECURE: bool = True
 
+    # Where people open Tizm: for links in messages.
+    PUBLIC_URL: str = "https://tizm.qtest.uz"
+
+    # The bot that writes to parents and staff (@BotFather). Empty: no Telegram.
+    TELEGRAM_BOT_TOKEN: str | None = None
+    TELEGRAM_BOT_NAME: str | None = None  # without @
+
+    # SMS through eskiz.uz, for people who are not in Telegram. Empty: no SMS.
+    ESKIZ_EMAIL: str | None = None
+    ESKIZ_PASSWORD: str | None = None
+    ESKIZ_SENDER: str = "4546"
+
     # Where unexpected errors are sent. Empty: only to the log.
     SENTRY_DSN: str | None = None
 

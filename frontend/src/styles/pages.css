@@ -1303,3 +1303,67 @@
 .warning svg {
   margin-top: 2px;
 }
+
+/* --- messages --- */
+
+.message-text {
+  padding: 12px 14px;
+  border-radius: var(--round-control);
+  background: var(--blue-tint);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--round-control);
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+}
+
+.rules {
+  display: grid;
+  margin-top: 8px;
+}
+
+.rules li {
+  display: grid;
+  gap: 10px;
+  padding: 16px 0;
+}
+
+.rules li + li {
+  border-top: 1px solid var(--line);
+}
+
+.rules li:last-child {
+  padding-bottom: 0;
+}
+
+.rules h3 {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.rules__choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.rules__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.rules__switch input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--blue);
+}

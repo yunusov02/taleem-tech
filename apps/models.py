@@ -33,6 +33,11 @@ from apps.marketing.models import (  # noqa: F401
     LeadStageChange,
     LeadTask,
 )
+from apps.messaging.models import (  # noqa: F401
+    Message,
+    MessageRule,
+    TelegramAccount,
+)
 from apps.payments.models import LedgerEntry, Payment  # noqa: F401
 from apps.room.models import Room  # noqa: F401
 from apps.student.models import Guardian, Student, StudentGuardian  # noqa: F401

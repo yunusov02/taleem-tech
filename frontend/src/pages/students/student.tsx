@@ -16,6 +16,7 @@ import { ask, toast, useAction } from '@/ui/overlays';
 import { Chip, Empty, Facts, Load, Page, Pager, Segments, Sheet, useFilters } from '@/ui/page';
 import { Table } from '@/ui/table';
 import { EnrollDialog, EnrollmentList } from '@/pages/enrollments/enrollments';
+import { MessageList } from '@/pages/messages/messages';
 import { PaymentDialog } from '@/pages/payments/payment-dialog';
 import { GuardianDialog, StudentDialog } from './student-form';
 import { StudentStatusChip } from './students';
@@ -255,32 +256,41 @@ function Guardians({ student }: { student: Student }) {
 
 // --- money and attendance -------------------------------------------------
 
+const HISTORY = [
+  { value: 'account', text: 'student.account', needs: 'payments.read', View: Account },
+  { value: 'attendance', text: 'student.attendance', needs: 'students.read', View: Attendance },
+  { value: 'messages', text: 'menu.messages', needs: 'students.manage', View: Messages },
+] as const;
+
 function History({ student }: { student: Student }) {
   const filters = useFilters();
-  const seesMoney = useCan()('payments.read');
-  const shown = seesMoney && filters.get('tab') !== 'attendance' ? 'account' : 'attendance';
+  const can = useCan();
+  const tabs = HISTORY.filter(({ needs }) => can(needs));
+  const shown = tabs.find(({ value }) => value === filters.get('tab')) ?? tabs[0];
+  if (!shown) return null;
   return (
     <Sheet
       isFlush
       title={
-        seesMoney ? (
+        tabs.length > 1 ? (
           <Segments
             label={t('student.account')}
-            value={shown}
-            options={[
-              { value: 'account', label: t('student.account') },
-              { value: 'attendance', label: t('student.attendance') },
-            ]}
+            value={shown.value}
+            options={tabs.map(({ value, text }) => ({ value, label: t(text) }))}
             onChange={(tab) => filters.set({ tab })}
           />
         ) : (
-          t('student.attendance')
+          t(shown.text)
         )
       }
     >
-      {shown === 'account' ? <Account id={student.id} /> : <Attendance id={student.id} />}
+      <shown.View id={student.id} />
     </Sheet>
   );
+}
+
+function Messages({ id }: { id: string }) {
+  return <MessageList studentId={id} />;
 }
 
 function Account({ id }: { id: string }) {

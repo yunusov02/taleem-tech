@@ -101,6 +101,12 @@ boshqa manzilda bo'lsa: `API_URL=http://localhost:8765 npm run e2e`.
 - Obyektlarni formalar ishlatadigan servislar yaratadi (`create_student(..., commit=False)`), shuning uchun qoidalar bir xil. Tekshirish ham xuddi shu ishni qiladi va oxirida bekor qiladi.
 - Fayl yo to'liq yuklanadi, yo umuman yuklanmaydi. `keys` va `known` bir narsani ikki marta yuklashdan saqlaydi.
 
+**Xabarlar**
+
+- Servislar xabar yubormaydi. Har daqiqada `apps/messaging/triggers.py` bazaga qarab nima aytish kerakligini o'zi topadi va navbatga (`message`) qo'yadi, `sender.py` yuboradi. Yangi xabar turi: `MessageKind`, `templates.py` dagi matn va `Collector` dagi bitta metod.
+- `key` + telefon raqami takrorlanmaydi, shuning uchun bir gap bir odamga bir marta aytiladi. Xato 10 daqiqa ichida tuzatilsa, xabar ketmaydi. Kechasi (21:00–08:00) faqat ertalabgacha kutib bo'lmaydigan xabar ketadi.
+- Avval Telegram (bepul), odam botni ochmagan bo'lsa va markaz ruxsat bergan bo'lsa SMS. Kanallar `channels.py` da, testlarda `_client` almashtiriladi.
+
 **Model va so'rovlar**
 
 - So'rovlar soni `tests/test_queries.py` da tekshiriladi va qatorlar soniga qarab o'smasligi kerak.

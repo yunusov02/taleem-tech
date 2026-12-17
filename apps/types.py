@@ -241,6 +241,33 @@ class LeadTaskKind(str, Enum):
     TRIAL = "trial"
 
 
+# --- messages -------------------------------------------------------------
+
+
+class MessageKind(str, Enum):
+    """Why a message is sent. Nobody writes them by hand."""
+
+    DEBT = "debt"
+    ABSENCE = "absence"
+    LESSON_MOVED = "lesson_moved"
+    LESSON_CANCELLED = "lesson_cancelled"
+    TRIAL = "trial"
+    DAILY_REPORT = "daily_report"
+
+
+class MessageChannel(str, Enum):
+    TELEGRAM = "telegram"
+    SMS = "sms"
+
+
+class MessageStatus(str, Enum):
+    PENDING = "pending"
+    SENT = "sent"
+    UNREACHABLE = "unreachable"  # not in Telegram, and SMS is off
+    EXPIRED = "expired"  # it was too late to send it
+    FAILED = "failed"
+
+
 # --- settings -------------------------------------------------------------
 
 

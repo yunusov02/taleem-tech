@@ -71,6 +71,11 @@ const pages: RouteObject[] = [
     async () => (await import('@/pages/payments/debtors')).DebtorsPage,
     'payments.read',
   ),
+  page(
+    '/messages',
+    async () => (await import('@/pages/messages/messages')).MessagesPage,
+    ['students.manage', 'leads.read'],
+  ),
   page('/courses', async () => (await import('@/pages/courses/courses')).CoursesPage),
   page('/courses/:id', async () => (await import('@/pages/courses/course')).CoursePage),
   page('/staff', async () => (await import('@/pages/staff/staff-list')).StaffListPage, 'staff.read'),
